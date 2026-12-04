@@ -3279,7 +3279,7 @@ const DATA = {
 {"q": "Koja se država smatra najstarijom republikom na svijetu?", "o": ["Francuska", "Švicarska", "Island", "San Marino"], "a": 3},
 {"q": "Koja država ima najviše stanovnika?", "o": ["Kina", "SAD", "Indonezija", "Indija"], "a": 3},
 {"q": "Koji sisavac može živjeti i dulje od 200 godina?", "o": ["Slon", "Grenlandski kit", "Čovjek", "Konj"], "a": 1},
-{"q": "U kojem gradu vozi komercijalni vlak magnetske levitacije brzine oko 430 km/h?", "o": ["Tokiju", "Berlinu", "Šangaju", "Seulu"], "a": 2},
+{"q": "U kojem je gradu 2004. otvoren prvi komercijalni maglev, koji je dosezao 431 km/h?", "o": ["Tokiju", "Berlinu", "Šangaju", "Seulu"], "a": 2},
 {"q": "U kojoj se državi nalazi najdulji željeznički tunel na svijetu, Gotthardski bazni?", "o": ["Austriji", "Švicarskoj", "Italiji", "Norveškoj"], "a": 1},
 {"q": "Koji je vulkan najviši na svijetu prema nadmorskoj visini?", "o": ["Ojos del Salado", "Etna", "Kilimandžaro", "Fuji"], "a": 0},
 {"q": "Koje je najstarije sveučilište u Europi, osnovano 1088.?", "o": ["Oxford", "Pariz (Sorbonne)", "Salamanca", "Bologna"], "a": 3},
@@ -3287,7 +3287,7 @@ const DATA = {
 {"q": "Koja je najveća vrsta pingvina?", "o": ["Carski pingvin", "Kraljevski pingvin", "Adelijski pingvin", "Galapagoski pingvin"], "a": 0},
 {"q": "Koja je najveća vrsta morske kornjače?", "o": ["Zelena kornjača", "Kožnata kornjača", "Glavata želva", "Ridleyeva kornjača"], "a": 1},
 {"q": "Koje se nalazište u Turskoj smatra jednim od najstarijih poznatih hramova, starim oko 11 000 godina?", "o": ["Troja", "Göbekli Tepe", "Efez", "Çatalhöyük"], "a": 1},
-{"q": "Koja je najviša planina u Sunčevu sustavu?", "o": ["Olympus Mons", "Mauna Kea", "Everest", "Maxwell Montes"], "a": 0}
+{"q": "Koja se smatra najvišom planinom u Sunčevu sustavu?", "o": ["Olympus Mons", "Mauna Kea", "Everest", "Maxwell Montes"], "a": 0}
 ],
 "Izumi i otkrića": [
 {"q": "Tko je 1876. patentirao telefon?", "o": ["Thomas Edison", "Guglielmo Marconi", "Samuel Morse", "Alexander Graham Bell"], "a": 3},
