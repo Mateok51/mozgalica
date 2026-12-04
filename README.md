@@ -191,3 +191,7 @@ Automatske provjere pokreni naredbom `node --test tests/*.test.cjs` (Node.js 22 
 ### Pamćenje pitanja među večerima
 
 Uređaj koji vodi igru (P2P domaćin ili domaćin-igrač) pamti u `localStorage` (`mz_played_v1`, najviše 3000 ključeva) što je odigrano, i to kao sažetak sadržaja, ne kao indeks, pa popis pitanja smije se mijenjati. Pri početku sljedeće partije engine (`history`, `seedHistory` u `engine.js`) te stavke računa kao već iskorištene, ali najviše 60% svakog popisa, da izbor nikad ne ostane prazan. Povijest se upisuje u zapis partije (`checkpoint().history`) pa vraćanje partije bira jednako. Cloud sobe (Durable Object) nemaju spremište po uređaju i ne pamte među večerima; unutar jedne partije pitanja se ne ponavljaju.
+
+### Izbor kategorija
+
+Svaki krug nudi 4 kategorije. Nedavno ponuđene i upravo odigrane kategorije rjeđe se vraćaju (težine u `catWeight`, `engine.js`). U predvorju postoji postavka **Povezane kategorije** (`cm`): pobjednička kategorija tada povećava šansu srodnih iz iste skupine (`CAT_GROUPS`), ali najviše dvije od četiri ponuđene su srodne, a ostale ostaju nasumične, pa igra ne ostaje zaključana u jednom području. Zadano je isključeno.
