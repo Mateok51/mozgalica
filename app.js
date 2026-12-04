@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const $app = document.getElementById('app');
+  let clipKeep = null, lastD = null; // isječak uz pitanje (vidi clipMount)
   const SHAPES = ['A', 'B', 'C', 'D'];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -2770,7 +2771,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v99</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v100</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -3662,6 +3663,20 @@
   })();
   const SCENE = (() => {
     let ph0 = null, t0 = 0, tIn = -1e9, cls0 = '';
+    // Isječak (YouTube, bez zvuka). iframe se čuva kroz ponovna iscrtavanja da se ne pokrene ispočetka.
+      function clipPark() { const f = document.getElementById('clip-frame'); if (f) { clipKeep = { n: +f.dataset.n, el: f }; f.remove(); } }
+    function clipMount(d) {
+      lastD = d; const slot = document.getElementById('clip-slot'), q = d && d.q;
+      if (!slot || !q || !q.clip || !d || d.ph !== 'question') { clipKeep = null; return; }
+      if (clipKeep && clipKeep.n === q.n) { slot.appendChild(clipKeep.el); clipKeep = null; return; }
+      clipKeep = null;
+      const f = document.createElement('iframe');
+      f.id = 'clip-frame'; f.dataset.n = q.n; f.title = 'Isječak uz pitanje';
+      f.allow = 'autoplay; encrypted-media'; f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(q.clip.v) + '?start=' + (q.clip.s | 0) + '&end=' + (q.clip.e | 0) + '&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&autoplay=1';
+      slot.appendChild(f);
+    }
+
     function swap(html, fresh, ph) {
       const now = performance.now();
       const cont = fresh && ph0 !== null && !!CONT[ph0 + '>' + ph];
@@ -3681,7 +3696,9 @@
         setTimeout(() => g.remove(), 260);
         tIn = now;
       }
+      clipPark();
       $app.innerHTML = html;
+      clipMount(lastD);
       if (cont) $app.classList.remove('fresh');
       $app.style.setProperty('--pel', Math.round(now - t0) + 'ms');
       if (now - tIn < 300) $app.classList.add('scene-in');
@@ -3840,6 +3857,7 @@
         break;
     }
     KEEP.grab(fresh);
+    lastD = d;
     SCENE.swap(demoBar + h, fresh, 't:' + d.ph);
     fitScreen();
     lobbyFeedback(d);
@@ -4132,6 +4150,7 @@
     if (freshP && me) { phoneStep = L.s; phoneSound(d, me); }
     if (me && (!d.ntv || d.ph !== 'fq') && (d.ph === 'power' || d.ph === 'question' || d.ph === 'reveal' || d.ph === 'fq')) h += barRow(d);
     KEEP.grab(freshP);
+    lastD = d;
     SCENE.swap(demoBar + h, freshP, 'p:' + d.ph);
     $app.classList.toggle('lobfit', !!d && d.ph === 'lobby');
     $app.classList.toggle('final-question', !!d && d.ph === 'fq');
@@ -4294,7 +4313,9 @@
         (q.cl || []).map((t, i) => '<li style="--cd:' + (i * step) + 'ms"><i>' + (i + 1) + '.</i>' + esc(t) + '</li>').join('') + '</ol></div>';
     }
     if (q.k === 'emoji') return '<div class="emo">' + esc(q.t) + '</div>';
-    return '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
+    // Isječak ide samo na telefone u fazi pitanja (u igri s TV-om telefon ne pokazuje pitanje).
+    const slot = !tv && d.ph === 'question' && q.clip ? '<div class="clip-slot" id="clip-slot"></div>' : '';
+    return '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>' + slot;
   }
   const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?' };
   function howtoHtml(d) {

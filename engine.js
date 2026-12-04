@@ -831,6 +831,7 @@ function createGame(o) {
     const q = D.cats[cat][qi];
     const order = shuffle([0, 1, 2, 3]);
     G.q = { c: cat, t: q.q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) };
+    if (q.clip) G.q.clip = { v: q.clip.v, s: q.clip.s, e: q.clip.e };
     G.qn += 1; G.sxDone = null;
     for (const p of list()) {
       p.ans = -1; p.ansMs = 0; p.gained = 0; p.ch = -1;
@@ -2981,6 +2982,7 @@ function createGame(o) {
     if (ph === 'bet') { v.cats = G.cats; v.cw = G.cw; }
     if (ph === 'question' || ph === 'reveal' || ph === 'fq' || ph === 'fr') {
       v.q = { c: G.q.c, t: G.q.t, o: G.q.o, n: G.qn };
+      if (G.q.clip && ph === 'question') v.q.clip = G.q.clip;
       if (G.q.k && (ph === 'question' || ph === 'reveal')) { v.q.k = G.q.k; if (G.q.cl) v.q.cl = G.q.cl; }
     }
     if (ph === 'howto' && G.ht) v.ht = Object.assign({ kd: KIND[G.ht.k] || '' }, G.ht, HOWTO[G.ht.k]);
