@@ -3982,7 +3982,8 @@ const DATA = {
 {"q": "Kako se zove pjesma kojom je Bugarska pobijedila na Eurosongu 2026.?", "o": ["Bangaranga", "Wasted Love", "Michelle", "Choke Me"], "a": 0},
 {"q": "Koja je država bila druga na Eurosongu 2026.?", "o": ["Rumunjska", "Izrael", "Italija", "Švedska"], "a": 1},
 {"q": "Koja je država pobijedila na Eurosongu 2025. u Baselu?", "o": ["Švedska", "Estonija", "Austrija", "Izrael"], "a": 2},
-{"q": "Kojom je pjesmom Austrija pobijedila na Eurosongu 2025.?", "o": ["Wasted Love", "Bangaranga", "Tattoo", "The Code"], "a": 0}
+{"q": "Kojom je pjesmom Austrija pobijedila na Eurosongu 2025.?", "o": ["Wasted Love", "Bangaranga", "Tattoo", "The Code"], "a": 0},
+{"q": "Koja je klapa 2013. u Malmöu predstavljala Hrvatsku pjesmom Mizerja?", "o": ["Klapa Rišpet", "Klapa Cesarice", "Klapa Intrade", "Klapa s mora"], "a": 3}
 ],
 "Dinosauri i prapovijest": [
 {"q": "Koje se geološko doba naziva dobom dinosaura?", "o": ["Mezozoik", "Paleozoik", "Kenozoik", "Prekambrij"], "a": 0},
