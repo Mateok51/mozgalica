@@ -836,7 +836,7 @@ function createGame(o) {
     const q = D.cats[cat][qi];
     const order = shuffle([0, 1, 2, 3]);
     G.q = { c: cat, t: q.q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) };
-    if (q.clip) G.q.clip = { v: q.clip.v, s: q.clip.s, e: q.clip.e };
+    if (q.clip) { G.q.clip = { v: q.clip.v, s: q.clip.s, e: q.clip.e }; if (q.clip.r === 'p') G.q.clip.r = 'p'; }
     G.qn += 1; G.sxDone = null;
     for (const p of list()) {
       p.ans = -1; p.ansMs = 0; p.gained = 0; p.ch = -1;
@@ -988,7 +988,8 @@ function createGame(o) {
     const seen = G.seenTasks.has(key); G.seenTasks.add(key);
     return seen ? base : Math.max(base, first);
   }
-  function clipSecs(c) { return Math.min(20, Math.max(3, (c.e - c.s) + 1.5)); }
+  // isječak + 2 s skrivenog početka (YouTube tada još pokazuje svoje gumbe) + do 3 s učitavanja
+  function clipSecs(c) { return Math.min(24, Math.max(6, (c.e - c.s) + 5)); }
   function questionSecs(base) {
     return readSecs(base, G.q.t + ' ' + G.q.o.join(' '), 24);
   }

@@ -25,6 +25,13 @@ test('YouTube ID je točno 11 znakova i raspon je kratak (do 10 s)', () => {
   }
 });
 
+test('oznaka oblika je samo r: "p" (okomiti video) ili je nema', () => {
+  for (const { q } of clips) {
+    assert.ok(q.clip.r === undefined || q.clip.r === 'p', q.q);
+    assert.deepEqual(Object.keys(q.clip).filter((k) => !['v', 's', 'e', 'r'].includes(k)), [], 'nepoznato polje u isječku');
+  }
+});
+
 test('svako pitanje s isječkom ima 4 odgovora i ispravan indeks', () => {
   for (const { q } of clips) {
     assert.equal(q.o.length, 4);
