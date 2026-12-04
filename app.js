@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $app = document.getElementById('app');
-  let clipKeep = null, lastD = null; // isječak uz pitanje (vidi clipMount)
+  let lastD = null; // zadnje stanje igre za isječak (vidi CLIP)
   const SHAPES = ['A', 'B', 'C', 'D'];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -2771,7 +2771,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v101</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v102</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -3661,21 +3661,83 @@
     }
     return { grab, put };
   })();
+  // Isječak (YouTube, bez zvuka) živi u stalnom sloju izvan #app. iframe se ne smije micati iz DOM-a
+  // (preglednik bi ga ponovno učitao i isječak bi krenuo ispočetka), pa sloj samo prati položaj
+  // mjesta #clip-slot u trenutnom prikazu. YouTubeovo sučelje se ne vidi: iframe je viši od okvira,
+  // pa naslov (gore) i logo (dolje) padaju u skriveni dio, a pokrivalo skriva početni gumb i završni
+  // ekran. Stanje i vrijeme playera stižu postMessageom (enablejsapi), bez YouTubeove skripte.
+  const CLIP = (() => {
+    const YT = 'https://www.youtube-nocookie.com', LEAD = 2;
+    let box = null, f = null, key = '', raf = 0, st = -1, t = 0, tAt = 0, msg = false, t0 = 0, hello = -1e9, lastPlay = 0, revealAt = 0, endAt = 0, phase = '', rect = '';
+    function post(o) { try { if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify(Object.assign({ id: 1, channel: 'widget' }, o)), YT); } catch (_) { /* player još nije spreman */ } }
+    function cmd(func, args) { post({ event: 'command', func, args: args || [] }); }
+    function onMsg(e) {
+      if (!f || e.source !== f.contentWindow || e.origin !== YT) return;
+      let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (_) { return; }
+      if (!m || typeof m !== 'object') return;
+      if (!msg) { msg = true; cmd('addEventListener', ['onStateChange']); }
+      if (m.event === 'onReady') { cmd('mute'); cmd('playVideo'); }
+      const i = m.info;
+      if (m.event === 'onStateChange' && typeof i === 'number') st = i;
+      if (m.event === 'infoDelivery' && i && typeof i === 'object') {
+        if (typeof i.playerState === 'number') st = i.playerState;
+        if (typeof i.currentTime === 'number') { t = i.currentTime; tAt = performance.now(); }
+      }
+    }
+    function at() { return st === 1 ? t + (performance.now() - tAt) / 1000 : t; }
+    function set(p) { if (p !== phase) { phase = p; box.className = 'clip-layer ' + p; } }
+    function frame() {
+      raf = 0; if (!box) return;
+      const slot = document.getElementById('clip-slot');
+      if (!slot) box.style.visibility = 'hidden';
+      else {
+        const r = slot.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+        if (k !== rect) { rect = k; Object.assign(box.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); box.style.setProperty('--crop', (r.width >= 560 ? 88 : 64) + 'px'); }
+        box.style.visibility = '';
+      }
+      const now = performance.now(), ms = now - t0;
+      if (!msg && ms < 10000 && now - hello > 250) { hello = now; post({ event: 'listening' }); }
+      if (phase !== 'done') {
+        if (msg) {
+          const ct = at();
+          if (st === 0 || (st === 1 && ct >= endAt)) { set('done'); cmd('pauseVideo'); }
+          else if (st === 1 && ct >= revealAt - 0.05) set('live');
+          // zaustavljen ili zapeo (npr. autoplay): pokreni ponovno, isječak se ne može pauzirati
+          else if (st !== 1 && st !== 3 && ms > 1500 && now - lastPlay > 700) { lastPlay = now; cmd('mute'); cmd('playVideo'); }
+        } else if (ms > 6000) set('live'); // player ne javlja stanje: pokaži video kakav jest
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function unmount() { if (raf) cancelAnimationFrame(raf); raf = 0; if (box) box.remove(); box = f = null; key = ''; }
+    function mount(q) {
+      unmount();
+      const c = q.clip, start = Math.max(0, (c.s | 0) - LEAD);
+      revealAt = start + LEAD; endAt = revealAt + ((c.e | 0) - (c.s | 0));
+      st = -1; t = start; tAt = performance.now(); t0 = tAt; msg = false; hello = -1e9; lastPlay = 0; phase = ''; rect = '';
+      box = document.createElement('div');
+      f = document.createElement('iframe');
+      f.id = 'clip-frame'; f.dataset.n = q.n; f.title = 'Isječak uz pitanje'; f.tabIndex = -1;
+      f.allow = 'autoplay; encrypted-media'; f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      const org = /^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '';
+      f.src = YT + '/embed/' + encodeURIComponent(c.v) + '?start=' + start + '&end=' + (Math.ceil(endAt) + 1) + '&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&modestbranding=1&autoplay=1&enablejsapi=1' + org;
+      f.addEventListener('load', () => { hello = -1e9; });
+      const cv = document.createElement('div');
+      cv.className = 'clip-cover';
+      cv.innerHTML = '<span class="clip-ico" aria-hidden="true">🎬</span><span class="clip-wait">Isječak kreće…</span><span class="clip-end">Kraj isječka</span>';
+      box.append(f, cv); set('wait'); document.body.appendChild(box);
+      raf = requestAnimationFrame(frame);
+    }
+    function sync(d) {
+      const q = d && d.q;
+      if (!d || d.ph !== 'clip' || !q || !q.clip || !document.getElementById('clip-slot')) { if (box) unmount(); return; }
+      const k = q.n + '|' + q.clip.v;
+      if (k !== key) { mount(q); key = k; } else if (!raf) raf = requestAnimationFrame(frame);
+    }
+    addEventListener('message', onMsg);
+    return { sync };
+  })();
   const SCENE = (() => {
     let ph0 = null, t0 = 0, tIn = -1e9, cls0 = '';
-    // Isječak (YouTube, bez zvuka). iframe se čuva kroz ponovna iscrtavanja da se ne pokrene ispočetka.
-      function clipPark() { const f = document.getElementById('clip-frame'); if (f) { clipKeep = { n: +f.dataset.n, el: f }; f.remove(); } }
-    function clipMount(d) {
-      lastD = d; const slot = document.getElementById('clip-slot'), q = d && d.q;
-      if (!slot || !q || !q.clip || !d || d.ph !== 'clip') { clipKeep = null; return; }
-      if (clipKeep && clipKeep.n === q.n) { slot.appendChild(clipKeep.el); clipKeep = null; return; }
-      clipKeep = null;
-      const f = document.createElement('iframe');
-      f.id = 'clip-frame'; f.dataset.n = q.n; f.title = 'Isječak uz pitanje';
-      f.allow = 'autoplay; encrypted-media'; f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(q.clip.v) + '?start=' + (q.clip.s | 0) + '&end=' + (q.clip.e | 0) + '&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&modestbranding=1&autoplay=1';
-      slot.appendChild(f);
-    }
 
     function swap(html, fresh, ph) {
       const now = performance.now();
@@ -3696,9 +3758,8 @@
         setTimeout(() => g.remove(), 260);
         tIn = now;
       }
-      clipPark();
       $app.innerHTML = html;
-      clipMount(lastD);
+      CLIP.sync(lastD);
       if (cont) $app.classList.remove('fresh');
       $app.style.setProperty('--pel', Math.round(now - t0) + 'ms');
       if (now - tIn < 300) $app.classList.add('scene-in');
@@ -3793,7 +3854,7 @@
       }
       case 'clip':
         h = tvTop(d, '<span class="pill">' + esc(d.q.c) + '</span>') + timerHtml() +
-          '<div class="tv-mid"><div class="clip-slot tv" id="clip-slot"></div><div class="q-text">' + esc(d.q.t) + '</div></div>' + lineup(d, {});
+          '<div class="tv-mid"><div class="clip-slot tv' + clipShape(d) + '" id="clip-slot"></div><div class="q-text">' + esc(d.q.t) + '</div></div>' + lineup(d, {});
         break;
       case 'question': case 'reveal': {
         const rev = d.ph === 'reveal';
@@ -4870,9 +4931,10 @@
     return headH('Odaberi jednu moć', 'Vrijedi za sljedeće pitanje.') + '<div class="pw-cards">' + offers.map((k) => card(k, '', 'button')).join('') + '</div><button class="btn ghost" id="nopw">Preskoči</button>';
   }
 
+  function clipShape(d) { return d.q && d.q.clip && d.q.clip.r === 'p' ? ' portrait' : ''; }
   function clipPhone(d) {
     if (d.tvq) return timerHtml() + '<div class="waiting">Gledaj ekran: isječak se prikazuje na TV-u.</div>';
-    return timerHtml() + '<div class="clip-slot" id="clip-slot"></div><div class="p-q">' + esc(d.q.t) + '</div>';
+    return timerHtml() + '<div class="clip-slot' + clipShape(d) + '" id="clip-slot"></div><div class="p-q">' + esc(d.q.t) + '</div>';
   }
   function questionPhone(d, me) {
     const answered = L.sent || me.ok;
