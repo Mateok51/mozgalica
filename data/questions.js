@@ -417,7 +417,12 @@ const DATA = {
 {"q": "U kojem se sportu postiže birdie?", "o": ["U tenisu", "U golfu", "U kriketu", "U baseballu"], "a": 1},
 {"q": "Što igrači u curlingu kližu po ledu?", "o": ["Pak", "Kamen", "Kuglu", "Disk"], "a": 1},
 {"q": "Što je hat-trick u nogometu?", "o": ["Tri uzastopne pobjede", "Tri crvena kartona", "Tri gola istog igrača u utakmici", "Tri asistencije"], "a": 2},
-{"q": "Koliko igrača ima ekipa u odbojci na pijesku?", "o": ["Tri", "Četiri", "Dva", "Šest"], "a": 2}
+{"q": "Koliko igrača ima ekipa u odbojci na pijesku?", "o": ["Tri", "Četiri", "Dva", "Šest"], "a": 2},
+{"q": "Tko je osvojio naslov u sezoni Formule 1 2025.?", "o": ["Max Verstappen", "Oscar Piastri", "Lando Norris", "Lewis Hamilton"], "a": 2},
+{"q": "Koji je teniski igrač 2026. obranio naslov na Wimbledonu?", "o": ["Jannik Sinner", "Carlos Alcaraz", "Novak Đoković", "Alexander Zverev"], "a": 0},
+{"q": "Koji je slovenski biciklist 2026. peti put osvojio Tour de France?", "o": ["Primož Roglič", "Tadej Pogačar", "Jonas Vingegaard", "Remco Evenepoel"], "a": 1},
+{"q": "Koja je momčad pobijedila u Super Bowlu LX 2026.?", "o": ["Seattle Seahawks", "New England Patriots", "Kansas City Chiefs", "Philadelphia Eagles"], "a": 0},
+{"q": "Koji je glazbenik nastupio u poluvremenu Super Bowla LX 2026.?", "o": ["Taylor Swift", "Bad Bunny", "Rihanna", "Drake"], "a": 1}
 ],
 "Film i TV": [
 {"q": "Tko je režirao film Titanic iz 1997.?", "o": ["Steven Spielberg", "James Cameron", "Ridley Scott", "Christopher Nolan"], "a": 1},
@@ -523,7 +528,13 @@ const DATA = {
 {"q": "Koje su boje kombinezoni lopova u seriji Kuća od papira?", "o": ["Narančasti", "Crveni", "Crni", "Zeleni"], "a": 1},
 {"q": "Čije lice prikazuju maske lopova u seriji Kuća od papira?", "o": ["Salvadora Dalíja", "Pabla Picassa", "Fride Kahlo", "Che Guevare"], "a": 0},
 {"q": "Koja se dječja igra igra u prvoj igri serije Squid Game?", "o": ["Skrivača", "Crveno svjetlo, zeleno svjetlo", "Lastavica", "Žmirke"], "a": 1},
-{"q": "Koji je bio prvi film koji je zaradio milijardu dolara u kinima?", "o": ["Avatar", "Jurski park", "Titanic", "Krava lav"], "a": 2}
+{"q": "Koji je bio prvi film koji je zaradio milijardu dolara u kinima?", "o": ["Avatar", "Jurski park", "Titanic", "Krava lav"], "a": 2},
+{"q": "Koji je film osvojio Oscara za najbolji film 2026. (98. dodjela)?", "o": ["Jedna bitka za drugom", "Grješnici", "Hamnet", "Sentimental Value"], "a": 0},
+{"q": "Koji je glumac dobio Oscara za najbolju mušku ulogu 2026. za film „Grješnici” (Sinners)?", "o": ["Timothée Chalamet", "Leonardo DiCaprio", "Michael B. Jordan", "Ethan Hawke"], "a": 2},
+{"q": "Koji je film dobio Oscara za animirani film na dodjeli 2026. godine?", "o": ["Zootropolis 2", "KPop Demon Hunters", "Elio", "Arco"], "a": 1},
+{"q": "Koji je film bio najisplativiji (najveća zarada) 2025. godine?", "o": ["Zootropolis 2", "Lilo i Stitch", "Ne Zha 2", "Minecraft film"], "a": 2},
+{"q": "Koji je animirani film sa zecom Judy i lisicom Nickom izašao u nastavku krajem 2025.?", "o": ["Ledeno doba 6", "Moana 2", "Ratatouille 2", "Zootropolis 2"], "a": 3},
+{"q": "Koja je glumica 2026. dobila Oscara za ulogu u filmu „Hamnet” i prva je Irkinja u toj kategoriji?", "o": ["Jessie Buckley", "Saoirse Ronan", "Emma Stone", "Rose Byrne"], "a": 0}
 ],
 "Glazba": [
 {"q": "Koji je bend izveo pjesmu Bohemian Rhapsody?", "o": ["The Beatles", "Queen", "Led Zeppelin", "Pink Floyd"], "a": 1},
@@ -626,7 +637,11 @@ const DATA = {
 {"q": "Koji je pjevač 2013. objavio hit „Happy“ iz filma Ja, zlikovac 2?", "o": ["Bruno Mars", "Pharrell Williams", "John Legend", "Justin Timberlake"], "a": 1},
 {"q": "Koji se američki rock glazbenik naziva The Boss?", "o": ["Bruce Springsteen", "Bon Jovi", "Bob Dylan", "Billy Joel"], "a": 0},
 {"q": "Koliko je simfonija napisao Ludwig van Beethoven?", "o": ["Devet", "Pet", "Dvanaest", "Četrdeset jedna"], "a": 0},
-{"q": "Koji je skladatelj napisao Četiri godišnja doba?", "o": ["Antonio Vivaldi", "Johann Sebastian Bach", "Georg Friedrich Händel", "Claudio Monteverdi"], "a": 0}
+{"q": "Koji je skladatelj napisao Četiri godišnja doba?", "o": ["Antonio Vivaldi", "Johann Sebastian Bach", "Georg Friedrich Händel", "Claudio Monteverdi"], "a": 0},
+{"q": "Koji je album 2026. dobio Grammyja za album godine, prvi pretežno španjolski u toj kategoriji?", "o": ["DeBÍ TiRAR MáS FOToS", "Chromakopia", "Short n’ Sweet", "Hit Me Hard and Soft"], "a": 0},
+{"q": "Koji je portorikanski glazbenik pobijedio u kategoriji albuma godine na Grammyjima 2026.?", "o": ["J Balvin", "Bad Bunny", "Daddy Yankee", "Maluma"], "a": 1},
+{"q": "Kako se zove Taylor Swift album objavljen u listopadu 2025.?", "o": ["The Tortured Poets Department", "The Life of a Showgirl", "Midnights", "Reputation (Taylor’s Version)"], "a": 1},
+{"q": "Koja je pjesma iz „KPop Demon Hunters” osvojila Oscara za najbolju originalnu pjesmu?", "o": ["Soda Pop", "Your Idol", "Golden", "How It’s Done"], "a": 2}
 ],
 "Hrana i piće": [
 {"q": "Od kojeg se mlijeka tradicionalno pravi paški sir?", "o": ["Kravljeg", "Kozjeg", "Ovčjeg", "Bivoljeg"], "a": 2},
@@ -1123,7 +1138,10 @@ const DATA = {
 {"q": "Koja je NASA-ina sonda 2021. prvi put „dotaknula“ Sunce ušavši u njegovu koronu?", "o": ["Voyager 1", "Parker Solar Probe", "Juno", "New Horizons"], "a": 1},
 {"q": "Što vrijedi za dan na Veneri u odnosu na njezinu godinu?", "o": ["Dan je kraći od sata", "Dan je duži od godine", "Jednaki su", "Godina traje jedan dan"], "a": 1},
 {"q": "Koji Saturnov mjesec ima gustu atmosferu i jezera tekućeg metana?", "o": ["Enkelad", "Titan", "Mimas", "Rea"], "a": 1},
-{"q": "Što je Oortov oblak?", "o": ["Ledeni oblak na rubu Sunčeva sustava", "Pojas asteroida između Marsa i Jupitera", "Prsten oko Saturna", "Nebula u Orionu"], "a": 0}
+{"q": "Što je Oortov oblak?", "o": ["Ledeni oblak na rubu Sunčeva sustava", "Pojas asteroida između Marsa i Jupitera", "Prsten oko Saturna", "Nebula u Orionu"], "a": 0},
+{"q": "Koja je NASA-ina misija u travnju 2026. s ljudskom posadom obletjela Mjesec?", "o": ["Artemis II", "Apollo 18", "Artemis I", "Gateway 1"], "a": 0},
+{"q": "Tko je zapovjednik posade misije Artemis II?", "o": ["Victor Glover", "Reid Wiseman", "Jeremy Hansen", "Scott Kelly"], "a": 1},
+{"q": "Kojom je prilikom čovjek posljednji put prije 2026. bio u blizini Mjeseca?", "o": ["Misijom Apollo 13 (1970.)", "Misijom Apollo 17 (1972.)", "Misijom Skylab (1973.)", "Misijom Apollo 11 (1969.)"], "a": 1}
 ],
 "Ljudsko tijelo": [
 {"q": "Koji je najveći organ ljudskog tijela?", "o": ["Koža", "Jetra", "Pluća", "Mozak"], "a": 0},
@@ -1489,7 +1507,8 @@ const DATA = {
 {"q": "Tko je napisao znanstvenofantastični roman Dina (Dune)?", "o": ["Isaac Asimov", "Frank Herbert", "Arthur C. Clarke", "Philip K. Dick"], "a": 1},
 {"q": "Koji je hrvatski pisac napisao dramu Gospoda Glembajevi?", "o": ["Ivo Vojnović", "Marin Držić", "August Šenoa", "Miroslav Krleža"], "a": 3},
 {"q": "Tko je napisao roman Ubiti pticu rugalicu?", "o": ["Truman Capote", "Harper Lee", "John Steinbeck", "Margaret Mitchell"], "a": 1},
-{"q": "Koja je spisateljica stvorila detektiva Hercula Poirota?", "o": ["Patricia Highsmith", "Dorothy Sayers", "Agatha Christie", "P. D. James"], "a": 2}
+{"q": "Koja je spisateljica stvorila detektiva Hercula Poirota?", "o": ["Patricia Highsmith", "Dorothy Sayers", "Agatha Christie", "P. D. James"], "a": 2},
+{"q": "Koji je mađarski pisac dobio Nobelovu nagradu za književnost 2025.?", "o": ["László Krasznahorkai", "Péter Nádas", "Imre Kertész", "Péter Esterházy"], "a": 0}
 ],
 "Umjetnost": [
 {"q": "Tko je naslikao „Zvjezdanu noć“?", "o": ["Claude Monet", "Vincent van Gogh", "Paul Gauguin", "Paul Cézanne"], "a": 1},
@@ -1991,7 +2010,14 @@ const DATA = {
 {"q": "U koji je klub Lionel Messi prešao 2023. iz Pariza?", "o": ["LA Galaxy", "Inter Miami", "New York City FC", "Al-Hilal"], "a": 1},
 {"q": "Za koji je klub Kylian Mbappé zaigrao 2024. nakon odlaska iz PSG-a?", "o": ["Liverpool", "Real Madrid", "Manchester City", "Barcelona"], "a": 1},
 {"q": "Koji je španjolski tinejdžer, rođen 2007., bio zvijezda EP-a 2024.?", "o": ["Pedri", "Gavi", "Nico Williams", "Lamine Yamal"], "a": 3},
-{"q": "Koja je reprezentacija 2023. osvojila Svjetsko prvenstvo u nogometu za žene?", "o": ["Španjolska", "Engleska", "SAD", "Švedska"], "a": 0}
+{"q": "Koja je reprezentacija 2023. osvojila Svjetsko prvenstvo u nogometu za žene?", "o": ["Španjolska", "Engleska", "SAD", "Švedska"], "a": 0},
+{"q": "Tko je pobijedio na Svjetskom nogometnom prvenstvu 2026.?", "o": ["Argentina", "Francuska", "Engleska", "Španjolska"], "a": 3},
+{"q": "Koju je reprezentaciju Španjolska pobijedila u finalu Svjetskog prvenstva 2026.?", "o": ["Francusku", "Portugal", "Argentinu", "Brazil"], "a": 2},
+{"q": "Koje su tri države zajedno domaćini Svjetskog prvenstva 2026.?", "o": ["SAD, Brazil i Meksiko", "Kanada, Meksiko i Kuba", "SAD, Kanada i Meksiko", "SAD, Kanada i Kostarika"], "a": 2},
+{"q": "Koja je reprezentacija 2026. izbacila Hrvatsku u šesnaestini finala Svjetskog prvenstva?", "o": ["Engleska", "Argentina", "Brazil", "Portugal"], "a": 3},
+{"q": "Koji je klub osvojio Ligu prvaka 2026., pobijedivši Arsenal nakon jedanaesteraca?", "o": ["Real Madrid", "Paris Saint-Germain", "Bayern", "Barcelona"], "a": 1},
+{"q": "Tko je dobio Zlatnu loptu (Ballon d’Or) 2025.?", "o": ["Lamine Yamal", "Mohamed Salah", "Vitinha", "Ousmane Dembélé"], "a": 3},
+{"q": "Koji je mladi španjolski nogometaš dobio Kopa trofej za najboljeg igrača do 21 godine 2025.?", "o": ["Pedri", "Gavi", "Lamine Yamal", "Nico Williams"], "a": 2}
 ],
 "Olimpijske igre": [
 {"q": "U kojem su gradu 1896. održane prve moderne Olimpijske igre?", "o": ["Pariz", "Atena", "London", "Rim"], "a": 1},
@@ -2091,7 +2117,8 @@ const DATA = {
 {"q": "Koji je grad domaćin Ljetnih olimpijskih igara 2028.?", "o": ["Brisbane", "Toronto", "Budimpešta", "Los Angeles"], "a": 3},
 {"q": "Koji je francuski plivač osvojio četiri zlata u Parizu 2024. pred domaćom publikom?", "o": ["Caeleb Dressel", "Léon Marchand", "Adam Peaty", "Thomas Ceccon"], "a": 1},
 {"q": "U kojoj je disciplini Armand Duplantis više puta obarao svjetski rekord i osvojio zlato u Parizu 2024.?", "o": ["Skok u vis", "Skok s motkom", "Troskok", "Bacanje koplja"], "a": 1},
-{"q": "Koji je Amerikanac u fotofinišu osvojio 100 m u Parizu 2024.?", "o": ["Kishane Thompson", "Fred Kerley", "Noah Lyles", "Trayvon Bromell"], "a": 2}
+{"q": "Koji je Amerikanac u fotofinišu osvojio 100 m u Parizu 2024.?", "o": ["Kishane Thompson", "Fred Kerley", "Noah Lyles", "Trayvon Bromell"], "a": 2},
+{"q": "Koja je država bila najuspješnija na Zimskim olimpijskim igrama 2026.?", "o": ["SAD", "Norveška", "Italija", "Njemačka"], "a": 1}
 ],
 "Automobili i promet": [
 {"q": "Kako se zove električni hiperautomobil tvrtke Rimac predstavljen 2021.?", "o": ["Bura", "Tramontana", "Maestral", "Nevera"], "a": 3},
@@ -2308,7 +2335,8 @@ const DATA = {
 {"q": "Kako se zove Marijev mlađi brat u igrama Super Mario?", "o": ["Luigi", "Wario", "Toad", "Yoshi"], "a": 0},
 {"q": "Koju princezu Bowser najčešće otima u igrama Super Mario?", "o": ["Daisy", "Peach", "Rosalina", "Zelda"], "a": 1},
 {"q": "Iz koje je mitologije Kratos u originalnoj trilogiji God of War?", "o": ["Nordijske", "Egipatske", "Rimske", "Grčke"], "a": 3},
-{"q": "Koja je igra tvrtke Epic Games iz 2017. popularizirala battle royale s gradnjom?", "o": ["PUBG", "Fortnite", "Apex Legends", "Warzone"], "a": 1}
+{"q": "Koja je igra tvrtke Epic Games iz 2017. popularizirala battle royale s gradnjom?", "o": ["PUBG", "Fortnite", "Apex Legends", "Warzone"], "a": 1},
+{"q": "Koji se nastavak uspješne igre o malom kukcu-vitezu pojavio 2025. nakon dugog čekanja?", "o": ["Hades II", "Hollow Knight: Silksong", "Cuphead 2", "Celeste 2"], "a": 1}
 ],
 "Crtani filmovi": [
 {"q": "Koji je hrvatski animator stvorio lik Profesora Baltazara?", "o": ["Zlatko Grgić", "Dušan Vukotić", "Borivoj Dovniković", "Nedeljko Dragić"], "a": 0},
@@ -2615,7 +2643,9 @@ const DATA = {
 {"q": "Koja je tvrtka Elona Muska poznata po električnim automobilima?", "o": ["Rivian", "Tesla", "Lucid", "Polestar"], "a": 1},
 {"q": "Što znači kratica USB?", "o": ["Ultra Speed Boost", "Unified System Board", "Universal Serial Bus", "Universal Storage Block"], "a": 2},
 {"q": "Što znači kratica HTML?", "o": ["High Text Machine Language", "Hyper Transfer Mode Link", "Home Tool Markup Language", "HyperText Markup Language"], "a": 3},
-{"q": "Što znači kratica QR u QR kodu?", "o": ["Quick Response", "Quality Rating", "Quantum Reader", "Quick Resolution"], "a": 0}
+{"q": "Što znači kratica QR u QR kodu?", "o": ["Quick Response", "Quality Rating", "Quantum Reader", "Quick Resolution"], "a": 0},
+{"q": "Koja je Nintendova konzola izašla u lipnju 2025.?", "o": ["Switch 2", "Wii U", "Switch Lite", "Switch Pro"], "a": 0},
+{"q": "Koja je tvrtka proizvela plišane igračke Labubu, viralni hit 2025.?", "o": ["Funko", "Mattel", "Sanrio", "Pop Mart"], "a": 3}
 ],
 "Hrvatski gradovi i otoci": [
 {"q": "Na kojem se otoku nalazi Stari Grad, čija je drevna poljoprivredna ravnica pod zaštitom UNESCO-a?", "o": ["Hvar", "Brač", "Korčula", "Vis"], "a": 0},
@@ -3236,7 +3266,7 @@ const DATA = {
 {"q": "Koji sisavac može živjeti i dulje od 200 godina?", "o": ["Slon", "Grenlandski kit", "Čovjek", "Konj"], "a": 1},
 {"q": "U kojem gradu vozi komercijalni vlak magnetske levitacije brzine oko 430 km/h?", "o": ["Tokiju", "Berlinu", "Šangaju", "Seulu"], "a": 2},
 {"q": "U kojoj se državi nalazi najdulji željeznički tunel na svijetu, Gotthardski bazni?", "o": ["Austriji", "Švicarskoj", "Italiji", "Norveškoj"], "a": 1},
-{"q": "Koji je najviši aktivni vulkan na svijetu?", "o": ["Ojos del Salado", "Etna", "Kilimandžaro", "Fuji"], "a": 0},
+{"q": "Koji je vulkan najviši na svijetu prema nadmorskoj visini?", "o": ["Ojos del Salado", "Etna", "Kilimandžaro", "Fuji"], "a": 0},
 {"q": "Koje je najstarije sveučilište u Europi, osnovano 1088.?", "o": ["Oxford", "Pariz (Sorbonne)", "Salamanca", "Bologna"], "a": 3},
 {"q": "Koja je najsjevernija prijestolnica neovisne države na svijetu?", "o": ["Oslo", "Helsinki", "Reykjavik", "Stockholm"], "a": 2},
 {"q": "Koja je najveća vrsta pingvina?", "o": ["Carski pingvin", "Kraljevski pingvin", "Adelijski pingvin", "Galapagoski pingvin"], "a": 0},
@@ -3948,7 +3978,11 @@ const DATA = {
 {"q": "Koja je država pobijedila na Eurosongu 2022.?", "o": ["Ukraina", "Italija", "Ujedinjeno Kraljevstvo", "Španjolska"], "a": 0},
 {"q": "Koja je država pobijedila na Eurosongu 2019. u Tel Avivu?", "o": ["Italija", "Rusija", "Nizozemska", "Švedska"], "a": 2},
 {"q": "Tko je 2023. u Liverpoolu pobijedio za Švedsku pjesmom „Tattoo”?", "o": ["Loreen", "Zara Larsson", "Tusse", "Cornelia Jakobs"], "a": 0},
-{"q": "Koji je pjevač 2024. pobijedio za Švicarsku pjesmom „The Code”?", "o": ["Baby Lasagna", "Nemo", "Slimane", "Käärijä"], "a": 1}
+{"q": "Koji je pjevač 2024. pobijedio za Švicarsku pjesmom „The Code”?", "o": ["Baby Lasagna", "Nemo", "Slimane", "Käärijä"], "a": 1},
+{"q": "Kako se zove pjesma kojom je Bugarska pobijedila na Eurosongu 2026.?", "o": ["Bangaranga", "Wasted Love", "Michelle", "Choke Me"], "a": 0},
+{"q": "Koja je država bila druga na Eurosongu 2026.?", "o": ["Rumunjska", "Izrael", "Italija", "Švedska"], "a": 1},
+{"q": "Koja je država pobijedila na Eurosongu 2025. u Baselu?", "o": ["Švedska", "Estonija", "Austrija", "Izrael"], "a": 2},
+{"q": "Kojom je pjesmom Austrija pobijedila na Eurosongu 2025.?", "o": ["Wasted Love", "Bangaranga", "Tattoo", "The Code"], "a": 0}
 ],
 "Dinosauri i prapovijest": [
 {"q": "Koje se geološko doba naziva dobom dinosaura?", "o": ["Mezozoik", "Paleozoik", "Kenozoik", "Prekambrij"], "a": 0},
@@ -4444,7 +4478,7 @@ const DATA = {
 {"q": "Koji je znanstvenik bio suprug Marie Curie?", "o": ["Albert Einstein", "Niels Bohr", "Pierre Curie", "Henri Becquerel"], "a": 2},
 {"q": "Tko je bio otac kraljice Elizabete II.?", "o": ["Edward VIII.", "George V.", "William IV.", "George VI."], "a": 3},
 {"q": "Kako se zovu djeca Homera Simpsona?", "o": ["Bart, Milhouse i Lisa", "Bart, Lisa i Nelson", "Bart, Lisa i Maggie", "Bart, Maggie i Ralph"], "a": 2},
-{"q": "S kojom je glumicom Brad Pitt bio u braku od 2014. do 2019.?", "o": ["Angelinom Jolie", "Jennifer Aniston", "Charlize Theron", "Gwyneth Paltrow"], "a": 0},
+{"q": "Koju je glumicu Brad Pitt oženio 2014. na imanju Miraval u Francuskoj?", "o": ["Angelinu Jolie", "Jennifer Aniston", "Charlize Theron", "Gwyneth Paltrow"], "a": 0},
 {"q": "Za kojeg je repera udana Beyoncé?", "o": ["Jay-Z", "Kanye West", "Drake", "Eminem"], "a": 0},
 {"q": "Tko je najbolji prijatelj Obelixa?", "o": ["Panoramix", "Asterix", "Getafix", "Idefix"], "a": 1},
 {"q": "Kako se zove Fredov najbolji prijatelj i susjed u crtiću „Kremenkovi”?", "o": ["Wilma", "Bamm-Bamm", "Dino", "Barney"], "a": 3},
@@ -4617,7 +4651,10 @@ const DATA = {
 {"q": "Koji pjevač izvodi pjesmu „Watermelon Sugar”?", "o": ["Shawn Mendes", "Niall Horan", "Harry Styles", "Louis Tomlinson"], "a": 2},
 {"q": "Koji pjevač izvodi pjesmu „24K Magic”?", "o": ["The Weeknd", "Justin Timberlake", "Bruno Mars", "Pharrell Williams"], "a": 2},
 {"q": "Koji reper izvodi pjesmu „Lose Yourself”?", "o": ["Jay-Z", "Eminem", "Snoop Dogg", "50 Cent"], "a": 1},
-{"q": "Koji je pjevač poznat po pjesmi „Baby” iz 2010.?", "o": ["Usher", "Justin Bieber", "Ne-Yo", "Chris Brown"], "a": 1}
+{"q": "Koji je pjevač poznat po pjesmi „Baby” iz 2010.?", "o": ["Usher", "Justin Bieber", "Ne-Yo", "Chris Brown"], "a": 1},
+{"q": "Koji je američki kardinal u svibnju 2025. izabran za papu i uzeo ime Lav XIV.?", "o": ["Robert Prevost", "Timothy Dolan", "Blase Cupich", "Joseph Tobin"], "a": 0},
+{"q": "Tko je 2025. dobio Nobelovu nagradu za mir, vođa venezuelanske oporbe?", "o": ["María Corina Machado", "Juan Guaidó", "Leopoldo López", "Edmundo González"], "a": 0},
+{"q": "Koji je papa preminuo u travnju 2025. u 88. godini?", "o": ["Benedikt XVI.", "Franjo", "Ivan Pavao II.", "Pavao VI."], "a": 1}
 ]
 },
 "sort": [
@@ -5488,7 +5525,17 @@ const DATA = {
 ["Ljetne olimpijske igre 2016. održane su u Parizu.", false],
 ["Tour de France održava se u Italiji.", false],
 ["Wimbledon se održava u Parizu.", false],
-["Šahist na početku igre ima 20 figura.", false]
+["Šahist na početku igre ima 20 figura.", false],
+["Španjolska je 2026. osvojila svoj drugi naslov svjetskog prvaka u nogometu.", true],
+["Hrvatska je na Svjetskom prvenstvu 2026. izbačena u šesnaestini finala.", true],
+["Svjetsko prvenstvo 2026. odigrano je samo u Sjedinjenim Državama.", false],
+["Bugarska je 2026. prvi put pobijedila na Eurosongu.", true],
+["Eurosong 2026. održan je u Baselu.", false],
+["Prvi američki papa zove se Lav XIV.", true],
+["Artemis II je 2026. sletio astronaute na Mjesec.", false],
+["Pogačar je 2026. osvojio svoj peti Tour de France.", true],
+["Lando Norris postao je svjetski prvak Formule 1 2025.", true],
+["Bad Bunny je 2026. nastupio u poluvremenu Super Bowla.", true]
 ],
 "facts": [
 "Dan na Veneri traje dulje od cijele godine na Veneri.",
@@ -5576,7 +5623,7 @@ const DATA = {
 "Šišmiši su jedini sisavci koji mogu aktivno letjeti.",
 "Zalazak Sunca na Marsu izgleda plavo.",
 "Mjesec se od Zemlje udaljava otprilike 3,8 centimetara godišnje.",
-"Sinjska alka održava se neprekidno od 1715. godine.",
+"Sinjska alka podsjeća na pobjedu nad Osmanlijama 1715., a od 2010. je na UNESCO-ovu popisu.",
 "Polarni medvjed ima crnu kožu ispod bijelog krzna.",
 "Voyager 1 najudaljeniji je predmet koji je čovjek ikad izradio.",
 "Broj mogućih šahovskih partija veći je od broja atoma u vidljivom svemiru.",
@@ -5585,7 +5632,7 @@ const DATA = {
 "Rimski brojevi nemaju znamenku za nulu.",
 "Dioklecijanova palača u Splitu i danas je naseljena: u njezinim zidovima žive ljudi.",
 "Zemlja nije savršena kugla: na polovima je malo spljoštena, a oko ekvatora izbočena.",
-"Dan na Marsu traje oko 24 sata i 37 minuta, vrlo slično Zemljinu.",
+"Dan na Marsu traje oko 24 sata i 40 minuta, vrlo slično Zemljinu.",
 "Himalaja svake godine naraste nekoliko milimetara jer se indijska ploča gura pod euroazijsku.",
 "Ljudsko oko može razlikovati oko milijun nijansi boja.",
 "S otocima, hrvatska je obala duga oko 5800 kilometara.",
@@ -5601,7 +5648,9 @@ const DATA = {
 "Beba se rađa s oko 300 kostiju, a odrasla osoba ima ih 206.",
 "Kameleoni mijenjaju boju zbog raspoloženja i temperature, a ne samo radi kamuflaže.",
 "Kod morskih konjića mladunce nosi mužjak.",
-"Zagreb se kao biskupijsko sjedište spominje od 1094. godine."
+"Zagreb se kao biskupijsko sjedište spominje od 1094. godine.",
+"SP 2026. prvo je s 48 reprezentacija i s tri domaćina: SAD-om, Kanadom i Meksikom.",
+"Artemis II u travnju 2026. obletio je Mjesec: prvi let ljudi oko Mjeseca od 1972."
 ],
 "who": [
 {"c": "Osoba", "cl": ["Rođen sam 1856. u Lici.", "Radio sam za Edisona, a onda sam postao njegov suparnik.", "Po meni je nazvana jedinica za magnetsku indukciju.", "Razvio sam sustav izmjenične struje."], "o": ["Nikola Tesla", "Thomas Edison", "Ruđer Bošković", "Albert Einstein"], "a": 0},
@@ -6111,7 +6160,9 @@ const DATA = {
 {"q": "Što ima više: slova hrvatske ili engleske abecede?", "a": "Hrvatska", "b": "Engleska", "va": "30", "vb": "26"},
 {"q": "Što ima više: zubi odrasle osobe ili kostiju stopala?", "a": "Zubi", "b": "Kosti stopala", "va": "32", "vb": "26"},
 {"q": "Što ima više: planeta u Sunčevu sustavu ili boja duge?", "a": "Planeta", "b": "Boja duge", "va": "8", "vb": "7"},
-{"q": "Što ima više: država SAD-a ili članica EU-a?", "a": "SAD", "b": "EU", "va": "50", "vb": "27"}
+{"q": "Što ima više: država SAD-a ili članica EU-a?", "a": "SAD", "b": "EU", "va": "50", "vb": "27"},
+{"q": "Što se dogodilo ranije?", "a": "Izbor pape Lava XIV.", "b": "Pobjeda Bugarske na Eurosongu", "va": 2025, "vb": 2026},
+{"q": "Što se dogodilo ranije?", "a": "Hrvatska u finalu Svjetskog prvenstva u Rusiji", "b": "Hrvatska u šesnaestini finala Svjetskog prvenstva u SAD-u", "va": 2018, "vb": 2026}
 ],
 "maj": [
 {"q": "Bolji doručak?", "o": ["Palačinke", "Jaja sa slaninom", "Žitarice s mlijekom", "Burek"]},
