@@ -513,10 +513,43 @@ function createGame(o) {
     }
   }
 
+  // Pamćenje među večerima: ključevi sadržaja (ne indeksi, pa ostaju valjani nakon izmjene popisa pitanja).
+  const hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const POOLS = { sort: 'sort', link: 'link', tf: 'tf', order: 'order', hilo: 'hilo', uljez: 'ulj', maj: 'maj', who: 'who', emoji: 'emoji' };
+  const itemKey = (k, it) => k + hsh(k === 'tf' ? it[0] : k === 'sort' ? it.a + '|' + it.b : k === 'hilo' ? it.q + '|' + it.a + '|' + it.b : k === 'who' ? it.o[0] : k === 'emoji' ? it.e + it.o[it.a] : it.t || it.q);
+  const qKey = (q) => 'q' + hsh(q.q + '|' + q.o[q.a]);
+  const history = Array.isArray(o.history) ? o.history.filter((x) => typeof x === 'string').slice(-4000) : [];
+  // Ono što je već igrano zadnjih večeri računa se kao iskorišteno, ali najviše 60% popisa, da ništa ne ostane prazno.
+  let seeded = new Set();
+  function seedHistory() {
+    seeded = new Set();
+    if (!history.length) return;
+    const rank = new Map(history.map((x, i) => [x, i]));
+    const fill = (set, n, entries) => {
+      const seen = entries.filter(([, key]) => rank.has(key)).sort((a, b) => rank.get(b[1]) - rank.get(a[1]));
+      const cap = Math.floor(n * 0.6);
+      for (const [idx, key] of seen) { if (set.size >= cap) break; set.add(idx); seeded.add(key); }
+    };
+    for (const k in POOLS) { const arr = D[POOLS[k]] || []; if (G.used[k]) fill(G.used[k], arr.length, arr.map((it, i) => [i, itemKey(k, it)])); else { G.used[k] = new Set(); fill(G.used[k], arr.length, arr.map((it, i) => [i, itemKey(k, it)])); } }
+    for (const c in D.cats) {
+      const qs = D.cats[c], tmp = new Set();
+      fill(tmp, qs.length, qs.map((q, i) => [i, qKey(q)]));
+      for (const i of tmp) G.used.q.add(c + '|' + i);
+      for (const [i, key] of qs.map((q, i) => [i, qKey(q)])) if (tmp.has(i)) seeded.add(key);
+    }
+  }
+  function usedKeys() {
+    const out = [], push = (x) => { if (!seeded.has(x)) out.push(x); };
+    for (const key of G.used.q) { const j = key.lastIndexOf('|'), q = (D.cats[key.slice(0, j)] || [])[+key.slice(j + 1)]; if (q) push(qKey(q)); }
+    for (const k in POOLS) { const arr = D[POOLS[k]] || []; if (G.used[k]) for (const i of G.used[k]) if (arr[i]) push(itemKey(k, arr[i])); }
+    return out;
+  }
+
   function start() {
     if (G.ph !== 'lobby' || active().length < 1) return;
     for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.uc = false; p.ub = 0; }
     for (const k in G.used) G.used[k].clear();
+    seedHistory();
     G.pi = -1; G.qn = 0; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.thRiskDone = 0; G.thLastDone = 0; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
     // kladionica: nasumično 2-3 puta po igri, najviše jednom po rundi (nikad u finalu)
     G.bn = -1; G.betAt = new Set();
@@ -2962,12 +2995,13 @@ function createGame(o) {
 
   // samo za testove
   function _score(pid, n) { const p = R.get(pid); if (p) p.score = n; }
-  return { refresh: () => { cleanOffers(); rcClean(); }, _pact: (a, b) => { const A = R.get(a), B = R.get(b); if (!A || !B || !krFree(A) || !krFree(B)) return false; krPactMake({}, A, B); return true; }, sfScenario, pactAction, priv, setOpt, addPlayer, addBot, setBots, setAvatar, setInput, syncPeers, start, skip, restart, view, stop: clear, _score, _td: () => TD.state, _tdf: () => TD, _p: (pid) => R.get(pid), _pyrUnits: (sc) => pyrUnitsOf(sc), _plan: () => plan.slice(), _G: G };
+  return { refresh: () => { cleanOffers(); rcClean(); }, _pact: (a, b) => { const A = R.get(a), B = R.get(b); if (!A || !B || !krFree(A) || !krFree(B)) return false; krPactMake({}, A, B); return true; }, sfScenario, pactAction, priv, setOpt, addPlayer, addBot, setBots, setAvatar, setInput, syncPeers, start, skip, restart, view, usedKeys, stop: clear, _score, _td: () => TD.state, _tdf: () => TD, _p: (pid) => R.get(pid), _pyrUnits: (sc) => pyrUnitsOf(sc), _plan: () => plan.slice(), _G: G };
 }
 // Versioned local journal: replay restores closures, timers and seeded random choices.
 function createRecoverableGame(options, saved) {
   if (saved && (saved.version !== 1 || (saved.pyramidRules !== undefined && ![1, 2].includes(saved.pyramidRules)) || !Number.isInteger(saved.seed) || !Number.isFinite(saved.created) || !Number.isFinite(saved.time) || saved.time < saved.created || !Array.isArray(saved.events) || saved.events.length > 100000)) throw new Error('Neispravan zapis partije');
   const pyramidRules = saved ? (saved.pyramidRules === undefined ? 1 : saved.pyramidRules) : options.pyramidRules === 1 ? 1 : 2;
+  const history = saved ? (Array.isArray(saved.history) ? saved.history : []) : (Array.isArray(options.history) ? options.history.slice(-4000) : []);
   const seed = saved ? saved.seed : crypto.getRandomValues(new Uint32Array(1))[0];
   let randomState = seed, replaying = !!saved, logical = saved ? saved.created : Date.now();
   let offset = Date.now() - logical, seq = 0, engine;
@@ -2975,7 +3009,7 @@ function createRecoverableGame(options, saved) {
   const created = logical;
   const random = () => { randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0; return randomState / 4294967296; };
   const time = () => replaying ? logical : Date.now() - offset;
-  const checkpoint = () => { if (!replaying && options.onCheckpoint) options.onCheckpoint({ version: 1, pyramidRules, seed, created, time: time(), events }); };
+  const checkpoint = () => { if (!replaying && options.onCheckpoint) options.onCheckpoint(Object.assign({ version: 1, pyramidRules, seed, created, time: time(), events }, history.length ? { history } : {})); };
   const arm = (id, task) => { task.handle = setTimeout(() => {
     if (!pending.has(id)) return;
     pending.delete(id); logical = time(); events.push({ timer: id, at: logical });
@@ -2983,7 +3017,7 @@ function createRecoverableGame(options, saved) {
   }, Math.max(0, task.at - time())); };
   const schedule = (fn, ms) => { const id = ++seq, task = { fn, at: time() + Math.max(0, ms), handle: null }; pending.set(id, task); if (!replaying) arm(id, task); return id; };
   const cancel = (id) => { const task = pending.get(id); if (task) clearTimeout(task.handle); pending.delete(id); };
-  engine = createGame(Object.assign({}, options, { pyramidRules, random, now: time, schedule, cancel, onChange: () => { if (!replaying && options.onChange) options.onChange(); } }));
+  engine = createGame(Object.assign({}, options, { pyramidRules, history, random, now: time, schedule, cancel, onChange: () => { if (!replaying && options.onChange) options.onChange(); } }));
   const calls = ['refresh', 'addPlayer', 'addBot', 'setBots', 'setAvatar', 'setInput', 'syncPeers', 'start', 'skip', 'restart', 'setOpt', 'pactAction', 'sfScenario'];
   if (saved) {
     for (const event of events) {
@@ -3015,7 +3049,7 @@ function createRecoverableGame(options, saved) {
     }
     checkpoint(); return result;
   };
-  api.checkpoint = () => ({ version: 1, pyramidRules, seed, created, time: time(), events: JSON.parse(JSON.stringify(events)) });
+  api.checkpoint = () => Object.assign({ version: 1, pyramidRules, seed, created, time: time(), events: JSON.parse(JSON.stringify(events)) }, history.length ? { history } : {});
   return api;
 }
 

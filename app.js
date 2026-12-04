@@ -1781,11 +1781,23 @@
     checkConnection();
     if ((typeof cloudSession === 'undefined' || !cloudSession) && mode === 'player' && S && !directReady()) retrySoon();
   }
+  // Što je ova večer već igrala (ključevi sadržaja) pamti se na uređaju domaćina da se pitanja ne vrate sljedeće večeri.
+  const PLAYED_KEY = 'mz_played_v1';
+  function loadPlayed() { try { const a = JSON.parse(localStorage.getItem(PLAYED_KEY)); return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(-3000) : []; } catch (e) { return []; } }
+  function rememberPlayed(g) {
+    try {
+      if (!g || typeof g.usedKeys !== 'function') return;
+      const fresh = g.usedKeys(); if (!fresh.length) return;
+      const set = new Set(fresh);
+      localStorage.setItem(PLAYED_KEY, JSON.stringify(loadPlayed().filter((x) => !set.has(x)).concat(fresh).slice(-3000)));
+    } catch (e) { /* bez pamćenja igra radi kao prije */ }
+  }
   let recoveryTimer = null, pendingRecovery = null;
   function flushRecovery() {
     clearTimeout(recoveryTimer); recoveryTimer = null;
     const pending = pendingRecovery; pendingRecovery = null;
     if (!pending || pending.game !== game || !game || (mode !== 'host' && mode !== 'hostp')) return;
+    rememberPlayed(game);
     try {
       if (game.view().ph === 'final') { sessionStorage.removeItem('mz_recovery_v1'); clearNativeRecovery(); return; }
       const saved = { savedAt: Date.now(), code: game.view().code, noTv: mode === 'hostp', keys: [...hostKeys], rs: HOST_RS, journal: pending.journal };
@@ -1805,11 +1817,11 @@
       // domaćin igra s ovog mobitela; ostali se spajaju kao i inače
       pcode = code;
       hostKeys.clear(); hostKeys.set(PID, SK);
-      game = createRecoverableGame({ code, noTv: true, onCheckpoint: saveRecovery, pacts: opts.pacts, onChange: () => { publishSoon(); applyState(Object.assign(game.view(), { pv: game.priv(PID) })); } }, opts.recovery && opts.recovery.journal);
+      game = createRecoverableGame({ code, noTv: true, history: loadPlayed(), onCheckpoint: saveRecovery, pacts: opts.pacts, onChange: () => { publishSoon(); applyState(Object.assign(game.view(), { pv: game.priv(PID) })); } }, opts.recovery && opts.recovery.journal);
       if (!opts.recovery) game.addPlayer(PID, opts.me, myAv, false, true);
     } else {
       hostKeys.clear();
-      game = createRecoverableGame({ code, onCheckpoint: saveRecovery, pacts: opts && opts.pacts, onChange: () => { publishSoon(); render(); } }, opts && opts.recovery && opts.recovery.journal);
+      game = createRecoverableGame({ code, history: loadPlayed(), onCheckpoint: saveRecovery, pacts: opts && opts.pacts, onChange: () => { publishSoon(); render(); } }, opts && opts.recovery && opts.recovery.journal);
     }
     if (opts && opts.recovery) {
       for (const [pid, key] of opts.recovery.keys) if (typeof pid === 'string' && okKey(key)) hostKeys.set(pid, key);
@@ -2750,7 +2762,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v95</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v96</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
