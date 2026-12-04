@@ -983,7 +983,7 @@
     mode = noTv ? 'hostp' : 'host'; render(); keepAwake();
     try {
       const client = TAVERN_CLOUD_TRANSPORT.create({ apiOrigin: TAVERN_CLOUD.apiOrigin });
-      const room = await client.createRoom({ pid: PID, sk: SK, name, av: myAv, noTv, history: loadPlayed().filter((x) => /^[a-z0-9]{1,11}$/.test(x)).slice(-600).join(' ') });
+      const room = await client.createRoom({ pid: PID, sk: SK, name, av: myAv, noTv, history: loadPlayed().filter((x) => /^[a-z0-9]{1,16}$/.test(x)).slice(-600).join(' ') });
       if (attempt !== cloudAttempt || mode !== (noTv ? 'hostp' : 'host')) return;
       // The successful POST already confirms this owner's room. Preserve its
       // receipt before the first WebSocket frame, including across a tab reload.

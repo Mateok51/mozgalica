@@ -53,3 +53,14 @@ test('without history the game behaves as before', () => {
   const g = secondNight([]);
   try { assert.equal(g.checkpoint().history, undefined); assert.ok(g.usedKeys().length < 5); } finally { g.stop(); }
 });
+
+test('svi ključevi povijesti zadovoljavaju format koji server prihvaća pri stvaranju sobe', () => {
+  const keys = firstNight();
+  assert.ok(keys.length > 100);
+  for (const k of keys) assert.match(k, /^[a-z0-9]{1,16}$/);
+  // Cloud: niz od najviše 600 ključeva mora stati u validHistory.
+  return import('../server/policy.mjs').then((p) => {
+    assert.ok(p.validHistory(keys.slice(-600).join(' ')));
+    assert.deepEqual(p.historyList(keys.join(' ')).length, Math.min(600, keys.length));
+  });
+});

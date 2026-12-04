@@ -13,7 +13,7 @@ export function validIdentity(value) {
 }
 // Cross-night memory: space-separated content keys (see engine itemKey/qKey), validated apart from bounded().
 export const MAX_HISTORY_KEYS = 600;
-export const validHistory = value => value === undefined || (typeof value === 'string' && value.length <= MAX_HISTORY_KEYS * 12 && /^[a-z0-9]{1,11}(?: [a-z0-9]{1,11})*$/.test(value) || value === '');
+export const validHistory = value => value === undefined || (typeof value === 'string' && value.length <= MAX_HISTORY_KEYS * 17 && /^[a-z0-9]{1,16}(?: [a-z0-9]{1,16})*$/.test(value) || value === '');
 export const historyList = value => typeof value === 'string' && value ? value.split(' ').slice(-MAX_HISTORY_KEYS) : [];
 export function bounded(value) {
   let count = 0, length = 0;
