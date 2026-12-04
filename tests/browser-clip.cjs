@@ -24,7 +24,7 @@ function state(n, ph = 'clip') {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+  const engine = process.env.BROWSER === 'webkit' ? require('playwright').webkit : chromium; const browser = await engine.launch(process.env.BROWSER === 'webkit' ? {} : { executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   try {
     const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
     p.on('pageerror', (e) => { throw e; });
