@@ -3667,7 +3667,7 @@
       function clipPark() { const f = document.getElementById('clip-frame'); if (f) { clipKeep = { n: +f.dataset.n, el: f }; f.remove(); } }
     function clipMount(d) {
       lastD = d; const slot = document.getElementById('clip-slot'), q = d && d.q;
-      if (!slot || !q || !q.clip || !d || d.ph !== 'question') { clipKeep = null; return; }
+      if (!slot || !q || !q.clip || !d || d.ph !== 'clip') { clipKeep = null; return; }
       if (clipKeep && clipKeep.n === q.n) { slot.appendChild(clipKeep.el); clipKeep = null; return; }
       clipKeep = null;
       const f = document.createElement('iframe');
@@ -3791,6 +3791,10 @@
           '<div class="tv-mid"><div class="tv-title">Vrijeme je za moći!</div><div class="powers-legend">' + legend + '</div></div>' + lineup(d, { check: true });
         break;
       }
+      case 'clip':
+        h = tvTop(d, '<span class="pill">' + esc(d.q.c) + '</span>') + timerHtml() +
+          '<div class="tv-mid"><div class="clip-slot tv" id="clip-slot"></div><div class="q-text">' + esc(d.q.t) + '</div></div>' + lineup(d, {});
+        break;
       case 'question': case 'reveal': {
         const rev = d.ph === 'reveal';
         const opts = d.q.o.map((o, i) => '<div class="opt o' + i + (rev ? (i === d.cor ? ' correct' : ' dim') : '') + '"><span class="shape">' + SHAPES[i] + '</span><span class="txt">' + esc(o) + '</span>' + (rev && d.cnt ? '<span class="cnt">' + d.cnt[i] + '</span>' : '') + '</div>').join('');
@@ -4102,6 +4106,7 @@
       case 'duelResult': h = head + (d.du && d.du.rope ? ropeResult(d) : duelResultHtml(d, false)); break;
       case 'secret': case 'secret2': h = head + secretPhone(d, me); break;
       case 'power': h = head + timerHtml() + powerPhone(d, me); break;
+      case 'clip': h = head + clipPhone(d); break;
       case 'question': h = head + questionPhone(d, me); break;
       case 'reveal': h = head + revealPhone(d, me); break;
       case 'sort': h = head + timerHtml() + sortPhone(d, me); break;
@@ -4313,9 +4318,7 @@
         (q.cl || []).map((t, i) => '<li style="--cd:' + (i * step) + 'ms"><i>' + (i + 1) + '.</i>' + esc(t) + '</li>').join('') + '</ol></div>';
     }
     if (q.k === 'emoji') return '<div class="emo">' + esc(q.t) + '</div>';
-    // Isječak ide samo na telefone u fazi pitanja (u igri s TV-om telefon ne pokazuje pitanje).
-    const slot = !tv && d.ph === 'question' && q.clip ? '<div class="clip-slot" id="clip-slot"></div>' : '';
-    return '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>' + slot;
+    return '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
   }
   const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?' };
   function howtoHtml(d) {
@@ -4862,6 +4865,10 @@
     return headH('Odaberi jednu moć', 'Vrijedi za sljedeće pitanje.') + '<div class="pw-cards">' + offers.map((k) => card(k, '', 'button')).join('') + '</div><button class="btn ghost" id="nopw">Preskoči</button>';
   }
 
+  function clipPhone(d) {
+    if (d.tvq) return timerHtml() + '<div class="waiting">Gledaj ekran: isječak se prikazuje na TV-u.</div>';
+    return timerHtml() + '<div class="clip-slot" id="clip-slot"></div><div class="p-q">' + esc(d.q.t) + '</div>';
+  }
   function questionPhone(d, me) {
     const answered = L.sent || me.ok;
     const expired = d.ms <= 0;

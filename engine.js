@@ -479,6 +479,7 @@ function createGame(o) {
       case 'vote': return resolveVote();
       case 'voteResult': return afterCategory();
       case 'howto': return afterHowto();
+      case 'clip': return setPhase('question', questionSecs(cfg.q));
       case 'order': return scoreOrder();
       case 'hilo': return scoreHilo();
       case 'blitz': return scoreBlitz();
@@ -837,7 +838,8 @@ function createGame(o) {
       p.ans = -1; p.ansMs = 0; p.gained = 0; p.ch = -1;
       if (p.pola) p.hide = shuffle([0, 1, 2, 3].filter((i) => i !== G.q.a)).slice(0, 2);
     }
-    setPhase('question', questionSecs(cfg.q));
+    if (G.q.clip) setPhase('clip', clipSecs(G.q.clip));
+    else setPhase('question', questionSecs(cfg.q));
   }
   // koliko običnih pitanja (bitaka) još nije odigrano; projekcija samo ako partija ima piramidu
   const fcTotal = () => plan.filter((it) => it.t === 'battle').length;
@@ -982,6 +984,7 @@ function createGame(o) {
     const seen = G.seenTasks.has(key); G.seenTasks.add(key);
     return seen ? base : Math.max(base, first);
   }
+  function clipSecs(c) { return Math.min(20, Math.max(3, (c.e - c.s) + 1.5)); }
   function questionSecs(base) {
     return readSecs(base, G.q.t + ' ' + G.q.o.join(' '), 24);
   }
@@ -2980,9 +2983,9 @@ function createGame(o) {
     if (ph === 'vote' || ph === 'voteResult') v.cats = G.cats;
     if (ph === 'voteResult') { v.cw = G.cw; v.tie = G.tie; if (G.tb) { v.tb = G.tb; v.rd = Math.round(cfg.roul * 1000); } }
     if (ph === 'bet') { v.cats = G.cats; v.cw = G.cw; }
+    if (ph === 'clip') v.q = { c: G.q.c, t: G.q.t, n: G.qn, clip: G.q.clip };
     if (ph === 'question' || ph === 'reveal' || ph === 'fq' || ph === 'fr') {
       v.q = { c: G.q.c, t: G.q.t, o: G.q.o, n: G.qn };
-      if (G.q.clip && ph === 'question') v.q.clip = G.q.clip;
       if (G.q.k && (ph === 'question' || ph === 'reveal')) { v.q.k = G.q.k; if (G.q.cl) v.q.cl = G.q.cl; }
     }
     if (ph === 'howto' && G.ht) v.ht = Object.assign({ kd: KIND[G.ht.k] || '' }, G.ht, HOWTO[G.ht.k]);
