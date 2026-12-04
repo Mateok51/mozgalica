@@ -37,3 +37,10 @@ test('tekst pitanja s isječkom nije duplikat drugog pitanja u kategoriji', () =
   const texts = ctx.DATA.cats['Film i TV'].map((q) => q.q);
   assert.equal(new Set(texts).size, texts.length);
 });
+
+test('server dopušta postavke cm i clips (prije je cm bio odbijen)', async () => {
+  const { controlAllowed } = await import('../server/policy.mjs');
+  assert.equal(controlAllowed('setOpt', ['clips', true]), true);
+  assert.equal(controlAllowed('setOpt', ['clips', 'da']), false);
+  assert.equal(controlAllowed('setOpt', ['cm', false]), true);
+});
