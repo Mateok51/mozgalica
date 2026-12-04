@@ -13,7 +13,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const policy = await import('../server/policy.mjs');
   const worker = fs.readFileSync(path.join(root, 'server/worker.mjs'), 'utf8');
   const method = (from, to) => worker.slice(worker.indexOf('  ' + from), worker.indexOf('  ' + to));
-  const Protocol = vm.runInNewContext('(class {' + method('async hello(', 'async webSocketMessage(') + method('error(', 'queue(') + method('sendState(', 'broadcast(') + '})', { validSecret: policy.validSecret, validIdentity: policy.validIdentity, Date });
+  const Protocol = vm.runInNewContext('(class {' + method('async hello(', 'async webSocketMessage(') + method('error(', 'queue(') + method('sendState(', 'broadcast(') + '})', { validSecret: policy.validSecret, validIdentity: policy.validIdentity, MAX_HISTORY_KEYS: policy.MAX_HISTORY_KEYS, Date });
   const push = room => { for (const [socket, info] of room.protocol.sockets) room.protocol.sendState(socket, info); };
   const mime = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
   const server = http.createServer(async (request, response) => {

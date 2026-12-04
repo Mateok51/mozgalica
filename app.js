@@ -912,12 +912,14 @@
     if (credentials.role === 'host') { hostErr = ''; HOST_RS = credentials.secret; mode = noTv ? 'hostp' : 'host'; }
     else { PLAYER_RS = credentials.secret; mode = 'player'; }
     rememberRS(pcode, credentials.secret);
+    cloudPlayedSaved = false;
     cloudSession = TAVERN_CLOUD_TRANSPORT.create({ apiOrigin: TAVERN_CLOUD.apiOrigin,
       onState(d) {
         if (!cloudSession || !cloudCredentials || d.code !== pcode) return;
         cloudView = d;
         if (credentials.role === 'host') {
           if (!d.cloud.owner) return;
+          if (d.cloud.played && !cloudPlayedSaved) { cloudPlayedSaved = true; rememberKeys(d.cloud.played); }
           game = game || cloudProxy();
         }
         confirmed = true;
@@ -973,6 +975,7 @@
     cloudSession.connect({ ...cloudCredentials, role: noTv && credentials.role === 'host' ? 'player' : credentials.role });
     render(); keepAwake();
   }
+  let cloudPlayedSaved = false;
   async function startCloudRoom(noTv, name) {
     closeCloud();
     const attempt = cloudAttempt;
@@ -980,7 +983,7 @@
     mode = noTv ? 'hostp' : 'host'; render(); keepAwake();
     try {
       const client = TAVERN_CLOUD_TRANSPORT.create({ apiOrigin: TAVERN_CLOUD.apiOrigin });
-      const room = await client.createRoom({ pid: PID, sk: SK, name, av: myAv, noTv });
+      const room = await client.createRoom({ pid: PID, sk: SK, name, av: myAv, noTv, history: loadPlayed().filter((x) => /^[a-z0-9]{1,16}$/.test(x)).slice(-600).join(' ') });
       if (attempt !== cloudAttempt || mode !== (noTv ? 'hostp' : 'host')) return;
       // The successful POST already confirms this owner's room. Preserve its
       // receipt before the first WebSocket frame, including across a tab reload.
@@ -1781,11 +1784,28 @@
     checkConnection();
     if ((typeof cloudSession === 'undefined' || !cloudSession) && mode === 'player' && S && !directReady()) retrySoon();
   }
+  // Što je ova večer već igrala (ključevi sadržaja) pamti se na uređaju domaćina da se pitanja ne vrate sljedeće večeri.
+  const PLAYED_KEY = 'mz_played_v1';
+  function loadPlayed() { try { const a = JSON.parse(localStorage.getItem(PLAYED_KEY)); return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(-3000) : []; } catch (e) { return []; } }
+  function rememberPlayed(g) {
+    try {
+      if (!g || typeof g.usedKeys !== 'function') return;
+      rememberKeys(g.usedKeys());
+    } catch (e) { /* bez pamćenja igra radi kao prije */ }
+  }
+  function rememberKeys(fresh) {
+    try {
+      if (!Array.isArray(fresh) || !fresh.length) return;
+      const set = new Set(fresh);
+      localStorage.setItem(PLAYED_KEY, JSON.stringify(loadPlayed().filter((x) => !set.has(x)).concat(fresh).slice(-3000)));
+    } catch (e) { /* bez pamćenja igra radi kao prije */ }
+  }
   let recoveryTimer = null, pendingRecovery = null;
   function flushRecovery() {
     clearTimeout(recoveryTimer); recoveryTimer = null;
     const pending = pendingRecovery; pendingRecovery = null;
     if (!pending || pending.game !== game || !game || (mode !== 'host' && mode !== 'hostp')) return;
+    rememberPlayed(game);
     try {
       if (game.view().ph === 'final') { sessionStorage.removeItem('mz_recovery_v1'); clearNativeRecovery(); return; }
       const saved = { savedAt: Date.now(), code: game.view().code, noTv: mode === 'hostp', keys: [...hostKeys], rs: HOST_RS, journal: pending.journal };
@@ -1805,11 +1825,11 @@
       // domaćin igra s ovog mobitela; ostali se spajaju kao i inače
       pcode = code;
       hostKeys.clear(); hostKeys.set(PID, SK);
-      game = createRecoverableGame({ code, noTv: true, onCheckpoint: saveRecovery, pacts: opts.pacts, onChange: () => { publishSoon(); applyState(Object.assign(game.view(), { pv: game.priv(PID) })); } }, opts.recovery && opts.recovery.journal);
+      game = createRecoverableGame({ code, noTv: true, history: loadPlayed(), onCheckpoint: saveRecovery, pacts: opts.pacts, onChange: () => { publishSoon(); applyState(Object.assign(game.view(), { pv: game.priv(PID) })); } }, opts.recovery && opts.recovery.journal);
       if (!opts.recovery) game.addPlayer(PID, opts.me, myAv, false, true);
     } else {
       hostKeys.clear();
-      game = createRecoverableGame({ code, onCheckpoint: saveRecovery, pacts: opts && opts.pacts, onChange: () => { publishSoon(); render(); } }, opts && opts.recovery && opts.recovery.journal);
+      game = createRecoverableGame({ code, history: loadPlayed(), onCheckpoint: saveRecovery, pacts: opts && opts.pacts, onChange: () => { publishSoon(); render(); } }, opts && opts.recovery && opts.recovery.journal);
     }
     if (opts && opts.recovery) {
       for (const [pid, key] of opts.recovery.keys) if (typeof pid === 'string' && okKey(key)) hostKeys.set(pid, key);
@@ -2750,7 +2770,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v94</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v99</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -3924,7 +3944,7 @@
     for (let k = d.P.length; k < d.max; k++) slots += '<div class="tvlob-slot empty"><span class="pick-nm">Slobodno mjesto</span></div>';
     const fsBtn = mode !== 'demo' && document.fullscreenEnabled && !document.fullscreenElement ? '<button class="btn ghost" id="fs">Cijeli zaslon</button>' : '';
     $app.innerHTML = demoBar +
-      '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? tvqToggle(d) + botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + mgPick(d) + pactToggle(d) + tkToggle(d) + bsToggle(d).replace('class="lob-opt"', 'class="lob-opt bs-tv"') : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
+      '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? tvqToggle(d) + botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + mgPick(d) + pactToggle(d) + tkToggle(d) + bsToggle(d).replace('class="lob-opt"', 'class="lob-opt bs-tv"') : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
       '<div class="tvlob-grid">' + slots + '</div>' +
       '<div class="tvlob-act"><button class="btn lob-cta" id="start"' + (on < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + fsBtn + '<button class="home-link" id="quit">Odustani</button></div></div></div>';
     bind('tvSettings', () => lobbyChange('tvSettings', () => { L.tvSettings = !L.tvSettings; render(); }, L.tvSettings ? '.tvlob-act' : '.tvlob-side'));
@@ -3975,12 +3995,12 @@
           invite = '<button class="btn ghost lob-toggle" id="lobInv" aria-haspopup="dialog" aria-expanded="' + open + '">Pozovi igrače <span class="lob-chip">Kod <b class="lob-code">' + esc(d.code) + '</b></span></button>' +
             (open ? '<div class="inv-modal" id="invModal" role="dialog" aria-modal="true" aria-label="Pozivnica"><div class="inv-card"><span class="lob-code-l">Kod sobe</span><span class="inv-code">' + esc(d.code) + '</span>' + (qr ? '<div class="lob-qr inv-qr">' + qr + '</div>' : '') +
               '<span class="lob-addr">Skeniraj QR ili otvori ' + esc(location.host + location.pathname.replace(/index\.html$/, '')) + ' i upiši kod.</span><button class="btn" id="shareInvite">Podijeli pozivnicu</button><input id="inviteLink" class="invite-link" readonly hidden aria-label="Poveznica za pridruživanje"><span class="p-sub" id="shareNotice" role="status"></span><button class="btn lob-cta" id="invClose">Zatvori</button></div></div>' : '');
-          cta = botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + mgPick(d) + pactToggle(d) + rcToggle(d) + tkToggle(d) + bsToggle(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Čekamo barem još jednog igrača ili dodaj bota.</div>' : '');
+          cta = botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + mgPick(d) + pactToggle(d) + rcToggle(d) + tkToggle(d) + bsToggle(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Čekamo barem još jednog igrača ili dodaj bota.</div>' : '');
         } else if (mode === 'demo') {
           const nb = d.P.filter((p) => p.b).length;
-          cta = botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + mgPick(d) + bsToggle(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
+          cta = botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + mgPick(d) + bsToggle(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
         } else {
-          cta = lenPick(d) + endPick(d) + catPick(d) + mgPick(d) + pactToggle(d) + rcToggle(d) + tkToggle(d) + bsToggle(d) + '<div class="lob-wait">Soba ' + esc(d.code) + ' · igra počinje kad domaćin pritisne „Započni igru“.</div>';
+          cta = lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + mgPick(d) + pactToggle(d) + rcToggle(d) + tkToggle(d) + bsToggle(d) + '<div class="lob-wait">Soba ' + esc(d.code) + ' · igra počinje kad domaćin pritisne „Započni igru“.</div>';
         }
         const startAt = cta.indexOf('<button class="btn lob-cta"');
         const settingsAt = startAt >= 0 ? startAt : cta.indexOf('<div class="lob-wait"');
@@ -4537,12 +4557,18 @@
       return '<button class="len-c' + (k === cur ? ' on' : '') + '" data-len="' + k + '" role="radio" aria-checked="' + (k === cur) + '"><span class="len-n"><span aria-hidden="true">' + u[0] + '</span><span class="len-label">' + u[1] + '</span></span><span class="len-m">' + u[2] + '</span><span class="len-r">' + rundeW(u[3]) + '</span></button>'; }).join('') + '</div>';
   }
   document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-len]'); if (!b || !game) return; AUDIO.play('tap'); game.setOpt('len', b.dataset.len); });
+  function cmToggle(d) {
+    if (!d.opt) return '';
+    if (!game) return d.opt.cm ? '<div class="lob-info">🔗 Povezane kategorije su uključene</div>' : '';
+    return '<div class="lob-opt"><span class="lob-opt-l">🔗 Povezane kategorije<small>Odabrana kategorija povećava šansu srodnih, a ostale ostaju nasumične.</small></span><button class="tgl' + (d.opt.cm ? '' : ' off') + '" data-cmopt="' + (d.opt.cm ? 0 : 1) + '">' + (d.opt.cm ? 'Uključeno' : 'Isključeno') + '</button></div>';
+  }
   function pactToggle(d) {
     if (!d.opt) return '';
     if (!game) return d.opt.pacts ? '<div class="lob-info">🍻 Tajni paktovi su uključeni (od 3 prava igrača)</div>' : '';
     return '<div class="lob-opt"><span class="lob-opt-l">🍻 Tajni paktovi<small>Savezi, zajednička riznica i izdaje (od 3 prava igrača)</small></span><button class="tgl' + (d.opt.pacts ? '' : ' off') + '" data-popt="' + (d.opt.pacts ? 0 : 1) + '">' + (d.opt.pacts ? 'Uključeno' : 'Isključeno') + '</button></div>';
   }
-  function bindOpt() { document.querySelectorAll('#app [data-popt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('pacts', b.dataset.popt === '1'); } }; });
+  function bindOpt() { document.querySelectorAll('#app [data-cmopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('cm', b.dataset.cmopt === '1'); } }; });
+    document.querySelectorAll('#app [data-popt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('pacts', b.dataset.popt === '1'); } }; });
     document.querySelectorAll('#app [data-rcopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('rc', b.dataset.rcopt === '1'); } }; });
     document.querySelectorAll('#app [data-tvqopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('tvq', b.dataset.tvqopt === '1'); } }; });
     document.querySelectorAll('#app [data-bsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('bs', b.dataset.bsopt === '1'); } }; });

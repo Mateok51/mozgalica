@@ -63,4 +63,8 @@ Pokreni sesiju s modelom koji odgovara zadatku (`/model` u Claude Code-u). Prije
 | Pravila igre, ravnoteža, poštenost, server, Cloudflare objava, protokol | Opus ili Fable |
 | Vizualni pregled na više veličina mobitela | Sonnet ili jači |
 
-Velike datoteke ne čitaj cijele: `app.js` (~4400 redaka), `styles.css` (~2800), `engine.js`, `data/questions.js` (709 KB). Traži `grep`-om i čitaj raspone. `dist/` i `node_modules/` su isključeni čitanju (`.claude/settings.json`). Browser testove pokreći po dijelovima tijekom rada, a cijeli skup prije PR-a. Nakon završenog zadatka pokreni novu sesiju (`/clear`) umjesto da nastavljaš dugi razgovor.
+Velike datoteke ne čitaj cijele: `app.js` (~4400 redaka), `styles.css` (~2800), `engine.js`, `data/questions.js` (800 KB). Traži `grep`-om i čitaj raspone. `dist/` i `node_modules/` su isključeni čitanju (`.claude/settings.json`). Browser testove pokreći po dijelovima tijekom rada, a cijeli skup prije PR-a. Nakon završenog zadatka pokreni novu sesiju (`/clear`) umjesto da nastavljaš dugi razgovor.
+
+## Sadržaj pitanja
+
+Nova pitanja o aktualnim događajima i pop kulturi (godine 2025. i dalje) prije dodavanja provjeri web-pretragom; ne oslanjaj se na pamćenje. Tekstovi ne smiju biti duži od najdužih postojećih u istom popisu (raspored na mobitelu). Alati za reviziju (duplikati, curenje odgovora) nisu u repozitoriju; barem pokreni `node --test tests/*.test.cjs`.

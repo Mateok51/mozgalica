@@ -191,8 +191,8 @@ function createGame(o) {
     intro: null, cats: null, cw: -1, q: null, qn: 0, ev: [], so: null, li: null,
     win: null, finalRank: null, fact: '', inFinale: false, fqn: 0,
     seenTasks: new Set(), readyIntro: false,
-    used: { q: new Set(), sort: new Set(), link: new Set(), tf: new Set() },
-    opt: { pacts: o.pacts !== undefined ? !!o.pacts : true, rc: false, tk: false, bs: o.bs !== undefined ? !!o.bs : false, len: LENS[o.len] ? o.len : 'std', end: o.end === 'throne' ? 'throne' : 'pyr', off: [], offMg: [], tvq: !o.noTv && o.tvq !== false }, pacts: [], offers: [], btq: [],
+    used: { q: new Set(), sort: new Set(), link: new Set(), tf: new Set() }, catRec: [],
+    opt: { cm: !!o.cm, pacts: o.pacts !== undefined ? !!o.pacts : true, rc: false, tk: false, bs: o.bs !== undefined ? !!o.bs : false, len: LENS[o.len] ? o.len : 'std', end: o.end === 'throne' ? 'throne' : 'pyr', off: [], offMg: [], tvq: !o.noTv && o.tvq !== false }, pacts: [], offers: [], btq: [],
     rc: { offers: [], act: null, res: null, n: 0, seq: 0 },
     tk: { cur: null, res: null, n: 0, offered: 0, seq: 0, lastBn: -9, got: {}, log: [] },
   };
@@ -513,10 +513,85 @@ function createGame(o) {
     }
   }
 
+  // Pamćenje među večerima: ključevi sadržaja (ne indeksi, pa ostaju valjani nakon izmjene popisa pitanja).
+  const hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const POOLS = { sort: 'sort', link: 'link', tf: 'tf', order: 'order', hilo: 'hilo', uljez: 'ulj', maj: 'maj', who: 'who', emoji: 'emoji' };
+  const itemKey = (k, it) => k + hsh(k === 'tf' ? it[0] : k === 'sort' ? it.a + '|' + it.b : k === 'hilo' ? it.q + '|' + it.a + '|' + it.b : k === 'who' ? it.o[0] : k === 'emoji' ? it.e + it.o[it.a] : it.t || it.q);
+  const qKey = (q) => 'q' + hsh(q.q + '|' + q.o[q.a]);
+  const history = Array.isArray(o.history) ? o.history.filter((x) => typeof x === 'string').slice(-4000) : [];
+  // Ono što je već igrano zadnjih večeri računa se kao iskorišteno, ali najviše 60% popisa, da ništa ne ostane prazno.
+  let seeded = new Set();
+  function seedHistory() {
+    seeded = new Set();
+    if (!history.length) return;
+    const rank = new Map(history.map((x, i) => [x, i]));
+    const fill = (set, n, entries) => {
+      const seen = entries.filter(([, key]) => rank.has(key)).sort((a, b) => rank.get(b[1]) - rank.get(a[1]));
+      const cap = Math.floor(n * 0.6);
+      for (const [idx, key] of seen) { if (set.size >= cap) break; set.add(idx); seeded.add(key); }
+    };
+    for (const k in POOLS) { const arr = D[POOLS[k]] || []; if (G.used[k]) fill(G.used[k], arr.length, arr.map((it, i) => [i, itemKey(k, it)])); else { G.used[k] = new Set(); fill(G.used[k], arr.length, arr.map((it, i) => [i, itemKey(k, it)])); } }
+    for (const c in D.cats) {
+      const qs = D.cats[c], tmp = new Set();
+      fill(tmp, qs.length, qs.map((q, i) => [i, qKey(q)]));
+      for (const i of tmp) G.used.q.add(c + '|' + i);
+      for (const [i, key] of qs.map((q, i) => [i, qKey(q)])) if (tmp.has(i)) seeded.add(key);
+    }
+  }
+  function usedKeys() {
+    const out = [], push = (x) => { if (!seeded.has(x)) out.push(x); };
+    for (const key of G.used.q) { const j = key.lastIndexOf('|'), q = (D.cats[key.slice(0, j)] || [])[+key.slice(j + 1)]; if (q) push(qKey(q)); }
+    for (const k in POOLS) { const arr = D[POOLS[k]] || []; if (G.used[k]) for (const i of G.used[k]) if (arr[i]) push(itemKey(k, arr[i])); }
+    return out;
+  }
+
+  // Izbor kategorija: nedavno ponuđene i upravo odigrane kategorije rjeđe se vraćaju; uz postavku „povezane kategorije”
+  // pobjednička kategorija povećava šansu srodnih (najviše 2 od 4 ponuđene), ostale ostaju nasumične.
+  const CAT_GROUPS = [
+    ['Film i TV', 'Serije', 'Crtani filmovi', 'Superjunaci i stripovi', 'Anime', 'Glazba', 'Estrada i slavne osobe', 'Slavni parovi i obitelji', 'Eurosong'],
+    ['Sport', 'Nogomet', 'Olimpijske igre', 'Rekordi i superlativi', 'Automobili i promet'],
+    ['Znanost', 'Kemija', 'Matematika i brojevi', 'Ljudsko tijelo', 'Svemir', 'Izumi i otkrića', 'Tehnologija i internet', 'Vrijeme i klima'],
+    ['Životinje', 'Biljke i priroda', 'More i oceani', 'Dinosauri i prapovijest', 'Vrijeme i klima'],
+    ['Povijest', 'Drevne civilizacije', 'Mitologija', 'Umjetnost', 'Književnost', 'Bajke i dječje priče', 'Jezici i riječi'],
+    ['Geografija', 'Europa', 'Zastave i glavni gradovi', 'Hrvatska', 'Hrvatski gradovi i otoci', 'Hrvatski običaji i baština', 'Božić i blagdani'],
+    ['Hrana i piće', 'Kuhinje svijeta', 'Hrvatski običaji i baština', 'Božić i blagdani'],
+    ['Videoigre', 'Internet i memovi', 'Tehnologija i internet', 'Anime', 'Društvene igre i igračke', 'Brendovi i logotipi', 'Reklame i slogani', 'Moda', 'Eurosong', 'Film i TV'],
+  ];
+  function catKin(c) { const out = new Set(); for (const g of CAT_GROUPS) if (g.indexOf(c) >= 0) for (const x of g) if (x !== c) out.add(x); return out; }
+  function catWeight(c) {
+    let w = 1; const r = G.catRec || [];
+    for (let k = 0; k < r.length; k++) {
+      const round = r[r.length - 1 - k];
+      if (round.w === c) w *= k === 0 ? 0.05 : 0.3;
+      else if (round.o.indexOf(c) >= 0) w *= k === 0 ? 0.3 : k === 1 ? 0.6 : 0.8;
+    }
+    return w;
+  }
+  function sampleCats(pool, n) {
+    const left = pool.slice(), out = [];
+    while (out.length < n && left.length) {
+      const ws = left.map(catWeight), sum = ws.reduce((a, b) => a + b, 0);
+      let r = Math.random() * sum, i = 0;
+      for (; i < left.length - 1; i++) { r -= ws[i]; if (r <= 0) break; }
+      out.push(left.splice(i, 1)[0]);
+    }
+    return out;
+  }
+  function offerCats(avail) {
+    let out = [];
+    const last = G.catRec && G.catRec.length ? G.catRec[G.catRec.length - 1].w : null;
+    if (G.opt.cm && last) { const kin = catKin(last), pool = avail.filter((c) => kin.has(c)); out = sampleCats(pool, Math.min(2, pool.length)); }
+    return shuffle(out.concat(sampleCats(avail.filter((c) => out.indexOf(c) < 0), 4 - out.length)));
+  }
+  function pickCat(cats) { const c = sampleCats(cats, 1)[0]; catRecord([c], c); return c; }
+  function catRecord(offered, won) { G.catRec.push({ o: offered.slice(), w: won }); if (G.catRec.length > 3) G.catRec.shift(); }
+
   function start() {
     if (G.ph !== 'lobby' || active().length < 1) return;
     for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.uc = false; p.ub = 0; }
     for (const k in G.used) G.used[k].clear();
+    seedHistory();
+    G.catRec = [];
     G.pi = -1; G.qn = 0; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.thRiskDone = 0; G.thLastDone = 0; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
     // kladionica: nasumično 2-3 puta po igri, najviše jednom po rundi (nikad u finalu)
     G.bn = -1; G.betAt = new Set();
@@ -623,7 +698,7 @@ function createGame(o) {
     G.bn = (G.bn == null ? -1 : G.bn) + 1;
     G.qv = G.qvAt && G.qvAt.get(G.bn) || null;
     if (G.qv) { G.cats = null; G.cw = -1; return startHowto(G.qv); }
-    G.cats = shuffle(avail).slice(0, 4);
+    G.cats = offerCats(avail);
     G.cw = -1;
     for (const p of list()) { p.vote = -1; p.ppc = -1; }
     G.ppv = null; G.ppw = null; G.ppHeld = 0;
@@ -640,6 +715,7 @@ function createGame(o) {
     G.ppw = null;
     if (G.ppv && G.ppv.c >= 0 && G.ppv.c < G.cats.length) { G.cw = G.ppv.c; best.length = 0; best.push(G.cw); G.ppw = G.ppv.pid; }
     { const fv = active().find((p) => p.kf && p.vote >= 0); if (fv) { G.cw = fv.vote; fv.kf = 0; G.tie = 0; G.tb = null; best.length = 0; best.push(fv.vote); note(fv, '🗳️ Krčmar je poslušao tvoj glas.', 'pact'); } }
+    catRecord(G.cats, G.cats[G.cw]);
     G.tie = best.length > 1 ? 1 : 0;
     // neriješeno: svjetlo kruži preko izjednačenih vrata (ruleta) prije otkrivanja
     G.tb = best.length > 1 ? best : null;
@@ -1127,7 +1203,7 @@ function createGame(o) {
     if (G.crown.length) {
       const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => !G.used.q.has(c + '|' + i)));
       if (cats.length) {
-        const cat = pick(cats), qi = pick(D.cats[cat].map((_, i) => i).filter((i) => !G.used.q.has(cat + '|' + i)));
+        const cat = pickCat(cats), qi = pick(D.cats[cat].map((_, i) => i).filter((i) => !G.used.q.has(cat + '|' + i)));
         G.used.q.add(cat + '|' + qi);
         const q = D.cats[cat][qi], order = shuffle([0, 1, 2, 3]);
         G.q = { c: '👑 Pitanje za krunu · ' + cat, t: q.q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a), crown: 1 };
@@ -1332,7 +1408,7 @@ function createGame(o) {
   function throneQ(tie) {
     const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => !G.used.q.has(c + '|' + i)));
     if (!cats.length) return finish();
-    const cat = pick(cats), qi = pick(D.cats[cat].map((_, i) => i).filter((i) => !G.used.q.has(cat + '|' + i)));
+    const cat = pickCat(cats), qi = pick(D.cats[cat].map((_, i) => i).filter((i) => !G.used.q.has(cat + '|' + i)));
     G.used.q.add(cat + '|' + qi);
     const q = D.cats[cat][qi], order = shuffle([0, 1, 2, 3]);
     if (!tie) G.tq += 1;
@@ -1935,7 +2011,7 @@ function createGame(o) {
     if (G.du && G.du.rope) return startRope();
     const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => !G.used.q.has(c + '|' + i)));
     if (!cats.length) { G.du = null; return next(); }
-    const cat = pick(cats);
+    const cat = pickCat(cats);
     const pool = D.cats[cat].map((q, i) => i).filter((i) => !G.used.q.has(cat + '|' + i));
     const qi = pick(pool);
     G.used.q.add(cat + '|' + qi);
@@ -2763,7 +2839,7 @@ function createGame(o) {
   }
   function mgOn(k) { return !(G.opt && G.opt.offMg && G.opt.offMg.indexOf(k) >= 0); }
   function enabledCats() { const all = Object.keys(D.cats), off = G.opt && G.opt.off ? G.opt.off : []; const on = all.filter((c) => off.indexOf(c) < 0); return on.length >= 4 ? on : all; }
-  function setOpt(k, v) { if (G.ph !== 'lobby') return; if (k === 'mg') { if (!Array.isArray(v)) return; const off = MG_ALL.filter((c) => v.indexOf(c) >= 0); if (!CHALLENGES.some((c) => off.indexOf(c) < 0 && (D[DATA_KEY[c]] || []).length)) return; G.opt.offMg = off; onChange(); return; } if (k === 'cats') { if (!Array.isArray(v)) return; const off = Object.keys(D.cats).filter((c) => v.indexOf(c) >= 0); G.opt.off = off; onChange(); return; } if (k === 'end' && (v === 'pyr' || v === 'throne')) { G.opt.end = v; applyLen(G.opt.len); onChange(); return; } if (k === 'len' && LENS[v]) { G.opt.len = v; applyLen(v); onChange(); return; } if (k === 'pacts') { G.opt.pacts = !!v; onChange(); } if (k === 'bs') { G.opt.bs = !!v; onChange(); }
+  function setOpt(k, v) { if (G.ph !== 'lobby') return; if (k === 'mg') { if (!Array.isArray(v)) return; const off = MG_ALL.filter((c) => v.indexOf(c) >= 0); if (!CHALLENGES.some((c) => off.indexOf(c) < 0 && (D[DATA_KEY[c]] || []).length)) return; G.opt.offMg = off; onChange(); return; } if (k === 'cats') { if (!Array.isArray(v)) return; const off = Object.keys(D.cats).filter((c) => v.indexOf(c) >= 0); G.opt.off = off; onChange(); return; } if (k === 'end' && (v === 'pyr' || v === 'throne')) { G.opt.end = v; applyLen(G.opt.len); onChange(); return; } if (k === 'len' && LENS[v]) { G.opt.len = v; applyLen(v); onChange(); return; } if (k === 'cm') { G.opt.cm = !!v; onChange(); } if (k === 'pacts') { G.opt.pacts = !!v; onChange(); } if (k === 'bs') { G.opt.bs = !!v; onChange(); }
     // pitanje samo na TV-u: odlučuje domaćin, i samo kad igru vodi TV (u igri s mobitela opcija ne postoji)
     if (k === 'tvq' && !o.noTv) { G.opt.tvq = !!v; onChange(); } }
 
@@ -2937,7 +3013,7 @@ function createGame(o) {
     if (ph === 'loyal' && G.ly) v.ly = G.ly;
     if (G.news && now() - G.news.at < 9000) v.news = { id: G.news.id, t: G.news.t };
     if (!o.noTv && G.opt.tvq) v.tvq = 1;
-    if (G.ph === 'lobby') v.opt = { pacts: G.opt.pacts ? 1 : 0, bs: G.opt.bs ? 1 : 0, tvq: !o.noTv ? (G.opt.tvq ? 1 : 0) : -1, len: G.opt.len, end: G.opt.end, off: G.opt.off.slice(), all: Object.keys(D.cats), mgOff: G.opt.offMg.slice(), mg: MG_ALL.filter((k) => (D[DATA_KEY[k]] || []).length).map((k) => [k, HOWTO[k].i, HOWTO[k].n, CHALLENGES.indexOf(k) >= 0 ? 1 : 0]) };
+    if (G.ph === 'lobby') v.opt = { cm: G.opt.cm ? 1 : 0, pacts: G.opt.pacts ? 1 : 0, bs: G.opt.bs ? 1 : 0, tvq: !o.noTv ? (G.opt.tvq ? 1 : 0) : -1, len: G.opt.len, end: G.opt.end, off: G.opt.off.slice(), all: Object.keys(D.cats), mgOff: G.opt.offMg.slice(), mg: MG_ALL.filter((k) => (D[DATA_KEY[k]] || []).length).map((k) => [k, HOWTO[k].i, HOWTO[k].n, CHALLENGES.indexOf(k) >= 0 ? 1 : 0]) };
     if (G.rc && G.rc.act && G.ph !== 'lobby') v.rc = { a: G.rc.act.a, b: G.rc.act.b, st: G.rc.act.stake, rev: G.rc.act.rev };
     if (ph === 'reveal' && G.rc && G.rc.res) v.rcr = G.rc.res;
     if (ph === 'reveal' && G.tk && G.tk.res) v.tkr = G.tk.res;
@@ -2962,12 +3038,13 @@ function createGame(o) {
 
   // samo za testove
   function _score(pid, n) { const p = R.get(pid); if (p) p.score = n; }
-  return { refresh: () => { cleanOffers(); rcClean(); }, _pact: (a, b) => { const A = R.get(a), B = R.get(b); if (!A || !B || !krFree(A) || !krFree(B)) return false; krPactMake({}, A, B); return true; }, sfScenario, pactAction, priv, setOpt, addPlayer, addBot, setBots, setAvatar, setInput, syncPeers, start, skip, restart, view, stop: clear, _score, _td: () => TD.state, _tdf: () => TD, _p: (pid) => R.get(pid), _pyrUnits: (sc) => pyrUnitsOf(sc), _plan: () => plan.slice(), _G: G };
+  return { refresh: () => { cleanOffers(); rcClean(); }, _pact: (a, b) => { const A = R.get(a), B = R.get(b); if (!A || !B || !krFree(A) || !krFree(B)) return false; krPactMake({}, A, B); return true; }, sfScenario, pactAction, priv, setOpt, addPlayer, addBot, setBots, setAvatar, setInput, syncPeers, start, skip, restart, view, usedKeys, _offerCats: offerCats, stop: clear, _score, _td: () => TD.state, _tdf: () => TD, _p: (pid) => R.get(pid), _pyrUnits: (sc) => pyrUnitsOf(sc), _plan: () => plan.slice(), _G: G };
 }
 // Versioned local journal: replay restores closures, timers and seeded random choices.
 function createRecoverableGame(options, saved) {
   if (saved && (saved.version !== 1 || (saved.pyramidRules !== undefined && ![1, 2].includes(saved.pyramidRules)) || !Number.isInteger(saved.seed) || !Number.isFinite(saved.created) || !Number.isFinite(saved.time) || saved.time < saved.created || !Array.isArray(saved.events) || saved.events.length > 100000)) throw new Error('Neispravan zapis partije');
   const pyramidRules = saved ? (saved.pyramidRules === undefined ? 1 : saved.pyramidRules) : options.pyramidRules === 1 ? 1 : 2;
+  const history = saved ? (Array.isArray(saved.history) ? saved.history : []) : (Array.isArray(options.history) ? options.history.slice(-4000) : []);
   const seed = saved ? saved.seed : crypto.getRandomValues(new Uint32Array(1))[0];
   let randomState = seed, replaying = !!saved, logical = saved ? saved.created : Date.now();
   let offset = Date.now() - logical, seq = 0, engine;
@@ -2975,7 +3052,7 @@ function createRecoverableGame(options, saved) {
   const created = logical;
   const random = () => { randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0; return randomState / 4294967296; };
   const time = () => replaying ? logical : Date.now() - offset;
-  const checkpoint = () => { if (!replaying && options.onCheckpoint) options.onCheckpoint({ version: 1, pyramidRules, seed, created, time: time(), events }); };
+  const checkpoint = () => { if (!replaying && options.onCheckpoint) options.onCheckpoint(Object.assign({ version: 1, pyramidRules, seed, created, time: time(), events }, history.length ? { history } : {})); };
   const arm = (id, task) => { task.handle = setTimeout(() => {
     if (!pending.has(id)) return;
     pending.delete(id); logical = time(); events.push({ timer: id, at: logical });
@@ -2983,7 +3060,7 @@ function createRecoverableGame(options, saved) {
   }, Math.max(0, task.at - time())); };
   const schedule = (fn, ms) => { const id = ++seq, task = { fn, at: time() + Math.max(0, ms), handle: null }; pending.set(id, task); if (!replaying) arm(id, task); return id; };
   const cancel = (id) => { const task = pending.get(id); if (task) clearTimeout(task.handle); pending.delete(id); };
-  engine = createGame(Object.assign({}, options, { pyramidRules, random, now: time, schedule, cancel, onChange: () => { if (!replaying && options.onChange) options.onChange(); } }));
+  engine = createGame(Object.assign({}, options, { pyramidRules, history, random, now: time, schedule, cancel, onChange: () => { if (!replaying && options.onChange) options.onChange(); } }));
   const calls = ['refresh', 'addPlayer', 'addBot', 'setBots', 'setAvatar', 'setInput', 'syncPeers', 'start', 'skip', 'restart', 'setOpt', 'pactAction', 'sfScenario'];
   if (saved) {
     for (const event of events) {
@@ -3015,7 +3092,7 @@ function createRecoverableGame(options, saved) {
     }
     checkpoint(); return result;
   };
-  api.checkpoint = () => ({ version: 1, pyramidRules, seed, created, time: time(), events: JSON.parse(JSON.stringify(events)) });
+  api.checkpoint = () => Object.assign({ version: 1, pyramidRules, seed, created, time: time(), events: JSON.parse(JSON.stringify(events)) }, history.length ? { history } : {});
   return api;
 }
 

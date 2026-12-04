@@ -26,7 +26,7 @@ const wait = async (fn, message, ms = 10000) => { const until = Date.now() + ms;
   const policy = await import('../server/policy.mjs');
   const worker = fs.readFileSync(path.join(root, 'server/worker.mjs'), 'utf8');
   const method = (from, to) => worker.slice(worker.indexOf('  ' + from), worker.indexOf('  ' + to));
-  const Protocol = vm.runInNewContext('(class {' + method('async hello(', 'async webSocketMessage(') + method('error(', 'queue(') + method('sendState(', 'broadcast(') + '})', { validSecret: policy.validSecret, validIdentity: policy.validIdentity, Date });
+  const Protocol = vm.runInNewContext('(class {' + method('async hello(', 'async webSocketMessage(') + method('error(', 'queue(') + method('sendState(', 'broadcast(') + '})', { validSecret: policy.validSecret, validIdentity: policy.validIdentity, MAX_HISTORY_KEYS: policy.MAX_HISTORY_KEYS, Date });
   const protocol = new Protocol();
   Object.assign(protocol, { game, keys, sockets: new Map(), meta: { owner: { pid: 'host', noTv: true }, expires: Date.now() + 3600000 },
     ctx: { storage: { setAlarm: async () => {} } }, sync() {}, commit: async () => {}, startHeartbeat() {} });

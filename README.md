@@ -172,7 +172,7 @@ vezu prema vlastitom Workeru i serversko spremanje sobe, bez PeerJS/MQTT posredn
 - Pravila igre su u `engine.js`, a pitanja i sadržaj mini igara u `data/questions.js` (objekt `DATA`, jedan zapis po retku). Pitanja učitava samo uređaj domaćina kad otvori sobu ili demo; igrači ih ne preuzimaju. Testovi spajaju oba dijela preko `tests/engine-source.cjs`.
 
 ## Rad bez mreže
-- Service worker pri instalaciji sprema ono što je nužno za pokretanje (`CORE` u `sw.js`), a nakon učitavanja stranice u pozadini i sve likove, grafiku i zvukove (`EXTRA`, oko 6,3 MB). Pitanja (`LAZY`, 705 KB) treba samo uređaj koji vodi igru ili demo, pa se ne preuzimaju za goste; spremaju se pri prvom pokretanju demoa ili vođenja igre. Nakon toga demo protiv botova radi i bez interneta (prije toga demo traži mrežu); za igru s drugima i dalje treba mreža. Slike, zvukovi i fontovi poslužuju se iz predmemorije odmah, a tiho se osvježavaju u pozadini; kod igre uvijek ide preko mreže.
+- Service worker pri instalaciji sprema ono što je nužno za pokretanje (`CORE` u `sw.js`), a nakon učitavanja stranice u pozadini i sve likove, grafiku i zvukove (`EXTRA`, oko 6,3 MB). Pitanja (`LAZY`, 800 KB) treba samo uređaj koji vodi igru ili demo, pa se ne preuzimaju za goste; spremaju se pri prvom pokretanju demoa ili vođenja igre. Nakon toga demo protiv botova radi i bez interneta (prije toga demo traži mrežu); za igru s drugima i dalje treba mreža. Slike, zvukovi i fontovi poslužuju se iz predmemorije odmah, a tiho se osvježavaju u pozadini; kod igre uvijek ide preko mreže.
 - Pozadinsko spremanje preskače se uz uključenu štednju podataka ili na vrlo sporoj vezi; tada se datoteke spremaju tek kad se prvi put prikažu.
 
 ## Poštenost
@@ -187,3 +187,13 @@ vezu prema vlastitom Workeru i serversko spremanje sobe, bez PeerJS/MQTT posredn
 
 ## Razvoj i provjera
 Automatske provjere pokreni naredbom `node --test tests/*.test.cjs` (Node.js 22 ili noviji). Testovi prikaza u pregledniku (`tests/browser-*.cjs`) traže Playwright s Chromiumom; po potrebi postavi `CHROMIUM_PATH`. Oboje se pokreće i na GitHubu pri svakoj promjeni.
+
+### Pamćenje pitanja među večerima
+
+Uređaj koji vodi igru (P2P domaćin ili domaćin-igrač) pamti u `localStorage` (`mz_played_v1`, najviše 3000 ključeva) što je odigrano, i to kao sažetak sadržaja, ne kao indeks, pa popis pitanja smije se mijenjati. Pri početku sljedeće partije engine (`history`, `seedHistory` u `engine.js`) te stavke računa kao već iskorištene, ali najviše 60% svakog popisa, da izbor nikad ne ostane prazan. Povijest se upisuje u zapis partije (`checkpoint().history`) pa vraćanje partije bira jednako. Cloud sobe (Durable Object) nemaju spremište po uređaju i ne pamte među večerima; unutar jedne partije pitanja se ne ponavljaju.
+
+**Cloud sobe:** vlasnik pri stvaranju sobe šalje do 600 najnovijih ključeva (jedan niz `history`, validira ga `validHistory` u `server/policy.mjs`, izvan općeg `bounded`). Soba ih sprema u svoje metapodatke i predaje igri; kad igra završi, vlasniku se u pogledu vraća `cloud.played` i uređaj ih dopisuje u `mz_played_v1`. Sobe se ne dijele među uređajima: pamćenje je vezano uz uređaj vlasnika.
+
+### Izbor kategorija
+
+Svaki krug nudi 4 kategorije. Nedavno ponuđene i upravo odigrane kategorije rjeđe se vraćaju (težine u `catWeight`, `engine.js`). U predvorju postoji postavka **Povezane kategorije** (`cm`): pobjednička kategorija tada povećava šansu srodnih iz iste skupine (`CAT_GROUPS`), ali najviše dvije od četiri ponuđene su srodne, a ostale ostaju nasumične, pa igra ne ostaje zaključana u jednom području. Zadano je isključeno.
