@@ -1,5 +1,5 @@
 import { createRecoverableGame } from './generated/engine.mjs';
-import { ROOM_TTL, IDLE_TTL, MAX_PACKET, MAX_JOURNAL, validCode, validIdentity, validSecret, validAvatar, bounded, randomSecret, randomCode, controlAllowed, gamePayload } from './policy.mjs';
+import { ROOM_TTL, IDLE_TTL, MAX_PACKET, MAX_JOURNAL, validCode, validIdentity, validSecret, validAvatar, validHistory, historyList, MAX_HISTORY_KEYS, bounded, randomSecret, randomCode, controlAllowed, gamePayload } from './policy.mjs';
 
 const json = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 const failure = (reason,message,status=400) => json({t:'error',reason,message},status);
@@ -37,7 +37,9 @@ export default {
       if (url.pathname==='/api/health' && request.method==='GET') return cors(json({ok:true,protocol:1}),request);
       if (url.pathname==='/api/rooms' && request.method==='POST') {
         const value=await bodyJson(request);
-        if (!validIdentity(value) || typeof value.noTv!=='boolean' || !bounded(value)) return cors(failure('invalid','Provjeri ime i podatke sobe.'),request);
+        if (!value || !validHistory(value.history)) return cors(failure('invalid','Provjeri ime i podatke sobe.'),request);
+        const {history,...rest}=value;
+        if (!validIdentity(value) || typeof value.noTv!=='boolean' || !bounded(rest)) return cors(failure('invalid','Provjeri ime i podatke sobe.'),request);
         const directory=env.DIRECTORY.get(env.DIRECTORY.idFromName('rooms'));
         return cors(await directory.fetch('https://directory/create',{method:'POST',body:JSON.stringify(value)}),request);
       }
@@ -60,7 +62,7 @@ export class RoomDirectory {
   async fetch(request) {
     if(request.method!=='POST'||new URL(request.url).pathname!=='/create')return failure('not_found','Nepostojeća radnja.',404);
     let value;try{value=await request.json();}catch{return failure('invalid','Neispravan zahtjev.');}
-    if(!validIdentity(value)||typeof value.noTv!=='boolean')return failure('invalid','Neispravan zahtjev.');
+    if(!validIdentity(value)||typeof value.noTv!=='boolean'||!validHistory(value.history))return failure('invalid','Neispravan zahtjev.');
     const now=Date.now(),r=this.record;
     for(const [code,expires] of Object.entries(r.rooms))if(expires<=now)delete r.rooms[code];
     r.created=(r.created||[]).filter(t=>t>now-24*60*60*1000);
@@ -71,7 +73,7 @@ export class RoomDirectory {
     const secret=randomSecret();r.rooms[code]=now+ROOM_TTL;r.created.push(now);
     await this.ctx.storage.put('directory',r);
     const room=this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
-    const response=await room.fetch('https://room/init',{method:'POST',body:JSON.stringify({code,secret,owner:value,created:now,expires:now+ROOM_TTL})});
+    const response=await room.fetch('https://room/init',{method:'POST',body:JSON.stringify({code,secret,owner:value,history:historyList(value.history).join(' '),created:now,expires:now+ROOM_TTL})});
     if(!response.ok)return internal();
     return json({code,secret});
   }
@@ -99,7 +101,7 @@ export class GameRoom {
     });
   }
   restore(journal) {
-    this.game=createRecoverableGame({code:this.meta.code,noTv:this.meta.owner.noTv,discardRejected:true,
+    this.game=createRecoverableGame({code:this.meta.code,noTv:this.meta.owner.noTv,history:historyList(this.meta.history),discardRejected:true,
       onChange:()=>this.queue(),onCheckpoint:()=>this.queue()},journal);
   }
   async fetch(request) {
@@ -167,6 +169,7 @@ export class GameRoom {
     const view=this.game.view();
     view.pv=info.role==='player'?this.game.priv(info.pid):null;
     view.cloud={owner:info.pid===this.meta.owner.pid,noTv:this.meta.owner.noTv};
+    if(view.cloud.owner&&view.ph==='final'&&typeof this.game.usedKeys==='function')view.cloud.played=this.game.usedKeys().slice(-MAX_HISTORY_KEYS);
     try{ws.send(JSON.stringify(view));}catch{this.sockets.delete(ws);}
   }
   broadcast() {

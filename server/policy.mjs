@@ -11,6 +11,10 @@ export const validAvatar = value => Number.isInteger(value) && value >= 0 && val
 export function validIdentity(value) {
   return value && validPid(value.pid) && validKey(value.sk) && validName(value.name) && validAvatar(value.av);
 }
+// Cross-night memory: space-separated content keys (see engine itemKey/qKey), validated apart from bounded().
+export const MAX_HISTORY_KEYS = 600;
+export const validHistory = value => value === undefined || (typeof value === 'string' && value.length <= MAX_HISTORY_KEYS * 12 && /^[a-z0-9]{1,11}(?: [a-z0-9]{1,11})*$/.test(value) || value === '');
+export const historyList = value => typeof value === 'string' && value ? value.split(' ').slice(-MAX_HISTORY_KEYS) : [];
 export function bounded(value) {
   let count = 0, length = 0;
   function visit(v, depth) {

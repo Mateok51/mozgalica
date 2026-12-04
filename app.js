@@ -912,12 +912,14 @@
     if (credentials.role === 'host') { hostErr = ''; HOST_RS = credentials.secret; mode = noTv ? 'hostp' : 'host'; }
     else { PLAYER_RS = credentials.secret; mode = 'player'; }
     rememberRS(pcode, credentials.secret);
+    cloudPlayedSaved = false;
     cloudSession = TAVERN_CLOUD_TRANSPORT.create({ apiOrigin: TAVERN_CLOUD.apiOrigin,
       onState(d) {
         if (!cloudSession || !cloudCredentials || d.code !== pcode) return;
         cloudView = d;
         if (credentials.role === 'host') {
           if (!d.cloud.owner) return;
+          if (d.cloud.played && !cloudPlayedSaved) { cloudPlayedSaved = true; rememberKeys(d.cloud.played); }
           game = game || cloudProxy();
         }
         confirmed = true;
@@ -973,6 +975,7 @@
     cloudSession.connect({ ...cloudCredentials, role: noTv && credentials.role === 'host' ? 'player' : credentials.role });
     render(); keepAwake();
   }
+  let cloudPlayedSaved = false;
   async function startCloudRoom(noTv, name) {
     closeCloud();
     const attempt = cloudAttempt;
@@ -980,7 +983,7 @@
     mode = noTv ? 'hostp' : 'host'; render(); keepAwake();
     try {
       const client = TAVERN_CLOUD_TRANSPORT.create({ apiOrigin: TAVERN_CLOUD.apiOrigin });
-      const room = await client.createRoom({ pid: PID, sk: SK, name, av: myAv, noTv });
+      const room = await client.createRoom({ pid: PID, sk: SK, name, av: myAv, noTv, history: loadPlayed().filter((x) => /^[a-z0-9]{1,11}$/.test(x)).slice(-600).join(' ') });
       if (attempt !== cloudAttempt || mode !== (noTv ? 'hostp' : 'host')) return;
       // The successful POST already confirms this owner's room. Preserve its
       // receipt before the first WebSocket frame, including across a tab reload.
@@ -1787,7 +1790,12 @@
   function rememberPlayed(g) {
     try {
       if (!g || typeof g.usedKeys !== 'function') return;
-      const fresh = g.usedKeys(); if (!fresh.length) return;
+      rememberKeys(g.usedKeys());
+    } catch (e) { /* bez pamćenja igra radi kao prije */ }
+  }
+  function rememberKeys(fresh) {
+    try {
+      if (!Array.isArray(fresh) || !fresh.length) return;
       const set = new Set(fresh);
       localStorage.setItem(PLAYED_KEY, JSON.stringify(loadPlayed().filter((x) => !set.has(x)).concat(fresh).slice(-3000)));
     } catch (e) { /* bez pamćenja igra radi kao prije */ }
@@ -2762,7 +2770,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v98</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v99</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);

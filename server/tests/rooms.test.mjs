@@ -166,3 +166,16 @@ test('canonical game payload rejects padding without removing valid partial answ
  assert.equal(gamePayload({k:'krOff',yes:true,filler:'x'.repeat(3000)},true),null);
  assert.deepEqual(gamePayload({k:'krOff',yes:true},true),{k:'krOff',yes:true});
 });
+
+test('room creation accepts a bounded cross-night history and rejects malformed ones',async()=>{
+ const persist=await mkdtemp(join(tmpdir(),'trivia-server-'));const mf=runtime(persist);
+ try {
+  const post=(n,extra)=>mf.dispatchFetch('http://localhost/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...identity(n),noTv:true,...extra})});
+  const keys=Array.from({length:600},(_,i)=>'q'+(i*7919).toString(36)).join(' ');
+  assert.equal((await post(60,{history:keys})).status,200);
+  assert.equal((await post(61,{history:''})).status,200);
+  assert.equal((await post(62,{history:'Q<script>'})).status,400);
+  assert.equal((await post(63,{history:['q1']})).status,400);
+  assert.equal((await post(64,{history:'q1 '.repeat(5000)})).status,400);
+ } finally { await mf.dispose(); await rm(persist,{recursive:true,force:true}); }
+});
