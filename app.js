@@ -2771,7 +2771,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v100</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v101</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -3673,7 +3673,7 @@
       const f = document.createElement('iframe');
       f.id = 'clip-frame'; f.dataset.n = q.n; f.title = 'Isječak uz pitanje';
       f.allow = 'autoplay; encrypted-media'; f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(q.clip.v) + '?start=' + (q.clip.s | 0) + '&end=' + (q.clip.e | 0) + '&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&autoplay=1';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(q.clip.v) + '?start=' + (q.clip.s | 0) + '&end=' + (q.clip.e | 0) + '&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&modestbranding=1&autoplay=1';
       slot.appendChild(f);
     }
 
