@@ -2305,7 +2305,8 @@
         if (fx.left <= 10) { fx.cells.fill(0); fx.left = 0; cells.forEach((c) => c.classList.add('gone')); fxDone(fx, local); }
       };
       el.onpointerdown = (e) => {
-        if (!active() || pointerId !== null || e.button > 0) return;
+        if (!active() || e.button > 0) return;
+        release();   // zaglavljen prst (izgubljen pointerup, npr. na iOS-u) ne smije zauvijek blokirati brisanje
         e.preventDefault(); pointerId = e.pointerId; lx = ly = null;
         try { el.setPointerCapture(pointerId); } catch (er) {}
         wipe(e);
@@ -2757,7 +2758,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj sam (protiv računala)</button>' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v113</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v114</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);

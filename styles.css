@@ -2793,13 +2793,17 @@
 
 /* Kadar iz filma uz pitanje: 16:9, izrez preko crnih traka YouTubeovih sličica; na mobitelu najviše 26% visine da odgovori ostanu vidljivi. */
 .q-img { position: relative; width: min(100%, 380px, calc(26vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 4px auto 8px; border-radius: 12px; overflow: hidden; background: #120c08; box-shadow: 0 0 0 2px rgba(222, 178, 96, 0.55), 0 8px 20px rgba(0, 0, 0, 0.5); }
+.q-img { width: min(100%, 380px, calc(26dvh * 16 / 9)); }   /* dvh: iOS Safari računa vh bez traka preglednika */
 .q-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .q-img.tv { width: min(100%, 620px, calc(34vh * 16 / 9)); margin-bottom: 12px; }
+.q-img.tv { width: min(100%, 620px, calc(34dvh * 16 / 9)); }
 /* potpis autora i licence (CC BY ga traži): sitno, u kutu, ne pokriva motiv */
 /* Zastave: cijela slika bez rezanja, okvir 3:2 */
 .q-img.contain { aspect-ratio: 3 / 2; width: min(100%, 300px, calc(26vh * 3 / 2)); }
+.q-img.contain { width: min(100%, 300px, calc(26dvh * 3 / 2)); }
 .q-img.contain img { object-fit: contain; }
 .q-img.tv.contain { width: min(100%, 480px, calc(34vh * 3 / 2)); }
+.q-img.tv.contain { width: min(100%, 480px, calc(34dvh * 3 / 2)); }
 /* Logotipi: prozirna podloga, pa svijetla pozadina da se vide i crni znakovi */
 .q-img.logo { background: #f4ead2; }
 .q-img.logo img { padding: 8%; box-sizing: border-box; }
