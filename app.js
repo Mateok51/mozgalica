@@ -1125,6 +1125,35 @@
     };
     modal.querySelector('#diagExport').focus();
   }
+  // Izbornik igre (dodir na svoje ime u zaglavlju): izlaz iz igre u bilo kojem trenutku. Prije je "Izađi" postojao samo u predvorju,
+  // pa se pogrešno pridružena osoba (ili domaćin koji želi ispočetka) nije mogla maknuti iz igre u tijeku.
+  function closeGameMenu() {
+    const modal = document.getElementById('gameMenuModal'); if (!modal) return;
+    const previous = modal.__returnFocus; modal.remove();
+    if (previous && previous.isConnected) previous.focus();
+  }
+  function openGameMenu() {
+    if (document.getElementById('gameMenuModal') || mode === 'home' || mode === 'join') return;
+    const host = mode === 'hostp' || mode === 'host';
+    const modal = document.createElement('div'); modal.id = 'gameMenuModal'; modal.className = 'inv-modal';
+    modal.__returnFocus = document.activeElement;
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izbornik igre');
+    const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button><button class="btn ghost" id="gmDiag">Pomoć s vezom</button><button class="btn ghost" id="gmClose">Natrag u igru</button></div>';
+    const confirmHtml = '<div class="inv-card diag-card"><h2>' + (host ? 'Završiti igru za sve?' : 'Izaći iz igre?') + '</h2><p>' + (host ? 'Igra se prekida za sve igrače i ne može se nastaviti.' : 'Napuštaš ovu igru i vraćaš se na početni ekran. Na istu igru možeš se vratiti samo ponovnim pridruživanjem.') + '</p><button class="btn" id="gmYes">' + (host ? 'Završi igru' : 'Izađi') + '</button><button class="btn ghost" id="gmNo">Ostani u igri</button></div>';
+    modal.innerHTML = menuHtml;
+    document.body.appendChild(modal);
+    const wire = () => {
+      const q = (id) => modal.querySelector(id);
+      if (q('#gmClose')) q('#gmClose').onclick = closeGameMenu;
+      if (q('#gmDiag')) q('#gmDiag').onclick = () => { closeGameMenu(); openDiagnostics(); };
+      if (q('#gmLeave')) q('#gmLeave').onclick = () => { modal.innerHTML = confirmHtml; wire(); q('#gmNo').focus(); };
+      if (q('#gmNo')) q('#gmNo').onclick = () => { modal.innerHTML = menuHtml; wire(); q('#gmLeave').focus(); };
+      if (q('#gmYes')) q('#gmYes').onclick = () => { modal.remove(); reset(); };
+    };
+    wire();
+    modal.onkeydown = (e) => { if (e.key === 'Escape') closeGameMenu(); };
+    modal.querySelector('#gmLeave').focus();
+  }
   function closeHapticSettings(restoreFocus = true, expected = null) {
     const modal = document.getElementById('hapticModal');
     if (!modal || (expected && modal !== expected)) return;
@@ -1242,7 +1271,7 @@
   // ---------- navigacija ----------
   function reset() {
     clearInputBindings();
-    closeDiagnostics();
+    closeDiagnostics(); closeGameMenu();
     closeHapticSettings(false);
     clearCloudRecovery(); closeCloud();
     clearTimeout(characterReactionTimer); characterReactionTimer = null;
@@ -2305,7 +2334,8 @@
         if (fx.left <= 10) { fx.cells.fill(0); fx.left = 0; cells.forEach((c) => c.classList.add('gone')); fxDone(fx, local); }
       };
       el.onpointerdown = (e) => {
-        if (!active() || pointerId !== null || e.button > 0) return;
+        if (!active() || e.button > 0) return;
+        release();   // zaglavljen prst (izgubljen pointerup, npr. na iOS-u) ne smije zauvijek blokirati brisanje
         e.preventDefault(); pointerId = e.pointerId; lx = ly = null;
         try { el.setPointerCapture(pointerId); } catch (er) {}
         wipe(e);
@@ -2757,7 +2787,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj sam (protiv računala)</button>' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v113</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v114</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -3541,7 +3571,7 @@
     const ring = INPUT_PHASES[d.ph]
       ? '<span class="ring" id="tring"><svg viewBox="0 0 100 100"><circle class="rbg" cx="50" cy="50" r="42"/><circle class="rfg" id="tarc" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="' + (clockDur ? (263.9 * (1 - timerNow().fr)).toFixed(1) : 0) + '"/></svg><b id="tnum">' + (clockDur ? Math.ceil(timerNow().ms / 1000) : '') + '</b></span>'
       : '<span class="ring empty"></span>';
-    return '<div class="tv-top"><span class="rl">' + esc(hudRound(d.rl, d.nr)) + '</span><span class="tv-sub" style="flex:1">' + (label || '') + '</span>' + ring + '</div>';
+    return '<div class="tv-top"><span class="rl" id="meMenu" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Izbornik igre: završi igru">' + esc(hudRound(d.rl, d.nr)) + '<span class="me-dots" aria-hidden="true">⋯</span></span><span class="tv-sub" style="flex:1">' + (label || '') + '</span>' + ring + '</div>';
   }
   function tvV(d) {
     { const sb = document.getElementById('sfbox'); if (sb && sb.__h) { sb.innerHTML = ''; sb.__h = ''; } }
@@ -3691,6 +3721,8 @@
     bind('again', () => { game.restart(); });
     bindLeg(d);
     bind('quit', reset);
+    bind('meMenu', openGameMenu);
+    { const m = document.getElementById('meMenu'); if (m) m.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGameMenu(); } }; }
     bind('toPhone', () => { demoView = 'phone'; lastSig = ''; render(); });
     tick();
   }
@@ -3812,7 +3844,7 @@
     const me = meOf(d);
     const demoBar = (mode === 'demo' && /demotv/.test(location.search) ? '<div class="demo-bar"><button class="btn ghost" id="toTv">TV</button></div>' : '') +
       (netNote ? '<div class="err net-reconnecting" role="status" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + esc(netNote) + '<button class="home-link" id="connectionDiagnostics">Pomoć</button><button class="btn ghost" id="leave2">Izađi</button></div>' : '');
-    const head = pactHead(d, me, me ? '<div class="p-top"><span class="p-me"><span class="mini">' + characterFrame(d, me) + '</span><span>Ti</span></span><span>' + esc(hudRound(d.rl, d.nr)) + '</span><span data-bk="hud"' + (d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0)) > 0 ? ' data-ck="hud" data-cu="' + (me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.rx || 0) - (me.tb || 0) - (me.kb || 0) - (me.ob || 0)) + '" data-to="' + me.sc + '" data-suf=" b" data-cud="' + (2150 + whT(d).end) + '" data-cdur="500"' : '') + '>' + (d.fin ? (me.st >= d.steps ? '👑 Kruna' : me.top ? '👑 Vrh' : 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1)) : me.sc + ' b') + '</span></div>' : '');
+    const head = pactHead(d, me, me ? '<div class="p-top"><span class="p-me" id="meMenu" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Izbornik igre: izađi iz igre, pomoć s vezom"><span class="mini">' + characterFrame(d, me) + '</span><span>Ti</span><span class="me-dots" aria-hidden="true">⋯</span></span><span>' + esc(hudRound(d.rl, d.nr)) + '</span><span data-bk="hud"' + (d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0)) > 0 ? ' data-ck="hud" data-cu="' + (me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.rx || 0) - (me.tb || 0) - (me.kb || 0) - (me.ob || 0)) + '" data-to="' + me.sc + '" data-suf=" b" data-cud="' + (2150 + whT(d).end) + '" data-cdur="500"' : '') + '>' + (d.fin ? (me.st >= d.steps ? '👑 Kruna' : me.top ? '👑 Vrh' : 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1)) : me.sc + ' b') + '</span></div>' : '');
     const center = (inner) => { $app.className = 'screen phone center' + (freshP ? ' fresh' : ''); return inner; };
     let h = '';
     if (!me) {
@@ -4488,6 +4520,7 @@
     A.style.zoom = ''; A.style.removeProperty('--fitz');
     A.style.width = '';
     A.style.maxWidth = '';
+    A.style.height = ''; A.style.overflowY = ''; A.classList.remove('land-scroll');
     const phone = A.classList.contains('phone');
     if (!phone && !A.classList.contains('tv')) return;
     const bodyStyle = getComputedStyle(document.body);
@@ -4510,10 +4543,14 @@
     const key = phone && S && S.q ? [S.code, S.q.n, geometry].join(':') : null;
     const pk = S ? [S.s, S.ph, S.ph === 'power' ? (L.pw || '') : S.ph === 'lobby' ? (L.lobPanel || '') : '', geometry].join(':') : null;
     const finish = (scale) => {
+      // Mobitel u pejzažu (visina oko 340 px): ekran se ne smije smanjiti do nečitljivosti (gumbi odgovora bili su visoki 9 px); ispod praga se ekran pomiče.
+      let floored = false;
+      if (phone && innerWidth > innerHeight && scale < 0.72) { scale = 0.72; floored = true; }
       // ista faza: ne raste natrag, a sitna razlika (do 3 %) ne mijenja mjerilo; jače smanjenje samo ako sadržaj stvarno ne stane
       if (phaseFit && phaseFit.key === pk) scale = scale >= phaseFit.scale * 0.97 ? phaseFit.scale : scale;
       if (phone && S && S.ph === 'reveal' && questionFit && questionFit.key === key) scale = scale >= questionFit.scale * 0.98 ? questionFit.scale : Math.min(scale, questionFit.scale);
       measure(scale);
+      if (floored) { A.style.height = Math.floor(available / scale) + 'px'; A.style.overflowY = 'auto'; A.classList.add('land-scroll'); }
       if (phone && S && S.ph === 'question') questionFit = { key, scale };
       phaseFit = { key: pk, scale };
     };
@@ -5045,6 +5082,8 @@
     bind('toTv', () => { demoView = 'tv'; render(); });
     bind('leave', reset);
     bind('leave2', reset);
+    bind('meMenu', openGameMenu);
+    { const m = document.getElementById('meMenu'); if (m) m.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGameMenu(); } }; }
     bind('lobAvatar', () => lobbyChange('lobAvatar', () => { L.lobPanel = L.lobPanel === 'avatar' ? null : 'avatar'; phoneRender(true); }, '.av-grid'));
     bind('lobSettings', () => lobbyChange('lobSettings', () => { L.lobPanel = L.lobPanel === 'settings' ? null : 'settings'; phoneRender(true); }, '.lob-settings'));
     bind('dstart', () => game.start());

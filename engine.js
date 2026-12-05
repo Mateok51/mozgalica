@@ -1208,7 +1208,7 @@ function createGame(o) {
     }
   }
   function startFinale() {
-    for (const p of list()) { p.kt = null; p.kf = 0; p.ko = null; }   // nedovršeni zadaci i usluge prestaju (bez promjene bodova)
+    for (const p of list()) { p.kt = null; p.kf = 0; p.ko = null; p.kb = 0; }   // nedovršeni zadaci i usluge prestaju (bez promjene bodova)
     rcCancelAll('počinje veliko finale.');
     G.inFinale = true; G.fqn = 0;
     if (G.opt.end === 'throne' && !fixedPlan) return throneStart();
@@ -1393,7 +1393,7 @@ function createGame(o) {
   function throneStart() {
     G.throne = true; G.tq = 0; G.tieP = null; G.tieWin = null; G.tieN = 0; G.tChg = null;
     const ps = list().slice().sort((a, b) => b.score - a.score);
-    ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.trk = 0; p.tst = 0; p.tok = 0; p.mv = 0; p.lastPw = ''; p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; });
+    ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.kb = 0; p.trk = 0; p.tst = 0; p.tok = 0; p.mv = 0; p.lastPw = ''; p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; });
     G.ev = [];
     G.tq0 = Object.fromEntries(list().map((p) => [p.pid, p.score]));
     G.tLead = thLeader();
@@ -2644,7 +2644,7 @@ function createGame(o) {
     if (G.rc && G.rc.act && G.ph !== 'lobby') v.rc = { a: G.rc.act.a, b: G.rc.act.b, st: G.rc.act.stake, rev: G.rc.act.rev };
     if (ph === 'reveal' && G.rc && G.rc.res) v.rcr = G.rc.res;
     if (ph === 'reveal' && G.tk && G.tk.res) v.tkr = G.tk.res;
-    if (ph === 'reveal' && G.lc) v.lc = { a: G.lc.a, b: G.lc.b, st: G.lc.st, sa: G.lc.sa, sb: G.lc.sb, g: G.lc.g };
+    if (ph === 'reveal' && G.lc) v.lc = { id: G.lc.id, a: G.lc.a, b: G.lc.b, st: G.lc.st, sa: G.lc.sa, sb: G.lc.sb, g: G.lc.g };
     if (ph === 'rope' && G.rp) v.rp = { pa: G.rp.pa, pb: G.rp.pb, m: cfg.kr.ropeWin, list: G.rp.list };
     if (ph === 'reveal' && G.revMin) { v.rw = 1; v.rmin = Math.max(0, G.revMin - now()); }
     // posljednji poziv: projekcija samo između pitanja (nikad tijekom odgovaranja)

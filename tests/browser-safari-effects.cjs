@@ -123,6 +123,15 @@ function state(ph='fq',effects=['sluz']){
    assert.equal(await page.locator('#app #fx.fx-sluz').count(),1,'Authoritative same-step resume restores the effect with remaining time');
    assert(await page.locator('#app [data-c]').evaluateAll(es=>es.every(el=>!el.disabled)),'Restored questions must not retain the expired disabled state');
    const restored=await page.evaluate(()=>{const el=document.querySelector('#app #fx'),r=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent('pointerdown',{pointerId:21,pointerType:'touch',clientX:r.left+r.width*.2,clientY:r.top+r.height*.2,bubbles:true,cancelable:true}));el.dispatchEvent(new PointerEvent('pointerup',{pointerId:21,pointerType:'touch',bubbles:true,cancelable:true}));return effectUI.local();});assert(restored.left<48,'Restored slime remains interactive');assert.equal(restored.sent,null);
+   // A finger whose pointerup never arrived (iOS) must not block wiping with the next touch.
+   await show(state('fq',['sluz']));
+   const stuck=await page.evaluate(()=>{const el=document.querySelector('#app #fx'),r=el.getBoundingClientRect();
+    const ev=(t,id,x,y)=>el.dispatchEvent(new PointerEvent(t,{pointerId:id,pointerType:'touch',clientX:r.left+r.width*x,clientY:r.top+r.height*y,bubbles:true,cancelable:true}));
+    ev('pointerdown',31,.1,.1);               // prvi prst: pointerup se nikad ne dogodi
+    const before=document.querySelectorAll('#app .fx-sluz .cell.gone').length;
+    ev('pointerdown',32,.8,.8);ev('pointermove',32,.8,.5);ev('pointermove',32,.5,.5);
+    return {before,after:document.querySelectorAll('#app .fx-sluz .cell.gone').length};});
+   assert.ok(stuck.after>stuck.before+4,'A new touch must wipe even after a lost pointerup: '+JSON.stringify(stuck));
    await show(state('fr',[]));assert.equal(await page.locator('#app #fx,#app .boom-cover,#app #bombs').count(),0);
    assert.deepEqual(errors,[]);console.log(engine,`${width}x${height}: stale capture, bounded wipe, hit testing, pointer/cancel cleanup, queued effects, phase/round cleanup and expiry/resume`);await context.close();
   }
