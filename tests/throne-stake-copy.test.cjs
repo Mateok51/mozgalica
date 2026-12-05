@@ -121,3 +121,17 @@ test('copy: only one copier among four players, and never with fewer than three 
     } finally { two.stop(); }
   }
 });
+
+test('throne: a player with no points stakes nothing but still earns points for a correct answer', () => {
+  const g = mk(['a', 'b', 'c']);
+  try {
+    g._p('a').score = 5000; g._p('b').score = 3000; g._p('c').score = 0;
+    g._throneStart(); toPhase(g, 'tbet');
+    g.setInput('c', { s: g._G.s, r: 2 });
+    toPhase(g, 'question');
+    assert.equal(g._p('c').tst, 0);
+    for (const id of ['a', 'b', 'c']) Object.assign(g._p(id), { ans: g._G.q.a, ansMs: 0 });
+    g._endPhase();
+    assert.equal(g._p('c').score, 1500);
+  } finally { g.stop(); }
+});

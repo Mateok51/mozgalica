@@ -4285,9 +4285,9 @@
   const stakeAmt = (sc, pct) => Math.min(sc || 0, Math.round((sc || 0) * pct / 10) * 10);
   function stakePhone(d, me) {
     const th = d.th || {}, R = th.stk || [0, 0.1, 0.25, 0.5], cap = th.cap == null ? 0.5 : th.cap, mine = L.sent ? L.sent.r : PV && PV.trk != null && me.ok ? PV.trk : null, done = !!(L.sent || me.ok);
-    const cards = R.map((pct, i) => { const u = STAKE_UI[i] || STAKE_UI[0], locked = pct > cap, amt = stakeAmt(me.sc, pct);
+    const cards = R.map((pct, i) => { const u = STAKE_UI[i] || STAKE_UI[0], amt = stakeAmt(me.sc, pct), broke = i > 0 && amt <= 0, locked = pct > cap || broke;
       return '<button class="risk-c r' + i + (mine === i ? ' on' : '') + (done && mine !== i ? ' dim' : '') + '" data-trk="' + i + '"' + (done || locked ? ' disabled' : '') + '><span class="risk-i" aria-hidden="true">' + u[0] + '</span><span class="risk-t"><b>' + u[1] + '</b><small>' +
-        (i === 0 ? 'Bez uloga' : locked ? 'Dostupno u kasnijim pitanjima' : 'Ulog ' + fmtN(amt) + ' · ' + Math.round(pct * 100) + ' % bodova') + '</small></span></button>'; }).join('');
+        (i === 0 ? 'Bez uloga' : broke ? 'Nemaš bodova za ulog' : locked ? 'Dostupno u kasnijim pitanjima' : 'Ulog ' + fmtN(amt) + ' · ' + Math.round(pct * 100) + ' % bodova') + '</small></span></button>'; }).join('');
     return '<div class="risk"><div class="p-title">Tema: ' + esc(th.cat || '') + '</div><div class="p-sub">Tajni ulog na ovo pitanje. Točno: +ulog · Netočno: −ulog</div>' + timerHtml() +
       '<div class="risk-list">' + cards + '</div><div class="waiting">' + (done ? 'Odluka zaključana ✔︎ Čekamo ostale…' : 'Bez odabira = Sigurno') + '</div></div>';
   }
