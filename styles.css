@@ -2805,3 +2805,11 @@
 .q-img.logo img { padding: 8%; box-sizing: border-box; }
 .q-img-cr { position: absolute; right: 0; bottom: 0; max-width: 88%; padding: 1px 6px; border-top-left-radius: 6px; background: rgba(0, 0, 0, 0.55); color: rgba(255, 255, 255, 0.85); font: 600 9px/1.4 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .q-img.tv .q-img-cr { font-size: 11px; }
+
+/* ---------- v114: glasanje za kategoriju na mobitelu u pejzažu ---------- */
+/* Širina vrata računa se iz visine (100dvh − 300px), pa je na ~340 px visine ispadala 13 px. U pejzažu su vrata u jednom redu i određuje ih visina. */
+@media (orientation: landscape) and (max-height: 520px) {
+  html .phone .door-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }
+  html .phone .door-btn { width: min(100%, max(84px, calc((100dvh - 170px) * 0.67))); }
+  html .phone .vote-head .p-sub { display: none; }
+}

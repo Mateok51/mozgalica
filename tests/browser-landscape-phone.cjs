@@ -49,6 +49,13 @@ function state(ph) {
       assert.equal(m.n, 4);
       assert.ok(m.minH >= 36, W + 'x' + H + ': gumb odgovora previše mali: ' + m.minH);
       assert.ok(m.reachable, W + 'x' + H + ': zadnji odgovor nije dohvatljiv pomicanjem');
+      // glasanje za kategoriju: vrata moraju biti dovoljno velika za dodir
+      const vote = state('question'); vote.ph = 'vote'; vote.cats = ['Hrvatski običaji i baština', 'Bajke i dječje priče', 'Moda', 'Biljke i priroda']; vote.cw = -1; delete vote.q;
+      await page.evaluate((d) => window.testUI(d), vote);
+      await page.waitForTimeout(900);
+      const doors = await page.evaluate(() => [...document.querySelectorAll('.door-btn')].map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }));
+      assert.equal(doors.length, 4);
+      for (const [w, h] of doors) assert.ok(w >= 44 && h >= 60, W + 'x' + H + ': vrata premala ' + Math.round(w) + 'x' + Math.round(h));
       assert.deepEqual(errors, []);
       await context.close();
     }
