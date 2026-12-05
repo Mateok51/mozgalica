@@ -1,4 +1,4 @@
-// Pitanje sa slikom (kadar iz filma, i.ytimg.com): slika stoji iznad pitanja odmah s odgovorima,
+// Pitanje sa slikom (Wikimedia Commons ili YouTube kadar): slika stoji iznad pitanja odmah s odgovorima,
 // svi odgovori ostaju vidljivi i na malom mobitelu, TV prikazuje sliku, a telefon uz TV ne.
 const { chromium } = require('playwright');
 const vm = require('vm'), crypto = require('crypto'), path = require('path'), assert = require('node:assert/strict');
@@ -91,13 +91,15 @@ function state(n, ph = 'question', img = IMG) {
     const cm = { cm: '7/7d/Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol,_Croatia_(48608813081).jpg', by: 'dronepicr', lic: 'CC BY 2.0' };
     await p.evaluate((d) => testUI(d, false), state(6, 'question', cm)); await p.waitForTimeout(400);
     i = await look();
-    assert.equal(i.src, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol%2C_Croatia_(48608813081).jpg/960px-Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol%2C_Croatia_(48608813081).jpg');
+    assert.equal(i.src, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol%2C_Croatia_(48608813081).jpg/500px-Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol%2C_Croatia_(48608813081).jpg', 'mobitel dobiva malu sličicu (500 px)');
     assert.ok(i.loaded, 'Commons slika se učitala');
     assert.equal(await p.locator('.q-img-cr').innerText(), 'dronepicr · CC BY 2.0', 'potpis autora i licence');
     await p.evaluate((d) => testUI(d, false), state(7, 'question', { cm: '../x/evil.jpg', by: 'x', lic: 'CC0' })); await p.waitForTimeout(300);
     assert.equal(await p.locator('.q-img').count(), 0, 'neispravna Commons putanja se ne prikazuje');
     await p.evaluate((d) => testUI(d, false), state(8, 'question', { cm: '7/7d/a.jpg', by: '<b>x</b>', lic: 'CC0' })); await p.waitForTimeout(300);
     assert.equal(await p.locator('.q-img-cr b').count(), 0, 'autor se prikazuje kao tekst, ne HTML');
+    await p.evaluate((d) => testUI(d, true), state(9, 'question', cm)); await p.waitForTimeout(300);
+    assert.match(await p.locator('.q-img.tv img').getAttribute('src'), /\/960px-Aerial_view_of_Zlatni_rat/, 'TV dobiva veću sličicu (960 px)');
 
     console.log('qimg: slika uz pitanje, mali ekran, otkrivanje, bez slike, neispravni podaci, TV i Commons s potpisom OK');
   } finally { await browser.close(); }
