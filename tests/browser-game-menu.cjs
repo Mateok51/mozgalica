@@ -10,7 +10,7 @@ const engine = process.env.BROWSER || 'chromium';
 let html = require('./page-source.cjs');
 const anchor = '  setInterval(tick, 100);';
 assert.ok(html.includes(anchor));
-html = html.replace(anchor, anchor + ' window.testUI=(d)=>{mode="player";applyState(d);};');
+html = html.replace(anchor, anchor + ' window.testUI=(d,tv)=>{if(tv){mode="host";tvV(d);}else{mode="player";applyState(d);}};');
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => s.trim());
 (html.split('</head>')[0].match(/sha256-[A-Za-z0-9+/=]+/g) || []).forEach((h, i) => {
   html = html.replace(h, 'sha256-' + crypto.createHash('sha256').update(scripts[i]).digest('base64'));
@@ -54,6 +54,13 @@ function state(ph) {
     await page.waitForSelector('#demo');
     assert.equal(await page.locator('#gameMenuModal').count(), 0);
     assert.equal(await page.locator('#meMenu').count(), 0);
+    // domaćin na TV-u: isti izbornik na natpisu runde
+    await page.evaluate((d) => window.testUI(d, true), state('question'));
+    await page.waitForSelector('#meMenu');
+    await page.locator('#meMenu').click();
+    await page.waitForSelector('#gameMenuModal #gmLeave');
+    assert.match(await page.locator('#gmLeave').innerText(), /Završi/);
+    await page.locator('#gmClose').click();
     assert.deepEqual(errors, []);
     await context.close();
     console.log('game menu ok');

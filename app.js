@@ -1134,7 +1134,7 @@
   }
   function openGameMenu() {
     if (document.getElementById('gameMenuModal') || mode === 'home' || mode === 'join') return;
-    const host = mode === 'hostp';
+    const host = mode === 'hostp' || mode === 'host';
     const modal = document.createElement('div'); modal.id = 'gameMenuModal'; modal.className = 'inv-modal';
     modal.__returnFocus = document.activeElement;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izbornik igre');
@@ -3571,7 +3571,7 @@
     const ring = INPUT_PHASES[d.ph]
       ? '<span class="ring" id="tring"><svg viewBox="0 0 100 100"><circle class="rbg" cx="50" cy="50" r="42"/><circle class="rfg" id="tarc" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="' + (clockDur ? (263.9 * (1 - timerNow().fr)).toFixed(1) : 0) + '"/></svg><b id="tnum">' + (clockDur ? Math.ceil(timerNow().ms / 1000) : '') + '</b></span>'
       : '<span class="ring empty"></span>';
-    return '<div class="tv-top"><span class="rl">' + esc(hudRound(d.rl, d.nr)) + '</span><span class="tv-sub" style="flex:1">' + (label || '') + '</span>' + ring + '</div>';
+    return '<div class="tv-top"><span class="rl" id="meMenu" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Izbornik igre: završi igru">' + esc(hudRound(d.rl, d.nr)) + '<span class="me-dots" aria-hidden="true">⋯</span></span><span class="tv-sub" style="flex:1">' + (label || '') + '</span>' + ring + '</div>';
   }
   function tvV(d) {
     { const sb = document.getElementById('sfbox'); if (sb && sb.__h) { sb.innerHTML = ''; sb.__h = ''; } }
@@ -3721,6 +3721,8 @@
     bind('again', () => { game.restart(); });
     bindLeg(d);
     bind('quit', reset);
+    bind('meMenu', openGameMenu);
+    { const m = document.getElementById('meMenu'); if (m) m.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGameMenu(); } }; }
     bind('toPhone', () => { demoView = 'phone'; lastSig = ''; render(); });
     tick();
   }
