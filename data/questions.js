@@ -122,6 +122,15 @@ const DATA = {
 {"q": "Po kojem je istraživaču nazvana država Kolumbija?", "o": ["Amerigu Vespucciju", "Ferdinandu Magellanu", "Kristoforu Kolumbu", "Vasco da Gami"], "a": 2}
 ],
 "Povijest": [
+{"q": "Koji je ovo prekooceanski brod koji je potonuo 1912.?", "o": ["Titanic", "Lusitania", "Britannic", "Carpathia"], "a": 0, "img": {"cm": "f/fd/RMS_Titanic_3.jpg", "by": "Francis Godolphin Osbourne Stuart", "lic": "Public domain"}},
+{"q": "Koji je ovo zid s grafitima koji je dijelio grad?", "o": ["Berlinski zid", "Hadrijanov zid", "Zid plača", "Veliki kineski zid"], "a": 0, "img": {"cm": "d/de/Berlin_Wall_November_2013_01.jpg", "by": "Arild Vågen", "lic": "CC BY-SA 3.0"}},
+{"q": "U kojem je gradu ova ruševina s kupolom?", "o": ["Hirošima", "Nagasaki", "Tokio", "Kjoto"], "a": 0, "img": {"cm": "f/fc/Hiroshima_Peace_Memorial_(Genbaku_Dome),_20240817_0823_4200.jpg", "by": "Jakub Hałun", "lic": "CC BY 4.0"}},
+{"q": "Koji je kamen omogućio čitanje hijeroglifa?", "o": ["Rosettski kamen", "Moabitski kamen", "Kamen iz Palerma", "Kamen sudbine"], "a": 0, "img": {"cm": "7/7d/Rosetta_Stone,_British_Museum_-_rear_view.jpg", "by": "APK", "lic": "CC BY 4.0"}},
+{"q": "Koji je ovo spomenik u Južnoj Dakoti?", "o": ["Mount Rushmore", "Crazy Horse", "Stone Mountain", "Lincoln Memorial"], "a": 0, "img": {"cm": "d/d0/Dean_Franklin_-_06.04.03_Mount_Rushmore_Monument_(by-sa).jpg", "by": "Dean Franklin", "lic": "Public domain"}},
+{"q": "Koji je ovo poklon Francuske SAD-u?", "o": ["Kip slobode", "Majka domovina", "Krist Otkupitelj", "Mala sirena"], "a": 0, "img": {"cm": "6/67/LibertyStatue.JPG", "by": "Jyothis at Malayalam Wikipedia", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo zid kroz planine sjeverne Kine?", "o": ["Veliki kineski zid", "Hadrijanov zid", "Berlinski zid", "Zid plača"], "a": 0, "img": {"cm": "f/fa/Great_Wall_of_China_July_2006.JPG", "by": "Velatrix", "lic": "CC0"}},
+{"q": "Koja je ovo grobnica u Indiji?", "o": ["Taj Mahal", "Humayunova grobnica", "Crveni fort", "Hram Lotosa"], "a": 0, "img": {"cm": "c/c8/Taj_Mahal_in_March_2004.jpg", "by": "Dhirad, picture edited by J. A. Knudsen", "lic": "CC BY-SA 3.0"}},
+{"q": "Koja je ovo bizantska crkva u Istanbulu?", "o": ["Aja Sofija", "Plava džamija", "Sulejmanija", "Topkapi"], "a": 0, "img": {"cm": "2/22/Hagia_Sophia_Mars_2013.jpg", "by": "Arild Vågen", "lic": "CC BY-SA 3.0"}},
 {"q": "Koje je godine Hrvatska postala članica Europske unije?", "o": ["2004.", "2009.", "2013.", "2016."], "a": 2},
 {"q": "Koje je godine pao Berlinski zid?", "o": ["1985.", "1987.", "1989.", "1991."], "a": 2},
 {"q": "Koji je vladar bio prvi hrvatski kralj?", "o": ["Zvonimir", "Tomislav", "Trpimir", "Petar Krešimir IV."], "a": 1},
@@ -242,6 +251,10 @@ const DATA = {
 {"q": "Koji je rimski car 27. g. pr. Kr. postao prvi car Rimskog Carstva?", "o": ["Julije Cezar", "Neron", "Oktavijan August", "Trajan"], "a": 2}
 ],
 "Znanost": [
+{"q": "Koji je ovo detektor u CERN-u?", "o": ["ATLAS", "CMS", "ALICE", "LHCb"], "a": 0, "img": {"cm": "4/4d/Installing_the_ATLAS_Calorimeter_-_edit1.jpg", "by": "Maximilien Brice, CERN", "lic": "CC BY 4.0"}},
+{"q": "Koji je ovo svemirski teleskop sa zlatnim zrcalom?", "o": ["James Webb", "Hubble", "Kepler", "Spitzer"], "a": 0, "img": {"cm": "1/10/James_Webb_Primary_Mirror.jpg", "by": "NASA/MSFC/David Higginbotham", "lic": "Public domain"}},
+{"q": "Koji je ovo fizikalni uređaj?", "o": ["Newtonovo njihalo", "Foucaultovo njihalo", "Metronom", "Žiroskop"], "a": 0, "img": {"cm": "3/37/Newtons_Cradle.jpg", "by": "The Dean of Physics", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo uređaj koji stvara munje?", "o": ["Teslin transformator", "Van de Graaffov generator", "Leydenska boca", "Voltin stup"], "a": 0, "img": {"cm": "e/e9/Nikola_Tesla,_with_his_equipment_EDIT.jpg", "by": "Photographer: Dickenson V. Alley  Restored by Lošmi", "lic": "Public domain"}},
 {"q": "Koji je kemijski simbol za zlato?", "o": ["Ag", "Fe", "Au", "Zn"], "a": 2},
 {"q": "Koliko kostiju ima odrasli čovjek?", "o": ["186", "206", "226", "256"], "a": 1},
 {"q": "Kolika je približno brzina svjetlosti u vakuumu?", "o": ["30 000 km/s", "150 000 km/s", "300 000 km/s", "3 000 000 km/s"], "a": 2},
@@ -1285,6 +1298,10 @@ const DATA = {
 {"q": "Koliko pari rebara ima čovjek?", "o": ["10", "12", "14", "8"], "a": 1}
 ],
 "Kemija": [
+{"q": "Koji je ovo element s duginim kristalima?", "o": ["Bizmut", "Antimon", "Kositar", "Olovo"], "a": 0, "img": {"cm": "0/0a/Bismuth_crystal_Créer_le_cristal_n02.jpg", "by": "Marie-Lan Taÿ Pamart", "lic": "CC BY 4.0"}},
+{"q": "Koji je ovo plavi kristalni spoj?", "o": ["Bakrov sulfat", "Kuhinjska sol", "Šećer", "Kobaltov klorid"], "a": 0, "img": {"cm": "8/8e/Copper_Sulfate_Crystals.jpg", "by": "Crystal Titan", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo žuti element?", "o": ["Sumpor", "Fosfor", "Zlato", "Selen"], "a": 0, "img": {"cm": "8/88/Sulfur_-_El_Desierto_mine,_San_Pablo_de_Napa,_Daniel_Campos_Province,_Potosí,_Bolivia.jpg", "by": "Ivar Leidus", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo plemeniti metal u prirodnom obliku?", "o": ["Zlato", "Srebro", "Bakar", "Platina"], "a": 0, "img": {"cm": "3/37/CSIRO_ScienceImage_10458_An_8_kg_nugget_from_Victoria_that_was_cut_in_two_and_had_a_thin_slice.jpg", "by": "division, CSIRO", "lic": "CC BY 3.0"}},
 {"q": "Koji je kemijski simbol natrija?", "o": ["Na", "N", "So", "Nt"], "a": 0},
 {"q": "Koji element ima atomski broj 1?", "o": ["Helij", "Kisik", "Litij", "Vodik"], "a": 3},
 {"q": "Koja je kemijska formula kuhinjske soli?", "o": ["NaCl", "KCl", "NaOH", "CaCO3"], "a": 0},
@@ -1370,6 +1387,9 @@ const DATA = {
 {"q": "Koji je kemijski simbol za olovo?", "o": ["Ol", "Pl", "Pb", "Le"], "a": 2}
 ],
 "Matematika i brojevi": [
+{"q": "Koja je ovo kultna zagonetka?", "o": ["Rubikova kocka", "Tangram", "Hanojski tornjevi", "Soma kocka"], "a": 0, "img": {"cm": "b/bb/Rubiks_cube_by_keqs.jpg", "by": "Lars Karlsson (Keqs)", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo stari računski pomagač?", "o": ["Abakus", "Logaritmar", "Napierovi štapići", "Pascalina"], "a": 0, "img": {"cm": "5/5d/ROC-era_abacus_at_China_National_Museum_of_Women_and_Children_(20210909140914).jpg", "by": "N509FZ", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo ploha s jednom stranom?", "o": ["Möbiusova vrpca", "Kleinova boca", "Torus", "Hiperboloid"], "a": 0, "img": {"cm": "d/d9/Möbius_strip.jpg", "by": "David Benbennick", "lic": "CC BY-SA 3.0"}},
 {"q": "Koliki je zbroj unutarnjih kutova trokuta?", "o": ["90°", "180°", "270°", "360°"], "a": 1},
 {"q": "Koliko je drugi korijen iz 144?", "o": ["12", "13", "14", "16"], "a": 0},
 {"q": "Koji broj slijedi u Fibonaccijevu nizu 1, 1, 2, 3, 5, 8, …?", "o": ["11", "12", "13", "16"], "a": 2},
@@ -1384,7 +1404,7 @@ const DATA = {
 {"q": "Koliko je 2/3 izraženo u postotku, zaokruženo?", "o": ["67 %", "75 %", "23 %", "60 %"], "a": 0},
 {"q": "Koliko je bilo koji broj (osim nule) na nultu potenciju?", "o": ["Sam taj broj", "1", "Nije definirano", "0"], "a": 1},
 {"q": "Koji je od ovih brojeva prost?", "o": ["39", "27", "33", "29"], "a": 3},
-{"q": "Koji je od ovih brojeva prost?", "o": ["49", "51", "57", "47"], "a": 3},
+{"q": "Koji od ovih brojeva je prost?", "o": ["49", "51", "57", "47"], "a": 3},
 {"q": "Koliko prostih brojeva postoji manjih od 10?", "o": ["6", "3", "4", "5"], "a": 2},
 {"q": "Koji je najmanji zajednički višekratnik brojeva 4 i 6?", "o": ["10", "2", "12", "24"], "a": 2},
 {"q": "Koji je najveći zajednički djelitelj brojeva 12 i 18?", "o": ["9", "6", "2", "3"], "a": 1},
@@ -1449,6 +1469,12 @@ const DATA = {
 {"q": "Koji se datum zbog broja π slavi kao Dan broja pi?", "o": ["22. srpnja", "1. siječnja", "14. ožujka", "31. listopada"], "a": 2}
 ],
 "Književnost": [
+{"q": "Koje je ovo kazalište u Londonu?", "o": ["Shakespeareov Globe", "Old Vic", "National Theatre", "Covent Garden"], "a": 0, "img": {"cm": "d/d6/London_-_Shakespeare's_Globe_Theatre_Replica_1997.jpg", "by": "Txllxt TxllxT", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji su ovo Don Quijoteovi „divovi”?", "o": ["Vjetrenjače", "Zvonici", "Kule stražarnice", "Goveda"], "a": 0, "img": {"cm": "c/cf/Windmills_of_Consuegra_(7079300441).jpg", "by": "Michal Osmenda from Brussels, Belgium", "lic": "CC BY 2.0"}},
+{"q": "Koja je ovo slavna knjižnica?", "o": ["Trinity College u Dublinu", "Bodleian u Oxfordu", "Strahovska knjižnica", "Knjižnica Admont"], "a": 0, "img": {"cm": "4/4b/Long_Room_Interior,_Trinity_College_Dublin,_Ireland_-_Diliff.jpg", "by": "Diliff", "lic": "CC BY-SA 4.0"}},
+{"q": "Čija je ovo rodna kuća u Stratfordu?", "o": ["Shakespeareova", "Dickensova", "Austenina", "Wordsworthova"], "a": 0, "img": {"cm": "7/7a/Shakespeare's_Birthplace.jpg", "by": "Stuart Yeates [1]", "lic": "CC BY-SA 2.0"}},
+{"q": "Koji je ovo muzej slavnog detektiva?", "o": ["Sherlock Holmes", "Hercule Poirot", "Miss Marple", "Philip Marlowe"], "a": 0, "img": {"cm": "f/f3/Sherlock_Holmes_Museum_221B_Baker_Street.JPG", "by": "Apsu09", "lic": "CC BY-SA 3.0"}},
+{"q": "Koja je ovo prva velika tiskana knjiga u Europi?", "o": ["Gutenbergova Biblija", "Kellsova knjiga", "Codex Gigas", "Nürnberška kronika"], "a": 0, "img": {"cm": "5/5d/Bible_de_Gutenberg,_copie_de_la_BNF_Res_A71-(2).jpg", "by": "Zythème", "lic": "CC0"}},
 {"q": "Tko je napisao roman „Zločin i kazna“?", "o": ["Fjodor Dostojevski", "Lav Tolstoj", "Anton Čehov", "Nikolaj Gogolj"], "a": 0},
 {"q": "Tko je autorica „Čudnovatih zgoda šegrta Hlapića“?", "o": ["Jagoda Truhelka", "Sunčana Škrinjarić", "Grigor Vitez", "Ivana Brlić-Mažuranić"], "a": 3},
 {"q": "Tko je napisao „Vlak u snijegu“?", "o": ["Dinko Šimunović", "August Šenoa", "Mato Lovrak", "Vladimir Nazor"], "a": 2},
@@ -1557,6 +1583,9 @@ const DATA = {
 {"q": "Koji je mađarski pisac dobio Nobelovu nagradu za književnost 2025.?", "o": ["László Krasznahorkai", "Péter Nádas", "Imre Kertész", "Péter Esterházy"], "a": 0}
 ],
 "Umjetnost": [
+{"q": "Koji je ovo Michelangelov kip?", "o": ["David", "Pietà", "Mojsije", "Bacchus"], "a": 0, "img": {"cm": "c/cd/Michelangelo's_David_in_Academia_Galley.jpg", "by": "Maksim Sokolov (maxergon.com)", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo Rodinov kip?", "o": ["Mislilac", "Poljubac", "Vrata pakla", "Građani Calaisa"], "a": 0, "img": {"cm": "f/fe/The_Thinker,_Musée_Rodin,_Paris_September_2013_001.jpg", "by": "Tammy Lo from New York, NY", "lic": "CC BY 2.0"}},
+{"q": "Koje je ovo poznato poprsje iz Berlina?", "o": ["Nefertiti", "Kleopatra", "Tutankamon", "Hatšepsut"], "a": 0, "img": {"cm": "c/c6/The_Nefertiti,_Side_View.jpg", "by": "Jesús Gorriti", "lic": "CC BY-SA 2.0"}},
 {"q": "Koje je ovo Van Goghovo djelo?", "o": ["Zvjezdana noć", "Suncokreti", "Noćna terasa kafića", "Irisi"], "a": 0, "img": {"cm": "6/66/VanGogh-starry_night_ballance1.jpg", "by": "Vincent van Gogh", "lic": "Public domain"}},
 {"q": "Koje je ovo poznato japansko djelo?", "o": ["Veliki val kod Kanagawe", "Fuji po vedrom danu", "Noćni pogled na Edo", "Kiša na mostu Ohashi"], "a": 0, "img": {"cm": "0/0a/The_Great_Wave_off_Kanagawa.jpg", "by": "After Katsushika Hokusai", "lic": "Public domain"}},
 {"q": "Koje je ovo Botticellijevo djelo?", "o": ["Rođenje Venere", "Proljeće", "Pallas i kentaur", "Venera i Mars"], "a": 0, "img": {"cm": "f/f2/Sandro_Botticelli_046.jpg", "by": "Sandro Botticelli", "lic": "Public domain"}},
@@ -1882,6 +1911,8 @@ const DATA = {
 {"q": "Koji je pojam Cambridge rječnik 2025. proglasio riječju godine, a opisuje jednostranu emocionalnu vezu s poznatom osobom?", "o": ["Situationship", "Parasocial", "Ghosting", "Stan"], "a": 1}
 ],
 "Drevne civilizacije": [
+{"q": "Koja je ovo glinena vojska u Kini?", "o": ["Terakota vojska", "Zabranjeni grad", "Hram neba", "Ljetna palača"], "a": 0, "img": {"cm": "5/54/Terracotta_army_(44439).jpg", "by": "Ideophagous", "lic": "CC BY-SA 4.0"}},
+{"q": "Čija je ovo zlatna posmrtna maska?", "o": ["Tutankamonova", "Ramzesova", "Kleopatrina", "Ehnatonova"], "a": 0, "img": {"cm": "0/0a/Golden_Mask_of_Tutankhamu00_(6).jpg", "by": "لا روسا", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je ovo rimska građevina?", "o": ["Koloseum", "Panteon", "Circus Maximus", "Trajanov forum"], "a": 0, "img": {"cm": "d/d8/Colosseum_in_Rome-April_2007-1-_copie_2B.jpg", "by": "Diliff", "lic": "CC BY-SA 2.5"}},
 {"q": "Koji je ovo grčki hram?", "o": ["Partenon", "Posejdonov hram", "Zeusov hram", "Apolonov hram"], "a": 0, "img": {"cm": "6/66/Parthenon_-_facade_ouest.jpg", "by": "Eusebius", "lic": "CC BY 3.0"}},
 {"q": "Koji je ovo grad Inka?", "o": ["Machu Picchu", "Tikal", "Chan Chan", "Teotihuacan"], "a": 0, "img": {"cm": "6/62/80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg", "by": "Martin St-Amant (S23678)", "lic": "CC BY-SA 3.0"}},
@@ -3396,6 +3427,11 @@ const DATA = {
 {"q": "Koja se smatra najvišom planinom u Sunčevu sustavu?", "o": ["Olympus Mons", "Mauna Kea", "Everest", "Maxwell Montes"], "a": 0}
 ],
 "Izumi i otkrića": [
+{"q": "Koji je uređaj promijenio širenje znanja?", "o": ["Tiskarski stroj", "Parni stroj", "Teleskop", "Kompas"], "a": 0, "img": {"cm": "0/0c/Museum_of_typography.jpg", "by": "Wikielia", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo prvi motorni zrakoplov?", "o": ["Wright Flyer", "Blériot XI", "Fokker Eindecker", "Santos-Dumont 14-bis"], "a": 0, "img": {"cm": "9/95/Wrightflyer.jpg", "by": "John T. Daniels", "lic": "Public domain"}},
+{"q": "Koji je ovo prvi automobil na benzin?", "o": ["Benz Patent-Motorwagen", "Ford Model T", "Daimlerov Reitwagen", "Cugnotov parni auto"], "a": 0, "img": {"cm": "b/b8/Patent-Motorwagen_Nr.1_Benz_2.jpg", "by": "DaimlerChrysler AG", "lic": "CC BY-SA 3.0"}},
+{"q": "Koja je ovo parna lokomotiva iz 1829.?", "o": ["Rocket", "Locomotion No. 1", "Puffing Billy", "Flying Scotsman"], "a": 0, "img": {"cm": "9/97/Stephenson's_Rocket_National_Railway_Museum.jpg", "by": "Matt Brown", "lic": "CC BY 2.0"}},
+{"q": "Koji je ovo uređaj za orijentaciju?", "o": ["Kompas", "Sekstant", "Astrolab", "Kronometar"], "a": 0, "img": {"cm": "5/59/Plastic-compass.jpg", "by": "Evan-Amos", "lic": "Public domain"}},
 {"q": "Tko je 1876. patentirao telefon?", "o": ["Thomas Edison", "Guglielmo Marconi", "Samuel Morse", "Alexander Graham Bell"], "a": 3},
 {"q": "Tko je u Europi izumio tisak s pomičnim slovima?", "o": ["Leonardo da Vinci", "Johannes Gutenberg", "Galileo Galilei", "Martin Luther"], "a": 1},
 {"q": "Tko je autor teorije relativnosti?", "o": ["Albert Einstein", "Isaac Newton", "Niels Bohr", "Max Planck"], "a": 0},
