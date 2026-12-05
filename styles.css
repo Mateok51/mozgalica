@@ -1012,9 +1012,9 @@
   .pw-card > span:last-child, .pw-mini > div { left: 31.5%; right: 8.5%; }
   .pw-utjeha { color: #f0c66a; } .pw-copy { color: #c9a8ff; }
   .copy-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; margin: 10px 0; border-radius: 16px; text-align: center; background: linear-gradient(180deg, rgba(120, 90, 200, 0.28), rgba(40, 24, 80, 0.55)); box-shadow: inset 0 0 0 1.5px rgba(201, 168, 255, 0.5); }
-  .copy-box b { font-family: var(--font-display); font-size: 1.3rem; color: #e6d6ff; }
+  .copy-box > b { font-family: var(--font-display); font-size: 1.3rem; color: #e6d6ff; }
   .copy-box .pw-ico { width: 84px; height: 84px; }
-  .copy-box > span:last-child { font-family: var(--font-body); font-weight: 700; font-size: 0.9rem; color: rgba(243, 227, 196, 0.9); }
+  .copy-box > span:last-child {  font-family: var(--font-body); font-weight: 700; font-size: 0.9rem; color: rgba(243, 227, 196, 0.9); }
   .ccoin { position: absolute; left: 80%; top: 22%; width: 28%; z-index: 4; pointer-events: none; transform: translateX(-50%); filter: drop-shadow(0 0 12px rgba(255, 205, 90, 0.85)); animation: ccoinPop 1.5s ease-out both; }
   @keyframes ccoinPop { 0% { opacity: 0; transform: translate(-50%, 45%) scale(0.3) rotateY(0deg); } 30% { opacity: 1; transform: translate(-50%, -18%) scale(1.12) rotateY(360deg); } 75% { opacity: 1; transform: translate(-50%, -12%) scale(1) rotateY(720deg); } 100% { opacity: 0; transform: translate(-50%, -30%) scale(0.9) rotateY(720deg); } }
   @media (prefers-reduced-motion: reduce) { .ccoin { animation: ccoinFade 1.5s ease-out both; } @keyframes ccoinFade { 0%, 100% { opacity: 0; } 20%, 75% { opacity: 1; } } }

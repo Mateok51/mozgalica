@@ -73,45 +73,73 @@ test('throne: later questions allow up to 50 %, the last one is not worth double
   } finally { g.stop(); }
 });
 
-test('copy: the copier does not answer, secretly takes another player\'s answer and only learns whose it was at the reveal', () => {
-  for (let run = 0; run < 12; run++) {
+test('copy: the copier picks the target, does not answer, and only the copier learns whose answer it was', () => {
+  for (const [pickT, answers, expectAns] of [['c', { b: 0, c: 1, d: 2 }, 1], ['d', { b: 0, c: 1, d: 3 }, 3], ['b', { b: 2, c: 1, d: 0 }, 2]]) {
     const g = mk(['a', 'b', 'c', 'd']);
     try {
       Object.assign(g._G, { ph: 'vote', s: 10, bdone: 1, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
       g._startPower();
       assert.equal(g._G.ph, 'power');
       g._p('a').offers = ['copy', 'dupli', 'stit'];
-      assert.equal(g.setInput('a', { s: g._G.s, p: 'copy' }), true);
+      assert.equal(g.setInput('a', { s: g._G.s, p: 'copy' }), false, 'A target is required');
+      assert.equal(g.setInput('a', { s: g._G.s, p: 'copy', t: 'a' }), false, 'Cannot copy yourself');
+      assert.equal(g.setInput('a', { s: g._G.s, p: 'copy', t: pickT }), true);
       for (const id of ['b', 'c', 'd']) g.setInput(id, { s: g._G.s, p: '' });
       toPhase(g, 'question');
       assert.equal(g._p('a').done, true, 'The copier is finished at once');
       assert.equal(g.setInput('a', { s: g._G.s, c: 0, t: 100 }), false);
       assert.equal(g.view().P.find((p) => p.id === 'a').cp, 1);
-      const picks = { b: 0, c: 1, d: 2 };
-      for (const id of ['b', 'c', 'd']) { g._p(id).ans = picks[id]; g._p(id).ansMs = 1000; g._p(id).done = true; }
+      assert.equal(g.priv('a').cps, pickT, 'The copier sees their own choice');
+      assert.equal((g.priv('b') || {}).cps, undefined, 'Nobody else does');
+      assert.ok(g.view().ev.every((e) => e.t === undefined), 'The cast does not name the target');
+      for (const id of ['b', 'c', 'd']) { g._p(id).ans = answers[id]; g._p(id).ansMs = 1000; g._p(id).done = true; }
       g._endPhase();
       assert.equal(g._G.ph, 'reveal');
-      const t = g._p('a').cpT;
-      assert.ok(['b', 'c', 'd'].includes(t), 'Copies one of the other players');
-      assert.equal(g._p('a').ans, picks[t]);
+      assert.equal(g._p('a').cpT, pickT);
+      assert.equal(g._p('a').ans, expectAns);
       assert.equal(g._p('a').ansMs, 1000, 'The copy is worth exactly as much as the original');
-      assert.equal(g.priv('a').cpt, t, 'The copier is told whose answer it was');
-      assert.equal((g.priv('b') || {}).cpt, undefined, 'Nobody else is told');
-      assert.ok(!JSON.stringify(g.view()).includes('cpT') && !JSON.stringify(g.view()).includes('cpt'), 'The public view never names the source');
+      assert.equal(g.priv('a').cpt, pickT);
+      assert.ok(!JSON.stringify(g.view()).includes('cpT') && !JSON.stringify(g.view()).includes('cpt') && !JSON.stringify(g.view()).includes('cps'), 'The public view never names the source');
     } finally { g.stop(); }
   }
 });
 
-test('copy: only one copier among four players, and never with fewer than three players', () => {
+test('copy: if the target did not answer, the copier gets nothing', () => {
   const g = mk(['a', 'b', 'c', 'd']);
   try {
     Object.assign(g._G, { ph: 'vote', s: 10, bdone: 1, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
     g._startPower();
-    for (const id of ['a', 'b', 'c']) { g._p(id).offers = ['copy']; assert.equal(g.setInput(id, { s: g._G.s, p: 'copy' }), true); }
+    g._p('a').offers = ['copy']; g.setInput('a', { s: g._G.s, p: 'copy', t: 'b' });
+    for (const id of ['b', 'c', 'd']) g.setInput(id, { s: g._G.s, p: '' });
+    toPhase(g, 'question');
+    g._p('c').ans = 1; g._p('c').ansMs = 500; g._p('d').ans = 2; g._p('d').ansMs = 500;
+    g._endPhase();
+    assert.equal(g._p('a').ans, -1);
+    assert.equal(g._p('a').gained, 0);
+    assert.equal(g.priv('a').cpt, '');
+  } finally { g.stop(); }
+});
+
+test('copy: one copier among four players, once per game, never to the leader, never with fewer than three players', () => {
+  const g = mk(['a', 'b', 'c', 'd']);
+  try {
+    Object.assign(g._G, { ph: 'vote', s: 10, bdone: 1, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
+    g._startPower();
+    for (const id of ['a', 'b', 'c']) { g._p(id).offers = ['copy']; assert.equal(g.setInput(id, { s: g._G.s, p: 'copy', t: 'd' }), true); }
     g.setInput('d', { s: g._G.s, p: '' });
     toPhase(g, 'question');
     assert.equal(['a', 'b', 'c'].filter((id) => g._p(id).cp).length, 1, 'The others are told it is taken');
+    const used = ['a', 'b', 'c'].find((id) => g._p(id).cp);
+    assert.equal(g._p(used).cpUsed, 1);
+    g._G.ph = 'vote'; g._startPower();
+    for (let i = 0; i < 30; i++) { g._startPower(); assert.ok(!g._p(used).offers.includes('copy'), 'Once per game'); }
   } finally { g.stop(); }
+  const lead = mk(['a', 'b', 'c']);
+  try {
+    lead._p('a').score = 9000; lead._p('b').score = 5000; lead._p('c').score = 2000;
+    Object.assign(lead._G, { ph: 'vote', s: 10, bdone: 1, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
+    for (let i = 0; i < 60; i++) { lead._startPower(); assert.ok(!lead._p('a').offers.includes('copy'), 'The leader is never offered Copy'); }
+  } finally { lead.stop(); }
   for (let i = 0; i < 40; i++) {
     const two = mk(['a', 'b']);
     try {

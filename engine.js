@@ -13,7 +13,7 @@ const POWERS = {
   stit:  { n: 'Štit',         atk: false, d: 'Odbija sve napade na tebe u ovom pitanju.' },
   oklada: { n: 'Oklada',      atk: false, tg: true, d: 'Kladi se na igrača. Ako oboje točno odgovorite, dobivaš i njegove bodove.' },
   utjeha: { n: 'Novčić utjehe', atk: false, d: 'Za pogrešan odgovor dobivaš 250 bodova. Bez odgovora nema bonusa.' },
-  copy: { n: 'Copy', atk: false, d: 'Ne odgovaraš sam: tajno preuzimaš odgovor nasumičnog igrača. Nitko ne zna čiji.' },
+  copy: { n: 'Copy', atk: false, tg: true, d: 'Biraš igrača i tajno preuzimaš njegov odgovor. Nitko ne zna čiji. Jednom po igri.' },
 };
 const POWER_KEYS = Object.keys(POWERS);
 const BUFF_KEYS = POWER_KEYS.filter((k) => !POWERS[k].atk);
@@ -259,7 +259,7 @@ function createGame(o) {
       pid, name: uniqueName(nm, pid), av: avFree(av, pid, !bot) ? av : firstFreeAv(pid, !bot), local: !!local,
       score: 0, gained: 0, on: true, bot: !!bot, done: false, lastIn: '',
       vote: -1, offers: [], pw: null, fx: [], dbl: false, pola: false, sh: false, uc: false, ub: 0, hide: null,
-      ans: -1, ansMs: 0, ch: -1, sortA: null, linkA: null, cnt: 0, fstep: 0, mv: 0, fst: 0, lastPw: '', betRes: 0, cp: 0, cpT: null,
+      ans: -1, ansMs: 0, ch: -1, sortA: null, linkA: null, cnt: 0, fstep: 0, mv: 0, fst: 0, lastPw: '', betRes: 0, cp: 0, cpT: null, cpSel: null, cpUsed: 0,
     };
     R.set(pid, p);
     if (!bot) bumpBots(p);
@@ -587,7 +587,7 @@ function createGame(o) {
     G.bn = -1;
     applyLen(G.opt.len);
     const nb = plan.filter((it) => it.t === 'battle').length;
-    for (const p of list()) { p.betRes = 0; p.xb = 0; p.rx = 0; p.rcSent = 0; p.rcWon = false; p.tb = 0; }
+    for (const p of list()) { p.betRes = 0; p.cpUsed = 0; p.xb = 0; p.rx = 0; p.rcSent = 0; p.rcWon = false; p.tb = 0; }
     G.tk = { cur: null, res: null, n: 0, offered: 0, seq: 0, lastBn: -9, got: {}, log: [] };
     G.rc = { offers: [], act: null, res: null, n: 0, seq: 0 };
     // mini-igre: nasumično koji izazovi i koje posebne bitke, da nije svaka partija ista
@@ -717,7 +717,7 @@ function createGame(o) {
     if (POWERS[k].atk) return 1;
     if (k === 'stit') return 0.3 + 0.9 * t;
     if (k === 'pola') return 0.4 + 1.0 * t;
-    if (k === 'copy') return 0.5 + 0.8 * t;
+    if (k === 'copy') return t === 0 ? 0 : 0.5 + 0.8 * t;   // vodeći ga ne dobiva; svaki igrač ga može upotrijebiti jednom po igri
     if (k === 'dupli') {
       if (G.inFinale && !G.throne && (t === 0 || p.fstep >= cfg.steps - 2)) return 0;
       return 0.3 + 1.4 * t;
@@ -733,7 +733,7 @@ function createGame(o) {
   }
   function offersFor(p, t, multi) {
     // u finalu (točno/netočno) pola-pola i grickalice nemaju smisla
-    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && (G.inFinale || active().length < 3)));
+    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && (G.inFinale || active().length < 3 || p.cpUsed)));
     // Posljednja korištena moć rjeđe se ponavlja; dupli i štit se nikad ne nude dva puta zaredom.
     const wf = (k) => powerWeight(k, t, p) * (k === p.lastPw ? (k === 'dupli' || k === 'stit' ? 0 : 0.2) : 1) * (k === 'oklada' && (p.lastOf || []).includes('oklada') ? 0 : 1);
     // Piramida: vodećem i onome pri vrhu dupli nije dostupan, pa bi im "uvijek jedna osobna moć" značilo štit u svakoj ponudi.
@@ -764,7 +764,7 @@ function createGame(o) {
   function startPower() {
     const multi = active().length > 1, st = standing(), firstQ = !G.inFinale && !(G.bdone > 0);
     for (const p of list()) {
-      p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null;
+      p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null;
       p.lastOf = p.offers || [];
       p.offers = firstQ ? [] : offersFor(p, st.has(p.pid) ? st.get(p.pid) : 0.5, multi);
     }
@@ -793,7 +793,7 @@ function createGame(o) {
         if (k === 'pola') p.pola = true;
         if (k === 'utjeha') p.uc = true;
         if (k === 'oklada') p.okl = p.pw.t;
-        if (k === 'copy') { if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; } copiers++; p.cp = 1; }
+        if (k === 'copy') { if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; } copiers++; p.cp = 1; p.cpSel = p.pw.t; p.cpUsed = 1; }
         G.ev.push({ f: p.pid, p: k });
       }
     }
@@ -842,15 +842,15 @@ function createGame(o) {
     ps.forEach((p, i) => { const so = stepOf(U[i]); o[p.pid] = [so.s, so.p, so.r, U[i]]; });
     return o;
   }
-  // Copy: igrač ne odgovara sam (već je 'gotov'); na kraju pitanja tajno preuzima odgovor nasumičnog drugog igrača koji je odgovorio
+  // Copy: igrač tajno bira metu i ne odgovara sam (već je 'gotov'); na kraju pitanja preuzima metin odgovor
   function markCopiers() { for (const p of list()) if (p.cp) p.done = true; }
   function applyCopies() {
     const cps = list().filter((p) => p.cp);
     for (const p of cps) { p.ans = -1; p.ansMs = 0; p.cpT = null; }
-    for (const p of shuffle(cps)) {
-      const from = active().filter((x) => x.pid !== p.pid && !x.cp && x.ans >= 0);
-      if (!from.length) continue;
-      const t = pick(from);
+    for (const p of cps) {
+      const t = R.get(p.cpSel);
+      // ako meta nije odgovorila (ili i sama kopira), kopirač ne dobiva ništa
+      if (!t || t.pid === p.pid || !t.on || t.cp || t.ans < 0) continue;
       // kopija nosi iste bodove kao izvornik (isti odgovor, isto vrijeme)
       p.ans = t.ans; p.ansMs = t.ansMs; p.cpT = t.pid;
     }
@@ -1373,7 +1373,7 @@ function createGame(o) {
   function throneStart() {
     G.throne = true; G.tq = 0; G.tieP = null; G.tieWin = null; G.tieN = 0; G.tChg = null;
     const ps = list().slice().sort((a, b) => b.score - a.score);
-    ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.trk = 0; p.tst = 0; p.tok = 0; p.mv = 0; p.lastPw = ''; p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; });
+    ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.trk = 0; p.tst = 0; p.tok = 0; p.mv = 0; p.lastPw = ''; p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; });
     G.ev = [];
     G.tq0 = Object.fromEntries(list().map((p) => [p.pid, p.score]));
     G.tLead = thLeader();
@@ -2427,6 +2427,7 @@ function createGame(o) {
     const answers = p0 && !p0.bot && fields[G.ph] && p0[fields[G.ph]];
     if (Array.isArray(answers)) pr = Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { progress: { s: G.s, ph: G.ph, r: answers.slice() } });
     if (p0 && p0.cp && G.ph === 'reveal') pr = Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { cpt: p0.cpT || '' });
+    if (p0 && p0.cp && (G.ph === 'cast' || G.ph === 'question')) pr = Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { cps: p0.cpSel || '' });
     if (p0 && G.throne && (G.ph === 'tbet' || G.ph === 'question' || G.ph === 'reveal')) return Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { trk: p0.trk || 0, tst: p0.tst || 0 });
     return pr;
   }
