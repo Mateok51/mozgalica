@@ -4305,8 +4305,8 @@
     if (!src) return '';
     // Potpis samo tamo gdje ga licenca traži (CC BY); javna domena i CC0 ne traže autora.
     const cr = m.cm && m.by && /^CC BY/.test(m.lic || '') ? '<span class="q-img-cr">' + esc(m.by) + ' · ' + esc(m.lic) + '</span>' : '';
-    // fit: 'contain' (zastave): cijela slika bez rezanja, okvir 3:2
-    return '<div class="q-img' + (tv ? ' tv' : '') + (m.fit === 'contain' ? ' contain' : '') + '"><img src="' + src + '" alt="Slika uz pitanje" decoding="async" referrerpolicy="no-referrer"' + zoomStyle(m) + '>' + cr + '</div>';
+    // fit: 'contain' (zastave): cijela slika bez rezanja, okvir 3:2; 'logo': isto, na svijetloj podlozi (crni logotipi)
+    return '<div class="q-img' + (tv ? ' tv' : '') + (m.fit === 'contain' ? ' contain' : m.fit === 'logo' ? ' contain logo' : '') + '"><img src="' + src + '" alt="Slika uz pitanje" decoding="async" referrerpolicy="no-referrer"' + zoomStyle(m) + '>' + cr + '</div>';
   }
   function qTextHtml(d, tv) {
     const q = d.q;

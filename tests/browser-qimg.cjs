@@ -117,6 +117,13 @@ function state(n, ph = 'question', img = IMG) {
     await p.evaluate((d) => testUI(d, false), state(13, 'question', { v: 'Ivo1JGv_eh4', f: 'maxres2', z: '2);background:url(x' })); await p.waitForTimeout(300);
     assert.equal(await p.locator('.q-img img').getAttribute('style'), null, 'neispravan zoom se ignorira');
 
+    // 9. Logotip: cijela slika na svijetloj podlozi (crni znak na prozirnoj pozadini mora se vidjeti); nepoznat fit se ignorira
+    await p.evaluate((d) => testUI(d, false), state(14, 'question', { cm: 'f/fa/Apple_logo_black.svg', by: '', lic: 'Public domain', fit: 'logo' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img.contain.logo').count(), 1, 'logotip ima okvir 3:2 i klasu logo');
+    assert.equal(await p.locator('.q-img.logo').evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(244, 234, 210)', 'svijetla podloga logotipa');
+    await p.evaluate((d) => testUI(d, false), state(15, 'question', { cm: 'f/fa/Apple_logo_black.svg', by: '', lic: 'Public domain', fit: 'x" onerror="alert(1)' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img').getAttribute('class'), 'q-img', 'nepoznat fit nema klasu');
+
     console.log('qimg: slika uz pitanje, mali ekran, otkrivanje, bez slike, neispravni podaci, TV i Commons s potpisom OK');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

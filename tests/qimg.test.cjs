@@ -21,7 +21,7 @@ test('slika je Commons datoteka (s autorom i slobodnom licencom) ili YouTube kad
   for (const { q } of imgs) {
     if (q.img.cm !== undefined) {
       assert.deepEqual(Object.keys(q.img).sort(), q.img.fit ? ['by', 'cm', 'fit', 'lic'] : ['by', 'cm', 'lic'], q.q);
-      assert.ok(q.img.fit === undefined || q.img.fit === 'contain', 'fit: ' + q.q);
+      assert.ok(q.img.fit === undefined || q.img.fit === 'contain' || q.img.fit === 'logo', 'fit: ' + q.q);
       assert.match(q.img.cm, /^[0-9a-f]\/[0-9a-f]{2}\/[^/]+\.(jpe?g|png|svg)$/i, q.q);
       assert.match(q.img.lic, /^(Public domain|CC0|CC BY(-SA)? [0-9.]+)$/, q.q);
       // Autor je obavezan samo uz CC BY (javna domena i CC0 ga ne traže)
