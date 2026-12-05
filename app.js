@@ -1125,6 +1125,35 @@
     };
     modal.querySelector('#diagExport').focus();
   }
+  // Izbornik igre (dodir na svoje ime u zaglavlju): izlaz iz igre u bilo kojem trenutku. Prije je "Izađi" postojao samo u predvorju,
+  // pa se pogrešno pridružena osoba (ili domaćin koji želi ispočetka) nije mogla maknuti iz igre u tijeku.
+  function closeGameMenu() {
+    const modal = document.getElementById('gameMenuModal'); if (!modal) return;
+    const previous = modal.__returnFocus; modal.remove();
+    if (previous && previous.isConnected) previous.focus();
+  }
+  function openGameMenu() {
+    if (document.getElementById('gameMenuModal') || mode === 'home' || mode === 'join') return;
+    const host = mode === 'hostp';
+    const modal = document.createElement('div'); modal.id = 'gameMenuModal'; modal.className = 'inv-modal';
+    modal.__returnFocus = document.activeElement;
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izbornik igre');
+    const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button><button class="btn ghost" id="gmDiag">Pomoć s vezom</button><button class="btn ghost" id="gmClose">Natrag u igru</button></div>';
+    const confirmHtml = '<div class="inv-card diag-card"><h2>' + (host ? 'Završiti igru za sve?' : 'Izaći iz igre?') + '</h2><p>' + (host ? 'Igra se prekida za sve igrače i ne može se nastaviti.' : 'Napuštaš ovu igru i vraćaš se na početni ekran. Na istu igru možeš se vratiti samo ponovnim pridruživanjem.') + '</p><button class="btn" id="gmYes">' + (host ? 'Završi igru' : 'Izađi') + '</button><button class="btn ghost" id="gmNo">Ostani u igri</button></div>';
+    modal.innerHTML = menuHtml;
+    document.body.appendChild(modal);
+    const wire = () => {
+      const q = (id) => modal.querySelector(id);
+      if (q('#gmClose')) q('#gmClose').onclick = closeGameMenu;
+      if (q('#gmDiag')) q('#gmDiag').onclick = () => { closeGameMenu(); openDiagnostics(); };
+      if (q('#gmLeave')) q('#gmLeave').onclick = () => { modal.innerHTML = confirmHtml; wire(); q('#gmNo').focus(); };
+      if (q('#gmNo')) q('#gmNo').onclick = () => { modal.innerHTML = menuHtml; wire(); q('#gmLeave').focus(); };
+      if (q('#gmYes')) q('#gmYes').onclick = () => { modal.remove(); reset(); };
+    };
+    wire();
+    modal.onkeydown = (e) => { if (e.key === 'Escape') closeGameMenu(); };
+    modal.querySelector('#gmLeave').focus();
+  }
   function closeHapticSettings(restoreFocus = true, expected = null) {
     const modal = document.getElementById('hapticModal');
     if (!modal || (expected && modal !== expected)) return;
@@ -1242,7 +1271,7 @@
   // ---------- navigacija ----------
   function reset() {
     clearInputBindings();
-    closeDiagnostics();
+    closeDiagnostics(); closeGameMenu();
     closeHapticSettings(false);
     clearCloudRecovery(); closeCloud();
     clearTimeout(characterReactionTimer); characterReactionTimer = null;
@@ -3813,7 +3842,7 @@
     const me = meOf(d);
     const demoBar = (mode === 'demo' && /demotv/.test(location.search) ? '<div class="demo-bar"><button class="btn ghost" id="toTv">TV</button></div>' : '') +
       (netNote ? '<div class="err net-reconnecting" role="status" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + esc(netNote) + '<button class="home-link" id="connectionDiagnostics">Pomoć</button><button class="btn ghost" id="leave2">Izađi</button></div>' : '');
-    const head = pactHead(d, me, me ? '<div class="p-top"><span class="p-me"><span class="mini">' + characterFrame(d, me) + '</span><span>Ti</span></span><span>' + esc(hudRound(d.rl, d.nr)) + '</span><span data-bk="hud"' + (d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0)) > 0 ? ' data-ck="hud" data-cu="' + (me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.rx || 0) - (me.tb || 0) - (me.kb || 0) - (me.ob || 0)) + '" data-to="' + me.sc + '" data-suf=" b" data-cud="' + (2150 + whT(d).end) + '" data-cdur="500"' : '') + '>' + (d.fin ? (me.st >= d.steps ? '👑 Kruna' : me.top ? '👑 Vrh' : 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1)) : me.sc + ' b') + '</span></div>' : '');
+    const head = pactHead(d, me, me ? '<div class="p-top"><span class="p-me" id="meMenu" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Izbornik igre: izađi iz igre, pomoć s vezom"><span class="mini">' + characterFrame(d, me) + '</span><span>Ti</span><span class="me-dots" aria-hidden="true">⋯</span></span><span>' + esc(hudRound(d.rl, d.nr)) + '</span><span data-bk="hud"' + (d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0)) > 0 ? ' data-ck="hud" data-cu="' + (me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.rx || 0) - (me.tb || 0) - (me.kb || 0) - (me.ob || 0)) + '" data-to="' + me.sc + '" data-suf=" b" data-cud="' + (2150 + whT(d).end) + '" data-cdur="500"' : '') + '>' + (d.fin ? (me.st >= d.steps ? '👑 Kruna' : me.top ? '👑 Vrh' : 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1)) : me.sc + ' b') + '</span></div>' : '');
     const center = (inner) => { $app.className = 'screen phone center' + (freshP ? ' fresh' : ''); return inner; };
     let h = '';
     if (!me) {
@@ -5051,6 +5080,8 @@
     bind('toTv', () => { demoView = 'tv'; render(); });
     bind('leave', reset);
     bind('leave2', reset);
+    bind('meMenu', openGameMenu);
+    { const m = document.getElementById('meMenu'); if (m) m.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGameMenu(); } }; }
     bind('lobAvatar', () => lobbyChange('lobAvatar', () => { L.lobPanel = L.lobPanel === 'avatar' ? null : 'avatar'; phoneRender(true); }, '.av-grid'));
     bind('lobSettings', () => lobbyChange('lobSettings', () => { L.lobPanel = L.lobPanel === 'settings' ? null : 'settings'; phoneRender(true); }, '.lob-settings'));
     bind('dstart', () => game.start());

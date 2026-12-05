@@ -2813,3 +2813,7 @@
   html .phone .door-btn { width: min(100%, max(84px, calc((100dvh - 170px) * 0.67))); }
   html .phone .vote-head .p-sub { display: none; }
 }
+
+/* v114: dodir na svoje ime u zaglavlju otvara izbornik (izlaz iz igre); tri točke to nagovještavaju */
+.p-me[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.p-me .me-dots { flex: none; opacity: 1; color: #f3d9a4; font-weight: 900; font-size: 1.35em; line-height: 1; padding: 6px 8px; margin: -6px 0; }
