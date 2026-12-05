@@ -453,6 +453,15 @@ const DATA = {
 {"q": "Koji je vozač 2026. osvojio naslov svjetskog prvaka u Formuli 1?", "o": ["George Russell", "Max Verstappen", "Kimi Antonelli", "Lando Norris"], "a": 2}
 ],
 "Film i TV": [
+{"q": "Iz kojeg je ovo filma?", "o": ["Titanic", "Pearl Harbor", "Romeo i Julija", "Veliki Gatsby"], "a": 0, "img": {"v": "I7c1etV7D7g", "f": "maxres2", "z": 1.34}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Jurski svijet", "King Kong", "Godzilla", "Avatar"], "a": 0, "img": {"v": "RFinNxS5KN4", "f": "maxres2", "z": 1.12}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Gospodar prstenova", "Hobit", "Narnija", "Harry Potter"], "a": 0, "img": {"v": "_nZdmwHrcnw", "f": "maxres1", "z": 1.34}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Barbie", "Wonka", "Mala sirena", "Wicked"], "a": 0, "img": {"v": "pBk4NYhWNMM", "f": "maxres3", "z": 1.12}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Forrest Gump", "Spašavanje vojnika Ryana", "Zelena milja", "Cast Away"], "a": 0, "img": {"v": "Mj9IA9tTfio", "f": "maxres2", "z": 1.34}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Mamma Mia!", "La La Land", "Ljubav zapravo", "Moja grčka svadba"], "a": 0, "img": {"v": "XcSMdhfKga4", "f": "maxres3", "z": 1.35}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Ratovi zvijezda", "Zvjezdane staze", "Dina", "Avatar"], "a": 0, "img": {"v": "sGbxmsDFVnE", "f": "maxres2", "z": 1.35}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Pirati s Kariba", "Otok s blagom", "Kapetan Kuka", "Robinson Crusoe"], "a": 0, "img": {"v": "7LMecetIUO4", "f": "maxres2", "z": 1.35}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Top Gun: Maverick", "Dunkirk", "Pearl Harbor", "Interstellar"], "a": 0, "img": {"v": "g4U4BQW9OEk", "f": "maxres3", "z": 1.34}},
 {"q": "Tko je režirao film Titanic iz 1997.?", "o": ["Steven Spielberg", "James Cameron", "Ridley Scott", "Christopher Nolan"], "a": 1},
 {"q": "Koji je zagrebački crtani film 1962. osvojio Oscara?", "o": ["Surogat", "Profesor Baltazar", "Čudesna šuma", "Lijepa naša"], "a": 0},
 {"q": "Kako se zove čarobnjak iz Gospodara prstenova kojeg glumi Ian McKellen?", "o": ["Saruman", "Gandalf", "Radagast", "Elrond"], "a": 1},
@@ -570,6 +579,15 @@ const DATA = {
 {"q": "Koji animirani film o K-pop trojcu koje love demone postao je Netflixov hit 2025.?", "o": ["Moana 2", "KPop Demon Hunters", "Elio", "Arco"], "a": 1}
 ],
 "Glazba": [
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Thriller", "Billie Jean", "Bad", "Beat It"], "a": 0, "img": {"v": "sOnqjkJTMaA", "f": "maxres3", "z": 1.33}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Bohemian Rhapsody", "We Will Rock You", "Don't Stop Me Now", "Radio Ga Ga"], "a": 0, "img": {"v": "fJ9rUzIMcZQ", "f": "maxres2", "z": 1.33}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Gangnam Style", "Gentleman", "Dynamite", "Kill This Love"], "a": 0, "img": {"v": "9bZkp7q19f0", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Despacito", "Bailando", "Gasolina", "Taki Taki"], "a": 0, "img": {"v": "kJQP7kiw5Fk", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Take On Me", "Tainted Love", "Don't You Want Me", "Africa"], "a": 0, "img": {"v": "djV11Xbc914", "f": "maxres2", "z": 1.33}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Hello", "Someone Like You", "Rolling in the Deep", "Skyfall"], "a": 0, "img": {"v": "YQHsXMglC9A", "f": "maxres3", "z": 1.07}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Never Gonna Give You Up", "Together Forever", "Careless Whisper", "Wake Me Up"], "a": 0, "img": {"v": "dQw4w9WgXcQ", "f": "maxres2", "z": 1.38}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Uptown Funk", "24K Magic", "Happy", "Get Lucky"], "a": 0, "img": {"v": "OPf0YbXqDm0", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Bad Romance", "Poker Face", "Telephone", "Born This Way"], "a": 0, "img": {"v": "qrO4YZeyl0I", "f": "maxres1"}},
 {"q": "Koji je bend izveo pjesmu Bohemian Rhapsody?", "o": ["The Beatles", "Queen", "Led Zeppelin", "Pink Floyd"], "a": 1},
 {"q": "Koji je skladatelj u kasnijem životu izgubio sluh?", "o": ["Mozart", "Beethoven", "Bach", "Vivaldi"], "a": 1},
 {"q": "Tko izvodi pjesmu Thriller?", "o": ["Prince", "Michael Jackson", "Stevie Wonder", "Elton John"], "a": 1},
@@ -2456,6 +2474,14 @@ const DATA = {
 {"q": "U kojem se izmišljenom gradu odvija radnja igre GTA VI?", "o": ["Liberty City", "Vice City", "San Andreas", "Los Santos"], "a": 1}
 ],
 "Crtani filmovi": [
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Malci", "Sing", "Tajni život ljubimaca", "Lorax"], "a": 0, "img": {"v": "P9-FCC6I7u0", "f": "maxres3", "z": 1.04}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Auti", "Avioni", "Turbo", "Zootopia"], "a": 0, "img": {"v": "XszNWHhpaTc", "f": "maxres1", "z": 1.35}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Do neba", "Coco", "Ratatouille", "Luca"], "a": 0, "img": {"v": "HWEW_qTLSEE", "f": "sd1"}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Priča o igračkama", "Lego film", "Wall-E", "Zvončica"], "a": 0, "img": {"v": "wmiIUN-7qhE", "f": "maxres2", "z": 1.34}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Shrek", "Zlatokosa", "Kung Fu Panda", "Madagaskar"], "a": 0, "img": {"v": "iuNghO1XsHI", "f": "sd3", "z": 1.05}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Snježno kraljevstvo", "Zlatokosa", "Vaiana", "Hrabra"], "a": 0, "img": {"v": "TbQm5doF_Uc", "f": "maxres2", "z": 1.26}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Kralj lavova", "Knjiga o džungli", "Tarzan", "Bambi"], "a": 0, "img": {"v": "lFzVJEksoDY", "f": "maxres2", "z": 1.18}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Potraga za Nemom", "Mala sirena", "Priča o morskom psu", "Vaiana"], "a": 0, "img": {"v": "SPHfeNgogVs", "f": "maxres2"}},
 {"q": "Koji je hrvatski animator stvorio lik Profesora Baltazara?", "o": ["Zlatko Grgić", "Dušan Vukotić", "Borivoj Dovniković", "Nedeljko Dragić"], "a": 0},
 {"q": "Kako se zove grad u kojem živi Profesor Baltazar?", "o": ["Čarobgrad", "Izumgrad", "Baltazargrad", "Zvjezdangrad"], "a": 2},
 {"q": "Koji je studio proizveo crtanu seriju Profesor Baltazar?", "o": ["Jadran film", "Avala film", "Vardar film", "Zagreb film"], "a": 3},
@@ -3537,6 +3563,14 @@ const DATA = {
 {"q": "Koji je grčki znanstvenik oko 240. pr. Kr. prvi izračunao opseg Zemlje?", "o": ["Ptolemej", "Eratosten", "Arhimed", "Aristotel"], "a": 1}
 ],
 "Serije": [
+{"q": "Iz koje je ovo serije?", "o": ["Igra prijestolja", "Vikinzi", "Witcher", "Kuća zmaja"], "a": 0, "img": {"v": "bjqEWgDVPe0", "f": "maxres3"}},
+{"q": "Iz koje je ovo serije?", "o": ["Breaking Bad", "Better Call Saul", "Narcos", "Ozark"], "a": 0, "img": {"v": "VaOt6tXyf2Y", "f": "maxres3"}},
+{"q": "Iz koje je ovo serije?", "o": ["Stranger Things", "Dark", "Twin Peaks", "Riverdale"], "a": 0, "img": {"v": "b9EkMc79ZSU", "f": "maxres2", "z": 1.12}},
+{"q": "Iz koje je ovo serije?", "o": ["Ured (The Office)", "Prijatelji", "Parks and Recreation", "Brooklyn 99"], "a": 0, "img": {"v": "gO8N3L_aERg", "f": "maxres1"}},
+{"q": "Iz koje je ovo serije?", "o": ["Igra lignje", "Alice in Borderland", "Kingdom", "Sweet Home"], "a": 0, "img": {"v": "oqxAJKy0ii4", "f": "maxres1", "z": 1.12}},
+{"q": "Iz koje je ovo serije?", "o": ["Wednesday", "Sabrina", "Riverdale", "Stranger Things"], "a": 0, "img": {"v": "Di310WS8zLk", "f": "maxres2", "z": 1.04}},
+{"q": "Iz koje je ovo serije?", "o": ["The Last of Us", "Živi mrtvaci", "Fallout", "Yellowstone"], "a": 0, "img": {"v": "uLtkt8BonwM", "f": "maxres2"}},
+{"q": "Iz koje je ovo serije?", "o": ["Kruna (The Crown)", "Bridgerton", "Downton Abbey", "Victoria"], "a": 0, "img": {"v": "JWtnJjn6ng0", "f": "maxres1", "z": 1.12}},
 {"q": "Kako se zove fiktivni kontinent na kojem se odvija većina radnje „Igre prijestolja“?", "o": ["Narnija", "Essos", "Westeros", "Međuzemlje"], "a": 2},
 {"q": "Kako se zove zmajeva majka iz „Igre prijestolja“?", "o": ["Cersei Lannister", "Daenerys Targaryen", "Margaery Tyrell", "Sansa Stark"], "a": 1},
 {"q": "Koja kuća u „Igri prijestolja“ ima geslo „Zima dolazi“?", "o": ["Greyjoy", "Targaryen", "Stark", "Lannister"], "a": 2},
@@ -4689,6 +4723,14 @@ const DATA = {
 {"q": "Koliko je supruga imao engleski kralj Henrik VIII.?", "o": ["Tri", "Četiri", "Osam", "Šest"], "a": 3}
 ],
 "Anime": [
+{"q": "Iz kojeg je ovo animea?", "o": ["Avanture male Chihiro", "Moj susjed Totoro", "Princeza Mononoke", "Tvoje ime"], "a": 0, "img": {"v": "fDUFP7EeXLE", "f": "maxres2", "z": 1.04}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Tvoje ime", "Oblik glasa", "Suzume", "Pokretni dvorac"], "a": 0, "img": {"v": "TYku4P7MHdo", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Demon Slayer", "Jujutsu Kaisen", "Bleach", "Chainsaw Man"], "a": 0, "img": {"v": "wyiZWYMilgk", "f": "maxres2"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Napad titana", "Death Note", "Tokyo Ghoul", "Naruto"], "a": 0, "img": {"v": "Dft3Fbgwf-c", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Pokémon", "Digimon", "Yu-Gi-Oh!", "Beyblade"], "a": 0, "img": {"v": "_c_hMehCORQ", "f": "maxres2"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Dragon Ball", "Naruto", "One Piece", "Bleach"], "a": 0, "img": {"v": "W9W5CLUGjbU", "f": "maxres2"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Moj susjed Totoro", "Ponyo", "Kikina dostava", "Tvoje ime"], "a": 0, "img": {"v": "HaLISMAGdOE", "f": "maxres1", "z": 1.04}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Naruto", "Bleach", "One Piece", "Dragon Ball"], "a": 0, "img": {"v": "22R0j8UKRzY", "f": "maxres2", "z": 1.33}},
 {"q": "Koji je redatelj suosnivač Studija Ghibli i autor filma Spirited Away?", "o": ["Makoto Shinkai", "Isao Takahata", "Hayao Miyazaki", "Mamoru Hosoda"], "a": 2},
 {"q": "Koji je film Hayaoa Miyazakija osvojio Oscara za najbolji animirani film 2003.?", "o": ["Moj susjed Totoro", "Spirited Away", "Princess Mononoke", "Howlov pokretni dvorac"], "a": 1},
 {"q": "Koji je veliki, krznen šumski duh iz filma o dvije sestre na selu postao logotip Studija Ghibli?", "o": ["Totoro", "Kiki", "Ponyo", "Kodama"], "a": 0},

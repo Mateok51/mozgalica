@@ -27,7 +27,8 @@ test('slika je Commons datoteka (s autorom i slobodnom licencom) ili YouTube kad
       // Autor je obavezan samo uz CC BY (javna domena i CC0 ga ne traže)
       assert.ok(q.img.by.length <= 60 && (!/^CC BY/.test(q.img.lic) || q.img.by.trim().length > 0), 'autor: ' + q.q);
     } else {
-      assert.deepEqual(Object.keys(q.img).sort(), ['f', 'v'], q.q);
+      assert.deepEqual(Object.keys(q.img).sort(), q.img.z !== undefined ? ['f', 'v', 'z'] : ['f', 'v'], q.q);
+      assert.ok(q.img.z === undefined || (typeof q.img.z === 'number' && q.img.z > 1 && q.img.z <= 1.4), 'zoom: ' + q.q);
       assert.match(q.img.v, /^[A-Za-z0-9_-]{11}$/);
       assert.ok(['hqdefault', 'hq1', 'hq2', 'hq3', 'sd1', 'sd2', 'sd3', 'maxres1', 'maxres2', 'maxres3'].includes(q.img.f), q.q);
     }

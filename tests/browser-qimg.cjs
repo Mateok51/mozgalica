@@ -111,6 +111,11 @@ function state(n, ph = 'question', img = IMG) {
     // 8. HD kadar iz videa (maxres2): dopušten i ide izravno s i.ytimg.com
     await p.evaluate((d) => testUI(d, false), state(11, 'question', { v: 'Ivo1JGv_eh4', f: 'maxres2' })); await p.waitForTimeout(300);
     assert.equal((await look()).src, 'https://i.ytimg.com/vi/Ivo1JGv_eh4/maxres2.jpg', 'HD kadar');
+    assert.equal(await p.locator('.q-img img').getAttribute('style'), null, 'bez zooma nema stila');
+    await p.evaluate((d) => testUI(d, false), state(12, 'question', { v: 'Ivo1JGv_eh4', f: 'maxres2', z: 1.34 })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img img').getAttribute('style'), 'transform:scale(1.34)', 'zoom skriva crne trake');
+    await p.evaluate((d) => testUI(d, false), state(13, 'question', { v: 'Ivo1JGv_eh4', f: 'maxres2', z: '2);background:url(x' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img img').getAttribute('style'), null, 'neispravan zoom se ignorira');
 
     console.log('qimg: slika uz pitanje, mali ekran, otkrivanje, bez slike, neispravni podaci, TV i Commons s potpisom OK');
   } finally { await browser.close(); }

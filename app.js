@@ -2770,7 +2770,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v110</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v111</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -4298,13 +4298,15 @@
     if (/^[A-Za-z0-9_-]{11}$/.test(m.v) && IMG_FRAMES.indexOf(m.f) >= 0) return 'https://i.ytimg.com/vi/' + m.v + '/' + m.f + '.jpg';
     return '';
   }
+  // z: povećanje kadra iz videa (1-1.4) koje skriva crne trake širokog filma ili starog spota 4:3
+  function zoomStyle(m) { return m.v && typeof m.z === 'number' && m.z > 1 && m.z <= 1.4 ? ' style="transform:scale(' + m.z + ')"' : ''; }
   function qImgHtml(q, tv) {
     const m = q.img, src = m && qImgSrc(m, tv);
     if (!src) return '';
     // Potpis samo tamo gdje ga licenca traži (CC BY); javna domena i CC0 ne traže autora.
     const cr = m.cm && m.by && /^CC BY/.test(m.lic || '') ? '<span class="q-img-cr">' + esc(m.by) + ' · ' + esc(m.lic) + '</span>' : '';
     // fit: 'contain' (zastave): cijela slika bez rezanja, okvir 3:2
-    return '<div class="q-img' + (tv ? ' tv' : '') + (m.fit === 'contain' ? ' contain' : '') + '"><img src="' + src + '" alt="Slika uz pitanje" decoding="async" referrerpolicy="no-referrer">' + cr + '</div>';
+    return '<div class="q-img' + (tv ? ' tv' : '') + (m.fit === 'contain' ? ' contain' : '') + '"><img src="' + src + '" alt="Slika uz pitanje" decoding="async" referrerpolicy="no-referrer"' + zoomStyle(m) + '>' + cr + '</div>';
   }
   function qTextHtml(d, tv) {
     const q = d.q;
