@@ -933,6 +933,7 @@ const DATA = {
 {"q": "Koliko vratnih kralježaka ima žirafa?", "o": ["Sedam", "Dvanaest", "Dvadeset", "Tri"], "a": 0}
 ],
 "Hrvatska": [
+{"q": "Koji je ovo automobil proizveden u Hrvatskoj?", "o": ["Rimac Nevera", "Bugatti Chiron", "Tesla Roadster", "Lotus Evija"], "a": 0, "img": {"cm": "b/b9/Rimac_-_Nevera_10.jpg", "by": "Miroslav.vajdic", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo nacionalni park?", "o": ["Plitvička jezera", "Paklenica", "Mljet", "Risnjak"], "a": 0, "img": {"cm": "1/18/Plitvice_Lakes1.jpg", "by": "Tesla Delacroix", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji su ovo otoci iz zraka?", "o": ["Kornati", "Elafiti", "Brijuni", "Paklenjaci"], "a": 0, "img": {"cm": "e/e2/Otok_Levrnaca.jpg", "by": "Ekki3", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo dvorac u Zagorju?", "o": ["Trakošćan", "Veliki Tabor", "Miljana", "Oršić"], "a": 0, "img": {"cm": "5/5e/Trakošćan_2007.JPG", "by": "The original uploader was Maxman at Croatian Wikipedia.", "lic": "CC BY-SA 3.0"}},
@@ -1026,6 +1027,9 @@ const DATA = {
 {"q": "Na kojem se otoku nalazi Modra špilja?", "o": ["Visu", "Hvaru", "Lastovu", "Biševu"], "a": 3}
 ],
 "Općenito": [
+{"q": "Koja je ovo građevina u Las Vegasu?", "o": ["Sphere", "Bellagio", "Stratosphere", "Luxor"], "a": 0, "img": {"cm": "8/87/Sphere_Las_Vegas_(53473119340).jpg", "by": "Matt Walter from Durham, NC USA, USA", "lic": "CC BY 2.0"}},
+{"q": "Koje je ovo poznato raskrižje?", "o": ["Shibuya, Tokio", "Times Square, New York", "Piccadilly Circus, London", "Nathan Road, Hong Kong"], "a": 0, "img": {"cm": "c/c5/Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg", "by": "Benh LIEU SONG (Flickr)", "lic": "CC BY-SA 2.0"}},
+{"q": "Koji je ovo svijetleći vrt u Singapuru?", "o": ["Gardens by the Bay", "Central Park", "Kew Gardens", "Keukenhof"], "a": 0, "img": {"cm": "2/2b/Gardens_by_the_Bay,_Marina_Bay,_Singapur,_2023-08-19,_DD_26-28_HDR.jpg", "by": "Diego Delso", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji rimski broj označava 50?", "o": ["C", "D", "L", "X"], "a": 2},
 {"q": "Koju godinu označava rimski zapis MMXX?", "o": ["2010.", "1020.", "2200.", "2020."], "a": 3},
 {"q": "Kako se naziva 25. godišnjica braka?", "o": ["Zlatni pir", "Dijamantni pir", "Biserni pir", "Srebrni pir"], "a": 3},
@@ -1106,6 +1110,10 @@ const DATA = {
 {"q": "Kako se zove strah od klaunova?", "o": ["Klaustrofobija", "Fonofobija", "Ksenofobija", "Koulrofobija"], "a": 3}
 ],
 "Svemir": [
+{"q": "Koja je ovo raketa?", "o": ["Starship", "Saturn V", "Space Shuttle", "Ariane 5"], "a": 0, "img": {"cm": "2/2f/Starship_SN9_Evening_Rays.jpg", "by": "Jared Krahn", "lic": "CC BY-SA 4.0"}},
+{"q": "Što se događa na ovoj slici?", "o": ["Raketa slijeće na brod", "Raketa tone u more", "Kapsula pada u ocean", "Podmornica izranja"], "a": 0, "img": {"cm": "8/8e/Falcon_9_first_stage_landing_on_Droneship.jpg", "by": "SpaceX", "lic": "CC0"}},
+{"q": "Što se vidi na nebu na ovoj fotografiji?", "o": ["Pomrčina Sunca", "Pomrčina Mjeseca", "Prolazak Venere", "Polarna svjetlost"], "a": 0, "img": {"cm": "8/8e/Solar_eclipse_2024-04-08_(53639924032).jpg", "by": "Steve Jurvetson", "lic": "CC BY 2.0"}},
+{"q": "Koja je ovo letjelica pristala uz ISS?", "o": ["Crew Dragon", "Soyuz", "Starliner", "Orion"], "a": 0, "img": {"cm": "f/f9/Crew-4_SpaceX_Dragon_Freedom_docked_to_ISS_(ISS067-E-066884).jpg", "by": "NASA/Kjell Lindgren", "lic": "Public domain"}},
 {"q": "Koja je ovo susjedna galaksija?", "o": ["Andromeda", "Trokut", "Vrtlog", "Sombrero"], "a": 0, "img": {"cm": "9/98/Andromeda_Galaxy_(with_h-alpha).jpg", "by": "Adam Evans", "lic": "CC BY 2.0"}},
 {"q": "Koja je ovo ostatak supernove?", "o": ["Rakova maglica", "Maglica Orion", "Prstenasta maglica", "Mačje oko"], "a": 0, "img": {"cm": "0/00/Crab_Nebula.jpg", "by": "NASA, ESA, J. Hester and A. Loll (Arizona State University)", "lic": "Public domain"}},
 {"q": "Što je ovo u Zemljinoj orbiti?", "o": ["Svemirska postaja ISS", "Mir", "Tiangong", "Skylab"], "a": 0, "img": {"cm": "0/04/International_Space_Station_after_undocking_of_STS-132.jpg", "by": "NASA/Crew of STS-132", "lic": "Public domain"}},
@@ -2174,6 +2182,7 @@ const DATA = {
 {"q": "Koju je reprezentaciju Hrvatska pobijedila 1:0 golom Ante Budimira na SP-u 2026.?", "o": ["Panamu", "Gane", "Englesku", "Portugal"], "a": 0}
 ],
 "Olimpijske igre": [
+{"q": "U kojem je gradu snimljena ova fotografija?", "o": ["Pariz", "London", "Tokio", "Rim"], "a": 0, "img": {"cm": "c/c1/Olympic_rings_on_the_Eiffel_Tower_2024_(2).jpg", "by": "Ibex73", "lic": "CC BY 4.0"}},
 {"q": "Od čega je većim dijelom napravljena zlatna medalja?", "o": ["Od srebra", "Od zlata", "Od bronce", "Od bakra"], "a": 0, "img": {"cm": "6/63/Sydney_2000_Olympic_Games_Medals-1_(5675497010).jpg", "by": "Sheba_Also 43,000 photos", "lic": "CC BY-SA 2.0"}},
 {"q": "Gdje je 2010. gorio ovaj olimpijski plamen?", "o": ["Vancouver", "Torino", "Soči", "Salt Lake City"], "a": 0, "img": {"cm": "b/bd/Vancouver_2010_Winter_Olympic_Flames_Cauldron.jpg", "by": "Anthonymaw", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je grad Olimpijskih igara 1936.?", "o": ["Berlin", "London", "Amsterdam", "Los Angeles"], "a": 0, "img": {"cm": "d/db/Berlin,_Olympiastadion_--_2019_--_6339.jpg", "by": "Dietmar Rabich", "lic": "CC BY-SA 4.0"}},
@@ -2282,6 +2291,7 @@ const DATA = {
 {"q": "Koja je država bila najuspješnija na Zimskim olimpijskim igrama 2026.?", "o": ["SAD", "Norveška", "Italija", "Njemačka"], "a": 1}
 ],
 "Automobili i promet": [
+{"q": "Koji je ovo automobil?", "o": ["Tesla Cybertruck", "Hummer EV", "Rivian R1T", "DeLorean"], "a": 0, "img": {"cm": "e/e9/2024_Tesla_Cybertruck_Foundation_Series_IMG_0634_(cropped).jpg", "by": "Alexander-93", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo prvi masovno proizveden auto?", "o": ["Ford Model T", "Fiat 500", "Citroën 2CV", "Opel Laubfrosch"], "a": 0, "img": {"cm": "d/de/Ford_Model_T_Tourabout-_P6280014.jpg", "by": "Ermell", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo kultni njemački auto?", "o": ["VW Buba", "Fiat 126", "Citroën 2CV", "Škoda Favorit"], "a": 0, "img": {"cm": "6/68/Blue_Volkswagen_Beetle_side_view.jpg", "by": "Renée Kools", "lic": "CC BY 4.0"}},
 {"q": "Koji je ovo britanski auto?", "o": ["Mini", "Fiat 500", "Trabant", "Renault 4"], "a": 0, "img": {"cm": "a/a4/Rover_Mini_Cooper_2000_(X411JOP).jpg", "by": "DeFacto", "lic": "CC BY-SA 4.0"}},
@@ -2721,6 +2731,8 @@ const DATA = {
 {"q": "Koja braća režiraju film „Avengers: Doomsday”?", "o": ["Braća Wachowski", "Braća Coen", "Braća Russo", "Braća Safdie"], "a": 2}
 ],
 "Tehnologija i internet": [
+{"q": "Koji je ovo uređaj?", "o": ["Apple Vision Pro", "Meta Quest", "PlayStation VR", "HoloLens"], "a": 0, "img": {"cm": "e/e1/Vision_Pro_-_Facing_left.jpg", "by": "Hay Kranen", "lic": "CC BY 4.0"}},
+{"q": "Čiji su ovakvi automobili bez vozača?", "o": ["Waymo", "Uber", "Lyft", "Bolt"], "a": 0, "img": {"cm": "c/c7/Waymo_Self-Driving_Car_(54983869212).jpg", "by": "ajay_suresh", "lic": "CC BY 4.0"}},
 {"q": "Koja tehnologija ima ovaj znak?", "o": ["Bluetooth", "Wi-Fi", "USB", "NFC"], "a": 0, "img": {"cm": "e/e1/Bluetooth_Figure_Mark_Logo.svg", "by": "", "lic": "CC0", "fit": "logo"}},
 {"q": "Koja tehnologija ima ovaj znak?", "o": ["USB", "Bluetooth", "HDMI", "Wi-Fi"], "a": 0, "img": {"cm": "6/67/USB_icon.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
 {"q": "Koji je ovo stroj za šifriranje iz Drugog svjetskog rata?", "o": ["Enigma", "Lorenz", "Colossus", "Bombe"], "a": 0, "img": {"cm": "b/b0/Enigma_Machine_A16672_open_plugboard.agr.jpg", "by": "ArnoldReinhold", "lic": "CC BY-SA 4.0"}},
@@ -3921,6 +3933,7 @@ const DATA = {
 {"q": "U kojoj igri igrači grade naselja i trguju žitom, ovcama i drvom na otoku?", "o": ["Carcassonne", "Risk", "Dixit", "Catan"], "a": 3}
 ],
 "Moda": [
+{"q": "Koja je ovo kultna tenisica?", "o": ["Air Jordan 1", "Air Force 1", "Converse Chuck Taylor", "Adidas Superstar"], "a": 0, "img": {"cm": "2/2a/Nike_Air_Jordan_I.jpg", "by": "Osyffar", "lic": "CC0"}},
 {"q": "Iz koje zemlje dolazi ovaj šešir?", "o": ["Meksiko", "Španjolska", "Argentina", "Peru"], "a": 0, "img": {"cm": "b/b9/Sombrero_J1.jpg", "by": "Jamain", "lic": "CC BY-SA 3.0"}},
 {"q": "Kako se zove ovaj crveni šešir s resom?", "o": ["Fes", "Turban", "Beretka", "Kipa"], "a": 0, "img": {"cm": "9/90/Fez.jpg", "by": "Édouard Hue (User:EdouardHue)", "lic": "CC BY-SA 3.0"}},
 {"q": "Koji je ovo materijal?", "o": ["Traper (denim)", "Lan", "Baršun", "Tvid"], "a": 0, "img": {"cm": "0/0e/Close-Up_of_Denim_Jeans.jpg", "by": "Partonez", "lic": "CC BY-SA 4.0"}},
@@ -4019,6 +4032,7 @@ const DATA = {
 {"q": "Koja je pjevačica 2026. prvi put nakon deset godina bila supredsjedateljica Met Gale?", "o": ["Rihanna", "Taylor Swift", "Beyoncé", "Lady Gaga"], "a": 2}
 ],
 "Vrijeme i klima": [
+{"q": "Što je ovo snimljeno iz svemira?", "o": ["Uragan", "Tornado", "Tsunami", "Pješčana oluja"], "a": 0, "img": {"cm": "3/35/Dramatic_Views_of_Hurricane_Florence_from_the_International_Space_Station_From_9_12_(42828603210)_(cropped).jpg", "by": "NASA/Goddard Space Flight Center", "lic": "CC BY 2.0"}},
 {"q": "Koja je ovo vremenska pojava?", "o": ["Tornado", "Pješčana oluja", "Tuča", "Superćelija"], "a": 0, "img": {"cm": "9/98/F5_tornado_Elie_Manitoba_2007.jpg", "by": "Justin Hobson (Justin1569 at English Wikipedia)", "lic": "CC BY-SA 3.0"}},
 {"q": "Što je ovo svjetlo na nebu?", "o": ["Polarna svjetlost", "Duga", "Meteor", "Kometa"], "a": 0, "img": {"cm": "8/86/Lofoten,_Norway_(Unsplash).jpg", "by": "Johannes Groll followhansi", "lic": "CC0"}},
 {"q": "Što se vidi na ovoj snimci iz svemira?", "o": ["Uragan", "Vulkanski oblak", "Ledenjak", "Pješčana oluja"], "a": 0, "img": {"cm": "0/04/Hurricane_Isabel_from_ISS.jpg", "by": "Image courtesy of Mike Trenchard, Earth Sciences & Image Ana", "lic": "Public domain"}},
