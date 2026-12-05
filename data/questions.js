@@ -666,6 +666,10 @@ const DATA = {
 {"q": "Koja je prva K-pop ženska grupa koja je bila glavni nastup na stadionu Wembley?", "o": ["TWICE", "BLACKPINK", "Red Velvet", "ITZY"], "a": 1}
 ],
 "Hrana i piće": [
+{"q": "Koje je ovo japansko jelo?", "o": ["Suši", "Tempura", "Ramen", "Yakitori"], "a": 0, "img": {"cm": "6/60/Sushi_platter.jpg", "by": "chidorian from Japan", "lic": "CC BY-SA 2.0"}},
+{"q": "Koja je ovo talijanska pizza?", "o": ["Margherita", "Marinara", "Capricciosa", "Quattro formaggi"], "a": 0, "img": {"cm": "c/c6/Pizza_Margherita_().JPG", "by": "Lombroso", "lic": "CC BY-SA 4.0"}},
+{"q": "Koje je ovo španjolsko jelo?", "o": ["Paella", "Gazpacho", "Tortilla", "Churros"], "a": 0, "img": {"cm": "2/2d/Paella_Valenciana,_Puerto_de_las_Nieves,_Gran_Canaria.jpg", "by": "Gerda Arendt", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo talijanski desert?", "o": ["Tiramisu", "Panna cotta", "Cannoli", "Zabaione"], "a": 0, "img": {"cm": "5/58/Tiramisu_-_Raffaele_Diomede.jpg", "by": "Raffaele Diomede from Pordenone, ITALIA", "lic": "CC BY 2.0"}},
 {"q": "Od kojeg se mlijeka tradicionalno pravi paški sir?", "o": ["Kravljeg", "Kozjeg", "Ovčjeg", "Bivoljeg"], "a": 2},
 {"q": "Iz koje zemlje potječe sushi?", "o": ["Kina", "Koreja", "Tajland", "Japan"], "a": 3},
 {"q": "Od kojeg se mesa tradicionalno pravi dalmatinski pršut?", "o": ["Govedine", "Janjetine", "Svinjetine", "Puretine"], "a": 2},
@@ -1048,6 +1052,9 @@ const DATA = {
 {"q": "Kako se zove strah od klaunova?", "o": ["Klaustrofobija", "Fonofobija", "Ksenofobija", "Koulrofobija"], "a": 3}
 ],
 "Svemir": [
+{"q": "Koji planet ima ove prstenove?", "o": ["Saturn", "Jupiter", "Uran", "Neptun"], "a": 0, "img": {"cm": "c/c7/Saturn_during_Equinox.jpg", "by": "NASA / JPL / Space Science Institute", "lic": "Public domain"}},
+{"q": "Koji planet ima ovu golemu oluju?", "o": ["Jupiter", "Saturn", "Mars", "Neptun"], "a": 0, "img": {"cm": "4/4f/Jupiters_iconic_Great_Red_Spot.jpg", "by": "NASA/JPL-Caltech/SwRI/MSSS/Gerald Eichstädt/Seán Doran", "lic": "Public domain"}},
+{"q": "Koja je ovo maglica?", "o": ["Orion", "Rakova", "Orao", "Konjska glava"], "a": 0, "img": {"cm": "f/f3/Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg", "by": "NASA, ESA, M. Robberto (Space Telescope Science Institute/ES", "lic": "Public domain"}},
 {"q": "Koji planet ima najpoznatije i najizraženije prstenove?", "o": ["Mars", "Uran", "Neptun", "Saturn"], "a": 3},
 {"q": "Koliko otprilike treba Sunčevoj svjetlosti da stigne do Zemlje?", "o": ["8 sekundi", "8 minuta", "8 sati", "8 dana"], "a": 1},
 {"q": "Tko je bio prvi čovjek u svemiru?", "o": ["Neil Armstrong", "John Glenn", "Buzz Aldrin", "Jurij Gagarin"], "a": 3},
@@ -1532,6 +1539,14 @@ const DATA = {
 {"q": "Koji je mađarski pisac dobio Nobelovu nagradu za književnost 2025.?", "o": ["László Krasznahorkai", "Péter Nádas", "Imre Kertész", "Péter Esterházy"], "a": 0}
 ],
 "Umjetnost": [
+{"q": "Koje je ovo Van Goghovo djelo?", "o": ["Zvjezdana noć", "Suncokreti", "Noćna terasa kafića", "Irisi"], "a": 0, "img": {"cm": "6/66/VanGogh-starry_night_ballance1.jpg", "by": "Vincent van Gogh", "lic": "Public domain"}},
+{"q": "Koje je ovo poznato japansko djelo?", "o": ["Veliki val kod Kanagawe", "Fuji po vedrom danu", "Noćni pogled na Edo", "Kiša na mostu Ohashi"], "a": 0, "img": {"cm": "0/0a/The_Great_Wave_off_Kanagawa.jpg", "by": "After Katsushika Hokusai", "lic": "Public domain"}},
+{"q": "Koje je ovo Botticellijevo djelo?", "o": ["Rođenje Venere", "Proljeće", "Pallas i kentaur", "Venera i Mars"], "a": 0, "img": {"cm": "f/f2/Sandro_Botticelli_046.jpg", "by": "Sandro Botticelli", "lic": "Public domain"}},
+{"q": "Koje je ovo Leonardovo djelo?", "o": ["Posljednja večera", "Mona Lisa", "Dama s hermelinom", "Vitruvijanski čovjek"], "a": 0, "img": {"cm": "0/08/Leonardo_da_Vinci_(1452-1519)_-_The_Last_Supper_(1495-1498).jpg", "by": "Leonardo da Vinci", "lic": "Public domain"}},
+{"q": "Koja je ovo freska iz Sikstinske kapele?", "o": ["Stvaranje Adama", "Posljednji sud", "Potop", "Izgon iz raja"], "a": 0, "img": {"cm": "5/5b/Michelangelo_-_Creation_of_Adam_(cropped).jpg", "by": "Michelangelo", "lic": "Public domain"}},
+{"q": "Koje je ovo Rembrandtovo djelo?", "o": ["Noćna straža", "Anatomska lekcija", "Izgubljeni sin", "Židovska zaručnica"], "a": 0, "img": {"cm": "3/3a/La_ronda_de_noche,_por_Rembrandt_van_Rijn.jpg", "by": "Rembrandt", "lic": "Public domain"}},
+{"q": "Koje je ovo Monetovo djelo?", "o": ["Lopoči", "Žene u vrtu", "Katedrala u Rouenu", "Kolodvor Saint-Lazare"], "a": 0, "img": {"cm": "e/e1/Claude_Monet_-_Seerosen.jpg", "by": "Claude Monet", "lic": "Public domain"}},
+{"q": "Koje je djelo dalo ime impresionizmu?", "o": ["Dojam, izlazak sunca", "Lopoči", "Bal u Moulin de la Galette", "Doručak veslača"], "a": 0, "img": {"cm": "5/59/Monet_-_Impression,_Sunrise.jpg", "by": "Claude Monet", "lic": "Public domain"}},
 {"q": "Tko je naslikao „Zvjezdanu noć“?", "o": ["Claude Monet", "Vincent van Gogh", "Paul Gauguin", "Paul Cézanne"], "a": 1},
 {"q": "Tko je oslikao strop Sikstinske kapele?", "o": ["Michelangelo", "Rafael", "Leonardo da Vinci", "Sandro Botticelli"], "a": 0},
 {"q": "Koja Picassova slika prikazuje bombardiranje baskijskog grada 1937.?", "o": ["Avignonske gospođice", "Plačljiva žena", "Stari gitarist", "Guernica"], "a": 3},
@@ -1845,6 +1860,14 @@ const DATA = {
 {"q": "Koji je pojam Cambridge rječnik 2025. proglasio riječju godine, a opisuje jednostranu emocionalnu vezu s poznatom osobom?", "o": ["Situationship", "Parasocial", "Ghosting", "Stan"], "a": 1}
 ],
 "Drevne civilizacije": [
+{"q": "Koja je ovo rimska građevina?", "o": ["Koloseum", "Panteon", "Circus Maximus", "Trajanov forum"], "a": 0, "img": {"cm": "d/d8/Colosseum_in_Rome-April_2007-1-_copie_2B.jpg", "by": "Diliff", "lic": "CC BY-SA 2.5"}},
+{"q": "Koji je ovo grčki hram?", "o": ["Partenon", "Posejdonov hram", "Zeusov hram", "Apolonov hram"], "a": 0, "img": {"cm": "6/66/Parthenon_-_facade_ouest.jpg", "by": "Eusebius", "lic": "CC BY 3.0"}},
+{"q": "Koji je ovo grad Inka?", "o": ["Machu Picchu", "Tikal", "Chan Chan", "Teotihuacan"], "a": 0, "img": {"cm": "6/62/80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg", "by": "Martin St-Amant (S23678)", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo nabatejski grad u Jordanu?", "o": ["Petra", "Palmira", "Baalbek", "Ur"], "a": 0, "img": {"cm": "a/a8/Al-Khazneh_(Treasury)_Petra.JPG", "by": "Kfoulk", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo hram u Kambodži?", "o": ["Angkor Wat", "Borobudur", "Bagan", "Wat Arun"], "a": 0, "img": {"cm": "2/25/Angkor_Wat_with_its_reflection_(cropped).jpg", "by": "Satdeep Gill", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo majanska piramida?", "o": ["Chichén Itzá", "Tikal", "Palenque", "Uxmal"], "a": 0, "img": {"cm": "4/4d/El_Castillo_Stitch_2008_Edit_2.jpg", "by": "Fcb981", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo kameni krug u Engleskoj?", "o": ["Stonehenge", "Carnac", "Newgrange", "Callanish"], "a": 0, "img": {"cm": "b/bb/Stonehenge,_Condado_de_Wiltshire,_Inglaterra,_2014-08-12,_DD_18.JPG", "by": "Diego Delso", "lic": "CC BY-SA 4.0"}},
+{"q": "U kojoj su državi ove piramide?", "o": ["Egipat", "Meksiko", "Peru", "Indija"], "a": 0, "img": {"cm": "a/a0/Great_Pyramid_of_Giza.jpg", "by": "kallerna", "lic": "CC BY-SA 3.0"}},
 {"q": "Čiju je grobnicu Howard Carter otkrio 1922. u Dolini kraljeva?", "o": ["Tutankamonovu", "Ramzesa II.", "Keopsovu", "Ehnatonovu"], "a": 0},
 {"q": "Kojem se faraonu pripisuje Velika piramida u Gizi?", "o": ["Kefrenu", "Mikerinu", "Džoseru", "Keopsu"], "a": 3},
 {"q": "Koji je grčki grad-država bio poznat po strogom vojnom odgoju?", "o": ["Atena", "Korint", "Sparta", "Teba"], "a": 2},
@@ -2149,6 +2172,12 @@ const DATA = {
 {"q": "Koja je država bila najuspješnija na Zimskim olimpijskim igrama 2026.?", "o": ["SAD", "Norveška", "Italija", "Njemačka"], "a": 1}
 ],
 "Automobili i promet": [
+{"q": "Koji je ovo prvi masovno proizveden auto?", "o": ["Ford Model T", "Fiat 500", "Citroën 2CV", "Opel Laubfrosch"], "a": 0, "img": {"cm": "d/de/Ford_Model_T_Tourabout-_P6280014.jpg", "by": "Ermell", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo kultni njemački auto?", "o": ["VW Buba", "Fiat 126", "Citroën 2CV", "Škoda Favorit"], "a": 0, "img": {"cm": "6/68/Blue_Volkswagen_Beetle_side_view.jpg", "by": "Renée Kools", "lic": "CC BY 4.0"}},
+{"q": "Koji je ovo britanski auto?", "o": ["Mini", "Fiat 500", "Trabant", "Renault 4"], "a": 0, "img": {"cm": "a/a4/Rover_Mini_Cooper_2000_(X411JOP).jpg", "by": "DeFacto", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo francuski auto?", "o": ["Citroën 2CV", "Fiat 500", "Trabant", "Mini"], "a": 0, "img": {"cm": "d/d7/Citroën_2_CV,_Bj._1956_(2014-06-15_Sp).JPG", "by": "Lothar Spurzem", "lic": "CC BY-SA 2.0"}},
+{"q": "Koji je ovo auto iz Istočne Njemačke?", "o": ["Trabant", "Škoda 120", "Lada 1200", "Zastava 750"], "a": 0, "img": {"cm": "1/10/Cream_Trabant_601_S_side_view.jpg", "by": "Renée Kools", "lic": "CC BY 4.0"}},
+{"q": "Koji je auto iz filma Povratak u budućnost?", "o": ["DeLorean", "Ford Mustang", "Chevrolet Camaro", "Porsche 911"], "a": 0, "img": {"cm": "4/4a/DeLorean_DMC-12_Classic-Days_2022_DSC_0050.jpg", "by": "Alexander Migl", "lic": "CC BY-SA 4.0"}},
 {"q": "Kako se zove električni hiperautomobil tvrtke Rimac predstavljen 2021.?", "o": ["Bura", "Tramontana", "Maestral", "Nevera"], "a": 3},
 {"q": "Koji je automobil Henry Ford od 1908. masovno proizvodio?", "o": ["Model T", "Model A", "Mustang", "Thunderbird"], "a": 0},
 {"q": "Tko je 1886. patentirao vozilo koje se smatra prvim modernim automobilom?", "o": ["Henry Ford", "Ferdinand Porsche", "Karl Benz", "Rudolf Diesel"], "a": 2},
@@ -2879,6 +2908,8 @@ const DATA = {
 {"q": "Koji su kraj i običaj poznati po zvončarima?", "o": ["Zagorje", "Slavonija", "Kastavština i Halubje", "Hvar"], "a": 2}
 ],
 "Europa": [
+{"q": "Koji je ovo toranj u Londonu?", "o": ["Big Ben", "Tower Bridge", "London Eye", "Tower of London"], "a": 0, "img": {"cm": "9/97/Big_Ben_at_sunset_-_2014-10-27_17-30.jpg", "by": "Colin", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo bavarski dvorac?", "o": ["Neuschwanstein", "Schönbrunn", "Heidelberg", "Sanssouci"], "a": 0, "img": {"cm": "f/f8/Schloss_Neuschwanstein_2013.jpg", "by": "Thomas Wolf, www.foto-tw.de", "lic": "CC BY-SA 3.0"}},
 {"q": "Koji je najviši vrh Alpa?", "o": ["Matterhorn", "Mont Blanc", "Großglockner", "Triglav"], "a": 1},
 {"q": "Koji tjesnac dijeli Europu od Afrike?", "o": ["Bospor", "Dardaneli", "Gibraltarski", "La Manche"], "a": 2},
 {"q": "Koji se veliki grad prostire i u Europi i u Aziji?", "o": ["Atena", "Ankara", "Sofija", "Istanbul"], "a": 3},
@@ -3054,6 +3085,10 @@ const DATA = {
 {"q": "Koji je glavni grad Perua?", "o": ["Cusco", "Lima", "Quito", "La Paz"], "a": 1}
 ],
 "More i oceani": [
+{"q": "Koja je ovo morska životinja?", "o": ["Meduza", "Hobotnica", "Spužva", "Morska zvijezda"], "a": 0, "img": {"cm": "4/43/Jellyfish_in_a_tank.jpg", "by": "Mtheletter", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo životinja?", "o": ["Manta", "Dupin", "Morski pas", "Sipa"], "a": 0, "img": {"cm": "f/fc/Giant_Manta_AdF.jpg", "by": "Arturo de Frias Marques", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo morski gmaz?", "o": ["Morska kornjača", "Morska iguana", "Morska zmija", "Krokodil"], "a": 0, "img": {"cm": "5/5c/Total_internal_reflection_of_Chelonia_mydas.jpg", "by": "Brocken Inaglory", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo najveća riba na svijetu?", "o": ["Kitopas", "Veliki bijeli", "Sabljarka", "Tuna"], "a": 0, "img": {"cm": "a/ae/Whale_shark_(Rhincodon_typus)_(15603514463).jpg", "by": "Sylke Rohrlach from Sydney", "lic": "CC BY-SA 2.0"}},
 {"q": "Približno koliko je dubok Jadran na svom najdubljem mjestu?", "o": ["Oko 300 m", "Oko 3000 m", "Oko 1200 m", "Oko 5000 m"], "a": 2},
 {"q": "Koji tjesnac povezuje Jadransko i Jonsko more?", "o": ["Gibraltarska vrata", "Otrantska vrata", "Bospor", "Mesinski tjesnac"], "a": 1},
 {"q": "Koja je najveća riba na svijetu?", "o": ["Bijela psina", "Kitopsina", "Golema psina", "Sunčanica"], "a": 1},
@@ -3143,6 +3178,10 @@ const DATA = {
 {"q": "Koji je najdublji dio Jadranskog mora?", "o": ["Južnojadranska kotlina", "Jabučka kotlina", "Kvarnerski zaljev", "Palagruški prag"], "a": 0}
 ],
 "Biljke i priroda": [
+{"q": "Koje je ovo drvo?", "o": ["Baobab", "Sekvoja", "Eukaliptus", "Banjan"], "a": 0, "img": {"cm": "c/cc/Adansonia_digitata_arbre_MHNT.jpg", "by": "Roger Culos", "lic": "CC BY-SA 3.0"}},
+{"q": "Koja biljka cvjeta na ovom polju?", "o": ["Lavanda", "Kadulja", "Ružmarin", "Smilje"], "a": 0, "img": {"cm": "c/c6/Lavender_field_in_Provence,_France_(51695613559).jpg", "by": "dronepicr", "lic": "CC BY 2.0"}},
+{"q": "Koja je ovo mesožderka?", "o": ["Muholovka", "Rosika", "Bokalnica", "Mastnica"], "a": 0, "img": {"cm": "c/ce/Venus_flytrap_(Dionaea_muscipula)_Zagreb_Botanical_Garden_1060.jpg", "by": "ImagePerson", "lic": "CC BY 4.0"}},
+{"q": "Koja je ovo biljka pustinje Sonora?", "o": ["Saguaro", "Agava", "Aloja", "Juka"], "a": 0, "img": {"cm": "2/27/Carnegiea_gigantea_Saguaro_cactus_plant.jpg", "by": "Gentry George, U.S. Fish and Wildlife Service", "lic": "Public domain"}},
 {"q": "Koji se cvijet najčešće povezuje s Nizozemskom i njezinim poljima?", "o": ["Ruža", "Orhideja", "Ljiljan", "Tulipan"], "a": 3},
 {"q": "Koja se biljka okreće prema Suncu, a iz sjemenki joj se dobiva ulje?", "o": ["Maslačak", "Kamilica", "Suncokret", "Neven"], "a": 2},
 {"q": "Koja je od ovih biljaka mesožderka?", "o": ["Venerina muholovka", "Paprat", "Bršljan", "Mahovina"], "a": 0},
