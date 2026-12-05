@@ -3,6 +3,9 @@
 const DATA = {
 "cats": {
 "Geografija": [
+{"q": "Koja je ovo planina u Japanu?", "o": ["Fuji", "Aso", "Tate", "Hakone"], "a": 0, "img": {"cm": "6/66/Mount_Fuji_at_sunset,_March_2025.jpg", "by": "Romain Guy from San Francisco, USA", "lic": "CC0"}},
+{"q": "Koji su ovo slapovi na granici SAD-a i Kanade?", "o": ["Niagara", "Viktorijini", "Angelov", "Plitvice"], "a": 0, "img": {"cm": "0/05/Niagara-Falls-Horseshoe-Falls-view.jpg", "by": "Photo (c)2007 Helen Filatova", "lic": "CC BY 2.0"}},
+{"q": "Koji su ovo slapovi na rijeci Zambezi?", "o": ["Viktorijini", "Murchisonovi", "Kaieteur", "Angelov"], "a": 0, "img": {"cm": "8/81/Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_30-34_PAN.jpg", "by": "Diego Delso", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je ovo planina?", "o": ["Matterhorn", "Mont Blanc", "Eiger", "Triglav"], "a": 0, "img": {"cm": "2/21/Matterhorn,_March_2019_(01).jpg", "by": "Liridon", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo grčki otok?", "o": ["Santorini", "Mikonos", "Kreta", "Rodos"], "a": 0, "img": {"cm": "2/27/1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg", "by": "Giles Laurent", "lic": "CC BY-SA 4.0"}},
 {"q": "U kojoj je državi ova stijena?", "o": ["Australija", "Namibija", "SAD", "Maroko"], "a": 0, "img": {"cm": "f/f2/Petermann_Ranges_(AU),_Uluru-Kata_Tjuta_National_Park,_Uluru_--_2019_--_3679-83.jpg", "by": "Dietmar Rabich", "lic": "CC BY-SA 4.0"}},
@@ -776,6 +779,14 @@ const DATA = {
 {"q": "Koji se zeleni napitak od mljevenog japanskog čaja 2025. proširio društvenim mrežama?", "o": ["Kombucha", "Matcha", "Kefir", "Chai"], "a": 1}
 ],
 "Životinje": [
+{"q": "Koja je ovo australska životinja?", "o": ["Koala", "Vombat", "Kvoka", "Tasmanijski vrag"], "a": 0, "img": {"cm": "9/90/Koala_in_Zoo_Duisburg.jpg", "by": "Till Niermann", "lic": "CC BY 3.0"}},
+{"q": "Koja je ovo ružičasta ptica?", "o": ["Flamingo", "Ibis", "Kolpica", "Pelikan"], "a": 0, "img": {"cm": "b/b6/001_Greater_flamingo_in_flight_in_the_Camargue_Photo_by_Giles_Laurent.jpg", "by": "Giles Laurent", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo gmaz koji mijenja boju?", "o": ["Kameleon", "Iguana", "Gekon", "Agama"], "a": 0, "img": {"cm": "e/e0/Chamaeleo_calyptratus_01.jpg", "by": "H. Zell", "lic": "CC BY-SA 3.0"}},
+{"q": "Koja je ovo spora životinja?", "o": ["Ljenivac", "Koala", "Mravojed", "Lemur"], "a": 0, "img": {"cm": "3/3f/Costa_Rican_Three-Toed_Sloth.jpg", "by": "Urak-Tou", "lic": "CC BY 4.0"}},
+{"q": "Koji je ovo najveći gušter?", "o": ["Komodski varan", "Zelena iguana", "Gila čudovište", "Nilski varan"], "a": 0, "img": {"cm": "4/48/Varanus_komodoensis,_Komodo_Island,_Indonesia,_20250822_1319_2749.jpg", "by": "Jakub Hałun", "lic": "CC BY 4.0"}},
+{"q": "Koji je ovo mali sisavac?", "o": ["Crveni panda", "Veliki panda", "Rakun", "Lisica"], "a": 0, "img": {"cm": "6/6d/Red_Panda_(25193861686).jpg", "by": "Mathias Appel", "lic": "CC0"}},
+{"q": "Koja je ovo ptica s lepezastim repom?", "o": ["Paun", "Fazan", "Purica", "Rajska ptica"], "a": 0, "img": {"cm": "3/3a/Peacock_feathers_ময়ূর_পালক.jpg", "by": "Dr. Mohammed Munshi", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo sisavac koji legne jaja?", "o": ["Kljunaš", "Dabar", "Vidra", "Bizamski štakor"], "a": 0, "img": {"cm": "1/1a/Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg", "by": "Charles J. Sharp", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je ovo afrička životinja?", "o": ["Okapi", "Zebra", "Antilopa bongo", "Tapir"], "a": 0, "img": {"cm": "3/3a/Saint-Aignan_(Loir-et-Cher)._Okapi.jpg", "by": "Daniel Jolivet", "lic": "CC BY 2.0"}},
 {"q": "Koji je ovo vodozemac?", "o": ["Aksolotl", "Čovječja ribica", "Pjegavi daždevnjak", "Veliki vodenjak"], "a": 0, "img": {"cm": "1/15/Axolotl_ambystoma_mexicanum_anfibio_ASAG.jpg", "by": "Amandasofiarana", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo glodavac?", "o": ["Kapibara", "Dabar", "Nutrija", "Svizac"], "a": 0, "img": {"cm": "2/2b/Hydrochoerus_hydrochaeris_in_Petrópolis,_Rio_de_Janeiro,_Brazil_09.jpg", "by": "Wilfredo Rodríguez (Wilfredor)", "lic": "CC0"}},
@@ -883,6 +894,10 @@ const DATA = {
 {"q": "Koliko vratnih kralježaka ima žirafa?", "o": ["Sedam", "Dvanaest", "Dvadeset", "Tri"], "a": 0}
 ],
 "Hrvatska": [
+{"q": "Koji je ovo nacionalni park?", "o": ["Plitvička jezera", "Paklenica", "Mljet", "Risnjak"], "a": 0, "img": {"cm": "1/18/Plitvice_Lakes1.jpg", "by": "Tesla Delacroix", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji su ovo otoci iz zraka?", "o": ["Kornati", "Elafiti", "Brijuni", "Paklenjaci"], "a": 0, "img": {"cm": "e/e2/Otok_Levrnaca.jpg", "by": "Ekki3", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo dvorac u Zagorju?", "o": ["Trakošćan", "Veliki Tabor", "Miljana", "Oršić"], "a": 0, "img": {"cm": "5/5e/Trakošćan_2007.JPG", "by": "The original uploader was Maxman at Croatian Wikipedia.", "lic": "CC BY-SA 3.0"}},
+{"q": "Koja je ovo hrvatska katedrala?", "o": ["Zagrebačka", "Đakovačka", "Šibenska", "Splitska"], "a": 0, "img": {"cm": "8/80/Záhřeb,_katedrála_3.jpg", "by": "VitVit", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je službena valuta Hrvatske od 2023.?", "o": ["Kuna", "Euro", "Dolar", "Franak"], "a": 1},
 {"q": "Koji je nacionalni park poznat po 16 jezera povezanih slapovima?", "o": ["Krka", "Plitvička jezera", "Risnjak", "Kornati"], "a": 1},
 {"q": "U kojem se gradu nalazi rimski amfiteatar Arena?", "o": ["Zadar", "Pula", "Split", "Rijeka"], "a": 1},
@@ -1655,6 +1670,10 @@ const DATA = {
 {"q": "Koji su umjetnici osnovali kubizam?", "o": ["Monet i Renoir", "Dalí i Miró", "Picasso i Braque", "Matisse i Derain"], "a": 2}
 ],
 "Mitologija": [
+{"q": "Koja je ovo božica?", "o": ["Afrodita", "Atena", "Artemida", "Hera"], "a": 0, "img": {"cm": "a/a9/Venus_de_Milo,_Louvre_17_January_2017.jpg", "by": "Bradley  Weber", "lic": "CC BY 2.0"}},
+{"q": "Koja je ovo skupina kipova?", "o": ["Laokoon i sinovi", "Tri gracije", "Farnežanski bik", "Otmica Sabinjanki"], "a": 0, "img": {"cm": "b/bd/Laocoon_and_His_Sons.jpg", "by": "Hagesandros, Athenedoros, and Polydoros", "lic": "CC BY-SA 4.0"}},
+{"q": "Kojem je bogu posvećen ovaj hram na Sunionu?", "o": ["Posejdonu", "Zeusu", "Ateni", "Apolonu"], "a": 0, "img": {"cm": "4/45/Greece_Cape_Sounion_BW_2017-10-09_10-12-43.jpg", "by": "Berthold Werner", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo antički kip?", "o": ["Diskobol", "Doriforos", "Apoksiomen", "Hermes iz Olimpije"], "a": 0, "img": {"cm": "9/9e/The_Discobolus_Lancellotti_and_a_fragmentary_statue_of_the_Lancellotti_type,_Roman_copies_of_a_5th_century_BC_Greek_original_by_Myron,_Hadrianic_period,_Palazzo_Massimo_alle_Terme_(28730786381).jpg", "by": "Carole Raddato from FRANKFURT, Germany", "lic": "CC BY-SA 2.0"}},
 {"q": "Tko je vrhovni bog u grčkoj mitologiji?", "o": ["Posejdon", "Had", "Zeus", "Apolon"], "a": 2},
 {"q": "Kako se zove rimski bog rata?", "o": ["Jupiter", "Mars", "Merkur", "Neptun"], "a": 1},
 {"q": "Koji nordijski bog nosi čekić Mjölnir?", "o": ["Thor", "Odin", "Loki", "Freyr"], "a": 0},
@@ -1965,6 +1984,11 @@ const DATA = {
 {"q": "Koji je kamen omogućio dešifriranje egipatskih hijeroglifa?", "o": ["Kamen iz Gize", "Kamen iz Rosette", "Kamen iz Karnaka", "Kamen iz Babilona"], "a": 1}
 ],
 "Nogomet": [
+{"q": "Koji je ovo stadion Barcelone?", "o": ["Camp Nou", "Montjuïc", "Cornellà", "Mestalla"], "a": 0, "img": {"cm": "e/ed/Camp_Nou_-_FC_Barcelona_-_Barcelona.jpg", "by": "JaflaumS05", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo stadion Real Madrida?", "o": ["Santiago Bernabéu", "Metropolitano", "Mestalla", "San Mamés"], "a": 0, "img": {"cm": "5/53/Santiago_Bernabéu_Stadium_in_2017_before_the_2023_reconstruction.jpg", "by": "Choinowski", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo stadion Bayerna?", "o": ["Allianz Arena", "Signal Iduna Park", "Olympiastadion", "Veltins-Arena"], "a": 0, "img": {"cm": "d/d5/Allianz_arena_daylight_Richard_Bartz.jpg", "by": "Richard Bartz, Munich aka Makro Freak", "lic": "CC BY-SA 2.5"}},
+{"q": "Koji je ovo londonski stadion s lukom?", "o": ["Wembley", "Emirates", "Stamford Bridge", "Twickenham"], "a": 0, "img": {"cm": "d/d2/London_Wembley.jpg", "by": "Arne Müseler", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo stadion Dinama?", "o": ["Maksimir", "Poljud", "Opus Arena", "Kantrida"], "a": 0, "img": {"cm": "8/82/Stadion_Maksimir_Zapad.jpg", "by": "Suradnik13", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je država osvojila prvo Svjetsko prvenstvo u nogometu 1930.?", "o": ["Brazil", "Urugvaj", "Argentina", "Italija"], "a": 1},
 {"q": "Koja je država bila domaćin SP-a 1998. na kojem je Hrvatska osvojila broncu?", "o": ["Italija", "Njemačka", "Španjolska", "Francuska"], "a": 3},
 {"q": "Koji je hrvatski nogometaš bio najbolji strijelac SP-a 1998.?", "o": ["Zvonimir Boban", "Robert Prosinečki", "Alen Bokšić", "Davor Šuker"], "a": 3},
@@ -2071,6 +2095,8 @@ const DATA = {
 {"q": "Koju je reprezentaciju Hrvatska pobijedila 1:0 golom Ante Budimira na SP-u 2026.?", "o": ["Panamu", "Gane", "Englesku", "Portugal"], "a": 0}
 ],
 "Olimpijske igre": [
+{"q": "Koji je ovo olimpijski stadion iz 2008.?", "o": ["Ptičje gnijezdo", "Allianz Arena", "Estadio Azteca", "Luzhniki"], "a": 0, "img": {"cm": "b/bc/Beijing_China_Beijing-National-Stadium-02.jpg", "by": "CEphoto, Uwe Aranas", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo mramorni stadion u Ateni?", "o": ["Panatenajski stadion", "Stadion Karaiskakis", "Stadion u Delfima", "Stadion u Sparti"], "a": 0, "img": {"cm": "2/2b/Panathenaic_Stadium,_Athens,_20240601_1013_0058.jpg", "by": "Jakub Hałun", "lic": "CC BY 4.0"}},
 {"q": "U kojem su gradu 1896. održane prve moderne Olimpijske igre?", "o": ["Pariz", "Atena", "London", "Rim"], "a": 1},
 {"q": "Tko se smatra osnivačem modernih Olimpijskih igara?", "o": ["Jacques Rogge", "Juan Antonio Samaranch", "Avery Brundage", "Pierre de Coubertin"], "a": 3},
 {"q": "Koji je grad 1984. bio domaćin Zimskih olimpijskih igara?", "o": ["Zagreb", "Ljubljana", "Sarajevo", "Innsbruck"], "a": 2},
@@ -2825,6 +2851,10 @@ const DATA = {
 {"q": "Na kojem je hrvatskom otoku snimljen film Mamma Mia! Opet to radimo?", "o": ["Visu", "Hvaru", "Braču", "Korčuli"], "a": 0}
 ],
 "Hrvatski običaji i baština": [
+{"q": "Koja je ovo viteška igra?", "o": ["Sinjska alka", "Moreška", "Kumpanija", "Bikarijada"], "a": 0, "img": {"cm": "1/1f/Alka_-_Horseman1.jpg", "by": "L. Carević", "lic": "CC0"}},
+{"q": "Koja je ovo hrvatska čipka?", "o": ["Paška čipka", "Lepoglavska čipka", "Hvarska čipka", "Konavoska čipka"], "a": 0, "img": {"cm": "c/c2/Paška_čipka_-_uzorak_u_okviru_(cropped).JPG", "by": "Silverije", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo carska palača u Hrvatskoj?", "o": ["Dioklecijanova palača", "Palača Sponza", "Knežev dvor", "Banski dvori"], "a": 0, "img": {"cm": "f/ff/Peristyle_of_Diocletian's_Palace_-_Split_-_51389330750.jpg", "by": "TimeTravelRome", "lic": "CC BY 2.0"}},
+{"q": "Koja je ovo bazilika s bizantskim mozaicima?", "o": ["Eufrazijeva bazilika", "Sveti Donat", "Sveta Stošija", "Sveti Lovro"], "a": 0, "img": {"cm": "0/05/Episcopal_Complex_of_the_Euphrasian_Basilica_in_the_Historic_Centre_of_Poreč,_Croatia_(16978424847).jpg", "by": "Carole Raddato from FRANKFURT, Germany", "lic": "CC BY-SA 2.0"}},
 {"q": "Kako se zove viteška igra u kojoj konjanici kopljem gađaju metalni prsten, a održava se u Sinju?", "o": ["Alka", "Moreška", "Kumpanija", "Picigin"], "a": 0},
 {"q": "U kojem se gradu tradicionalno izvodi viteški ples s mačevima moreška?", "o": ["Hvar", "Korčula", "Dubrovnik", "Trogir"], "a": 1},
 {"q": "Koji je grad na otočiću između kopna i Čiova upisan na UNESCO popis?", "o": ["Šibenik", "Nin", "Primošten", "Trogir"], "a": 3},
@@ -2908,6 +2938,7 @@ const DATA = {
 {"q": "Koji su kraj i običaj poznati po zvončarima?", "o": ["Zagorje", "Slavonija", "Kastavština i Halubje", "Hvar"], "a": 2}
 ],
 "Europa": [
+{"q": "Koja je ovo rimska fontana?", "o": ["Fontana di Trevi", "Fontana Barcaccia", "Fontana Tritona", "Fontana četiriju rijeka"], "a": 0, "img": {"cm": "6/66/Fontaine_Trevi_-_Rome.jpg", "by": "Wilfredo Rodríguez (Wilfredor)", "lic": "CC0"}},
 {"q": "Koji je ovo toranj u Londonu?", "o": ["Big Ben", "Tower Bridge", "London Eye", "Tower of London"], "a": 0, "img": {"cm": "9/97/Big_Ben_at_sunset_-_2014-10-27_17-30.jpg", "by": "Colin", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo bavarski dvorac?", "o": ["Neuschwanstein", "Schönbrunn", "Heidelberg", "Sanssouci"], "a": 0, "img": {"cm": "f/f8/Schloss_Neuschwanstein_2013.jpg", "by": "Thomas Wolf, www.foto-tw.de", "lic": "CC BY-SA 3.0"}},
 {"q": "Koji je najviši vrh Alpa?", "o": ["Matterhorn", "Mont Blanc", "Großglockner", "Triglav"], "a": 1},
@@ -3798,6 +3829,10 @@ const DATA = {
 {"q": "Koja je pjevačica 2026. prvi put nakon deset godina bila supredsjedateljica Met Gale?", "o": ["Rihanna", "Taylor Swift", "Beyoncé", "Lady Gaga"], "a": 2}
 ],
 "Vrijeme i klima": [
+{"q": "Koja je ovo vremenska pojava?", "o": ["Tornado", "Pješčana oluja", "Tuča", "Superćelija"], "a": 0, "img": {"cm": "9/98/F5_tornado_Elie_Manitoba_2007.jpg", "by": "Justin Hobson (Justin1569 at English Wikipedia)", "lic": "CC BY-SA 3.0"}},
+{"q": "Što je ovo svjetlo na nebu?", "o": ["Polarna svjetlost", "Duga", "Meteor", "Kometa"], "a": 0, "img": {"cm": "8/86/Lofoten,_Norway_(Unsplash).jpg", "by": "Johannes Groll followhansi", "lic": "CC0"}},
+{"q": "Što se vidi na ovoj snimci iz svemira?", "o": ["Uragan", "Vulkanski oblak", "Ledenjak", "Pješčana oluja"], "a": 0, "img": {"cm": "0/04/Hurricane_Isabel_from_ISS.jpg", "by": "Image courtesy of Mike Trenchard, Earth Sciences & Image Ana", "lic": "Public domain"}},
+{"q": "Što osvjetljava nebo za oluje?", "o": ["Munja", "Polarna svjetlost", "Meteor", "Kometa"], "a": 0, "img": {"cm": "8/83/Lightning_in_Dallas_2015.jpg", "by": "NOAA Photo Library", "lic": "Public domain"}},
 {"q": "Koja se ljestvica koristi za jačinu vjetra od 0 do 12?", "o": ["Beaufortova", "Richterova", "Mercallijeva", "Celzijeva"], "a": 0},
 {"q": "Kako se zove hladni, suhi vjetar s kopna koji puše na mahove na Jadranu?", "o": ["Bura", "Maestral", "Tramontana", "Jugo"], "a": 0},
 {"q": "Kako se zove sjeverni vjetar na Jadranu koji puše s planina, često uz vedrinu?", "o": ["Šilok", "Tramontana", "Jugo", "Lebić"], "a": 1},
@@ -4065,6 +4100,12 @@ const DATA = {
 {"q": "Koja je država domaćin Eurosonga 2027.?", "o": ["Bugarska", "Izrael", "Austrija", "Rumunjska"], "a": 0}
 ],
 "Dinosauri i prapovijest": [
+{"q": "Koji je ovo dinosaur?", "o": ["Tiranosaur", "Velociraptor", "Alosaur", "Spinosaur"], "a": 0, "img": {"cm": "c/c5/Tyrannosaurus_rex_skeleton_(cast_of_specimen_MOR_555)_at_Cleveland_Museum_of_Natural_History.jpg", "by": "Robosorne", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo dinosaur s tri roga?", "o": ["Triceratops", "Stirakosaur", "Pahicefalosaur", "Ankilosaur"], "a": 0, "img": {"cm": "7/71/Triceratops_Skeleton_Senckenberg.jpg", "by": "EvaK", "lic": "CC BY-SA 2.5"}},
+{"q": "Koji je ovo dinosaur s koštanim pločama?", "o": ["Stegosaur", "Ankilosaur", "Kentrosaur", "Iguanodon"], "a": 0, "img": {"cm": "c/c5/Stegosaurus_stenops_mounted_skeleton.jpg", "by": "Susannah Maidment et al. & Natural History Museum, London", "lic": "CC BY 4.0"}},
+{"q": "Koja je ovo izumrla životinja?", "o": ["Mamut", "Mastodont", "Vunasti nosorog", "Sabljozubi tigar"], "a": 0, "img": {"cm": "e/e8/Mammoth_model_01.JPG", "by": "HTO", "lic": "Public domain"}},
+{"q": "Koji je ovo fosil?", "o": ["Trilobit", "Amonit", "Belemnit", "Brahiopod"], "a": 0, "img": {"cm": "e/eb/Fossil_Trilobite_(with_cast).jpg", "by": "Gary Todd", "lic": "CC0"}},
+{"q": "Koji je ovo fosilni mekušac?", "o": ["Amonit", "Trilobit", "Belemnit", "Nautilus"], "a": 0, "img": {"cm": "d/d4/Ammonite_fossil_(8606998286).jpg", "by": "Becks", "lic": "CC BY 2.0"}},
 {"q": "Koje se geološko doba naziva dobom dinosaura?", "o": ["Mezozoik", "Paleozoik", "Kenozoik", "Prekambrij"], "a": 0},
 {"q": "Koja tri razdoblja čine mezozoik?", "o": ["Perm, karbon i devon", "Trijas, jura i kreda", "Kambrij, ordovicij i silur", "Paleogen, neogen i kvartar"], "a": 1},
 {"q": "Prije otprilike koliko su milijuna godina izumrli neptičji dinosauri?", "o": ["150", "6", "66", "250"], "a": 2},
