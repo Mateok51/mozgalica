@@ -13,6 +13,7 @@ const POWERS = {
   stit:  { n: 'Štit',         atk: false, d: 'Odbija sve napade na tebe u ovom pitanju.' },
   oklada: { n: 'Oklada',      atk: false, tg: true, d: 'Kladi se na igrača. Ako oboje točno odgovorite, dobivaš i njegove bodove.' },
   utjeha: { n: 'Novčić utjehe', atk: false, d: 'Za pogrešan odgovor dobivaš 250 bodova. Bez odgovora nema bonusa.' },
+  copy: { n: 'Copy', atk: false, tg: true, d: 'Biraš igrača i tajno preuzimaš njegov odgovor. Nitko ne zna čiji.' },
 };
 const POWER_KEYS = Object.keys(POWERS);
 const BUFF_KEYS = POWER_KEYS.filter((k) => !POWERS[k].atk);
@@ -21,7 +22,7 @@ const AV_COUNT = 8;
 const CFG = {
   // Vrijeme za odluke: faze završavaju čim svi odaberu, pa dulji rok ne usporava igru; dobiva ga samo tko čita prvi put.
   // Mjerilo: igrač mora stići pročitati sve na ekranu (oko 2 riječi u sekundi) i još odlučiti.
-  intro: 3.5, vote: 15, voteShow: 3, roul: 2.6, power: 18, bet: 20, betEvents: [2, 3], cast: 1.25, fpower: 18, fstart: 11, startCap: 3, fqCrown: 20,
+  intro: 3.5, vote: 15, voteShow: 3, roul: 2.6, power: 18, cast: 1.25, fpower: 18, fstart: 11, startCap: 3, fqCrown: 20,
   // piramida: 12 jednakih stepenica, točan +1 (dupli +2); različiti bodovi daju različite početke do 6. stepenice.
   pyrReq: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], pyrMaxStart: 6, pyrFxCap: 2, q: 20, reveal: null,
   sort: 40, link: 40, chReveal: 8, fq: 10, fr: 5,
@@ -49,7 +50,7 @@ const CFG = {
   // posljednji poziv: koliko zadnjih običnih pitanja prije piramide prikazuje projekciju početka
   fcLast: 3,
   // Krčmarovo prijestolje: broj pitanja, najveći bodovi po pitanju (zadnje), ulozi, trajanje uvoda / odluke, najviše pitanja za izjednačenje
-  thN: 5, thMax: 1500, thLast: 3000, thRisk: [0, 1000, 3000], tstart: 8, trisk: 18, thTieMax: 3,
+  thN: 5, thMax: 1500, thStake: [0, 0.1, 0.25, 0.5], thCap: [0.25, 0.25, 0.5, 0.5, 0.5], tstart: 8, tbet: 15, thTieMax: 3,
   rcStake: 200, rcAfter: 5, rcMax: 2, rcSends: 2, rcOffer: 20,
   // krčmarove tajne ponude: dobitak / gubitak (točan odgovor vrijedi 500–1000, pa je oklada osjetna, ali ne odlučuje partiju;
   // očekivani dobitak je ≈ 0 kad meta griješi u ~40 % pitanja), od kojeg pitanja (nakon after odigranih), najviše prihvaćenih
@@ -91,10 +92,10 @@ const PLAN = [
 // Trajanje partije: runde (r), obična pitanja po rundi (q), posebni izazovi (c, nakon prvih c rundi) i prilagodbe mehanika.
 // Standardna nema prilagodbi: raspored i pravila su točno dosadašnji. Pojedinačni timeri, bodovanje, moći i mini-igre se ne mijenjaju.
 const LENS = {
-  brza: { r: 2, q: 2, c: 1, betEvents: [1, 1], fcLast: 2, secretMax: 1, sgd: { varMin: 0, varMax: 1 },
+  brza: { r: 2, q: 2, c: 1, fcLast: 2, secretMax: 1, sgd: { varMin: 0, varMax: 1 },
     kr: { offFrom: 1, offMax: 2, chFrom: 2 } },
   std: { r: 3, q: 3, c: 2 },
-  duga: { r: 4, q: 4, c: 3, betEvents: [3, 4], secretMax: 3, sgd: { varMin: 2, varMax: 3 },
+  duga: { r: 4, q: 4, c: 3, secretMax: 3, sgd: { varMin: 2, varMax: 3 },
     kr: { offFrom: 3, offMax: 5, chFrom: 7 } },
 };
 const NUM_W = ['', 'Jedno', 'Dva', 'Tri', 'Četiri', 'Pet'];
@@ -112,7 +113,7 @@ function makePlan(k) {
   return out;
 }
 
-const INPUT_PHASES = { trisk: 1, rope: 1, deal: 1, vote: 1, bet: 1, power: 1, question: 1, sort: 1, link: 1, fq: 1, duel: 1, secret: 1, secret2: 1, order: 1, hilo: 1, blitz: 1, maj: 1, uljez: 1, uljezVote: 1 };
+const INPUT_PHASES = { tbet: 1, rope: 1, deal: 1, vote: 1, power: 1, question: 1, sort: 1, link: 1, fq: 1, duel: 1, secret: 1, secret2: 1, order: 1, hilo: 1, blitz: 1, maj: 1, uljez: 1, uljezVote: 1 };
 // Mini-igre: objašnjenje prije prve igre (kratak podsjetnik kad se ponovi)
 const HOWTO = {
   // Upute su kratke namjerno: jedan redak što radiš, jedan što donosi bodove. Treći redak samo kad bez njega igra nije jasna.
@@ -165,12 +166,12 @@ function createGame(o) {
   const F = Object.assign({}, FLAGS, o.flags || {});
   const planBase = (o.plan || PLAN).slice(), plan = planBase.slice();
   // trajanje: zadani raspored testova (o.plan) se ne dira; vrijednosti iz o.cfg uvijek imaju prednost pred prilagodbom načina
-  const fixedPlan = !!o.plan, oc = o.cfg || {}, CB = { betEvents: cfg.betEvents, fcLast: cfg.fcLast, secretMax: cfg.secretMax, sgd: cfg.sgd, kr: cfg.kr };
+  const fixedPlan = !!o.plan, oc = o.cfg || {}, CB = { fcLast: cfg.fcLast, secretMax: cfg.secretMax, sgd: cfg.sgd, kr: cfg.kr };
   function applyLen(k) {
     const L = fixedPlan ? {} : LENS[k] || LENS.std;
     if (!fixedPlan) { planBase.splice(0, planBase.length, ...makePlan(k)); if (G.opt && G.opt.end === 'throne') { const fi = planBase.findIndex((it) => it.t === 'intro' && it.title === 'Veliko finale'); if (fi >= 0) planBase[fi] = { t: 'intro', title: 'Krčmarovo prijestolje', sub: 'Svaki bod vrijedi. Pobjeđuje najbogatiji.' }; } }
     plan.splice(0, plan.length, ...planBase);
-    for (const key of ['betEvents', 'fcLast', 'secretMax']) cfg[key] = oc[key] !== undefined || L[key] === undefined ? CB[key] : L[key];
+    for (const key of ['fcLast', 'secretMax']) cfg[key] = oc[key] !== undefined || L[key] === undefined ? CB[key] : L[key];
     // načinske vrijednosti preko zadanih, a ono što test/poziv izričito zada (o.cfg) ima prednost po ključu
     cfg.sgd = L.sgd ? Object.assign({}, CFG.sgd, L.sgd, oc.sgd || {}) : CB.sgd;
     cfg.kr = L.kr ? Object.assign({}, CFG.kr, L.kr, oc.kr || {}) : CB.kr;
@@ -258,7 +259,7 @@ function createGame(o) {
       pid, name: uniqueName(nm, pid), av: avFree(av, pid, !bot) ? av : firstFreeAv(pid, !bot), local: !!local,
       score: 0, gained: 0, on: true, bot: !!bot, done: false, lastIn: '',
       vote: -1, offers: [], pw: null, fx: [], dbl: false, pola: false, sh: false, uc: false, ub: 0, hide: null,
-      ans: -1, ansMs: 0, ch: -1, sortA: null, linkA: null, cnt: 0, fstep: 0, mv: 0, fst: 0, lastPw: '', bet: 0, betMul: 1, betRes: 0,
+      ans: -1, ansMs: 0, ch: -1, sortA: null, linkA: null, cnt: 0, fstep: 0, mv: 0, fst: 0, lastPw: '', betRes: 0, cp: 0, cpT: null, cpSel: null, cpOffers: 0, cpLastOff: null,
     };
     R.set(pid, p);
     if (!bot) bumpBots(p);
@@ -287,8 +288,9 @@ function createGame(o) {
       case 'howto':
         if (inp.ok !== 1) return false;
         break;
-      case 'trisk':
-        if (inp.r !== 0 && inp.r !== 1 && inp.r !== 2) return false;
+      case 'tbet':
+        // ulog u prijestolju: indeks u cfg.thStake, najviše do granice za ovo pitanje
+        if (!isInt(inp.r) || inp.r < 0 || inp.r >= cfg.thStake.length || cfg.thStake[inp.r] > thCap()) return false;
         p.trk = inp.r; break;
       case 'deal':
         if (inp.ok !== 1) return false;
@@ -302,11 +304,6 @@ function createGame(o) {
         if (G.ppv && G.ppv.pid === p.pid && inp.v !== G.ppv.c) return false;
         if (inp.pp && p.pp !== 0 && !G.ppv && !G.inFinale) { p.pp = 0; p.ppc = inp.v; G.ppv = { pid: p.pid, c: inp.v }; ppLock(); }
         p.vote = inp.v; break;
-      case 'bet': {
-        if (!BET_OPTS.includes(inp.b)) return false;
-        p.bet = inp.b === -1 ? p.score : Math.min(inp.b, p.score);
-        break;
-      }
       case 'power': {
         if (inp.p === '' || inp.p == null) { p.pw = null; break; }
         if (!p.offers.includes(inp.p)) return false;
@@ -483,7 +480,7 @@ function createGame(o) {
       case 'uljezReveal': return afterReveal();
       case 'majReveal': return nextMaj();
       case 'orderReveal': case 'hiloReveal': case 'blitzReveal': return afterReveal();
-      case 'bet': return startPower();
+      case 'bet': return startPower();   // stara faza kladionice (sobe spremljene prije v112)
       case 'power': return resolvePower();
       case 'cast': return afterPower();
       case 'fstart': return startFinaleQ();
@@ -502,7 +499,8 @@ function createGame(o) {
       case 'fq': return scoreFinale();
       case 'fr': return afterFinaleQ();
       case 'tstart': return throneNext();
-      case 'trisk': return throneRiskLock();
+      case 'tbet': return throneBegin();
+      case 'trisk': return throneQ(false);   // stara faza rizika (sobe spremljene prije v112)
     }
   }
 
@@ -585,14 +583,11 @@ function createGame(o) {
     for (const k in G.used) G.used[k].clear();
     seedHistory();
     G.catRec = [];
-    G.pi = -1; G.qn = 0; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.thRiskDone = 0; G.thLastDone = 0; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
-    // kladionica: nasumično 2-3 puta po igri, najviše jednom po rundi (nikad u finalu)
-    G.bn = -1; G.betAt = new Set();
+    G.pi = -1; G.qn = 0; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
+    G.bn = -1;
     applyLen(G.opt.len);
-    const nb = plan.filter((it) => it.t === 'battle').length, rounds = G.nr, qpr = Math.max(1, Math.round(nb / rounds));
-    const want = Math.min(rounds, cfg.betEvents[0] + rnd(cfg.betEvents[1] - cfg.betEvents[0] + 1));
-    for (const r of shuffle(Array.from({ length: rounds }, (_, i) => i)).slice(0, want)) G.betAt.add(Math.min(nb - 1, r ? r * qpr + rnd(qpr) : 1 + rnd(Math.max(1, qpr - 1))));
-    for (const p of list()) { p.bet = 0; p.betRes = 0; p.xb = 0; p.rx = 0; p.rcSent = 0; p.rcWon = false; p.tb = 0; }
+    const nb = plan.filter((it) => it.t === 'battle').length;
+    for (const p of list()) { p.betRes = 0; p.cpOffers = 0; p.cpLastOff = null; p.xb = 0; p.rx = 0; p.rcSent = 0; p.rcWon = false; p.tb = 0; }
     G.tk = { cur: null, res: null, n: 0, offered: 0, seq: 0, lastBn: -9, got: {}, log: [] };
     G.rc = { offers: [], act: null, res: null, n: 0, seq: 0 };
     // mini-igre: nasumično koji izazovi i koje posebne bitke, da nije svaka partija ista
@@ -604,9 +599,16 @@ function createGame(o) {
     else {
       // stari raspored (testovi s točno zadanim izazovima, ili kad je Smart Game Director isključen)
       G.chal = (cfg.chal || shuffle(pool)).slice(0, Math.max(nCh, cfg.chal ? cfg.chal.length : 0));
-      const slots = shuffle(Array.from({ length: Math.max(0, nb - 1) }, (_, i) => i + 1)).filter((i) => !G.betAt.has(i));
+      const slots = shuffle(Array.from({ length: Math.max(0, nb - 1) }, (_, i) => i + 1));
       const wantV = [['who', cfg.qv ? cfg.qv.who : rnd(cfg.varMax + 1)], ['emoji', cfg.qv ? cfg.qv.emoji : rnd(cfg.varMax + 1)]];
       for (const [k, n] of wantV) for (let j = 0; j < n && slots.length; j++) if ((D[DATA_KEY[k]] || []).length && mgOn(k)) G.qvAt.set(slots.shift(), k);
+    }
+    // Jedno pitanje po igri je rezervirano za sliku: ponude se samo kategorije koje imaju slike (ne prva runda, ne mjesto izazova-varijante)
+    G.imgAt = -1; G.imgR = 0;
+    if (!fixedPlan && !G.opt.clips && nb > 0 && imgCats().length) {
+      const taken = new Set(G.qvAt ? [...G.qvAt.keys()] : []), qpr = Math.max(1, Math.round(nb / (G.nr || 1))), first = nb > qpr ? qpr : 0;
+      const ok = Array.from({ length: nb }, (_, b) => b).filter((b) => !taken.has(b) && b >= first);
+      if (ok.length) G.imgAt = pick(ok);
     }
     G.seenHow = new Set(); G.seenTasks = new Set();
     TD.reset();
@@ -638,7 +640,7 @@ function createGame(o) {
     const chosen = [];
     for (const strict of [2, 1, 0]) {
       while (chosen.length < nV) {
-        const ok = Array.from({ length: nb }, (_, b) => b).filter((b) => !chosen.includes(b) && !G.betAt.has(b) && b >= (strict ? openN : 1) &&
+        const ok = Array.from({ length: nb }, (_, b) => b).filter((b) => !chosen.includes(b) && b >= (strict ? openN : 1) &&
           (!strict || !nearMini(b, chosen)) && (strict < 2 || b < finFrom || chosen.filter((x) => x >= finFrom).length + slots.slice(si(finFrom)).filter((x) => x.k === 'C').length < SG.finalMax));
         if (!ok.length) break;
         chosen.push(ok[rnd(ok.length)]);
@@ -691,7 +693,9 @@ function createGame(o) {
     G.bn = (G.bn == null ? -1 : G.bn) + 1;
     G.qv = G.qvAt && G.qvAt.get(G.bn) || null;
     if (G.qv) { G.cats = null; G.cw = -1; return startHowto(G.qv); }
-    G.cats = offerCats(avail);
+    const imgA = G.bn === G.imgAt && !G.opt.clips ? imgCats() : [];
+    G.imgR = imgA.length ? 1 : 0;
+    G.cats = G.imgR ? shuffle(sampleCats(imgA, 4)) : offerCats(avail);
     G.cw = -1;
     for (const p of list()) { p.vote = -1; p.ppc = -1; }
     G.ppv = null; G.ppw = null; G.ppHeld = 0;
@@ -722,12 +726,14 @@ function createGame(o) {
     if (POWERS[k].atk) return 1;
     if (k === 'stit') return 0.3 + 0.9 * t;
     if (k === 'pola') return 0.4 + 1.0 * t;
+    if (k === 'copy') return COPY_W;
     if (k === 'dupli') {
       if (G.inFinale && !G.throne && (t === 0 || p.fstep >= cfg.steps - 2)) return 0;
       return 0.3 + 1.4 * t;
     }
     return 1;
   }
+  const COPY_W = 0.4;
   function weightedPick(keys, wf) {
     const ws = keys.map(wf), sum = ws.reduce((a, b) => a + b, 0);
     if (sum <= 0) return null;
@@ -735,9 +741,13 @@ function createGame(o) {
     for (let i = 0; i < keys.length; i++) { r -= ws[i]; if (r <= 0 && ws[i] > 0) return keys[i]; }
     return keys[keys.length - 1];
   }
+  // Copy se nudi rijetko: samo igraču čiji je glas za kategoriju izgubio (utjeha), istom igraču najviše dvaput po igri i ne u dva pitanja zaredom; nikad u finalu
+  function copyEligible(p) {
+    return !G.inFinale && !G.qv && active().length >= 3 && (p.cpOffers || 0) < 2 && (G.bdone || 0) - (p.cpLastOff == null ? -9 : p.cpLastOff) >= 2 && G.cw >= 0 && p.vote >= 0 && p.vote !== G.cw;
+  }
   function offersFor(p, t, multi) {
     // u finalu (točno/netočno) pola-pola i grickalice nemaju smisla
-    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada'))) && !(k === 'oklada' && !multi));
+    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && !copyEligible(p)));
     // Posljednja korištena moć rjeđe se ponavlja; dupli i štit se nikad ne nude dva puta zaredom.
     const wf = (k) => powerWeight(k, t, p) * (k === p.lastPw ? (k === 'dupli' || k === 'stit' ? 0 : 0.2) : 1) * (k === 'oklada' && (p.lastOf || []).includes('oklada') ? 0 : 1);
     // Piramida: vodećem i onome pri vrhu dupli nije dostupan, pa bi im "uvijek jedna osobna moć" značilo štit u svakoj ponudi.
@@ -765,18 +775,13 @@ function createGame(o) {
     if (G.inFinale && !G.throne) { const top = Math.max(...ps.map((p) => p.fu || 0)); for (const p of ps) if ((p.fu || 0) === top) m.set(p.pid, 0); }
     return m;
   }
-  const BET_OPTS = [0, 100, 300, 500, -1];
-  function startBet() {
-    const st = standing(), multi = active().length > 1;
-    for (const p of list()) { p.bet = 0; p.betRes = 0; p.betMul = multi && st.get(p.pid) === 1 ? 1.5 : 1; }
-    setPhase('bet', cfg.bet);
-  }
   function startPower() {
     const multi = active().length > 1, st = standing(), firstQ = !G.inFinale && !(G.bdone > 0);
     for (const p of list()) {
-      p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null;
+      p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null;
       p.lastOf = p.offers || [];
       p.offers = firstQ ? [] : offersFor(p, st.has(p.pid) ? st.get(p.pid) : 0.5, multi);
+      if (p.offers.includes('copy')) { p.cpOffers = (p.cpOffers || 0) + 1; p.cpLastOff = G.bdone || 0; }
     }
     if (firstQ) { G.ev = []; return afterPower(); }
     setPhase('power', decisionSecs(G.inFinale ? 'fpower' : 'power', G.inFinale ? cfg.fpower : cfg.power, G.inFinale ? 18 : 25));
@@ -786,6 +791,8 @@ function createGame(o) {
     for (const p of list()) if (p.pw && p.pw.k === 'stit') p.sh = true;
     // Nasumičan redoslijed napada sprječava prednost ranijeg pridruživanja.
     const ps = list(), attackers = shuffle(ps.filter((p) => p.pw && POWERS[p.pw.k].atk));
+    // Copy: najviše jedan igrač na dvoje ostalih, da uvijek ima tko odgovara
+    let copiers = 0; const maxCopy = Math.max(1, Math.floor((active().length - 1) / 2));
     for (const p of ps.filter((p) => !p.pw || !POWERS[p.pw.k].atk).concat(attackers)) {
       p.lastPw = p.pw ? p.pw.k : '';
       if (!p.pw) continue;
@@ -801,6 +808,7 @@ function createGame(o) {
         if (k === 'pola') p.pola = true;
         if (k === 'utjeha') p.uc = true;
         if (k === 'oklada') p.okl = p.pw.t;
+        if (k === 'copy') { if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; } copiers++; p.cp = 1; p.cpSel = p.pw.t; }
         G.ev.push({ f: p.pid, p: k });
       }
     }
@@ -814,9 +822,11 @@ function createGame(o) {
     setPhase('cast', Math.min(10, 2 + G.ev.length * cfg.cast));
   }
 
-  function afterPower() { return G.throne ? throneAfterPower() : G.inFinale ? beginFinaleQ() : startQuestion(); }
+  function afterPower() { return G.inFinale ? beginFinaleQ() : startQuestion(); }
   // Pitanja sa slikom (kadar iz filma) dolaze samo kroz postavku 'samo slike'; drugdje bi ostala bez slike.
   function plain(c, i) { return !G.used.q.has(c + '|' + i) && !D.cats[c][i].img; }
+  // kategorije koje još imaju neiskorištenih pitanja sa slikom
+  function imgCats() { return enabledCats().filter((c) => D.cats[c].some((q, i) => q.img && !G.used.q.has(c + '|' + i))); }
   function imgCands() { const out = []; for (const c of Object.keys(D.cats)) D.cats[c].forEach((q, i) => { if (q.img && !G.used.q.has(c + '|' + i)) out.push([c, i]); }); return out; }
   function startQuestion() {
     if (G.qv) return startVariantQ();
@@ -824,7 +834,10 @@ function createGame(o) {
     // Način 'samo slike' (test, ključ 'clips'): uzima pitanja sa slikom iz svih kategorija.
     const imgPick = G.opt.clips ? imgCands() : [];
     if (imgPick.length) cat = pick(imgPick)[0];
-    const pool = imgPick.length ? imgPick.filter((x) => x[0] === cat).map((x) => x[1]) : D.cats[cat].map((q, i) => i).filter((i) => plain(cat, i));
+    const imgRound = G.imgR && !imgPick.length;
+    G.imgR = 0;
+    let pool = imgPick.length ? imgPick.filter((x) => x[0] === cat).map((x) => x[1]) : D.cats[cat].map((q, i) => i).filter((i) => plain(cat, i));
+    if (imgRound) { const ip = D.cats[cat].map((q, i) => i).filter((i) => D.cats[cat][i].img && !G.used.q.has(cat + '|' + i)); if (ip.length) pool = ip; }
     const qi = pick(pool);
     G.used.q.add(cat + '|' + qi);
     const q = D.cats[cat][qi];
@@ -837,6 +850,7 @@ function createGame(o) {
       if (p.pola) p.hide = shuffle([0, 1, 2, 3].filter((i) => i !== G.q.a)).slice(0, 2);
     }
     setPhase('question', questionSecs(cfg.q));
+    markCopiers();
   }
   // koliko običnih pitanja (bitaka) još nije odigrano; projekcija samo ako partija ima piramidu
   const fcTotal = () => plan.filter((it) => it.t === 'battle').length;
@@ -848,8 +862,22 @@ function createGame(o) {
     ps.forEach((p, i) => { const so = stepOf(U[i]); o[p.pid] = [so.s, so.p, so.r, U[i]]; });
     return o;
   }
+  // Copy: igrač tajno bira metu i ne odgovara sam (već je 'gotov'); na kraju pitanja preuzima metin odgovor
+  function markCopiers() { for (const p of list()) if (p.cp) p.done = true; }
+  function applyCopies() {
+    const cps = list().filter((p) => p.cp);
+    for (const p of cps) { p.ans = -1; p.ansMs = 0; p.cpT = null; }
+    for (const p of cps) {
+      const t = R.get(p.cpSel);
+      // ako meta nije odgovorila (ili i sama kopira), kopirač ne dobiva ništa
+      if (!t || t.pid === p.pid || !t.on || t.cp || t.ans < 0) continue;
+      // kopija nosi iste bodove kao izvornik (isti odgovor, isto vrijeme)
+      p.ans = t.ans; p.ansMs = t.ansMs; p.cpT = t.pid;
+    }
+  }
   function scoreQuestion() {
     G.bdone = (G.bdone || 0) + 1;
+    applyCopies();
     const before = paceSnap();
     G.q.cnt = [0, 0, 0, 0];
     for (const p of list()) {
@@ -864,8 +892,6 @@ function createGame(o) {
       p.ub = p.uc && p.ans >= 0 && p.ans !== G.q.a ? 250 : 0;
       p.score += p.ub;
       p.betRes = 0;
-      if (p.bet > 0) { p.betRes = p.ans === G.q.a ? Math.round(p.bet * p.betMul) : -p.bet; p.score = Math.max(0, p.score + p.betRes); }
-      p.bet = 0;
     }
     for (const p of list()) {
       p.ob = 0; p.oq = 0; p.okr = null;
@@ -931,7 +957,7 @@ function createGame(o) {
   }
 
   // ----- mini-igre -----
-  function afterCategory() { return G.betAt && G.betAt.has(G.bn) && list().some((p) => p.score > 0) ? startBet() : (maybeSecret() || startPower()); }
+  function afterCategory() { return maybeSecret() || startPower(); }
   function startHowto(k) {
     const first = !G.seenHow.has(k); G.seenHow.add(k);
     G.ht = { k, first: first ? 1 : 0, chal: CHALLENGES.includes(k) ? 1 : 0 };
@@ -969,6 +995,7 @@ function createGame(o) {
       if (p.pola) p.hide = shuffle([0, 1, 2, 3].filter((i) => i !== G.q.a)).slice(0, 2);
     }
     setPhase('question', cfg.q);
+    markCopiers();
   }
   function scoreRun(key, rf) {
     for (const p of list()) { p.gained = rf(p); p.score += p.gained; }
@@ -1296,7 +1323,7 @@ function createGame(o) {
     { const w = (S.tk || []).filter((x) => R.get(x.f) && R.get(x.t)).map((x) => ({ x, v: 44 + (x.why === 'st' ? 6 + x.n * 2 : 0) + (x.rv ? 8 : 0) })).sort((a, b) => b.v - a.v)[0];
       if (w) { const x = w.x; add('tk', w.v, [x.f], x.why === 'st' ? 'Predviđa kraj niza od ' + x.n + ': ' + nmL(x.t) : x.rv ? 'Predviđa pogrešku svog rivala: ' + nmL(x.t) : 'Tajna oklada protiv krčmara: ' + nmL(x.t) + ' griješi', '+' + bodN(cfg.tk.win) + ' iz tajne ponude'); } }
     // kladionica: stvarni neto rezultat (dobici − gubici)
-    for (const pid in S.betNet) if (S.betNet[pid] >= 300 && R.get(pid)) add('bet', 45 + S.betNet[pid] / 40, [pid], 'Neto dobitak iz kladionice: +' + bodN(S.betNet[pid]));
+    for (const pid in S.betNet) if (S.betNet[pid] >= 300 && R.get(pid)) add('bet', 45 + S.betNet[pid] / 40, [pid], 'Neto dobitak iz uloga: +' + bodN(S.betNet[pid]));
     // munja: najbrži točan odgovor u običnim pitanjima
     { let best = null; for (const pid in S.fast) if (R.get(pid) && (!best || S.fast[pid] < S.fast[best] || (S.fast[pid] === S.fast[best] && pid < best))) best = pid;
       if (best && S.fast[best] < 4000) add('fast', 32 + Math.max(0, 4000 - S.fast[best]) / 150, [best], 'Točan odgovor za ' + (S.fast[best] / 1000).toFixed(1).replace('.', ',') + ' s'); }
@@ -1335,7 +1362,7 @@ function createGame(o) {
     const c1 = by('cb'), r1 = by('rv'), k1 = by('bet'), q1 = by('st') || by('acc');
     if (r1 && ev.length < 3) ev.push(nmL(r1.who[0]) + ' i ' + nmL(r1.who[1]) + ' cijelu večer ne daju jedno drugom mira.');
     if (c1 && ev.length < 3) ev.push(c1.line.indexOf('vrha') >= 0 ? nmL(c1.who[0]) + ' se s dna penje sve do vrha ljestvice.' : nmL(c1.who[0]) + ' kreće s dna, ali ne odustaje.');
-    if (k1 && ev.length < 3) ev.push(nmL(k1.who[0]) + ' riskira i odnosi zlato iz kladionice.');
+    if (k1 && ev.length < 3) ev.push(nmL(k1.who[0]) + ' riskira i odnosi zlato iz uloga.');
     if (q1 && ev.length < 2) ev.push(nmL(q1.who[0]) + ' odgovara kao da zna pitanja unaprijed.');
     let story;
     if (!wp) story = 'Još jedna večer u krčmi je za nama.';
@@ -1364,27 +1391,21 @@ function createGame(o) {
   // Svi bodovi iz regularne igre ostaju. 5 pitanja (do 1500, zadnje do 3000), prije zadnjeg tajni ulog; pobjeđuje najviše bodova.
   function thLeader() { const ps = list().slice().sort((a, b) => b.score - a.score || (a.tq0r || 0) - (b.tq0r || 0)); return ps.length && ps[0].score > 0 ? ps[0].pid : null; }
   function throneStart() {
-    G.throne = true; G.tq = 0; G.thLastDone = 0; G.tieP = null; G.tieWin = null; G.tieN = 0; G.tChg = null;
+    G.throne = true; G.tq = 0; G.tieP = null; G.tieWin = null; G.tieN = 0; G.tChg = null;
     const ps = list().slice().sort((a, b) => b.score - a.score);
-    ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.trk = 0; p.tst = null; p.tok = 0; p.mv = 0; p.lastPw = ''; });
+    ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.trk = 0; p.tst = 0; p.tok = 0; p.mv = 0; p.lastPw = ''; p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; });
+    G.ev = [];
     G.tq0 = Object.fromEntries(list().map((p) => [p.pid, p.score]));
     G.tLead = thLeader();
     setPhase('tstart', cfg.tstart);
   }
+  const thCap = () => cfg.thCap[Math.max(0, Math.min(cfg.thCap.length - 1, (G.tq || 1) - 1))];
   function throneNext() {
     if (G.tieP) return throneTieQ();
     if (G.tq >= cfg.thN) return throneEnd();
-    startPower();
-  }
-  function throneAfterPower() {
-    if (G.tq === cfg.thN - 1 && !G.thRiskDone) { G.thRiskDone = 1; for (const p of list()) p.trk = 0; return setPhase('trisk', cfg.trisk); }
     throneQ(false);
   }
-  function throneRiskLock() {
-    // zaključavanje: tko nije odabrao = SIGURNO; ulog nikad veći od vlastitih bodova
-    for (const p of list()) p.tst = Math.min(p.score, cfg.thRisk[p.trk || 0] || 0);
-    throneQ(false);
-  }
+  // pitanje se bira unaprijed, ali se prije ulaganja pokazuje samo kategorija (tema)
   function throneQ(tie) {
     const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => plain(c, i)));
     if (!cats.length) return finish();
@@ -1395,15 +1416,19 @@ function createGame(o) {
     G.q = { c: cat, t: q.q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a), th: 1, last: !tie && G.tq === cfg.thN ? 1 : 0, tie: tie ? 1 : 0 };
     G.rl = tie ? 'Prijestolje · izjednačenje' : 'Prijestolje ' + G.tq + '/' + cfg.thN;
     G.qn += 1; G.sxDone = null;
-    for (const p of list()) {
-      p.ans = -1; p.ansMs = 0; p.gained = 0; p.ch = -1; p.betRes = 0;
-      if (p.pola && !tie) p.hide = shuffle([0, 1, 2, 3].filter((i) => i !== G.q.a)).slice(0, 2); else if (tie) p.hide = null;
-    }
+    for (const p of list()) { p.ans = -1; p.ansMs = 0; p.gained = 0; p.ch = -1; p.betRes = 0; p.trk = 0; p.tst = 0; p.hide = null; }
+    if (tie) return throneBegin();
+    setPhase('tbet', cfg.tbet);
+  }
+  function throneBegin() {
+    const tie = !!(G.q && G.q.tie);
+    // zaključavanje uloga: tko nije odabrao = 0; ulog nikad veći od vlastitih bodova
+    for (const p of list()) p.tst = tie ? 0 : Math.min(p.score, Math.round(p.score * (cfg.thStake[p.trk || 0] || 0) / 10) * 10);
     setPhase('question', questionSecs(cfg.q));
     if (tie) { for (const p of list()) if (!G.tieP.includes(p.pid)) p.done = true; }
   }
   function scoreThrone() {
-    const max = G.q.last ? cfg.thLast : cfg.thMax, before = paceSnap(), lead0 = G.tLead;
+    const max = cfg.thMax, before = paceSnap(), lead0 = G.tLead;
     G.q.cnt = [0, 0, 0, 0];
     for (const p of list()) {
       p.ch = p.ans; if (p.ans >= 0) G.q.cnt[p.ans]++;
@@ -1411,10 +1436,10 @@ function createGame(o) {
       if (G.q.tie) { p.gained = 0; continue; }
       if (ok) {
         const ratio = Math.min(1, Math.max(0, 1 - p.ansMs / G.dur));
-        p.gained = Math.round(max / 2 + (max / 2) * ratio) * (p.dbl ? 2 : 1); p.score += p.gained; p.tok = (p.tok || 0) + 1;
+        p.gained = Math.round(max / 2 + (max / 2) * ratio); p.score += p.gained; p.tok = (p.tok || 0) + 1;
       } else p.gained = 0;
       p.betRes = 0;
-      if (G.q.last && p.tst > 0) { p.betRes = ok ? p.tst : -p.tst; p.score = Math.max(0, p.score + p.betRes); }
+      if (p.tst > 0) { p.betRes = ok ? p.tst : -p.tst; p.score = Math.max(0, p.score + p.betRes); }
     }
     G.pend = null; G.tChg = null;
     if (G.q.tie) {
@@ -1425,7 +1450,6 @@ function createGame(o) {
       else if (G.tieN >= cfg.thTieMax) G.tieWin = throneTieFallback(G.tieP);
       if (G.tieWin) G.pend = { mo: { k: 'THRONE_TIE', lv: 3, t: '👑 Prijestolje je odlučeno!', s: (R.get(G.tieWin) || {}).name + ' pobjeđuje u izjednačenju', a: [G.tieWin], pose: ['victory'], snd: 'stingLeader' } };
     } else {
-      if (G.q.last) G.thLastDone = 1;
       TD.afterQuestion();
       const lead = thLeader();
       if (lead && lead !== lead0) {
@@ -1455,14 +1479,17 @@ function createGame(o) {
     if (G.tieWin) { G.tieP = null; return finish(); }
     throneQ(true);
   }
-  function throneBotRisk(b) {
-    // vođa s velikom prednošću igra sigurno; tko kasni više nego što pitanje nosi, ide na sve; inače ponekad hrabro
-    const ps = active().slice().sort((x, y) => y.score - x.score), lead = ps[0], second = ps[1];
-    if (!lead || b.score <= 0) return 0;
-    if (b === lead) return second && b.score - second.score > cfg.thLast + 1000 ? 0 : Math.random() < 0.35 ? 1 : 0;
-    const gap = lead.score - b.score;
-    if (gap > cfg.thLast) return b.score >= (cfg.thRisk[2] || 0) * 0.5 ? 2 : 1;
-    return Math.random() < 0.55 ? 1 : 0;
+  function throneBotStake(b) {
+    // vođa igra oprezno; tko kasni, ulaže više što je razlika veća u odnosu na ono što preostala pitanja mogu donijeti
+    const ps = active().slice().sort((x, y) => y.score - x.score), lead = ps[0], cap = thCap();
+    const allowed = cfg.thStake.map((v, i) => i).filter((i) => cfg.thStake[i] <= cap), top = allowed[allowed.length - 1];
+    if (!lead || b.score <= 0 || !top) return 0;
+    if (b === lead) { const r = Math.random(); return r < 0.4 ? 0 : r < 0.8 ? Math.min(1, top) : Math.min(2, top); }
+    const left = Math.max(1, cfg.thN - G.tq + 1), need = (lead.score - b.score) / (left * cfg.thMax * 0.9 + b.score * cap * 0.5 + 1);
+    const r = Math.random();
+    if (need > 0.7) return r < 0.7 ? top : Math.max(0, top - 1);
+    if (need > 0.35) return r < 0.6 ? Math.max(0, top - 1) : Math.min(2, top);
+    return r < 0.3 ? 0 : Math.min(1, top);
   }
   function finish() {
     clear();
@@ -1482,7 +1509,7 @@ function createGame(o) {
     clear();
     for (const [id, p] of R) if (!p.on) R.delete(id);
     for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.done = false; p.uc = false; p.ub = 0; }
-    G.ph = 'lobby'; G.s += 1; G.pi = -1; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.thRiskDone = 0; G.thLastDone = 0; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.rl = ''; G.leg = null; G.crownWin = null; TD.reset(); krReset();
+    G.ph = 'lobby'; G.s += 1; G.pi = -1; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.rl = ''; G.leg = null; G.crownWin = null; TD.reset(); krReset();
     onChange();
   }
   function skip() { if (SKIPPABLE[G.ph]) endPhase(); }
@@ -1490,7 +1517,7 @@ function createGame(o) {
   // ===================== TAVERN DIRECTOR =====================
   // Prati što se događa u partiji i povremeno pretvara zanimljive trenutke u kratki "show" (bez promjene pravila igre).
   // Sve je lokalno i determinističko iz stanja igre; pamti se samo unutar trenutne partije.
-  const PW_ACC = { oklada: 'Okladu', led: 'Led', sluz: 'Sluz', grick: 'Grickalice', bomba: 'Bombu', dupli: 'Dupli bodove', pola: 'Pola-pola', stit: 'Štit', utjeha: 'Novčić utjehe' };
+  const PW_ACC = { oklada: 'Okladu', led: 'Led', sluz: 'Sluz', grick: 'Grickalice', bomba: 'Bombu', dupli: 'Dupli bodove', pola: 'Pola-pola', stit: 'Štit', utjeha: 'Novčić utjehe', copy: 'Copy' };
   const TD = (() => {
     let T = null;
     const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
@@ -1782,7 +1809,7 @@ function createGame(o) {
         for (const p of active()) {
           inc(S.ans, p.pid); if (p.ans === G.q.a) inc(S.ok, p.pid);
           // najbrži točan: samo obična pitanja (isto vrijeme za odgovor, bez posebnih bitaka)
-          if (p.ans === G.q.a && !G.qv && p.ansMs > 0 && (S.fast[p.pid] == null || p.ansMs < S.fast[p.pid])) S.fast[p.pid] = p.ansMs;
+          if (p.ans === G.q.a && !G.qv && !p.cp && p.ansMs > 0 && (S.fast[p.pid] == null || p.ansMs < S.fast[p.pid])) S.fast[p.pid] = p.ansMs;
           if (p.betRes) S.betNet[p.pid] = (S.betNet[p.pid] || 0) + p.betRes;
         } }
       const fast = right.slice().sort((a, b) => a.ansMs - b.ansMs)[0];
@@ -2419,7 +2446,9 @@ function createGame(o) {
     const fields = { sort: 'sortA', link: 'linkA', order: 'ordA', hilo: 'hlA', blitz: 'bzA', rope: 'rpA' };
     const answers = p0 && !p0.bot && fields[G.ph] && p0[fields[G.ph]];
     if (Array.isArray(answers)) pr = Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { progress: { s: G.s, ph: G.ph, r: answers.slice() } });
-    if (p0 && G.throne && G.ph === 'trisk') return Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { trk: p0.trk || 0 });
+    if (p0 && p0.cp && G.ph === 'reveal') pr = Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { cpt: p0.cpT || '' });
+    if (p0 && p0.cp && (G.ph === 'cast' || G.ph === 'question')) pr = Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { cps: p0.cpSel || '' });
+    if (p0 && G.throne && (G.ph === 'tbet' || G.ph === 'question' || G.ph === 'reveal')) return Object.assign(pr || { can: false, used: false, inv: [], out: null, note: p0.note }, { trk: p0.trk || 0, tst: p0.tst || 0 });
     return pr;
   }
   function privBase(pid) {
@@ -2459,8 +2488,7 @@ function createGame(o) {
     switch (G.ph) {
       case 'vote': return 1200 + rnd(3500);
       case 'power': return 1500 + rnd(5000);
-      case 'trisk': return 1500 + rnd(4000);
-      case 'bet': return 1000 + rnd(3500);
+      case 'tbet': return 1500 + rnd(4000);
       case 'question': return 2500 + rnd(cfg.q * 550);
       case 'sort': case 'link': return 6000 + rnd(cfg.sort * 450);
       case 'order': return 5000 + rnd(cfg.order * 500);
@@ -2479,15 +2507,6 @@ function createGame(o) {
     const s = G.s;
     switch (G.ph) {
       case 'vote': { const o = { s, v: rnd(G.cats.length) }; if (b.pp !== 0 && !G.ppv && !G.inFinale && (G.bdone || 0) >= 1 && Math.random() < 0.2) o.pp = 1; return o; }
-      case 'bet': {
-        // vodeći je oprezniji, zadnji riskira
-        const t = standing().get(b.pid) || 0.5, r = Math.random();
-        if (b.score <= 0) return { s, b: 0 };
-        if (r < 0.25 - 0.15 * t) return { s, b: 0 };
-        if (r < 0.6 - 0.2 * t) return { s, b: 100 };
-        if (r < 0.85 - 0.2 * t) return { s, b: 300 };
-        return { s, b: r < 0.95 - 0.15 * t ? 500 : -1 };
-      }
       case 'power': {
         if (Math.random() < 0.15) return { s, p: '' };
         const k = pick(b.offers);
@@ -2506,7 +2525,7 @@ function createGame(o) {
         return { s, x: G.se && G.se.k === 'target' ? weightedPick(others, w).pid : pick(others).pid };
       }
       case 'secret2': return { s, y: Math.random() < 0.75 ? 1 : 0 };
-      case 'trisk': return { s, r: throneBotRisk(b) };
+      case 'tbet': return { s, r: throneBotStake(b) };
       case 'deal': return { s, ok: 1 };
       case 'duel':
       case 'question': case 'fq': {
@@ -2553,6 +2572,7 @@ function createGame(o) {
       if (p.bot) e.b = 1;
       if ((ph === 'vote' && p.done && !tkHold(p)) || (ph === 'voteResult' && p.vote >= 0)) e.vt = p.vote;
       if (ph === 'power') e.of = p.offers;
+      if ((ph === 'question' || ph === 'reveal') && p.cp) e.cp = 1;
       if (ph === 'question' || ph === 'fq') {
         if (p.fx.length) e.fx = p.fx;
         if (p.dbl) e.d = 1;
@@ -2565,10 +2585,8 @@ function createGame(o) {
       if (ph === 'blitzReveal') e.x = p.bad;
       if (ph === 'majReveal') { e.mv = p.mjV; e.g = p.gained; }
       if (ph === 'uljezReveal') e.g = p.gained;
-      if (G.throne && (ph === 'reveal' || ph === 'final') && p.tst != null && G.thLastDone) { e.tsk = p.tst; }
+      if (G.throne && ph === 'reveal' && p.tst > 0) e.ts = p.tst;
       if (G.inFinale && !G.throne) { e.st = p.fstep; const so = stepOf(p.fu || 0); e.fu = p.fu || 0; e.fp = so.p; e.fr = so.r; if ((p.fu || 0) >= pyrTop() && p.fstep < cfg.steps) e.top = 1; if (ph === 'fr') { e.ug = p.ug; if (p.fb) e.fb = p.fb; if (p.sk) e.sk = 1; if (p.cf) e.cf = p.cf; } if (ph === 'fstart') e.fsc = p.fsc; }
-      if (ph === 'bet') { e.bm = p.betMul; if (p.done) e.bt = p.bet; }
-      if ((ph === 'power' || ph === 'cast' || ph === 'question') && p.bet > 0) e.bt = p.bet;
       if (ph === 'reveal' && p.betRes) e.br = p.betRes;
       if (ph === 'fstart') e.fs = p.fst;
       if (ph === 'fr') { e.ch = p.ch; e.mv = p.mv; }
@@ -2586,9 +2604,8 @@ function createGame(o) {
     if (ph === 'intro') v.it = G.intro;
     if (ph === 'deal' && G.dl) v.dl = { n: G.dl.n, solo: G.dl.solo, t: G.dl.line };
     if (bsOn() && G.ph !== 'lobby') v.bs = 1;
-    if (ph === 'vote' || ph === 'voteResult') v.cats = G.cats;
+    if (ph === 'vote' || ph === 'voteResult') { v.cats = G.cats; if (G.imgR) v.ir = 1; }
     if (ph === 'voteResult') { v.cw = G.cw; v.tie = G.tie; if (G.tb) { v.tb = G.tb; v.rd = Math.round(cfg.roul * 1000); } }
-    if (ph === 'bet') { v.cats = G.cats; v.cw = G.cw; }
     if (ph === 'question' || ph === 'reveal' || ph === 'fq' || ph === 'fr') {
       v.q = { c: G.q.c, t: G.q.t, o: G.q.o, n: G.qn };
       if (G.q.img && (ph === 'question' || ph === 'reveal')) v.q.img = G.q.img;
@@ -2610,7 +2627,8 @@ function createGame(o) {
     if (ph === 'maj' || ph === 'majReveal') v.mj = { q: G.mj.q, i: G.mj.i, n: G.mj.qs.length };
     if (ph === 'majReveal') { v.mj.cnt = G.mj.cnt; v.mj.win = G.mj.win; v.mj.last = G.mj.last ? 1 : 0; }
     if (ph === 'cast' || ph === 'question' || ph === 'reveal' || ph === 'fq') v.ev = G.ev;
-    if (G.throne) v.th = { n: cfg.thN, q: G.tq || 0, lead: G.tLead || null, last: G.tq >= cfg.thN ? 1 : 0, tie: G.tieP ? G.tieP.slice() : null, tw: G.tieWin || null, risk: cfg.thRisk, ch: G.tChg || null, t0: G.tq0 || null };
+    if (G.throne) v.th = { n: cfg.thN, q: G.tq || 0, lead: G.tLead || null, last: G.tq >= cfg.thN ? 1 : 0, tie: G.tieP ? G.tieP.slice() : null, tw: G.tieWin || null, stk: cfg.thStake, cap: thCap(), ch: G.tChg || null, t0: G.tq0 || null };
+    if (G.throne && ph === 'tbet' && G.q) v.th.cat = G.q.c;
     if (G.inFinale && !G.throne) { v.fin = 1; v.pyrRules = pyramidRules; v.ftop = pyrTop(); v.req = cfg.pyrReq; if ((ph === 'fq' || ph === 'fr') ? (G.q && G.q.crown) : (ph === 'power' || ph === 'cast') && list().some((p) => (p.fu || 0) >= pyrTop())) v.crown = 1; }
     if (ph === 'reveal' || ph === 'fr') { v.cor = G.q.a; if (G.q.cnt) v.cnt = G.q.cnt; }
     if (ph === 'reveal' && G.pace && cfg.pace && cfg.pace[G.pace]) { const pc = cfg.pace[G.pace]; v.pc = G.pace; v.tl = [pc.w, pc.s]; }
@@ -2646,7 +2664,7 @@ function createGame(o) {
 
   // samo za testove
   function _score(pid, n) { const p = R.get(pid); if (p) p.score = n; }
-  return { refresh: () => { rcClean(); }, sfScenario, pactAction, priv, setOpt, addPlayer, addBot, setBots, setAvatar, setInput, syncPeers, start, skip, restart, view, usedKeys, _offerCats: offerCats, stop: clear, _score, _td: () => TD.state, _tdf: () => TD, _p: (pid) => R.get(pid), _pyrUnits: (sc) => pyrUnitsOf(sc), _plan: () => plan.slice(), _startQ: startQuestion, _G: G };
+  return { refresh: () => { rcClean(); }, sfScenario, pactAction, priv, setOpt, addPlayer, addBot, setBots, setAvatar, setInput, syncPeers, start, skip, restart, view, usedKeys, _offerCats: offerCats, stop: clear, _score, _td: () => TD.state, _tdf: () => TD, _p: (pid) => R.get(pid), _pyrUnits: (sc) => pyrUnitsOf(sc), _plan: () => plan.slice(), _startQ: startQuestion, _startPower: startPower, _throneStart: throneStart, _endPhase: endPhase, _G: G };
 }
 // Versioned local journal: replay restores closures, timers and seeded random choices.
 function createRecoverableGame(options, saved) {

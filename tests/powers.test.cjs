@@ -50,8 +50,8 @@ test('each multiplayer power offer provides both attack and personal choice', ()
       const g = context.createGame({ code: 'TEST', random });
       try {
         g.addPlayer('one', 'Ana', 0, false); g.addPlayer('two', 'Ivo', 1, false);
-        Object.assign(g._G, { ph: 'bet', s: 10, bdone: 1, inFinale: finale, throne, endsAt: Date.now() + 10000 });
-        for (const id of ['one', 'two']) assert.equal(g.setInput(id, { s: 10, b: 0 }), true);
+        Object.assign(g._G, { ph: 'vote', s: 10, bdone: 1, inFinale: finale, throne, endsAt: Date.now() + 10000 });
+        g._startPower();
         for (const id of ['one', 'two']) {
           const offers = Array.from(g._p(id).offers);
           assert.equal(offers.length, 3);
@@ -94,9 +94,9 @@ test('power selection handles solo play and previous offer exclusions', () => {
   const g = context.createGame({ code: 'TEST', random: () => 0.999 });
   try {
     g.addPlayer('one', 'Ana', 0, false);
-    Object.assign(g._G, { ph: 'bet', s: 10, bdone: 1, endsAt: Date.now() + 10000 });
+    Object.assign(g._G, { ph: 'vote', s: 10, bdone: 1, endsAt: Date.now() + 10000 });
     Object.assign(g._p('one'), { offers: ['oklada'], lastPw: 'dupli' });
-    assert.equal(g.setInput('one', { s: 10, b: 0 }), true);
+    g._startPower();
     const offers = Array.from(g._p('one').offers);
     assert.equal(offers.length, 3); assert.equal(new Set(offers).size, 3);
     assert.ok(offers.every(k => !['led', 'sluz', 'grick', 'bomba', 'oklada'].includes(k)));
@@ -108,10 +108,10 @@ test('power selection handles solo play and previous offer exclusions', () => {
 function deal({ finale, lastPw = '', random } = {}) {
   const g = context.createGame(random ? { code: 'TEST', random } : { code: 'TEST' });
   ['lead', 'mid', 'last'].forEach((id, i) => g.addPlayer(id, id, i, false));
-  Object.assign(g._G, { ph: 'bet', s: 10, bdone: 1, inFinale: !!finale, throne: false, endsAt: Date.now() + 10000 });
+  Object.assign(g._G, { ph: 'vote', s: 10, bdone: 1, inFinale: !!finale, throne: false, endsAt: Date.now() + 10000 });
   const steps = { lead: 5, mid: 3, last: 1 }, scores = { lead: 3000, mid: 2000, last: 1000 };
   for (const id of ['lead', 'mid', 'last']) { const p = g._p(id); p.score = scores[id]; p.lastPw = lastPw; if (finale) { p.fu = steps[id]; p.fstep = steps[id]; } }
-  for (const id of ['lead', 'mid', 'last']) g.setInput(id, { s: 10, b: 0 });
+  g._startPower();
   const offers = Object.fromEntries(['lead', 'mid', 'last'].map((id) => [id, Array.from(g._p(id).offers)]));
   g.stop();
   return offers;
