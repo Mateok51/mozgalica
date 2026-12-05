@@ -429,9 +429,9 @@ const DATA = {
 {"q": "Koji je vozač 2026. osvojio naslov svjetskog prvaka u Formuli 1?", "o": ["George Russell", "Max Verstappen", "Kimi Antonelli", "Lando Norris"], "a": 2}
 ],
 "Film i TV": [
-{"q": "Iz kojeg je filma ovaj kadar?", "o": ["Povratak u budućnost", "Istjerivači duhova", "Kratki spoj", "Istraživači"], "a": 0, "clip": {"v": "zzHoWtI30NM", "s": 12, "e": 22}},
-{"q": "Iz kojeg je filma ovaj kadar s morskim psom?", "o": ["Ralje", "Dubina", "Piranha", "Orca"], "a": 0, "clip": {"v": "Ih7TPoCSCfo", "s": 0, "e": 10, "r": "p"}},
-{"q": "Iz kojeg je animiranog filma ovaj crveni lik?", "o": ["Izvrnuto obrnuto", "Elementi", "Duša", "Crvena panda"], "a": 0, "clip": {"v": "Ivo1JGv_eh4", "s": 0, "e": 10}},
+{"q": "Iz kojeg je filma ovaj kadar?", "o": ["Povratak u budućnost", "Istjerivači duhova", "Kratki spoj", "Istraživači"], "a": 0, "img": {"v": "zzHoWtI30NM", "f": "hq1"}},
+{"q": "Iz kojeg je filma ovaj kadar s morskim psom?", "o": ["Ralje", "Dubina", "Piranha", "Orca"], "a": 0, "img": {"v": "u1c_E-LuSxs", "f": "hqdefault"}},
+{"q": "Iz kojeg je animiranog filma ovaj crveni lik?", "o": ["Izvrnuto obrnuto", "Elementi", "Duša", "Crvena panda"], "a": 0, "img": {"v": "Ivo1JGv_eh4", "f": "hq3"}},
 {"q": "Tko je režirao film Titanic iz 1997.?", "o": ["Steven Spielberg", "James Cameron", "Ridley Scott", "Christopher Nolan"], "a": 1},
 {"q": "Koji je zagrebački crtani film 1962. osvojio Oscara?", "o": ["Surogat", "Profesor Baltazar", "Čudesna šuma", "Lijepa naša"], "a": 0},
 {"q": "Kako se zove čarobnjak iz Gospodara prstenova kojeg glumi Ian McKellen?", "o": ["Saruman", "Gandalf", "Radagast", "Elrond"], "a": 1},
