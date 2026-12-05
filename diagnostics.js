@@ -11,7 +11,7 @@
     'order', 'orderReveal', 'hilo', 'hiloReveal', 'blitz', 'blitzReveal',
     'maj', 'majReveal', 'uljez', 'uljezVote', 'uljezReveal', 'secret', 'secret2',
     'fstart', 'fq', 'fr', 'tstart', 'trisk', 'rope', 'moment', 'duelIntro',
-    'duel', 'duelResult', 'betray', 'loyal', 'final',
+    'duel', 'duelResult', 'final',
   ]);
   function readClock() {
     try {

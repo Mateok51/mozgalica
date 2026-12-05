@@ -4,11 +4,11 @@ const { test } = require('node:test'), assert = require('node:assert/strict'), f
 const root = path.join(__dirname, '..'), app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const engine = vm.createContext({ setTimeout, clearTimeout });
 vm.runInContext(require('./engine-source.cjs') + ';this.make=createGame;', engine);
-function capturedAcceptance(kind = 'krPact', replaceView = false) {
-  const attribute = { krPact: 'krp', krOff: 'kro', krCh: 'krc' }[kind];
+function capturedAcceptance(kind = 'krOff', replaceView = false) {
+  const attribute = { krOff: 'kro', krCh: 'krc' }[kind];
   const packets = [], button = { dataset: { [attribute]: '1' } };
   const context = vm.createContext({
-    PID: 'ana', L: { s: 10 }, S: { s: 10, ph: 'reveal', lc: { id: 301 } }, PV: { kp: { id: 101, m: 'boris', x: 'Boris' }, ko: { id: 201 } },
+    PID: 'ana', L: { s: 10 }, S: { s: 10, ph: 'reveal', lc: { id: 301 } }, PV: { ko: { id: 201 } },
     document: { querySelectorAll: selector => selector === '#app [data-' + attribute + ']' ? [button] : [] },
     AUDIO: { play() {} }, bind() {}, isLocalHost: () => false,
     netSend: value => packets.push(JSON.parse(JSON.stringify(value))),
@@ -18,38 +18,32 @@ function capturedAcceptance(kind = 'krPact', replaceView = false) {
     ? app.slice(app.indexOf('  function bindRope('), app.indexOf('  // broj spremnih', app.indexOf('  function bindRope(')))
     : app.slice(app.indexOf('  function bindKr('), app.indexOf('  // ----- izazov vođi:', app.indexOf('  function bindKr(')));
   vm.runInContext(sender + '\nconst krSend = a => pactSend(a);\n' + binder + '\n' + (kind === 'krCh' ? 'bindRope(S);' : 'bindKr(S);'), context);
-  if (replaceView) { context.PV = { kp: { id: 102 }, ko: { id: 202 } }; context.S = { s: 20, ph: 'reveal', lc: { id: 302 } }; }
+  if (replaceView) { context.PV = { ko: { id: 202 } }; context.S = { s: 20, ph: 'reveal', lc: { id: 302 } }; }
   button.onclick();
   assert.equal(packets.length, 1);
   assert.equal(packets[0].t, 'pa');
   return packets[0].a;
 }
-test('a delayed acceptance for an expired pact cannot accept a later offer from another partner', async () => {
-  const { gamePayload } = await import('../server/policy.mjs');
+test('pacts are removed: an older client accepting a pact changes nothing', () => {
   const game = engine.make({ code: 'ABCD', noTv: true });
   try {
     for (const [id, name] of [['ana', 'Ana'], ['boris', 'Boris'], ['cedo', 'Čedo']]) game.addPlayer(id, name, 0, false, false);
-    Object.assign(game._G, { ph: 'reveal', s: 10, kp: { id: 101, a: 'ana', b: 'boris', st: 'o', ans: {} } });
-    const held = gamePayload(capturedAcceptance(), true);
-    assert(held && held.k === 'krPact' && held.yes, 'Capture the real acceptance sent for Ana/Boris');
-    Object.assign(game._G, { ph: 'vote', s: 11, kp: null });
-    assert.equal(game.pactAction('ana', held), false, 'The original offer is legitimately closed outside its reveal window');
-    Object.assign(game._G, { ph: 'reveal', s: 20, kp: { id: 102, a: 'ana', b: 'cedo', st: 'o', ans: {} } });
-    const accepted = game.pactAction('ana', held);
-    assert.equal(accepted, false, 'A packet accepting Boris must not silently accept the later Čedo offer; payload=' + JSON.stringify(held));
-    assert.equal(game._G.kp.ans.ana, undefined, 'The later offer must remain undecided');
+    Object.assign(game._G, { ph: 'reveal', s: 10 });
+    for (const a of [{ k: 'krPact', yes: true, id: 101 }, { k: 'krPact', yes: true }, { k: 'offer', to: 'boris' }, { k: 'accept', from: 'boris' }, { k: 'betray', on: true }])
+      assert.equal(game.pactAction('ana', a), false, 'Rejected: ' + JSON.stringify(a));
+    assert.equal(game._G.kp, undefined, 'No pact offer state exists');
+    assert.equal(game.priv('ana'), null, 'No private pact state is sent');
   } finally { game.stop(); }
 });
 function offeredGame(kind) {
   const game = engine.make({ code: 'ABCD', noTv: true });
   for (const [id, name] of [['ana', 'Ana'], ['boris', 'Boris']]) game.addPlayer(id, name, 0, false, false);
   Object.assign(game._G, { ph: 'reveal', s: 10 });
-  if (kind === 'krPact') game._G.kp = { id: 101, a: 'ana', b: 'boris', st: 'o', ans: {} };
   if (kind === 'krOff') game._p('ana').ko = { id: 201, k: 'task', st: 'o', kind: 'st3', line: 'Tri točna', win: 300, loss: 100 };
   if (kind === 'krCh') game._G.lc = { id: 301, a: 'ana', b: 'boris', st: 'o' };
   return game;
 }
-for (const [kind, id] of [['krPact', 101], ['krOff', 201], ['krCh', 301]]) {
+for (const [kind, id] of [['krOff', 201], ['krCh', 301]]) {
   test(kind + ' binds the original displayed offer ID even if the global view changes', async () => {
     const { gamePayload } = await import('../server/policy.mjs');
     const sent = gamePayload(capturedAcceptance(kind, true), true);

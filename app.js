@@ -773,7 +773,6 @@
       case 'fr': return SFX.play('step');
       case 'power': return SFX.play('zap');
       case 'bet': return SFX.play('whoosh');
-      case 'betray': case 'loyal': return betraySound(d);
       case 'moment': return AUDIO.play((d.mo && d.mo.snd) || 'stingSmall');
       case 'deal': case 'howto': return AUDIO.play('whoosh');
       case 'order': case 'hilo': case 'blitz': case 'maj': case 'uljez': case 'uljezVote': return AUDIO.play('pop');
@@ -796,7 +795,6 @@
       case 'bet': return SFX.play('pop');
       case 'fstart': if (d.ntv) fstartSound(d); return;
       case 'voteResult': if (d.ntv && d.tb) rouletteSound(d); return;
-      case 'betray': case 'loyal': return betraySound(d);
       case 'moment': return AUDIO.play((d.mo && d.mo.snd) || 'stingSmall');
       case 'deal': case 'howto': return AUDIO.play('whoosh');
       case 'order': case 'hilo': case 'blitz': case 'maj': case 'uljez': case 'uljezVote': return AUDIO.play('pop');
@@ -1132,18 +1130,6 @@
     const previous = modal.__returnFocus; modal.remove();
     if (restoreFocus && previous && previous.isConnected) previous.focus();
   }
-  function closePactRules(restoreFocus = true, expected = null) {
-    const modal = document.getElementById('pactRulesModal');
-    if (!modal || (expected && modal !== expected)) return;
-    const previous = modal.__returnFocus; modal.remove();
-    if (restoreFocus && previous && previous.isConnected && $app.contains(previous)) previous.focus();
-  }
-  function closeStalePactRules(d) {
-    const modal = document.getElementById('pactRulesModal');
-    if (!modal) return;
-    const context = modal.__context;
-    if (!d || !context || context.code !== d.code || context.step !== d.s || context.offer !== (PV && PV.kp && PV.kp.id)) closePactRules(false);
-  }
   function openHapticSettings() {
     if (document.getElementById('hapticModal')) return;
     const previous = document.activeElement;
@@ -1257,7 +1243,6 @@
     clearInputBindings();
     closeDiagnostics();
     closeHapticSettings(false);
-    closePactRules(false);
     clearCloudRecovery(); closeCloud();
     clearTimeout(characterReactionTimer); characterReactionTimer = null;
     clearNativeRecovery();
@@ -1597,7 +1582,7 @@
       if (x.in && JSON.stringify(x.in) === JSON.stringify(m.in)) return;
       x.in = m.in;
     }
-    else if (m.t === 'pa') { if (x.pid && m.a && typeof m.a === 'object') if (validGamePayload(m.a)) game.pactAction(x.pid, m.a); return; }   // pakt: domaćin sve provjerava
+    else if (m.t === 'pa') { if (x.pid && m.a && typeof m.a === 'object') if (validGamePayload(m.a)) game.pactAction(x.pid, m.a); return; }   // društvene akcije: domaćin sve provjerava
     else return;
     syncConns();
     if (m.t === 'hello' && conn.open) {
@@ -1825,11 +1810,11 @@
       // domaćin igra s ovog mobitela; ostali se spajaju kao i inače
       pcode = code;
       hostKeys.clear(); hostKeys.set(PID, SK);
-      game = createRecoverableGame({ code, noTv: true, history: loadPlayed(), onCheckpoint: saveRecovery, pacts: opts.pacts, onChange: () => { publishSoon(); applyState(Object.assign(game.view(), { pv: game.priv(PID) })); } }, opts.recovery && opts.recovery.journal);
+      game = createRecoverableGame({ code, noTv: true, history: loadPlayed(), onCheckpoint: saveRecovery, onChange: () => { publishSoon(); applyState(Object.assign(game.view(), { pv: game.priv(PID) })); } }, opts.recovery && opts.recovery.journal);
       if (!opts.recovery) game.addPlayer(PID, opts.me, myAv, false, true);
     } else {
       hostKeys.clear();
-      game = createRecoverableGame({ code, history: loadPlayed(), onCheckpoint: saveRecovery, pacts: opts && opts.pacts, onChange: () => { publishSoon(); render(); } }, opts && opts.recovery && opts.recovery.journal);
+      game = createRecoverableGame({ code, history: loadPlayed(), onCheckpoint: saveRecovery, onChange: () => { publishSoon(); render(); } }, opts && opts.recovery && opts.recovery.journal);
     }
     if (opts && opts.recovery) {
       for (const [pid, key] of opts.recovery.keys) if (typeof pid === 'string' && okKey(key)) hostKeys.set(pid, key);
@@ -2727,7 +2712,6 @@
   }
   function render() {
     clearInputBindings();
-    if (!phoneShown()) closePactRules(false);
     if (!wakeWanted()) releaseWake();
     syncTitle();
     try {
@@ -2870,45 +2854,14 @@
   const fmtN = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const LET = ['A', 'B', 'C', 'D'];
   const PACT_PH = { vote: 1, voteResult: 1, power: 1, cast: 1, question: 1, reveal: 1, bet: 1, howto: 1, order: 1, hilo: 1, blitz: 1, maj: 1, majReveal: 1, uljez: 1, uljezVote: 1, uljezReveal: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, sortReveal: 1, linkReveal: 1, sort: 1, link: 1, duelIntro: 1, duel: 1, duelResult: 1, secret: 1, secret2: 1, moment: 1, intro: 1 };
-  // traka pakta ide odmah ispod gornje trake (HUD); ne prekriva pitanje, odgovore ni sat
+  // trake obračuna i Krčmara idu odmah ispod gornje trake (HUD); ne prekriva pitanje, odgovore ni sat
   function pactHead(d, me, head) {
     if (sfOnPV() && me && d.ph !== 'lobby' && d.ph !== 'final') return sfHead(d, me, head);
     return pactHeadOld(d, me, head);
   }
   function pactHeadOld(d, me, head) {
     if (!me || !PACT_PH[d.ph]) return head;
-    if (!PV) return head + rcBar(d, me) + tkBar(d, me) + pjChip(d, me);
-    const q = d.ph === 'question';
-    let h = '';
-    // dolazna ponuda: kratka u pitanju, kartica između pitanja
-    for (const o of PV.inv || []) {
-      const f = pById(d, o.f); if (!f) continue;
-      const pct = Math.max(0, Math.min(100, (o.ms / o.dur) * 100));
-      h += q
-        ? '<div class="pk-inv mini"><span class="mini">' + avSvg(f.a, 'happy') + '</span><span class="pk-t"><b>🍻 ' + esc(f.n) + '</b> nudi pakt</span><button class="pk-b ok" data-pk="accept" data-f="' + esc(o.f) + '">Prihvati</button><button class="pk-b no" data-pk="decline" data-f="' + esc(o.f) + '">✕</button><i class="pk-tm" style="--w:' + pct + '%"></i></div>'
-        : '<div class="pk-inv"><div class="pk-inv-h"><span class="mini">' + avSvg(f.a, 'happy') + '</span><b>🍻 ' + esc(f.n) + ' ti nudi tajni pakt!</b></div>' +
-          '<div class="pk-inv-s">„Zajednički odgovori pune riznicu. Saveznik te kasnije može izdati i uzeti bodove.”</div>' +
-          '<div class="pk-row"><button class="btn pk-acc" data-pk="accept" data-f="' + esc(o.f) + '">Prihvati pakt</button><button class="btn ghost pk-dec" data-pk="decline" data-f="' + esc(o.f) + '">Odbij</button></div><i class="pk-tm" style="--w:' + pct + '%"></i></div>';
-    }
-    if (PV.k) {
-      const m = pById(d, PV.k.m), k = PV.k;
-      let act = '';
-      if (q && k.can) {
-        act = (k.bt ? '<button class="pk-b bt on" data-bt="0">🗡️ Odustani</button>' : '<button class="pk-b bt" data-bt="1" aria-label="Pripremi izdaju">🗡️</button>');
-      }
-      h += '<div class="pk-bar' + (k.bt && q ? ' armed' : '') + '"><span class="mini">' + (m ? avSvg(m.a, 'idle') : '') + '</span><span class="pk-t"><b>🍻 ' + esc(m ? m.n : '?') + '</b><span class="pk-tre" data-bk="pktre" data-bv="' + k.tre + '">💰 ' + fmtN(k.tre) + '</span></span>' +
-        act + '</div>';
-      if (q && k.bt) h += '<div class="pk-note">🗡️ Izdaja je pripremljena. Ako ne odustaneš, na kraju pitanja pokušat ćeš ukrasti zajedničku riznicu i ' + Math.round(PACT_STEAL * 100) + ' % partnerovih bodova.</div>';
-      else if (!q && (d.ph === 'reveal' || d.ph === 'vote' || d.ph === 'power')) h += '<div class="pk-card-s">Zajednička riznica: <b>' + fmtN(k.tre) + ' bodova</b></div>';
-    } else if (PV.out && !q) {
-      const t = pById(d, PV.out.t);
-      h += '<div class="pk-bar out"><span class="pk-t">🍻 Ponuda poslana: <b>' + esc(t ? t.n : '') + '</b> · ' + Math.ceil(PV.out.ms / 1000) + ' s</span><button class="pk-b" data-pk="cancel">Povuci</button></div>';
-    } else if (PV.can && !q && PV.cand && PV.cand.length && !(PV.inv || []).length) {
-      h += L.pkOpen
-        ? '<div class="pk-pick"><div class="pk-pick-h">🍻 Kome nudiš tajni pakt?<button class="pk-l x" data-pkx="1" aria-label="Zatvori">✕</button></div><div class="pk-cands">' + PV.cand.map((id) => { const p = pById(d, id); return p ? '<button class="pk-cand" data-pk="offer" data-to="' + esc(id) + '"><span class="mini">' + avSvg(p.a, 'idle') + '</span>' + esc(p.n) + '</button>' : ''; }).join('') + '</div><div class="pk-inv-s">Ostali neće saznati. Svatko može imati samo jedan pakt po partiji.</div></div>'
-        : '<button class="pk-open" data-pkopen="1">🍻 Tajni pakt</button>';
-    }
-    return head + h + rcBar(d, me) + tkBar(d, me) + pjChip(d, me);
+    return head + rcBar(d, me) + tkBar(d, me) + pjChip(d, me);
   }
   // ===================== RIVALSKI OBRAČUN: sučelje =====================
   // Ponude su privatne (PV.rc), aktivan obračun i ishod su javni (d.rc, d.rcr). Domaćin sve provjerava i računa.
@@ -3029,15 +2982,14 @@
   // Tajni kutak (🗝️): jedno mjesto za privatne radnje; Vrijeme za dogovore (faza 'deal'); šapat jednim dodirom.
   // Sve što se vidi dolazi iz PV (privatno, samo ovaj igrač) ili javnog d; domaćin sve provjerava.
   const SF_BUSY_PH = { question: 1, fq: 1, duel: 1, sort: 1, link: 1, order: 1, hilo: 1, blitz: 1, maj: 1, uljez: 1, uljezVote: 1, secret: 1, secret2: 1 };
-  const SF = { open: false, qi: 0, btAsk: false, rules: false, scn: false, seen: new Set(), told: new Set() };
+  const SF = { open: false, qi: 0, scn: false, seen: new Set(), told: new Set() };
   const sfOnPV = () => !!(PV && PV.sf);
   const sfName = (d, id) => { const p = pById(d, id); return p ? esc(p.n) + (p.b ? ' <img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true">' : '') : '?'; };
-  // odluke koje čekaju (najvažnije prvo): krčmarova ponuda se zaključava najranije, zatim pakt, zatim obračun
+  // odluke koje čekaju (najvažnije prvo): krčmarova ponuda se zaključava najranije, zatim obračun
   function sfQueue(d) {
     const out = [];
     if (!PV) return out;
     if (PV.tk && PV.tk.st === 'o') out.push({ key: 't' + PV.tk.id, k: 'tk', o: PV.tk });
-    for (const o of PV.inv || []) if (pById(d, o.f)) out.push({ key: 'p' + (o.id || o.f), k: 'pk', o });
     for (const o of (PV.rc && PV.rc.inv) || []) if (pById(d, o.f)) out.push({ key: 'r' + (o.id || o.f), k: 'rc', o });
     return out;
   }
@@ -3049,55 +3001,30 @@
   function sfNotify(d) {
     if (!sfOnPV()) return;
     const me = meOf(d);
-    if (d.ph === 'duelIntro' && sfSpect(d, me) && PV.can && PV.cand && PV.cand.length && !SF.told.has('du' + d.s)) { SF.told.add('du' + d.s); toastHold.push(['🍻 Dok traje dvoboj, možeš potajno ponuditi pakt 🗝️', 'pact']); }
     for (const x of sfQueue(d)) {
       if (SF.told.has(x.key)) continue;
       SF.told.add(x.key);
-      const t = x.k === 'tk' ? '🍺 Krčmar ima tajnu ponudu za tebe!' : x.k === 'pk' ? '🍻 ' + ((pById(d, x.o.f) || {}).n || '?') + ' ti nudi tajni pakt!' : '⚔️ ' + ((pById(d, x.o.f) || {}).n || '?') + ' te izaziva na obračun!';
+      const t = x.k === 'tk' ? '🍺 Krčmar ima tajnu ponudu za tebe!' : '⚔️ ' + ((pById(d, x.o.f) || {}).n || '?') + ' te izaziva na obračun!';
       toastHold.push([t + ' 🗝️', 'pact']);
     }
   }
   function sfCard(d, x) {
     if (x.k === 'tk') return tkBar(Object.assign({}, d, { ph: 'vote' }), meOf(d)).replace('<div class="pk-inv tk-inv"', '<div class="pk-inv tk-inv sf-card"');
-    if (x.k === 'pk') {
-      const f = pById(d, x.o.f);
-      return '<div class="pk-inv sf-card"><div class="pk-inv-h"><span class="mini">' + avSvg(f.a, 'happy') + '</span><b>🍻 ' + sfName(d, x.o.f) + ' ti nudi tajni pakt</b></div>' +
-        '<div class="pk-row"><button class="btn pk-acc" data-pk="accept" data-f="' + esc(x.o.f) + '">Prihvati</button><button class="btn ghost pk-dec" data-pk="decline" data-f="' + esc(x.o.f) + '">Odbij</button></div></div>';
-    }
     const f = pById(d, x.o.f), o = x.o, st = PV.rc ? PV.rc.st : 200;
     const t = o.rev ? '🔥 ' + sfName(d, o.f) + ' traži osvetu!' : o.riv ? '⚔️ Obračun s rivalom: ' + sfName(d, o.f) + ' te izaziva!' : '⚔️ ' + sfName(d, o.f) + ' te izaziva na rivalski obračun!';
     return '<div class="pk-inv rc-inv sf-card"><div class="pk-inv-h"><span class="mini">' + avSvg(f.a, 'attack') + '</span><b>' + t + '</b></div>' +
       '<div class="pk-inv-s">Ulog <b>' + st + '</b>. Tko jedini odgovori točno, uzima ulog.</div>' +
       '<div class="pk-row"><button class="btn pk-acc" data-rc="rcAccept" data-f="' + esc(o.f) + '">Prihvati</button><button class="btn ghost pk-dec" data-rc="rcDecline" data-f="' + esc(o.f) + '">Odbij</button></div></div>';
   }
-  const sfRules = () => '<div class="sf-rules"><div class="sf-h">🍻 Tajni paktovi</div><ol>' +
-    '<li><b>1</b>Oboje točno → riznica +100. Jedan točno → +40.</li>' +
-    '<li><b>2</b>Odani do finala: riznica +40 %, dijeli se napola.</li>' +
-    '<li><b>3</b>Izdaja (nakon 2 zajednička pitanja): uzimaš riznicu i ' + Math.round(PACT_STEAL * 100) + ' % partnerovih bodova (najviše 300). Izdate li oboje, riznica propada.</li></ol></div>';
-  function sfPact(d, me) {
-    if (!PV || !PV.k) return '';
-    const k = PV.k, m = pById(d, k.m);
-    let h = '<div class="sf-sec"><div class="sf-ally"><span class="mini">' + (m ? avSvg(m.a, 'happy') : '') + '</span><span>🍻 <b>' + sfName(d, k.m) + '</b></span>' +
-      '<span class="sf-tre">💰 <b>' + fmtN(k.tre) + '</b></span></div>';
-    if (k.dl || k.cb) {
-      if (k.bt) h += '<div class="sf-row"><span class="sf-bt on">🗡️ Izdaja pripremljena</span><button class="pk-b" data-bt="0">Odustani</button></div>';
-      else if (SF.btAsk) h += '<div class="sf-bt">🗡️ Ako samo ti izdaš, uzimaš riznicu i ' + Math.round(PACT_STEAL * 100) + ' % partnerovih bodova (najviše 300). Ako oboje izdate, riznica propada.</div>' +
-        '<div class="pk-row"><button class="btn pk-acc" data-bt="1">Potvrdi</button><button class="btn ghost" data-sfbt="0">Odustani</button></div>';
-      else h += '<button class="sf-link sf-btask" data-sfbt="1">🗡️ Pripremi izdaju</button>';
-    } else if (k.btl) h += '<div class="sf-bt on">🗡️ Izdaja je zaključana · otkriva se odmah nakon ove ploče</div>';
-    return h + '</div>';
-  }
   function sfSend(d, me) {
     let h = '';
-    if (PV.out) h += '<div class="pk-bar out"><span class="pk-t">🍻 Ponuda poslana: <b>' + sfName(d, PV.out.t) + '</b></span><button class="pk-b" data-pk="cancel">Povuci</button></div>';
-    else if (PV.can && PV.cand && PV.cand.length) h += '<div class="sf-sec"><div class="sf-h">🍻 Ponudi pakt</div><div class="pk-cands">' + PV.cand.map((id) => { const p = pById(d, id); return p ? '<button class="pk-cand" data-pk="offer" data-to="' + esc(id) + '"><span class="mini">' + avSvg(p.a, 'idle') + '</span>' + sfName(d, id) + '</button>' : ''; }).join('') + '</div></div>';
     const R0 = PV.rc;
     if (R0 && R0.out) h += '<div class="pk-bar out rc-out"><span class="pk-t">⚔️ Izazov poslan: <b>' + sfName(d, R0.out.t) + '</b></span><button class="pk-b" data-rc="rcCancel">Povuci</button></div>';
     else if (R0 && R0.can && R0.cand && R0.cand.length && !d.rc) h += '<div class="sf-sec"><div class="sf-h">⚔️ Rivalski obračun <small>ulog ' + R0.st + '</small></div><div class="pk-cands">' +
       R0.cand.slice().sort((x, y) => (y.rev + y.riv) - (x.rev + x.riv)).map((c) => { const p = pById(d, c.id); return p ? '<button class="pk-cand" data-rc="rcOffer" data-to="' + esc(c.id) + '"><span class="mini">' + avSvg(p.a, 'idle') + '</span><span>' + sfName(d, c.id) + (c.rev ? ' <em>🔥 osveta</em>' : c.riv ? ' <em>⚔️ rival</em>' : '') + '</span></button>' : ''; }).join('') + '</div></div>';
     return h;
   }
-  const SCN = [['krpact', 'Krčmar mi nudi pakt s botom'], ['betray', 'Bot (saveznik) priprema izdaju'], ['loyal', 'Bot (saveznik) ostaje odan'], ['challenge', 'Krčmar me pita da izazovem vođu'], ['task', 'Krčmar mi nudi tajni zadatak'], ['fav', 'Krčmar mi nudi uslugu (kategorija)']];
+  const SCN = [['challenge', 'Krčmar me pita da izazovem vođu'], ['task', 'Krčmar mi nudi tajni zadatak'], ['fav', 'Krčmar mi nudi uslugu (kategorija)']];
   // skriveni razvojni izbornik: 5 dodira na naslov „Tajni kutak” ili #dev u adresi (samo lokalni domaćin u testnom načinu s botovima)
   const sfDev = () => { if (SF.dev) return true; try { return /dev/.test(location.hash) || sessionStorage.getItem('mz_dev') === '1'; } catch (e) { return false; } };
   function sfScn(d) {
@@ -3108,8 +3035,6 @@
   // sadržaj Tajnog kutka: samo ono što je trenutačno relevantno
   function sfBody(d, me) {
     if (!PV) return '<div class="sf-empty">Trenutačno nema tajnih poslova.</div>';
-    const pactsIn = PV.can || PV.k || (PV.inv || []).length || PV.out;
-    if (pactsIn && SF.rules) return sfRules() + '<div class="pk-row"><button class="btn pk-acc" data-sfintro="1">U redu</button></div>';
     const Q = sfQueue(d);
     let h = '';
     if (Q.length) {
@@ -3118,9 +3043,8 @@
       for (const y of Q) SF.seen.add(y.key);
       h += (Q.length > 1 ? '<div class="sf-qn">Odluka ' + (SF.qi + 1) + '/' + Q.length + '<button class="pk-b" data-sfq="1">Sljedeća ›</button></div>' : '') + sfCard(d, x);
     }
-    h += sfPact(d, me) + (Q.length ? '' : sfSend(d, me));   // jedna važna odluka u jednom trenutku: slanje ponuda čeka
+    h += (Q.length ? '' : sfSend(d, me));   // jedna važna odluka u jednom trenutku: slanje ponuda čeka
     if (!h) h = '<div class="sf-empty">Nema tajnih poslova.</div>';
-    if (pactsIn) h += '<button class="sf-link" data-sfrules="1">📜 Pravila</button>';
     return h + sfScn(d);
   }
   // gumb 🗝️ Tajne (mirne faze) i kartica kutka; tijekom odgovaranja se zatvara (stanje ponuda ostaje)
@@ -3153,7 +3077,6 @@
     let tags = '';
     if (mine && (d.ph === 'question' || RC_PH[d.ph])) tags += '<div class="rc-tag" data-bk="rctag" data-bv="1">⚔️ Obračun: <b>' + rcN(d, act.a) + ' vs ' + rcN(d, act.b) + '</b> · ulog ' + act.st + '</div>';
     if (PV && PV.tk && ((PV.tk.st === 'a' && TK_TAG[d.ph]) || (PV.tk.st === 'o' && d.ph === 'vote'))) tags += tkBar(d, me);
-    if (sfSpect(d, me) && PV && ((PV.can && PV.cand && PV.cand.length) || sfQueue(d).length)) tags += '<button class="pk-open sf-duelhint" data-sfk="1">🍻 Tajni pakt dok traje dvoboj</button>';
     return head + tags + pjChip(d, me);
   }
   function bindSf(d) {
@@ -3164,20 +3087,14 @@
     const kh = sfKey(d, meOf(d));
     if (box.__h !== kh) { box.innerHTML = kh; box.__h = kh; }
     const q = (s) => document.querySelectorAll('#app ' + s + ', #sfbox ' + s);
-    q('[data-sfk]').forEach((b) => { b.onclick = () => { AUDIO.play('tap'); SF.open = b.dataset.sfk === '1'; SF.btAsk = false; phoneRender(true); }; });
+    q('[data-sfk]').forEach((b) => { b.onclick = () => { AUDIO.play('tap'); SF.open = b.dataset.sfk === '1'; phoneRender(true); }; });
     q('[data-sfq]').forEach((b) => { b.onclick = () => { SF.qi = (SF.qi + 1) % Math.max(1, sfQueue(S).length); phoneRender(true); }; });
-    q('[data-sfintro]').forEach((b) => { b.onclick = () => { try { localStorage.setItem('mz_sf_intro', '1'); } catch (e) {} SF.rules = false; AUDIO.play('confirm'); phoneRender(true); }; });
-    q('[data-sfrules]').forEach((b) => { b.onclick = () => { SF.rules = true; phoneRender(true); }; });
-    q('[data-sfbt]').forEach((b) => { b.onclick = () => { SF.btAsk = b.dataset.sfbt === '1'; AUDIO.play('tap'); phoneRender(true); }; });
     q('[data-sfdev]').forEach((b) => { b.onclick = () => { SF.devN = (SF.devN || 0) + 1; if (SF.devN >= 5) { SF.dev = true; try { sessionStorage.setItem('mz_dev', '1'); } catch (e) {} phoneRender(true); } }; });
     q('[data-sfscnopen]').forEach((b) => { b.onclick = () => { SF.scn = !SF.scn; phoneRender(true); }; });
     q('[data-scn]').forEach((b) => { b.onclick = () => { if (!game || !game.sfScenario) return; const r = game.sfScenario(PID, b.dataset.scn); toastHold.push([(r.ok ? '🤖 ' : '⚠️ ') + r.msg, r.ok ? 'pact' : 'no']); AUDIO.play(r.ok ? 'confirm' : 'tap'); SF.scn = false; phoneRender(true); pactToasts(S); }; });
-    q('[data-bt]').forEach((b) => { const f = b.onclick; b.onclick = () => { SF.btAsk = false; if (f) f(); }; });
-    // gumbi paktova i obračuna u kartici kutka (izvan #app) — isti postupci kao u bindPact/bindRc
-    document.querySelectorAll('#sfbox [data-pk]').forEach((b) => { b.onclick = () => { const k = b.dataset.pk; AUDIO.play(k === 'decline' ? 'tap' : 'confirm'); krSend({ k, from: b.dataset.f, to: b.dataset.to }); }; });
+    // gumbi obračuna i Krčmara u kartici kutka (izvan #app) — isti postupci kao u bindRc/bindTk
     document.querySelectorAll('#sfbox [data-rc]').forEach((b) => { b.onclick = () => { const k = b.dataset.rc; AUDIO.play(k === 'rcDecline' || k === 'rcCancel' ? 'tap' : 'confirm'); krSend({ k, from: b.dataset.f, to: b.dataset.to }); }; });
     document.querySelectorAll('#sfbox [data-tk]').forEach((b) => { b.onclick = () => { const k = b.dataset.tk; AUDIO.play(k === 'tkDecline' ? 'tap' : 'confirm'); krSend({ k, id: +b.dataset.id }); }; });
-    document.querySelectorAll('#sfbox [data-bt]').forEach((b) => { b.onclick = () => { SF.btAsk = false; AUDIO.play(b.dataset.bt === '1' ? 'zap' : 'tap'); krSend({ k: 'betray', on: b.dataset.bt === '1' }); }; });
     bindKr(d);
     bindRope(d);
     bind('sfready', () => { if (L.sent) return; L.sent = { ok: 1 }; sendInput({ ok: 1 }); phoneRender(false); });
@@ -3190,7 +3107,7 @@
   function bsToggle(d) {
     if (!d.opt) return '';
     if (!game) return d.opt.bs ? '<div class="lob-info"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Testiranje društvenih mehanika s botovima je uključeno</div>' : '';
-    return '<div class="lob-opt"><span class="lob-opt-l"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Paktovi s botovima<small>Botovi mogu sklapati paktove i pokušati izdaju.</small></span><button class="tgl' + (d.opt.bs ? '' : ' off') + '" data-bsopt="' + (d.opt.bs ? 0 : 1) + '">' + (d.opt.bs ? 'Uključeno' : 'Isključeno') + '</button></div>';
+    return '<div class="lob-opt"><span class="lob-opt-l"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Testni način s botovima<small>Botovi sudjeluju u izazovima i Krčmarovim ponudama.</small></span><button class="tgl' + (d.opt.bs ? '' : ' off') + '" data-bsopt="' + (d.opt.bs ? 0 : 1) + '">' + (d.opt.bs ? 'Uključeno' : 'Isključeno') + '</button></div>';
   }
   // slanje akcija domaćinu (web: pactSend iz mrežnog sloja; samostalni demo: izravno u igru)
   const krSend = (a) => (typeof pactSend === 'function' ? pactSend(a) : game && game.pactAction(PID, a));
@@ -3221,25 +3138,6 @@
         '<div class="pk-row"><button class="btn pk-acc" data-kro="1">Prihvati</button><button class="btn ghost pk-dec" data-kro="0">Odbij</button></div></div>' + krMine() };
     }
     const mine = krMine();
-    if (PV.kp) {
-      const o = PV.kp, m = pById(d, o.m);
-      if (o.ans == null) return { block: 1, html: '<div class="pk-inv kr-card"><div class="pk-inv-h"><span class="mini">' + (m ? avSvg(m.a, 'happy') : '') + '</span><b>🍺 Krčmar ti nudi tajni pakt s: ' + esc(o.x) + '</b></div>' +
-        '<div class="pk-inv-s">Točni odgovori pune zajedničku riznicu, ali moguća je izdaja. Za pakt oboje morate prihvatiti.</div><button class="sf-link" data-pactrules="1">📜 Pravila i posljedice</button>' +
-        '<div class="pk-row"><button class="btn pk-acc" data-krp="1">Prihvati</button><button class="btn ghost pk-dec" data-krp="0">Odbij</button></div></div>' };
-      return '<div class="kr-note">🍺 Čekamo odgovor drugog igrača…</div>' + mine;
-    }
-    if (PV.k) {
-      const k = PV.k, m = pById(d, k.m);
-      let h = '<div class="sf-sec kr-ally"><div class="sf-ally"><span class="mini">' + (m ? avSvg(m.a, 'happy') : '') + '</span><span>🍻 <b>' + esc(m ? m.n : '?') + '</b></span><span class="sf-tre">💰 <b>' + fmtN(k.tre) + '</b></span></div>';
-      if (k.wait) h += '<div class="sf-note">Izdaja je moguća za ' + k.wait + (k.wait === 1 ? ' pitanje' : ' pitanja') + '.</div>';
-      else if (k.cb) {
-        if (k.bt) h += '<div class="sf-row"><span class="sf-bt on">🗡️ Izdaja pripremljena</span><button class="pk-b" data-bt="0">Odustani</button></div>';
-        else if (SF.btAsk) h += '<div class="sf-bt">🗡️ Ako samo ti izdaš, uzimaš riznicu i ' + Math.round(PACT_STEAL * 100) + ' % partnerovih bodova (najviše 300). Ako oboje izdate, riznica propada.</div><div class="pk-row"><button class="btn pk-acc" data-bt="1">Potvrdi</button><button class="btn ghost" data-sfbt="0">Odustani</button></div>';
-        else h += '<button class="sf-link sf-btask" data-sfbt="1">🗡️ Pripremi izdaju</button>';
-      }
-      else if (k.btl) h += '<div class="sf-bt on">🗡️ Izdaja je zaključana · otkriva se odmah nakon ove ploče</div>';
-      return h + '</div>' + mine;
-    }
     return mine;
   }
   // aktivni zadatak / usluga (mala oznaka)
@@ -3266,16 +3164,8 @@
     return krChallenge(d, null) + (n ? '<div class="kr-wait tv" data-bk="krr" data-bv="' + r + '">Spremno <b>' + r + '/' + n + '</b></div>' : '');
   }
   function bindKr(d) {
-    const offerId = PV && PV.ko && PV.ko.id, pactId = PV && PV.kp && PV.kp.id;
-    document.querySelectorAll('#app [data-pactrules]').forEach((b) => { b.onclick = () => {
-      if (document.getElementById('pactRulesModal')) return;
-      const modal = document.createElement('div'); modal.id = 'pactRulesModal'; modal.className = 'pact-rules-modal'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Pravila tajnog pakta');
-      modal.__returnFocus = b; modal.__context = { code: d.code, step: d.s, offer: pactId };
-      modal.innerHTML = '<div class="sf-rules"><div class="sf-h">🍻 Pravila tajnog pakta</div><ol><li>Kad oboje odgovorite točno, u riznicu ide 100 bodova. Kad samo jedan, 40.</li><li>Ostanete li odani do finala, riznica raste 40 % i dijelite je.</li><li>Nakon 2 pitanja možeš izdati partnera: uzimaš riznicu i dio njegovih bodova (najviše 300). Izdate li oboje, riznica propada.</li><li>Jedan pakt po partiji. Vrijedi tek kad oboje prihvatite.</li></ol><button class="btn ghost" type="button">Zatvori</button></div>';
-      document.body.appendChild(modal); const close = () => closePactRules(true, modal); modal.querySelector('button').onclick = close; modal.onclick = (e) => { if (e.target === modal) close(); }; modal.onkeydown = (e) => { if (e.key === 'Escape') close(); }; modal.querySelector('button').focus();
-    }; });
+    const offerId = PV && PV.ko && PV.ko.id;
     document.querySelectorAll('#app [data-kro]').forEach((b) => { b.onclick = () => { if (!Number.isSafeInteger(offerId)) return; AUDIO.play(b.dataset.kro === '1' ? 'confirm' : 'tap'); krSend({ k: 'krOff', id: offerId, yes: b.dataset.kro === '1' }); }; });
-    document.querySelectorAll('#app [data-krp]').forEach((b) => { b.onclick = () => { if (!Number.isSafeInteger(pactId)) return; AUDIO.play(b.dataset.krp === '1' ? 'confirm' : 'tap'); krSend({ k: 'krPact', id: pactId, yes: b.dataset.krp === '1' }); }; });
     bind('krok', () => { if (L.sent) return; L.sent = { ok: 1 }; sendInput({ ok: 1 }); phoneRender(false); });
   }
   // ----- izazov vođi: javni prijedlog na ploči -----
@@ -3327,16 +3217,10 @@
     const [r, n] = krReadyCount(d), t = r + '/' + n;
     document.querySelectorAll('#app .kr-cnt').forEach((e) => { if (e.textContent !== t) e.textContent = t; });
   }
-  const PACT_STEAL = 0.08;
   function bindPact(d) {
     bindRc();
     bindTk();
     bindPj();
-    const q = (s) => document.querySelectorAll('#app ' + s);
-    q('[data-pk]').forEach((b) => { b.onclick = () => { const k = b.dataset.pk; AUDIO.play(k === 'decline' ? 'tap' : 'confirm'); L.pkOpen = false; krSend({ k, from: b.dataset.f, to: b.dataset.to }); }; });
-    q('[data-pkopen]').forEach((b) => { b.onclick = () => { L.pkOpen = true; phoneRender(true); }; });
-    q('[data-pkx]').forEach((b) => { b.onclick = () => { L.pkOpen = false; phoneRender(true); }; });
-    q('[data-bt]').forEach((b) => { b.onclick = () => { AUDIO.play(b.dataset.bt === '1' ? 'zap' : 'tap'); krSend({ k: 'betray', on: b.dataset.bt === '1' }); }; });
     bindSf(d);
   }
   // obavijesti: javne glasine (svi) i privatne poruke (samo ja); ne blokiraju ništa
@@ -3356,50 +3240,6 @@
       if (k === 'tre') AUDIO.play('score'); else if (k === 'pub') AUDIO.play('stingSmall'); else if (k === 'pact') AUDIO.play('correct');
       setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, 3600);
     }
-  }
-  // ----- veliki javni događaji: izdaja, dvostruka izdaja, odanost (isti na mobitelu i TV-u) -----
-  const KRCMAR = '<span class="krc">🍺</span>';
-  function betrayHtml(d, tv) {
-    const B = d.bt; if (!B) return '';
-    const el = Math.max(0, d.dur - d.ms), per = 3000, i = Math.min(B.evs.length - 1, B.evs.length > 1 ? Math.floor(el / per) : 0), e = B.evs[i];
-    const off = B.evs.length > 1 ? i * per : 0;
-    const fig = (id, pose, cls) => { const p = pById(d, id); return '<div class="bt-fig ' + cls + '"><span class="bt-av">' + (p ? avSvg(p.a, pose) : '') + '</span><b>' + esc(p ? p.n : '?') + '</b></div>'; };
-    const num = (k, v, sgn, cud) => '<span data-ck="' + k + '" data-cu="0" data-to="' + v + '" data-pre="' + sgn + '" data-cud="' + cud + '" data-cdur="900">' + sgn + v + '</span>';
-    let h;
-    if (e.k === 'double') {
-      h = '<div class="bt-t dbl">💀 DVOSTRUKA IZDAJA!</div><div class="bt-s"><span class="bt-who">' + esc(nameOf(d, e.a)).toUpperCase() + '</span> <span class="bt-arrow">⚔️</span> <span class="bt-who">' + esc(nameOf(d, e.b)).toUpperCase() + '</span></div>' +
-        '<div class="bt-stage dbl">' + fig(e.a, 'attack', 'l') + '<div class="bt-mid"><span class="bt-knife a">🗡️</span><span class="bt-knife b">🗡️</span><span class="bt-chest broken">💰</span></div>' + fig(e.b, 'attack', 'r') + '</div>' +
-        '<div class="bt-rows"><div class="bt-row lost">💰 Riznica <b>' + fmtN(e.tre) + '</b> propada</div>' +
-        (e.la || e.lb ? '<div class="bt-row neg">' + esc(nameOf(d, e.a)) + ' ' + num('bta' + i, e.la, '−', 1700) + '</div><div class="bt-row neg">' + esc(nameOf(d, e.b)) + ' ' + num('btb' + i, e.lb, '−', 1900) + '</div>' : '<div class="bt-row">Nitko nikome ne krade bodove</div>') + '</div>';
-    } else {
-      h = '<div class="bt-t">🗡️ IZDAJA U KRČMI!</div><div class="bt-s"><span class="bt-who t">' + esc(nameOf(d, e.t)).toUpperCase() + '</span> <span class="bt-arrow">🗡️</span> <span class="bt-who v">' + esc(nameOf(d, e.v)).toUpperCase() + '</span></div>' +
-        '<div class="bt-stage">' + fig(e.t, 'attack', 'l') + '<div class="bt-mid"><span class="bt-knife">🗡️</span><span class="bt-coins">' + '<i>🪙</i>'.repeat(6) + '</span></div>' + fig(e.v, 'shocked', 'r v') + '</div>' +
-        '<div class="bt-rows"><div class="bt-row">💰 Ukradena riznica ' + num('btt' + i, e.tre, '+', 1500) + '</div>' +
-        '<div class="bt-row">🗡️ Ukradeno partneru (' + Math.round(PACT_STEAL * 100) + ' %, najviše 300) ' + num('bts' + i, e.st, '+', 1800) + '</div>' +
-        '<div class="bt-row tot">Izdajnik ' + esc(nameOf(d, e.t)) + ' ' + num('btg' + i, e.gain, '+', 2300) + '</div>' +
-        '<div class="bt-row neg">Izdan: ' + esc(nameOf(d, e.v)) + ' ' + num('btv' + i, e.st, '−', 2300) + '</div></div>';
-    }
-    h += '<div class="bt-line">' + KRCMAR + '<span>„' + esc(e.line) + '”</span></div>';
-    return '<div class="bt' + (tv ? ' tv-bt' : '') + '" style="--el:' + Math.max(0, el - off) + 'ms" data-bk="bt' + B.id + 'x' + i + '" data-bv="' + i + '">' + h + '</div>';
-  }
-  function loyalHtml(d, tv) {
-    const Y = d.ly; if (!Y) return '';
-    const el = Math.max(0, d.dur - d.ms);
-    const rows = Y.evs.map((e, i) => {
-      const A = pById(d, e.a), Bp = pById(d, e.b);
-      return '<div class="ly-pair" style="--i:' + i + '"><span class="bt-av">' + (A ? avSvg(A.a, 'happy') : '') + '</span><span class="ly-heart">❤️</span><span class="bt-av">' + (Bp ? avSvg(Bp.a, 'happy') : '') + '</span>' +
-        '<div class="ly-tx"><b>' + esc(A ? A.n : '?') + ' & ' + esc(Bp ? Bp.n : '?') + '</b><span>Riznica ' + fmtN(e.tre) + ' + bonus ' + fmtN(e.bonus) + '</span><span class="ly-each">+' + fmtN(e.each) + ' svakome</span></div></div>';
-    }).join('');
-    return '<div class="bt ly' + (tv ? ' tv-bt' : '') + '" style="--el:' + el + 'ms"><div class="bt-t ly">❤️ ODANOST DO KRAJA</div><div class="bt-s">Tajni savezi preživjeli su do finala</div>' + rows +
-      '<div class="bt-line">' + KRCMAR + '<span>„' + esc(['Izgleda da u ovoj krčmi još postoji čast!', 'Vjernost do kraja! Krčmar časti ovu rundu.', 'Neki savezi traju duže od krigle piva.'][Y.id % 3]) + '”</span></div></div>';
-  }
-  let btSoundKey = '';
-  function betraySound(d) {
-    const B = d.ph === 'betray' ? d.bt : d.ly; if (!B) return;
-    const key = d.ph + B.id; if (btSoundKey === key) return; btSoundKey = key;
-    const el = Math.max(0, d.dur - d.ms), at = (ms, n) => { if (ms - el >= -50) setTimeout(() => { if (btSoundKey === key) AUDIO.play(n); }, Math.max(0, ms - el)); };
-    if (d.ph === 'loyal') { at(0, 'stingRise'); at(1400, 'score'); return; }
-    B.evs.forEach((e, i) => { const o = B.evs.length > 1 ? i * 3000 : 0; if (e.k === 'double') { at(o, 'stingDuel'); at(o + 900, 'crack'); at(o + 1500, 'wrong'); } else { at(o, 'stingTension'); at(o + 850, 'boom'); at(o + 1500, 'score'); } });
   }
   // ===================== PIRAMIDA: prikaz =====================
   // početni raspored je izračunat na domaćinu; ovdje se samo otkriva: bodovi rastu od nule, završavaju redom (najmanje prvi), lik se zatim penje
@@ -3735,8 +3575,6 @@
         break;
       }
       case 'moment': h = tvTop(d, 'Krčma pamti') + momentHtml(d, d.mo); break;
-      case 'betray': h = tvTop(d, 'Krčma je vidjela sve') + betrayHtml(d, true) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
-      case 'loyal': h = tvTop(d, 'Prije finala') + loyalHtml(d, true) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'deal': h = tvTop(d, 'Vrijeme za dogovore') + dealTv(d); break;
       case 'howto': h = tvTop(d, 'Kako se igra') + howtoHtml(d) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'order': h = tvTop(d, 'Poredajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div><div class="mg-s">od <b>' + esc(d.or.lo) + '</b> do <b>' + esc(d.or.hi) + '</b></div><div class="chips">' + d.or.it.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
@@ -3945,7 +3783,7 @@
     for (let k = d.P.length; k < d.max; k++) slots += '<div class="tvlob-slot empty"><span class="pick-nm">Slobodno mjesto</span></div>';
     const fsBtn = mode !== 'demo' && document.fullscreenEnabled && !document.fullscreenElement ? '<button class="btn ghost" id="fs">Cijeli zaslon</button>' : '';
     $app.innerHTML = demoBar +
-      '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? tvqToggle(d) + botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + clipsToggle(d) + mgPick(d) + pactToggle(d) + tkToggle(d) + bsToggle(d).replace('class="lob-opt"', 'class="lob-opt bs-tv"') : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
+      '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? tvqToggle(d) + botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + clipsToggle(d) + mgPick(d) + tkToggle(d) + bsToggle(d).replace('class="lob-opt"', 'class="lob-opt bs-tv"') : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
       '<div class="tvlob-grid">' + slots + '</div>' +
       '<div class="tvlob-act"><button class="btn lob-cta" id="start"' + (on < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + fsBtn + '<button class="home-link" id="quit">Odustani</button></div></div></div>';
     bind('tvSettings', () => lobbyChange('tvSettings', () => { L.tvSettings = !L.tvSettings; render(); }, L.tvSettings ? '.tvlob-act' : '.tvlob-side'));
@@ -3967,7 +3805,6 @@
   function phoneV() {
     const d = S && typeof S.ms === 'number' && lastStateAt ? Object.assign({}, S, { ms: Math.max(0, S.ms - (Date.now() - lastStateAt)) }) : S;
     const freshP = !!d && L.s !== phoneStep;
-    closeStalePactRules(d);
     if (d && d.ph === 'cast' && d.ntv && !freshP && document.getElementById('castStage')) return;
     clearInputBindings();
     $app.className = 'screen phone' + (freshP ? ' fresh' : '');
@@ -3996,12 +3833,12 @@
           invite = '<button class="btn ghost lob-toggle" id="lobInv" aria-haspopup="dialog" aria-expanded="' + open + '">Pozovi igrače <span class="lob-chip">Kod <b class="lob-code">' + esc(d.code) + '</b></span></button>' +
             (open ? '<div class="inv-modal" id="invModal" role="dialog" aria-modal="true" aria-label="Pozivnica"><div class="inv-card"><span class="lob-code-l">Kod sobe</span><span class="inv-code">' + esc(d.code) + '</span>' + (qr ? '<div class="lob-qr inv-qr">' + qr + '</div>' : '') +
               '<span class="lob-addr">Skeniraj QR ili otvori ' + esc(location.host + location.pathname.replace(/index\.html$/, '')) + ' i upiši kod.</span><button class="btn" id="shareInvite">Podijeli pozivnicu</button><input id="inviteLink" class="invite-link" readonly hidden aria-label="Poveznica za pridruživanje"><span class="p-sub" id="shareNotice" role="status"></span><button class="btn lob-cta" id="invClose">Zatvori</button></div></div>' : '');
-          cta = botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + clipsToggle(d) + mgPick(d) + pactToggle(d) + rcToggle(d) + tkToggle(d) + bsToggle(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Čekamo barem još jednog igrača ili dodaj bota.</div>' : '');
+          cta = botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + clipsToggle(d) + mgPick(d) + rcToggle(d) + tkToggle(d) + bsToggle(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Čekamo barem još jednog igrača ili dodaj bota.</div>' : '');
         } else if (mode === 'demo') {
           const nb = d.P.filter((p) => p.b).length;
           cta = botStepper(d) + lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + clipsToggle(d) + mgPick(d) + bsToggle(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
         } else {
-          cta = lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + clipsToggle(d) + mgPick(d) + pactToggle(d) + rcToggle(d) + tkToggle(d) + bsToggle(d) + '<div class="lob-wait">Soba ' + esc(d.code) + ' · igra počinje kad domaćin pritisne „Započni igru“.</div>';
+          cta = lenPick(d) + endPick(d) + catPick(d) + cmToggle(d) + clipsToggle(d) + mgPick(d) + rcToggle(d) + tkToggle(d) + bsToggle(d) + '<div class="lob-wait">Soba ' + esc(d.code) + ' · igra počinje kad domaćin pritisne „Započni igru“.</div>';
         }
         const startAt = cta.indexOf('<button class="btn lob-cta"');
         const settingsAt = startAt >= 0 ? startAt : cta.indexOf('<div class="lob-wait"');
@@ -4054,8 +3891,6 @@
       }
       case 'bet': h = head + betPhone(d, me); break;
       case 'moment': h = center(head + momentHtml(d, d.mo)); break;
-      case 'betray': h = head + betrayHtml(d, false); break;
-      case 'loyal': h = head + loyalHtml(d, false); break;
       case 'deal': h = head + dealPhone(d, me); break;
       case 'howto': h = center(head + howtoHtml(d)); break;
       case 'order': h = head + timerHtml() + orderPhone(d, me); break;
@@ -4590,13 +4425,7 @@
     if (!game) return d.opt.cm ? '<div class="lob-info">🔗 Povezane kategorije su uključene</div>' : '';
     return '<div class="lob-opt"><span class="lob-opt-l">🔗 Povezane kategorije<small>Odabrana kategorija povećava šansu srodnih, a ostale ostaju nasumične.</small></span><button class="tgl' + (d.opt.cm ? '' : ' off') + '" data-cmopt="' + (d.opt.cm ? 0 : 1) + '">' + (d.opt.cm ? 'Uključeno' : 'Isključeno') + '</button></div>';
   }
-  function pactToggle(d) {
-    if (!d.opt) return '';
-    if (!game) return d.opt.pacts ? '<div class="lob-info">🍻 Tajni paktovi su uključeni (od 3 prava igrača)</div>' : '';
-    return '<div class="lob-opt"><span class="lob-opt-l">🍻 Tajni paktovi<small>Savezi, zajednička riznica i izdaje (od 3 prava igrača)</small></span><button class="tgl' + (d.opt.pacts ? '' : ' off') + '" data-popt="' + (d.opt.pacts ? 0 : 1) + '">' + (d.opt.pacts ? 'Uključeno' : 'Isključeno') + '</button></div>';
-  }
   function bindOpt() { document.querySelectorAll('#app [data-clipsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('clips', b.dataset.clipsopt === '1'); } }; }); document.querySelectorAll('#app [data-cmopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('cm', b.dataset.cmopt === '1'); } }; });
-    document.querySelectorAll('#app [data-popt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('pacts', b.dataset.popt === '1'); } }; });
     document.querySelectorAll('#app [data-rcopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('rc', b.dataset.rcopt === '1'); } }; });
     document.querySelectorAll('#app [data-tvqopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('tvq', b.dataset.tvqopt === '1'); } }; });
     document.querySelectorAll('#app [data-bsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('bs', b.dataset.bsopt === '1'); } }; });

@@ -45,7 +45,7 @@ export function controlAllowed(method,args) {
   if (method === 'setBots') return args.length === 1 && Number.isInteger(args[0]) && args[0]>=0 && args[0]<=6;
   if (method !== 'setOpt' || args.length !== 2) return false;
   const [key,value] = args;
-  if (['pacts','bs','tvq','rc','tk','cm','clips'].includes(key)) return typeof value === 'boolean';
+  if (['bs','tvq','rc','tk','cm','clips'].includes(key)) return typeof value === 'boolean';
   if (key === 'len') return ['brza','std','duga'].includes(value);
   if (key === 'end') return ['pyr','throne'].includes(value);
   return ['cats','mg'].includes(key) && Array.isArray(value) && value.length<=100 && value.every(s=>typeof s==='string'&&s.length<=100);
