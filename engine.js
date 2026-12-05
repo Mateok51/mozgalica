@@ -851,8 +851,8 @@ function createGame(o) {
       const from = active().filter((x) => x.pid !== p.pid && !x.cp && x.ans >= 0);
       if (!from.length) continue;
       const t = pick(from);
-      // kopija je uvijek malo sporija od izvornika
-      p.ans = t.ans; p.ansMs = Math.min(G.dur, t.ansMs + Math.round(G.dur * 0.15)); p.cpT = t.pid;
+      // kopija nosi iste bodove kao izvornik (isti odgovor, isto vrijeme)
+      p.ans = t.ans; p.ansMs = t.ansMs; p.cpT = t.pid;
     }
   }
   function scoreQuestion() {

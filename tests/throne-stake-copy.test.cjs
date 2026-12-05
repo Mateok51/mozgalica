@@ -94,7 +94,7 @@ test('copy: the copier does not answer, secretly takes another player\'s answer 
       const t = g._p('a').cpT;
       assert.ok(['b', 'c', 'd'].includes(t), 'Copies one of the other players');
       assert.equal(g._p('a').ans, picks[t]);
-      assert.ok(g._p('a').ansMs > 1000, 'The copy is slightly slower than the original');
+      assert.equal(g._p('a').ansMs, 1000, 'The copy is worth exactly as much as the original');
       assert.equal(g.priv('a').cpt, t, 'The copier is told whose answer it was');
       assert.equal((g.priv('b') || {}).cpt, undefined, 'Nobody else is told');
       assert.ok(!JSON.stringify(g.view()).includes('cpT') && !JSON.stringify(g.view()).includes('cpt'), 'The public view never names the source');
