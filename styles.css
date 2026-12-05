@@ -2890,6 +2890,9 @@
 }
 
 /* Kadar iz filma uz pitanje: 16:9, izrez preko crnih traka YouTubeovih sličica; na mobitelu najviše 26% visine da odgovori ostanu vidljivi. */
-.q-img { width: min(100%, 380px, calc(26vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 4px auto 8px; border-radius: 12px; overflow: hidden; background: #120c08; box-shadow: 0 0 0 2px rgba(222, 178, 96, 0.55), 0 8px 20px rgba(0, 0, 0, 0.5); }
+.q-img { position: relative; width: min(100%, 380px, calc(26vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 4px auto 8px; border-radius: 12px; overflow: hidden; background: #120c08; box-shadow: 0 0 0 2px rgba(222, 178, 96, 0.55), 0 8px 20px rgba(0, 0, 0, 0.5); }
 .q-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .q-img.tv { width: min(100%, 620px, calc(34vh * 16 / 9)); margin-bottom: 12px; }
+/* potpis autora i licence (CC BY ga traži): sitno, u kutu, ne pokriva motiv */
+.q-img-cr { position: absolute; right: 0; bottom: 0; max-width: 88%; padding: 1px 6px; border-top-left-radius: 6px; background: rgba(0, 0, 0, 0.55); color: rgba(255, 255, 255, 0.85); font: 600 9px/1.4 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.q-img.tv .q-img-cr { font-size: 11px; }
