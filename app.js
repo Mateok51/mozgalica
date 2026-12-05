@@ -2770,7 +2770,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v104</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v105</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -4289,14 +4289,15 @@
   // Slika uz pitanje: Wikimedia Commons (cm: 'a/ab/Datoteka.jpg', s autorom i licencom koje CC BY traži)
   // ili kadar iz službenog YouTube videa (v, f). Bez playera i bez čekanja.
   const IMG_FRAMES = ['hqdefault', 'hq1', 'hq2', 'hq3'];
-  function qImgSrc(m) {
+  // Širina sličice: mobitel 500 px (~50 KB po slici), TV 960 px (~180 KB). Obje su standardne Commonsove veličine.
+  function qImgSrc(m, tv) {
     const c = typeof m.cm === 'string' && m.cm.match(/^([0-9a-f])\/([0-9a-f]{2})\/([^/]+\.(?:jpe?g|png))$/i);
-    if (c) { const n = encodeURIComponent(c[3]); return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + c[1] + '/' + c[2] + '/' + n + '/960px-' + n; }
+    if (c) { const n = encodeURIComponent(c[3]); return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + c[1] + '/' + c[2] + '/' + n + '/' + (tv ? 960 : 500) + 'px-' + n; }
     if (/^[A-Za-z0-9_-]{11}$/.test(m.v) && IMG_FRAMES.indexOf(m.f) >= 0) return 'https://i.ytimg.com/vi/' + m.v + '/' + m.f + '.jpg';
     return '';
   }
   function qImgHtml(q, tv) {
-    const m = q.img, src = m && qImgSrc(m);
+    const m = q.img, src = m && qImgSrc(m, tv);
     if (!src) return '';
     const cr = m.cm && m.by ? '<span class="q-img-cr">' + esc(m.by) + (m.lic ? ' · ' + esc(m.lic) : '') + '</span>' : '';
     return '<div class="q-img' + (tv ? ' tv' : '') + '"><img src="' + src + '" alt="Slika uz pitanje" decoding="async" referrerpolicy="no-referrer">' + cr + '</div>';
