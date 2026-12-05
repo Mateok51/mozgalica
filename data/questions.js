@@ -344,6 +344,14 @@ const DATA = {
 {"q": "Kako se popularno naziva Higgsov bozon?", "o": ["Crna čestica", "Svjetlosna čestica", "Prva čestica", "Božja čestica"], "a": 3}
 ],
 "Sport": [
+{"q": "Koji je ovo sport?", "o": ["Kriket", "Bejzbol", "Golf", "Hokej na travi"], "a": 0, "img": {"cm": "0/08/Cricket_at_Lord's_(16545553043).jpg", "by": "DncnH from Melton Mowbray, UK", "lic": "CC BY 2.0"}},
+{"q": "Koji je ovo sport?", "o": ["Ragbi", "Američki nogomet", "Nogomet", "Hokej na travi"], "a": 0, "img": {"cm": "1/1a/ST_vs_Gloucester_-_Match_-_23.JPG", "by": "PierreSelim", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo sport?", "o": ["Vaterpolo", "Rukomet", "Plivanje", "Odbojka"], "a": 0, "img": {"cm": "e/e5/WaterPolo.JPG", "by": "Massimo Finizio", "lic": "CC BY-SA 2.0"}},
+{"q": "Koji je ovo sport?", "o": ["Sumo", "Judo", "Karate", "Kendo"], "a": 0, "img": {"cm": "b/b8/Sumo_wrestlers_2010-01-14.jpg", "by": "davidgsteadman", "lic": "Public domain"}},
+{"q": "Koji je ovo sport?", "o": ["Bob", "Sanjkanje", "Curling", "Biatlon"], "a": 0, "img": {"cm": "7/7f/2020-02-22_IBSF_World_Championships_Bobsleigh_and_Skeleton_Altenberg_1DX_5978_by_Stepro.jpg", "by": "Steffen Prößdorf", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo sport?", "o": ["Skijaški skokovi", "Biatlon", "Slalom", "Snowboard"], "a": 0, "img": {"cm": "e/e9/Paradiskullen_ski_jumper.jpg", "by": "Mrs. Gemstone", "lic": "CC BY-SA 2.0"}},
+{"q": "Koji se sport igra ovim reketom i lopticom?", "o": ["Badminton", "Tenis", "Squash", "Stolni tenis"], "a": 0, "img": {"cm": "f/f9/Badminton-1428046.jpg", "by": "annca", "lic": "CC0"}},
+{"q": "Koji je ovo sport?", "o": ["Polo", "Kriket", "Rodeo", "Golf"], "a": 0, "img": {"cm": "3/31/30th_St._Moritz_Polo_World_Cup_on_Snow_-_20140202_-_Cartier_vs_Ralph_Lauren_18.jpg", "by": "Clément Bucco-Lechat", "lic": "CC BY-SA 3.0"}},
 {"q": "Koliko Grand Slam turnira ima u tenisu tijekom jedne godine?", "o": ["3", "4", "5", "6"], "a": 1},
 {"q": "Koji je hrvatski tenisač 2001. osvojio Wimbledon?", "o": ["Marin Čilić", "Ivan Ljubičić", "Goran Ivanišević", "Mario Ančić"], "a": 2},
 {"q": "U kojem se sportu natjecala Janica Kostelić?", "o": ["Plivanje", "Skijanje", "Atletika", "Tenis"], "a": 1},
@@ -453,6 +461,15 @@ const DATA = {
 {"q": "Koji je vozač 2026. osvojio naslov svjetskog prvaka u Formuli 1?", "o": ["George Russell", "Max Verstappen", "Kimi Antonelli", "Lando Norris"], "a": 2}
 ],
 "Film i TV": [
+{"q": "Iz kojeg je ovo filma?", "o": ["Titanic", "Pearl Harbor", "Romeo i Julija", "Veliki Gatsby"], "a": 0, "img": {"v": "I7c1etV7D7g", "f": "maxres2", "z": 1.34}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Jurski svijet", "King Kong", "Godzilla", "Avatar"], "a": 0, "img": {"v": "RFinNxS5KN4", "f": "maxres2", "z": 1.12}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Gospodar prstenova", "Hobit", "Narnija", "Harry Potter"], "a": 0, "img": {"v": "_nZdmwHrcnw", "f": "maxres1", "z": 1.34}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Barbie", "Wonka", "Mala sirena", "Wicked"], "a": 0, "img": {"v": "pBk4NYhWNMM", "f": "maxres3", "z": 1.12}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Forrest Gump", "Spašavanje vojnika Ryana", "Zelena milja", "Cast Away"], "a": 0, "img": {"v": "Mj9IA9tTfio", "f": "maxres2", "z": 1.34}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Mamma Mia!", "La La Land", "Ljubav zapravo", "Moja grčka svadba"], "a": 0, "img": {"v": "XcSMdhfKga4", "f": "maxres3", "z": 1.35}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Ratovi zvijezda", "Zvjezdane staze", "Dina", "Avatar"], "a": 0, "img": {"v": "sGbxmsDFVnE", "f": "maxres2", "z": 1.35}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Pirati s Kariba", "Otok s blagom", "Kapetan Kuka", "Robinson Crusoe"], "a": 0, "img": {"v": "7LMecetIUO4", "f": "maxres2", "z": 1.35}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Top Gun: Maverick", "Dunkirk", "Pearl Harbor", "Interstellar"], "a": 0, "img": {"v": "g4U4BQW9OEk", "f": "maxres3", "z": 1.34}},
 {"q": "Tko je režirao film Titanic iz 1997.?", "o": ["Steven Spielberg", "James Cameron", "Ridley Scott", "Christopher Nolan"], "a": 1},
 {"q": "Koji je zagrebački crtani film 1962. osvojio Oscara?", "o": ["Surogat", "Profesor Baltazar", "Čudesna šuma", "Lijepa naša"], "a": 0},
 {"q": "Kako se zove čarobnjak iz Gospodara prstenova kojeg glumi Ian McKellen?", "o": ["Saruman", "Gandalf", "Radagast", "Elrond"], "a": 1},
@@ -570,6 +587,15 @@ const DATA = {
 {"q": "Koji animirani film o K-pop trojcu koje love demone postao je Netflixov hit 2025.?", "o": ["Moana 2", "KPop Demon Hunters", "Elio", "Arco"], "a": 1}
 ],
 "Glazba": [
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Thriller", "Billie Jean", "Bad", "Beat It"], "a": 0, "img": {"v": "sOnqjkJTMaA", "f": "maxres3", "z": 1.33}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Bohemian Rhapsody", "We Will Rock You", "Don't Stop Me Now", "Radio Ga Ga"], "a": 0, "img": {"v": "fJ9rUzIMcZQ", "f": "maxres2", "z": 1.33}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Gangnam Style", "Gentleman", "Dynamite", "Kill This Love"], "a": 0, "img": {"v": "9bZkp7q19f0", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Despacito", "Bailando", "Gasolina", "Taki Taki"], "a": 0, "img": {"v": "kJQP7kiw5Fk", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Take On Me", "Tainted Love", "Don't You Want Me", "Africa"], "a": 0, "img": {"v": "djV11Xbc914", "f": "maxres2", "z": 1.33}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Hello", "Someone Like You", "Rolling in the Deep", "Skyfall"], "a": 0, "img": {"v": "YQHsXMglC9A", "f": "maxres3", "z": 1.07}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Never Gonna Give You Up", "Together Forever", "Careless Whisper", "Wake Me Up"], "a": 0, "img": {"v": "dQw4w9WgXcQ", "f": "maxres2", "z": 1.38}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Uptown Funk", "24K Magic", "Happy", "Get Lucky"], "a": 0, "img": {"v": "OPf0YbXqDm0", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Bad Romance", "Poker Face", "Telephone", "Born This Way"], "a": 0, "img": {"v": "qrO4YZeyl0I", "f": "maxres1"}},
 {"q": "Koji je bend izveo pjesmu Bohemian Rhapsody?", "o": ["The Beatles", "Queen", "Led Zeppelin", "Pink Floyd"], "a": 1},
 {"q": "Koji je skladatelj u kasnijem životu izgubio sluh?", "o": ["Mozart", "Beethoven", "Bach", "Vivaldi"], "a": 1},
 {"q": "Tko izvodi pjesmu Thriller?", "o": ["Prince", "Michael Jackson", "Stevie Wonder", "Elton John"], "a": 1},
@@ -1206,6 +1232,12 @@ const DATA = {
 {"q": "Kojom je prilikom čovjek posljednji put prije 2026. bio u blizini Mjeseca?", "o": ["Misijom Apollo 13 (1970.)", "Misijom Apollo 17 (1972.)", "Misijom Skylab (1973.)", "Misijom Apollo 11 (1969.)"], "a": 1}
 ],
 "Ljudsko tijelo": [
+{"q": "Koji se organ vidi u sredini ovog modela?", "o": ["Srce", "Jetra", "Želudac", "Bubreg"], "a": 0, "img": {"cm": "2/22/Chest_Anatomy.jpg", "by": "Hikmet Gümüş", "lic": "CC BY-SA 3.0"}},
+{"q": "Koliko otprilike teži ovaj organ odraslog čovjeka?", "o": ["1,4 kg", "300 g", "3 kg", "5 kg"], "a": 0, "img": {"cm": "f/fb/Brain_model_12.jpg", "by": "John Campbell", "lic": "CC BY 2.0"}},
+{"q": "Kako se zove obojeni dio oka?", "o": ["Šarenica", "Zjenica", "Rožnica", "Mrežnica"], "a": 0, "img": {"cm": "1/15/Iris_of_the_Human_Eye.jpg", "by": "Mcorrens", "lic": "CC BY-SA 3.0"}},
+{"q": "Kako se zovu ove linije na jagodicama prstiju?", "o": ["Papilarne linije", "Bore", "Vene", "Kapilare"], "a": 0, "img": {"cm": "3/3c/Fingerprint_detail_on_male_finger_in_Třebíč,_Třebíč_District.jpg", "by": "Frettie", "lic": "CC BY 3.0"}},
+{"q": "Koliko kostiju ima šaka zajedno sa zapešćem?", "o": ["27", "12", "35", "19"], "a": 0, "img": {"cm": "d/d1/Hand_by_Arthur_Schuster.jpg", "by": "Arthur Schuster (1851–1934)", "lic": "CC BY 4.0"}},
+{"q": "Koliko kutnjaka, s umnjacima, ima odrasla osoba?", "o": ["12", "8", "16", "10"], "a": 0, "img": {"cm": "1/1c/Human_bite_example_1.jpg", "by": "Roquex", "lic": "CC0"}},
 {"q": "Koji je najveći organ ljudskog tijela?", "o": ["Koža", "Jetra", "Pluća", "Mozak"], "a": 0},
 {"q": "Koja je najmanja kost u ljudskom tijelu?", "o": ["Čekić", "Nakovanj", "Trtica", "Stremen"], "a": 3},
 {"q": "Koja je najduža kost u ljudskom tijelu?", "o": ["Bedrena kost", "Goljenična kost", "Ramena kost", "Lakatna kost"], "a": 0},
@@ -1387,6 +1419,12 @@ const DATA = {
 {"q": "Koji je kemijski simbol za olovo?", "o": ["Ol", "Pl", "Pb", "Le"], "a": 2}
 ],
 "Matematika i brojevi": [
+{"q": "Kakva je spirala u ovoj školjki nautilusa?", "o": ["Logaritamska", "Arhimedova", "Fermatova", "Hiperbolna"], "a": 0, "img": {"cm": "e/e4/Pu_-_Nautilus_pompilius_-_10.jpg", "by": "Emőke Dénes", "lic": "CC BY-SA 4.0"}},
+{"q": "Koliki je zbroj točkica na suprotnim stranama?", "o": ["7", "6", "8", "12"], "a": 0, "img": {"cm": "1/1e/Spielwürfel.jpg", "by": "Schlurcher", "lic": "CC BY 4.0"}},
+{"q": "Kako se zove ovaj alat za mjerenje kutova?", "o": ["Kutomjer", "Šestar", "Ravnalo", "Trokut"], "a": 0, "img": {"cm": "6/6c/Protractor_2_(PSF).png", "by": "Pearson Scott Foresman", "lic": "Public domain"}},
+{"q": "Kako se zove ova boca bez unutrašnjosti?", "o": ["Kleinova boca", "Möbiusova vrpca", "Torus", "Erlenmeyerova tikvica"], "a": 0, "img": {"cm": "9/97/Klein_bottle_(5093670519).jpg", "by": "Ole Husby from Melhus, Norway", "lic": "CC BY-SA 2.0"}},
+{"q": "Kako se zove ova preteča kalkulatora?", "o": ["Logaritamsko računalo", "Abakus", "Ravnalo", "Kutomjer"], "a": 0, "img": {"cm": "5/53/2023_Suwak_logarytmiczny_(1).jpg", "by": "Jacek Halicki", "lic": "CC BY-SA 4.0"}},
+{"q": "Koliko peterokutnih ploha ima ovo tijelo?", "o": ["12", "10", "20", "8"], "a": 0, "img": {"cm": "e/ef/Leather_Roman_dodecahedron_by_Eugene_Pik_07.jpg", "by": "Eugenepik", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je ovo kultna zagonetka?", "o": ["Rubikova kocka", "Tangram", "Hanojski tornjevi", "Soma kocka"], "a": 0, "img": {"cm": "b/bb/Rubiks_cube_by_keqs.jpg", "by": "Lars Karlsson (Keqs)", "lic": "CC BY-SA 3.0"}},
 {"q": "Koji je ovo stari računski pomagač?", "o": ["Abakus", "Logaritmar", "Napierovi štapići", "Pascalina"], "a": 0, "img": {"cm": "5/5d/ROC-era_abacus_at_China_National_Museum_of_Women_and_Children_(20210909140914).jpg", "by": "N509FZ", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je ovo ploha s jednom stranom?", "o": ["Möbiusova vrpca", "Kleinova boca", "Torus", "Hiperboloid"], "a": 0, "img": {"cm": "d/d9/Möbius_strip.jpg", "by": "David Benbennick", "lic": "CC BY-SA 3.0"}},
@@ -1818,6 +1856,13 @@ const DATA = {
 {"q": "Koji je grčki junak imao ranjivu petu?", "o": ["Heraklo", "Odisej", "Perzej", "Ahilej"], "a": 3}
 ],
 "Jezici i riječi": [
+{"q": "Koje je ovo pismo?", "o": ["Hijeroglifi", "Klinasto pismo", "Runsko pismo", "Glagoljica"], "a": 0, "img": {"cm": "8/8f/Nome_L_Col_17_19.jpg", "by": "Ochmann-HH", "lic": "CC BY 2.5"}},
+{"q": "Koje je ovo pismo?", "o": ["Klinasto pismo", "Hijeroglifi", "Runsko pismo", "Glagoljica"], "a": 0, "img": {"cm": "f/fa/Cuneiform_tablet-_Utukku_lemnutu,_tablet_12_MET_vss86_11_366.jpg", "by": "", "lic": "CC0"}},
+{"q": "Kako se zove ovo pismo za slijepe?", "o": ["Brajevo pismo", "Morseov kod", "Stenografija", "Glagoljica"], "a": 0, "img": {"cm": "a/a2/Braille_bilingue_Fr_Nl.jpg", "by": "Jiròni B.", "lic": "CC0"}},
+{"q": "Na kojem je jeziku ovaj natpis?", "o": ["Korejski", "Japanski", "Kineski", "Tajlandski"], "a": 0, "img": {"cm": "4/47/Korean_local_line_1080.JPG", "by": "hyolee2   This photo was taken with Casio Exilim EX-Z330", "lic": "CC BY-SA 3.0"}},
+{"q": "Kojim je pismom napisan ovaj natpis?", "o": ["Ćirilica", "Grčki alfabet", "Latinica", "Glagoljica"], "a": 0, "img": {"cm": "c/ce/Tashkent_in_Cyrillic_on_Drain_Cover_-_Tashkent_-_Uzbekistan_(7466929870).jpg", "by": "Adam Jones from Kelowna, BC, Canada", "lic": "CC BY-SA 2.0"}},
+{"q": "Kojim je pismom napisan ovaj natpis?", "o": ["Arapsko pismo", "Hebrejsko pismo", "Devanagari", "Ćirilica"], "a": 0, "img": {"cm": "4/42/Safi_Mahfouz_Arabic_calligraphy_(color).jpg", "by": "Safi Mahfouz", "lic": "CC BY-SA 4.0"}},
+{"q": "Što se šalje ovim telegrafskim ključem?", "o": ["Morseov kod", "Brajevo pismo", "SMS poruke", "Faks"], "a": 0, "img": {"cm": "9/91/Morse_Key.jpg", "by": "Lauren.mcalary", "lic": "CC BY-SA 4.0"}},
 {"q": "Kojim je pismom pisana Bašćanska ploča?", "o": ["Ćirilicom", "Latinicom", "Bosančicom", "Glagoljicom"], "a": 3},
 {"q": "Koliko slova ima hrvatska abeceda?", "o": ["26", "28", "30", "32"], "a": 2},
 {"q": "Koliko padeža ima hrvatski jezik?", "o": ["7", "5", "6", "8"], "a": 0},
@@ -2129,6 +2174,11 @@ const DATA = {
 {"q": "Koju je reprezentaciju Hrvatska pobijedila 1:0 golom Ante Budimira na SP-u 2026.?", "o": ["Panamu", "Gane", "Englesku", "Portugal"], "a": 0}
 ],
 "Olimpijske igre": [
+{"q": "Od čega je većim dijelom napravljena zlatna medalja?", "o": ["Od srebra", "Od zlata", "Od bronce", "Od bakra"], "a": 0, "img": {"cm": "6/63/Sydney_2000_Olympic_Games_Medals-1_(5675497010).jpg", "by": "Sheba_Also 43,000 photos", "lic": "CC BY-SA 2.0"}},
+{"q": "Gdje je 2010. gorio ovaj olimpijski plamen?", "o": ["Vancouver", "Torino", "Soči", "Salt Lake City"], "a": 0, "img": {"cm": "b/bd/Vancouver_2010_Winter_Olympic_Flames_Cauldron.jpg", "by": "Anthonymaw", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je grad Olimpijskih igara 1936.?", "o": ["Berlin", "London", "Amsterdam", "Los Angeles"], "a": 0, "img": {"cm": "d/db/Berlin,_Olympiastadion_--_2019_--_6339.jpg", "by": "Dietmar Rabich", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji sport spaja skijaško trčanje i gađanje?", "o": ["Biatlon", "Nordijska kombinacija", "Triatlon", "Moderni petoboj"], "a": 0, "img": {"cm": "3/3b/Jeremy_Teela_in_biathlon_-_15_km_mass_start_at_2010_Winter_Olympics_1.jpg", "by": "Tim Hipps", "lic": "Public domain"}},
+{"q": "Što predstavlja ovaj simbol?", "o": ["Olimpijske igre", "Ujedinjeni narodi", "Europska unija", "Crveni križ"], "a": 0, "img": {"cm": "5/5c/Olympic_rings_without_rims.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
 {"q": "Koji je ovo olimpijski stadion iz 2008.?", "o": ["Ptičje gnijezdo", "Allianz Arena", "Estadio Azteca", "Luzhniki"], "a": 0, "img": {"cm": "b/bc/Beijing_China_Beijing-National-Stadium-02.jpg", "by": "CEphoto, Uwe Aranas", "lic": "CC BY-SA 3.0"}},
 {"q": "Koji je ovo mramorni stadion u Ateni?", "o": ["Panatenajski stadion", "Stadion Karaiskakis", "Stadion u Delfima", "Stadion u Sparti"], "a": 0, "img": {"cm": "2/2b/Panathenaic_Stadium,_Athens,_20240601_1013_0058.jpg", "by": "Jakub Hałun", "lic": "CC BY 4.0"}},
 {"q": "U kojem su gradu 1896. održane prve moderne Olimpijske igre?", "o": ["Pariz", "Atena", "London", "Rim"], "a": 1},
@@ -2320,6 +2370,14 @@ const DATA = {
 {"q": "Koji je proizvođač izradio „Bubu”, simbol njemačkog automobilizma?", "o": ["Volkswagen", "Mercedes-Benz", "Opel", "BMW"], "a": 0}
 ],
 "Videoigre": [
+{"q": "Iz koje je ovo videoigre?", "o": ["Super Mario", "Rayman", "Crash Bandicoot", "Kirby"], "a": 0, "img": {"v": "JStAYvbeSHc", "f": "maxres3"}},
+{"q": "Iz koje je ovo videoigre?", "o": ["The Legend of Zelda", "Final Fantasy", "Assassin's Creed", "The Witcher"], "a": 0, "img": {"v": "uHGShqcAHlQ", "f": "maxres2"}},
+{"q": "Iz koje je ovo videoigre?", "o": ["Minecraft", "Roblox", "Terraria", "Fortnite"], "a": 0, "img": {"v": "MmB9b5njVbA", "f": "maxres1"}},
+{"q": "Iz koje je ovo videoigre?", "o": ["Fortnite", "Apex Legends", "Overwatch", "Valorant"], "a": 0, "img": {"v": "19ab5UCYjP0", "f": "maxres3", "z": 1.33}},
+{"q": "Iz koje je ovo videoigre?", "o": ["God of War", "Assassin's Creed", "The Witcher", "Dark Souls"], "a": 0, "img": {"v": "hfJ4Km46A-0", "f": "maxres3"}},
+{"q": "Iz koje je ovo videoigre?", "o": ["Sonic the Hedgehog", "Crash Bandicoot", "Spyro", "Rayman"], "a": 0, "img": {"v": "t4Mnp5A5iG4", "f": "maxres2"}},
+{"q": "Iz koje su igre ovi likovi?", "o": ["Among Us", "Fall Guys", "Angry Birds", "Roblox"], "a": 0, "img": {"v": "sxIxOZnkPoc", "f": "maxres2"}},
+{"q": "Iz koje je ovo videoigre?", "o": ["Pac-Man", "Space Invaders", "Tetris", "Donkey Kong"], "a": 0, "img": {"v": "DQ2c-6CJ-tM", "f": "maxres2"}},
 {"q": "Kojim se zanimanjem bavi Super Mario?", "o": ["Stolar", "Električar", "Kuhar", "Vodoinstalater"], "a": 3},
 {"q": "Kako se zove princeza koju Mario najčešće spašava od Bowsera?", "o": ["Peach", "Daisy", "Zelda", "Rosalina"], "a": 0},
 {"q": "Koja je životinja Sonic?", "o": ["Jež", "Lisica", "Mačka", "Zec"], "a": 0},
@@ -2456,6 +2514,14 @@ const DATA = {
 {"q": "U kojem se izmišljenom gradu odvija radnja igre GTA VI?", "o": ["Liberty City", "Vice City", "San Andreas", "Los Santos"], "a": 1}
 ],
 "Crtani filmovi": [
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Malci", "Sing", "Tajni život ljubimaca", "Lorax"], "a": 0, "img": {"v": "P9-FCC6I7u0", "f": "maxres3", "z": 1.04}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Auti", "Avioni", "Turbo", "Zootopia"], "a": 0, "img": {"v": "XszNWHhpaTc", "f": "maxres1", "z": 1.35}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Do neba", "Coco", "Ratatouille", "Luca"], "a": 0, "img": {"v": "HWEW_qTLSEE", "f": "sd1"}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Priča o igračkama", "Lego film", "Wall-E", "Zvončica"], "a": 0, "img": {"v": "wmiIUN-7qhE", "f": "maxres2", "z": 1.34}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Shrek", "Zlatokosa", "Kung Fu Panda", "Madagaskar"], "a": 0, "img": {"v": "iuNghO1XsHI", "f": "sd3", "z": 1.05}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Snježno kraljevstvo", "Zlatokosa", "Vaiana", "Hrabra"], "a": 0, "img": {"v": "TbQm5doF_Uc", "f": "maxres2", "z": 1.26}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Kralj lavova", "Knjiga o džungli", "Tarzan", "Bambi"], "a": 0, "img": {"v": "lFzVJEksoDY", "f": "maxres2", "z": 1.18}},
+{"q": "Iz kojeg je ovo crtanog filma?", "o": ["Potraga za Nemom", "Mala sirena", "Priča o morskom psu", "Vaiana"], "a": 0, "img": {"v": "SPHfeNgogVs", "f": "maxres2"}},
 {"q": "Koji je hrvatski animator stvorio lik Profesora Baltazara?", "o": ["Zlatko Grgić", "Dušan Vukotić", "Borivoj Dovniković", "Nedeljko Dragić"], "a": 0},
 {"q": "Kako se zove grad u kojem živi Profesor Baltazar?", "o": ["Čarobgrad", "Izumgrad", "Baltazargrad", "Zvjezdangrad"], "a": 2},
 {"q": "Koji je studio proizveo crtanu seriju Profesor Baltazar?", "o": ["Jadran film", "Avala film", "Vardar film", "Zagreb film"], "a": 3},
@@ -2554,6 +2620,13 @@ const DATA = {
 {"q": "Koji je Pixarov film o štakoru koji želi postati kuhar u Parizu?", "o": ["Rio", "Zootropolis", "Madagaskar", "Ratatouille"], "a": 3}
 ],
 "Superjunaci i stripovi": [
+{"q": "Iz kojeg je ovo filma?", "o": ["Osvetnici: Završnica", "Thor: Ragnarok", "Doktor Strange", "Vječni"], "a": 0, "img": {"v": "TcMBFSGVi1c", "f": "maxres2", "z": 1.34}},
+{"q": "Iz kojeg je ovo Spider-Man filma?", "o": ["Put bez povratka", "Daleko od kuće", "Povratak kući", "Čudesni Spider-Man"], "a": 0, "img": {"v": "JfVOs4VSpmA", "f": "maxres1", "z": 1.36}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Crna Pantera", "Doktor Strange", "Ant-Man", "Kapetan Marvel"], "a": 0, "img": {"v": "xjDjIWPwcPU", "f": "maxres2", "z": 1.36}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Osvetnici", "Thor", "Iron Man 2", "Doktor Strange"], "a": 0, "img": {"v": "eOrNdBpGMv8", "f": "maxres3", "z": 1.05}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Wonder Woman", "Aquaman", "Shazam!", "Zelena strijela"], "a": 0, "img": {"v": "1Q8fG0TtVAY", "f": "maxres2", "z": 1.37}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Deadpool i Wolverine", "Logan", "X-Men: Apokalipsa", "Novi mutanti"], "a": 0, "img": {"v": "73_1biulkYk", "f": "maxres3", "z": 1.35}},
+{"q": "Iz kojeg je ovo filma?", "o": ["Čuvari galaksije", "Thor: Ragnarok", "Ant-Man", "Crna Pantera"], "a": 0, "img": {"v": "d96cjJhvlMA", "f": "maxres1", "z": 1.36}},
 {"q": "Kako se zove Supermanov rodni planet?", "o": ["Kripton", "Asgard", "Oa", "Titan"], "a": 0},
 {"q": "U kojem gradu djeluje Batman?", "o": ["Metropolis", "Gotham", "Central City", "Star City"], "a": 1},
 {"q": "Kako se zove Thorov čarobni čekić?", "o": ["Gungnir", "Excalibur", "Durendal", "Mjölnir"], "a": 3},
@@ -2648,6 +2721,8 @@ const DATA = {
 {"q": "Koja braća režiraju film „Avengers: Doomsday”?", "o": ["Braća Wachowski", "Braća Coen", "Braća Russo", "Braća Safdie"], "a": 2}
 ],
 "Tehnologija i internet": [
+{"q": "Koja tehnologija ima ovaj znak?", "o": ["Bluetooth", "Wi-Fi", "USB", "NFC"], "a": 0, "img": {"cm": "e/e1/Bluetooth_Figure_Mark_Logo.svg", "by": "", "lic": "CC0", "fit": "logo"}},
+{"q": "Koja tehnologija ima ovaj znak?", "o": ["USB", "Bluetooth", "HDMI", "Wi-Fi"], "a": 0, "img": {"cm": "6/67/USB_icon.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
 {"q": "Koji je ovo stroj za šifriranje iz Drugog svjetskog rata?", "o": ["Enigma", "Lorenz", "Colossus", "Bombe"], "a": 0, "img": {"cm": "b/b0/Enigma_Machine_A16672_open_plugboard.agr.jpg", "by": "ArnoldReinhold", "lic": "CC BY-SA 4.0"}},
 {"q": "Koje je ovo kultno kućno računalo?", "o": ["Commodore 64", "ZX Spectrum", "Amiga 500", "Atari ST"], "a": 0, "img": {"cm": "e/e9/Commodore-64-Computer-FL.jpg", "by": "Evan-Amos", "lic": "Public domain"}},
 {"q": "Koja je ovo prijenosna konzola?", "o": ["Game Boy", "Atari Lynx", "Game Gear", "PSP"], "a": 0, "img": {"cm": "8/88/Nintendo_Game_Boy_DMG-01-0243.jpg", "by": "Raimond Spekking", "lic": "CC BY-SA 4.0"}},
@@ -2981,6 +3056,14 @@ const DATA = {
 {"q": "Koji su kraj i običaj poznati po zvončarima?", "o": ["Zagorje", "Slavonija", "Kastavština i Halubje", "Hvar"], "a": 2}
 ],
 "Europa": [
+{"q": "U kojem se gradu nalazi ova građevina?", "o": ["Bruxelles", "Amsterdam", "Pariz", "Luxembourg"], "a": 0, "img": {"cm": "3/33/Atomium,_Bruselas,_Bélgica,_2021-12-15,_DD_148-150_HDR.jpg", "by": "Diego Delso", "lic": "CC BY-SA 4.0"}},
+{"q": "U kojem se gradu nalazi ova građevina?", "o": ["London", "Edinburgh", "Dublin", "Liverpool"], "a": 0, "img": {"cm": "c/c9/Tower_Bridge_golden_hour.jpg", "by": "The Cosmonaut", "lic": "CC BY-SA 2.5"}},
+{"q": "U kojem se gradu nalazi ovaj most?", "o": ["Prag", "Beč", "Budimpešta", "Krakov"], "a": 0, "img": {"cm": "1/10/Charles_Bridge_Covid.jpg", "by": "Tadeáš Gregor", "lic": "CC BY-SA 4.0"}},
+{"q": "U kojoj se zemlji nalazi ova opatija na otoku?", "o": ["Francuska", "Irska", "Španjolska", "Belgija"], "a": 0, "img": {"cm": "a/a0/Mont_Saint_Michel_and_sheep_-_2026.jpg", "by": "Eric Kilby", "lic": "CC BY-SA 4.0"}},
+{"q": "U kojem se gradu nalazi ova građevina?", "o": ["Moskva", "Sankt Peterburg", "Kijev", "Minsk"], "a": 0, "img": {"cm": "a/a4/Saint_Basil's_Cathedral,_Moscow_-_General_view1.jpg", "by": "Юрий Д.К.", "lic": "CC BY 4.0"}},
+{"q": "U kojem se gradu nalazi ova katedrala?", "o": ["Köln", "München", "Hamburg", "Frankfurt"], "a": 0, "img": {"cm": "9/9f/Dom_(Deutzer_Brücke).jpg", "by": "Jörg Braukmann", "lic": "CC BY-SA 4.0"}},
+{"q": "U kojem se gradu nalazi ovaj most?", "o": ["Venecija", "Firenca", "Rim", "Verona"], "a": 0, "img": {"cm": "a/af/Rialto_Gondoliers.jpg", "by": "Saffron Blaze", "lic": "CC BY-SA 3.0"}},
+{"q": "U kojem se gradu nalazi kip Male sirene?", "o": ["Kopenhagen", "Oslo", "Stockholm", "Helsinki"], "a": 0, "img": {"cm": "0/0e/The_Little_Mermaid_home.jpg", "by": "klndonnelly", "lic": "CC BY 2.0"}},
 {"q": "Koja je ovo rimska fontana?", "o": ["Fontana di Trevi", "Fontana Barcaccia", "Fontana Tritona", "Fontana četiriju rijeka"], "a": 0, "img": {"cm": "6/66/Fontaine_Trevi_-_Rome.jpg", "by": "Wilfredo Rodríguez (Wilfredor)", "lic": "CC0"}},
 {"q": "Koji je ovo toranj u Londonu?", "o": ["Big Ben", "Tower Bridge", "London Eye", "Tower of London"], "a": 0, "img": {"cm": "9/97/Big_Ben_at_sunset_-_2014-10-27_17-30.jpg", "by": "Colin", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo bavarski dvorac?", "o": ["Neuschwanstein", "Schönbrunn", "Heidelberg", "Sanssouci"], "a": 0, "img": {"cm": "f/f8/Schloss_Neuschwanstein_2013.jpg", "by": "Thomas Wolf, www.foto-tw.de", "lic": "CC BY-SA 3.0"}},
@@ -3071,6 +3154,28 @@ const DATA = {
 {"q": "Koji je glavni grad Kosova?", "o": ["Skoplje", "Tirana", "Priština", "Podgorica"], "a": 2}
 ],
 "Zastave i glavni gradovi": [
+{"q": "Čija je ovo zastava?", "o": ["Hrvatska", "Srbija", "Slovačka", "Nizozemska"], "a": 0, "img": {"cm": "1/1b/Flag_of_Croatia.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Slovenija", "Slovačka", "Rusija", "Hrvatska"], "a": 0, "img": {"cm": "f/f0/Flag_of_Slovenia.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Srbija", "Rusija", "Hrvatska", "Bugarska"], "a": 0, "img": {"cm": "f/ff/Flag_of_Serbia.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Norveška", "Island", "Danska", "Finska"], "a": 0, "img": {"cm": "d/d9/Flag_of_Norway.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Island", "Norveška", "Švedska", "Danska"], "a": 0, "img": {"cm": "c/ce/Flag_of_Iceland.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Nizozemska", "Luksemburg", "Francuska", "Njemačka"], "a": 0, "img": {"cm": "2/20/Flag_of_the_Netherlands.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Francuska", "Italija", "Nizozemska", "Rusija"], "a": 0, "img": {"cm": "c/c3/Flag_of_France.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Španjolska", "Portugal", "Italija", "Rumunjska"], "a": 0, "img": {"cm": "9/9a/Flag_of_Spain.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Australija", "Novi Zeland", "Velika Britanija", "Fidži"], "a": 0, "img": {"cm": "b/b9/Flag_of_Australia.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["SAD", "Liberija", "Malezija", "Kuba"], "a": 0, "img": {"cm": "a/a4/Flag_of_the_United_States.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Ujedinjeno Kraljevstvo", "Australija", "Island", "Novi Zeland"], "a": 0, "img": {"cm": "8/83/Flag_of_the_United_Kingdom_(3-5).svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Južna Koreja", "Japan", "Kina", "Sjeverna Koreja"], "a": 0, "img": {"cm": "0/09/Flag_of_South_Korea.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Tajland", "Kostarika", "Francuska", "Rusija"], "a": 0, "img": {"cm": "a/a9/Flag_of_Thailand.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Egipat", "Irak", "Sirija", "Jemen"], "a": 0, "img": {"cm": "f/fe/Flag_of_Egypt.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Maroko", "Turska", "Tunis", "Alžir"], "a": 0, "img": {"cm": "2/2c/Flag_of_Morocco.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Venezuela", "Kolumbija", "Ekvador", "Armenija"], "a": 0, "img": {"cm": "0/06/Flag_of_Venezuela.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Peru", "Austrija", "Latvija", "Kanada"], "a": 0, "img": {"cm": "c/cf/Flag_of_Peru.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Bjelorusija", "Rusija", "Ukrajina", "Poljska"], "a": 0, "img": {"cm": "8/85/Flag_of_Belarus.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Slovačka", "Slovenija", "Rusija", "Hrvatska"], "a": 0, "img": {"cm": "e/e6/Flag_of_Slovakia.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Češka", "Poljska", "Slovačka", "Filipini"], "a": 0, "img": {"cm": "c/cb/Flag_of_the_Czech_Republic.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Latvija", "Austrija", "Peru", "Poljska"], "a": 0, "img": {"cm": "8/84/Flag_of_Latvia.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
+{"q": "Čija je ovo zastava?", "o": ["Nigerija", "Irska", "Italija", "Meksiko"], "a": 0, "img": {"cm": "7/79/Flag_of_Nigeria.svg", "by": "", "lic": "Public domain", "fit": "contain"}},
 {"q": "Koja država ima bijelu zastavu s crvenim krugom u sredini?", "o": ["Japan", "Kina", "Južna Koreja", "Bangladeš"], "a": 0},
 {"q": "Koja država ima kvadratnu crvenu zastavu s bijelim križem?", "o": ["Danska", "Švicarska", "Austrija", "Norveška"], "a": 1},
 {"q": "Koja država ima zelenu krošnju cedra na zastavi?", "o": ["Sirija", "Jordan", "Libanon", "Cipar"], "a": 2},
@@ -3340,6 +3445,14 @@ const DATA = {
 {"q": "Iz koje se vrste plijesni prvi put dobio penicilin?", "o": ["Kvasac", "Gljiva bukovača", "Penicillium", "Aspergillus nigra"], "a": 2}
 ],
 "Rekordi i superlativi": [
+{"q": "Koja je ovo najviša zgrada na svijetu?", "o": ["Burj Khalifa", "Shanghai Tower", "Taipei 101", "Empire State Building"], "a": 0, "img": {"cm": "3/30/Burj_Khalifa_from_a_ferry,_Dubai.jpg", "by": "Jpbowen", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo najviša planina na svijetu?", "o": ["Mount Everest", "K2", "Kilimandžaro", "Mont Blanc"], "a": 0, "img": {"cm": "e/e7/Everest_North_Face_toward_Base_Camp_Tibet_Luca_Galuzzi_2006.jpg", "by": "Luca Galuzzi (Lucag)", "lic": "CC BY-SA 2.5"}},
+{"q": "Koji je ovo najviši vodopad na svijetu?", "o": ["Anđeoski slap", "Viktorijini slapovi", "Nijagarini slapovi", "Iguazú"], "a": 0, "img": {"cm": "a/a2/Angel_Falls_Venezuela.jpg", "by": "Mr.Angelfish", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja najveća životinja na svijetu ovdje izdiše?", "o": ["Plavi kit", "Kit grbavac", "Ulješura", "Morž"], "a": 0, "img": {"cm": "3/37/Blow_of_a_blue_whale_in_the_Arctic_sea.jpg", "by": "AWeith", "lic": "CC BY-SA 4.0"}},
+{"q": "Koje je ovo najdublje jezero na svijetu?", "o": ["Bajkal", "Tanganjika", "Kaspijsko jezero", "Titicaca"], "a": 0, "img": {"cm": "0/0a/Baikal,_Cape_Burhan,_Olkhon_Island,_Lake_Baikal,_Russia.jpg", "by": "Vyacheslav Argenberg", "lic": "CC BY 4.0"}},
+{"q": "U kojem moru ljudi plutaju bez imalo truda?", "o": ["Mrtvo more", "Crveno more", "Kaspijsko jezero", "Jadransko more"], "a": 0, "img": {"cm": "b/be/Dead_Sea_floating_(Unsplash).jpg", "by": "Rob Bye robertbye", "lic": "CC0"}},
+{"q": "Koja je ovo najsuša nepolarna pustinja?", "o": ["Atacama", "Sahara", "Gobi", "Kalahari"], "a": 0, "img": {"cm": "5/5e/Paisaje_cerca_de_Calama,_Chile,_2016-02-01,_DD_83.JPG", "by": "Diego Delso", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja rijeka nosi najviše vode na svijetu?", "o": ["Amazona", "Nil", "Kongo", "Jangce"], "a": 0, "img": {"cm": "f/f9/Amazon_CIAT_(3).jpg", "by": "Neil Palmer/CIAT", "lic": "CC BY-SA 2.0"}},
 {"q": "Koja je najveća pustinja na svijetu ako se računaju i hladne pustinje?", "o": ["Sahara", "Gobi", "Antarktika", "Kalahari"], "a": 2},
 {"q": "Koje je jezero najveće na svijetu po površini?", "o": ["Kaspijsko jezero", "Gornje jezero", "Viktorijino jezero", "Bajkalsko jezero"], "a": 0},
 {"q": "Koje je jezero najdublje na svijetu?", "o": ["Tanganjika", "Kaspijsko jezero", "Gornje jezero", "Bajkalsko jezero"], "a": 3},
@@ -3515,6 +3628,14 @@ const DATA = {
 {"q": "Koji je grčki znanstvenik oko 240. pr. Kr. prvi izračunao opseg Zemlje?", "o": ["Ptolemej", "Eratosten", "Arhimed", "Aristotel"], "a": 1}
 ],
 "Serije": [
+{"q": "Iz koje je ovo serije?", "o": ["Igra prijestolja", "Vikinzi", "Witcher", "Kuća zmaja"], "a": 0, "img": {"v": "bjqEWgDVPe0", "f": "maxres3"}},
+{"q": "Iz koje je ovo serije?", "o": ["Breaking Bad", "Better Call Saul", "Narcos", "Ozark"], "a": 0, "img": {"v": "VaOt6tXyf2Y", "f": "maxres3"}},
+{"q": "Iz koje je ovo serije?", "o": ["Stranger Things", "Dark", "Twin Peaks", "Riverdale"], "a": 0, "img": {"v": "b9EkMc79ZSU", "f": "maxres2", "z": 1.12}},
+{"q": "Iz koje je ovo serije?", "o": ["Ured (The Office)", "Prijatelji", "Parks and Recreation", "Brooklyn 99"], "a": 0, "img": {"v": "gO8N3L_aERg", "f": "maxres1"}},
+{"q": "Iz koje je ovo serije?", "o": ["Igra lignje", "Alice in Borderland", "Kingdom", "Sweet Home"], "a": 0, "img": {"v": "oqxAJKy0ii4", "f": "maxres1", "z": 1.12}},
+{"q": "Iz koje je ovo serije?", "o": ["Wednesday", "Sabrina", "Riverdale", "Stranger Things"], "a": 0, "img": {"v": "Di310WS8zLk", "f": "maxres2", "z": 1.04}},
+{"q": "Iz koje je ovo serije?", "o": ["The Last of Us", "Živi mrtvaci", "Fallout", "Yellowstone"], "a": 0, "img": {"v": "uLtkt8BonwM", "f": "maxres2"}},
+{"q": "Iz koje je ovo serije?", "o": ["Kruna (The Crown)", "Bridgerton", "Downton Abbey", "Victoria"], "a": 0, "img": {"v": "JWtnJjn6ng0", "f": "maxres1", "z": 1.12}},
 {"q": "Kako se zove fiktivni kontinent na kojem se odvija većina radnje „Igre prijestolja“?", "o": ["Narnija", "Essos", "Westeros", "Međuzemlje"], "a": 2},
 {"q": "Kako se zove zmajeva majka iz „Igre prijestolja“?", "o": ["Cersei Lannister", "Daenerys Targaryen", "Margaery Tyrell", "Sansa Stark"], "a": 1},
 {"q": "Koja kuća u „Igri prijestolja“ ima geslo „Zima dolazi“?", "o": ["Greyjoy", "Targaryen", "Stark", "Lannister"], "a": 2},
@@ -3618,6 +3739,10 @@ const DATA = {
 {"q": "Koja je Netflixova serija o školi Nevermore 2025. dobila drugu sezonu i s Jennom Ortegom u glavnoj ulozi?", "o": ["Ginny i Georgia", "Wednesday", "Sex Education", "Euforija"], "a": 1}
 ],
 "Bajke i dječje priče": [
+{"q": "Iz koje je bajke ova scena?", "o": ["Crvenkapica", "Tri praščića", "Snjeguljica", "Ivica i Marica"], "a": 0, "img": {"cm": "a/a2/Little_Red_Riding_Hood_(136547330).jpg", "by": "Gustave Doré", "lic": "Public domain"}},
+{"q": "Iz koje je bajke ova scena?", "o": ["Mačak u čizmama", "Crvenkapica", "Pepeljuga", "Trnoružica"], "a": 0, "img": {"cm": "a/af/Puss_in_Boots_(136548447).jpg", "by": "Gustave Doré", "lic": "Public domain"}},
+{"q": "Iz koje je bajke ova ilustracija?", "o": ["Tri praščića", "Crvenkapica", "Vuk i sedam kozlića", "Ružno pače"], "a": 0, "img": {"cm": "c/cc/Page_69_illustration_in_English_Fairy_Tales.png", "by": "Joseph Jacobs", "lic": "Public domain"}},
+{"q": "Iz koje je ovo bajke?", "o": ["Mala sirena", "Snjeguljica", "Pepeljuga", "Trnoružica"], "a": 0, "img": {"v": "ZGZX5-PAwR8", "f": "sd1", "z": 1.06}},
 {"q": "Što je Crvenkapica nosila baki u košari?", "o": ["Kruh i mlijeko", "Juhu i sir", "Jabuke i med", "Kolače i vino"], "a": 3},
 {"q": "Koliko je bilo patuljaka u bajci o Snjeguljici?", "o": ["12", "6", "5", "7"], "a": 3},
 {"q": "Čime je zla kraljica otrovala Snjeguljicu?", "o": ["Kruškom", "Vinom", "Kolačem", "Jabukom"], "a": 3},
@@ -3703,6 +3828,16 @@ const DATA = {
 {"q": "Tko je napisao „Hajdi”?", "o": ["Johanna Spyri", "Astrid Lindgren", "Selma Lagerlöf", "Lucy Maud Montgomery"], "a": 0}
 ],
 "Društvene igre i igračke": [
+{"q": "Koliko polja ima ova ploča?", "o": ["64", "81", "100", "49"], "a": 0, "img": {"cm": "4/40/Chess_game_Staunton_No._6_perfil_view_8.jpg", "by": "Wilfredo Rodríguez (Wilfredor)", "lic": "CC0"}},
+{"q": "Koja je ovo drevna društvena igra?", "o": ["Go", "Dame", "Mlin", "Šah"], "a": 0, "img": {"cm": "b/bf/Go_(13×13)_--_2021_--_6728.jpg", "by": "Dietmar Rabich", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo društvena igra?", "o": ["Tavla (backgammon)", "Dame", "Mlin", "Čovječe, ne ljuti se"], "a": 0, "img": {"cm": "5/58/Persian_Backgammon_board_made_in_Khatam_technique.jpg", "by": "Nikos Kitsakis", "lic": "CC BY 4.0"}},
+{"q": "Koja se igra igra ovim pločicama?", "o": ["Mahjong", "Domino", "Scrabble", "Rummikub"], "a": 0, "img": {"cm": "1/13/Mahjong_tiles_on_angle.jpg", "by": "behinddreaming", "lic": "CC BY-SA 2.0"}},
+{"q": "Koliko pločica ima standardni komplet domina?", "o": ["28", "36", "24", "32"], "a": 0, "img": {"cm": "e/e4/Domino_--_2021_--_6759.jpg", "by": "Dietmar Rabich", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo igra?", "o": ["Jenga", "Mikado", "Domino", "Tetris"], "a": 0, "img": {"cm": "e/ee/Playing_jenga_with_my_6_year_old_(Unsplash).jpg", "by": "Michał Parzuchowski mparzuchowski", "lic": "CC0"}},
+{"q": "Iz koje zemlje potječu ove kockice?", "o": ["Danska", "Švedska", "Njemačka", "SAD"], "a": 0, "img": {"cm": "3/32/Lego_Color_Bricks.jpg", "by": "Alan Chia", "lic": "CC BY-SA 2.0"}},
+{"q": "Po kojem je predsjedniku SAD-a nazvan ovaj medo?", "o": ["Theodore Roosevelt", "Abraham Lincoln", "George Washington", "John F. Kennedy"], "a": 0, "img": {"cm": "a/a8/Teddy_Bear_-_13.jpg", "by": "Dan Bollinger", "lic": "CC BY-SA 4.0"}},
+{"q": "Kako se zove ova igračka na uzici?", "o": ["Jo-jo", "Zvrk", "Bumerang", "Frizbi"], "a": 0, "img": {"cm": "2/24/Yo-Yo-Plastic-Toy-Green.jpg", "by": "Evan-Amos", "lic": "Public domain"}},
+{"q": "Koliko bodova donosi pogodak u sam centar?", "o": ["50", "100", "25", "60"], "a": 0, "img": {"cm": "f/fb/Darts_in_a_dartboard.jpg", "by": "PeterPan23", "lic": "Public domain"}},
 {"q": "Kako se zove šahovski potez kojim pješak uzima protivnikova pješaka „u prolazu“?", "o": ["Zugzwang", "En passant", "Rokada", "Gambit"], "a": 1},
 {"q": "Kako se zove svjetski šahovski prvak iz Norveške koji je dugo bio broj jedan?", "o": ["Viswanathan Anand", "Bobby Fischer", "Magnus Carlsen", "Garri Kasparov"], "a": 2},
 {"q": "Koji je šahovski velemajstor izgubio meč od IBM-ova računala Deep Blue 1997.?", "o": ["Garri Kasparov", "Magnus Carlsen", "Bobby Fischer", "Anatolij Karpov"], "a": 0},
@@ -3786,6 +3921,11 @@ const DATA = {
 {"q": "U kojoj igri igrači grade naselja i trguju žitom, ovcama i drvom na otoku?", "o": ["Carcassonne", "Risk", "Dixit", "Catan"], "a": 3}
 ],
 "Moda": [
+{"q": "Iz koje zemlje dolazi ovaj šešir?", "o": ["Meksiko", "Španjolska", "Argentina", "Peru"], "a": 0, "img": {"cm": "b/b9/Sombrero_J1.jpg", "by": "Jamain", "lic": "CC BY-SA 3.0"}},
+{"q": "Kako se zove ovaj crveni šešir s resom?", "o": ["Fes", "Turban", "Beretka", "Kipa"], "a": 0, "img": {"cm": "9/90/Fez.jpg", "by": "Édouard Hue (User:EdouardHue)", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo materijal?", "o": ["Traper (denim)", "Lan", "Baršun", "Tvid"], "a": 0, "img": {"cm": "0/0e/Close-Up_of_Denim_Jeans.jpg", "by": "Partonez", "lic": "CC BY-SA 4.0"}},
+{"q": "Kako se zove ova baletna suknja?", "o": ["Tutu", "Krinolina", "Kilt", "Sari"], "a": 0, "img": {"cm": "9/9b/Alexandra_Danilova_red_swan_tutu_02_(NYPL).jpg", "by": "Crawdad Blues", "lic": "CC0"}},
+{"q": "Iz koje zemlje zapravo potječe panama šešir?", "o": ["Ekvador", "Panama", "Kuba", "Meksiko"], "a": 0, "img": {"cm": "a/a1/Panama_hat.jpg", "by": "Hex", "lic": "CC BY-SA 3.0"}},
 {"q": "Koja je ovo japanska tradicionalna odjeća?", "o": ["Kimono", "Hanbok", "Ao dai", "Cheongsam"], "a": 0, "img": {"cm": "4/49/Kimono_and_Trouser_suit,_Victoria_and_Albert_Museum,_Dundee.jpg", "by": "Rob Oo", "lic": "CC BY 2.0"}},
 {"q": "Koji je ovo svečani šešir?", "o": ["Cilindar", "Fedora", "Bombeta", "Panama"], "a": 0, "img": {"cm": "d/d1/Top_hat_-_Hardy_Brothers_(1).jpg", "by": "Toxophilus", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je modna kuća poznata po logotipu s dva isprepletena slova C?", "o": ["Chanel", "Dior", "Cartier", "Gucci"], "a": 0},
@@ -3972,6 +4112,21 @@ const DATA = {
 {"q": "Kako se zove vrtložni stup zraka koji se spušta iz oluje do tla?", "o": ["Tornado", "Monsun", "Suša", "Mraz"], "a": 0}
 ],
 "Brendovi i logotipi": [
+{"q": "Čiji je ovo logotip?", "o": ["Nike", "Adidas", "Puma", "Reebok"], "a": 0, "img": {"cm": "a/a6/Logo_NIKE.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Apple", "Samsung", "Huawei", "Xiaomi"], "a": 0, "img": {"cm": "f/fa/Apple_logo_black.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["McDonald's", "Burger King", "KFC", "Subway"], "a": 0, "img": {"cm": "3/36/McDonald's_Golden_Arches.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Audi", "Toyota", "Mercedes-Benz", "Opel"], "a": 0, "img": {"cm": "9/92/Audi-Logo_2016.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Volkswagen", "Škoda", "Opel", "Seat"], "a": 0, "img": {"cm": "6/6d/Volkswagen_logo_2019.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Mitsubishi", "Mazda", "Honda", "Suzuki"], "a": 0, "img": {"cm": "5/5a/Mitsubishi_logo.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Windows", "macOS", "Linux", "Android"], "a": 0, "img": {"cm": "c/c4/Windows_logo_-_2021_(Black).svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Android", "Linux", "Windows", "iOS"], "a": 0, "img": {"cm": "3/31/Android_robot_head.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Google Chrome", "Firefox", "Safari", "Opera"], "a": 0, "img": {"cm": "e/e1/Google_Chrome_icon_(February_2022).svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Spotify", "Deezer", "SoundCloud", "Apple Music"], "a": 0, "img": {"cm": "8/84/Spotify_icon.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["WhatsApp", "Viber", "Telegram", "Signal"], "a": 0, "img": {"cm": "6/6b/WhatsApp.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Instagram", "Snapchat", "TikTok", "Pinterest"], "a": 0, "img": {"cm": "2/21/Instagram_Glyph_Gradient_RGB_logo.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["Facebook", "Twitter", "LinkedIn", "Tumblr"], "a": 0, "img": {"cm": "5/51/Facebook_f_logo_(2019).svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["X (bivši Twitter)", "Xbox", "Xiaomi", "TikTok"], "a": 0, "img": {"cm": "1/19/X_logo_twitter_new_brand_icon.svg", "by": "", "lic": "Public domain", "fit": "logo"}},
+{"q": "Čiji je ovo logotip?", "o": ["TikTok", "Spotify", "Snapchat", "Shazam"], "a": 0, "img": {"cm": "a/a6/Tiktok_icon.svg", "by": "", "lic": "CC0", "fit": "logo"}},
 {"q": "Koja tvrtka ima logotip nagrižene jabuke?", "o": ["Microsoft", "Apple", "Samsung", "BlackBerry"], "a": 1},
 {"q": "Koja tvrtka ima logotip od četiri obojena kvadrata u obliku prozora?", "o": ["Google", "Microsoft", "Apple", "IBM"], "a": 1},
 {"q": "Koje su boje slova u logotipu tvrtke Google?", "o": ["Samo plava", "Crvena i bijela", "Plava, crvena, žuta, zelena", "Crna i žuta"], "a": 2},
@@ -4059,6 +4214,15 @@ const DATA = {
 {"q": "Iz koje je zemlje aplikacija za dostavu hrane Wolt?", "o": ["Estonije", "Norveške", "Finske", "Danske"], "a": 2}
 ],
 "Eurosong": [
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Baby Lasagna", "Måneskin", "Kalush Orchestra", "Käärijä"], "a": 0, "img": {"v": "YIBjarAiAVc", "f": "maxres3"}},
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Loreen", "Conchita Wurst", "Netta", "Ruslana"], "a": 0, "img": {"v": "Pfo-8z86x80", "f": "maxres3"}},
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Måneskin", "Lordi", "Kalush Orchestra", "Baby Lasagna"], "a": 0, "img": {"v": "RVH5dn1cxAQ", "f": "maxres1"}},
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Lordi", "Måneskin", "Käärijä", "Verka Serduchka"], "a": 0, "img": {"v": "gAh9NRGNhUU", "f": "maxres2"}},
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Conchita Wurst", "Loreen", "Netta", "Emmelie de Forest"], "a": 0, "img": {"v": "QRUIava4WRM", "f": "maxres3"}},
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Alexander Rybak", "Måns Zelmerlöw", "Duncan Laurence", "Salvador Sobral"], "a": 0, "img": {"v": "WXwgZL4zx9o", "f": "maxres3"}},
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Netta", "Loreen", "Conchita Wurst", "Ruslana"], "a": 0, "img": {"v": "84LBjXaeKk4", "f": "maxres1"}},
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Kalush Orchestra", "Baby Lasagna", "Måneskin", "Lordi"], "a": 0, "img": {"v": "F1fl60ypdLs", "f": "maxres1"}},
+{"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Nemo", "Mahmood", "Käärijä", "Duncan Laurence"], "a": 0, "img": {"v": "mpMMEDHnwSI", "f": "maxres1"}},
 {"q": "U kojem je švicarskom gradu 1956. održan prvi Eurosong?", "o": ["Bern", "Zürich", "Lugano", "Ženeva"], "a": 2},
 {"q": "Koliko je država sudjelovalo na prvom Eurosongu 1956.?", "o": ["Dvanaest", "Pet", "Deset", "Sedam"], "a": 3},
 {"q": "Pod kojim je nazivom šire poznata pjesma Nel blu, dipinto di blu s Eurosonga 1958.?", "o": ["Volare", "Ciao, ciao", "Arrivederci", "Mambo italiano"], "a": 0},
@@ -4236,6 +4400,10 @@ const DATA = {
 {"q": "Koji je dinosaur biljojed bio među najvećim kopnenim životinjama svih vremena?", "o": ["Velociraptor", "Compsognathus", "Spinosaurus", "Argentinosaurus"], "a": 3}
 ],
 "Reklame i slogani": [
+{"q": "Koji je trgovački lanac snimio ovu božićnu reklamu?", "o": ["John Lewis", "Marks & Spencer", "Tesco", "Harrods"], "a": 0, "img": {"v": "iccscUFY860", "f": "maxres2", "z": 1.36}},
+{"q": "Koja tvrtka u reklamama ima ovog surikata?", "o": ["Compare the Market", "Go Compare", "Confused.com", "MoneySupermarket"], "a": 0, "img": {"v": "TTW8W9svaBc", "f": "sd1"}},
+{"q": "Kako se zove ova slavna kampanja o sigurnosti?", "o": ["Dumb Ways to Die", "Think!", "Click It or Ticket", "Only You"], "a": 0, "img": {"v": "IJNR2EpS0jw", "f": "maxres3"}},
+{"q": "Čija je ovo crtana reklama?", "o": ["Red Bull", "Coca-Cola", "Monster", "Pepsi"], "a": 0, "img": {"v": "OYL20-bUFlM", "f": "maxres2"}},
 {"q": "Koja tvrtka koristi slogan I'm lovin' it?", "o": ["Burger King", "Wendy's", "KFC", "McDonald's"], "a": 3},
 {"q": "Koja je tvrtka krajem 1990-ih pokrenula kampanju Think Different?", "o": ["Microsoft", "Apple", "IBM", "Dell"], "a": 1},
 {"q": "Koji automobilski proizvođač koristi slogan Vorsprung durch Technik?", "o": ["Audi", "BMW", "Mercedes-Benz", "Opel"], "a": 0},
@@ -4414,6 +4582,19 @@ const DATA = {
 {"q": "Kako se zovu japanski rezanci od heljde?", "o": ["Udon", "Soba", "Ramen", "Somen"], "a": 1}
 ],
 "Internet i memovi": [
+{"q": "Koji je ovo slavni viralni video?", "o": ["Charlie Bit My Finger", "David After Dentist", "Numa Numa", "Chocolate Rain"], "a": 0, "img": {"v": "_OBlgSz8sSM", "f": "sd3"}},
+{"q": "Koji je ovo slavni viralni video?", "o": ["Chocolate Rain", "Numa Numa", "Friday", "Star Wars Kid"], "a": 0, "img": {"v": "EwTZ2xpQwpA", "f": "hq1"}},
+{"q": "Koji je ovo slavni viralni video?", "o": ["Numa Numa", "Chocolate Rain", "Star Wars Kid", "Charlie Bit My Finger"], "a": 0, "img": {"v": "Cqd1Gvq-RBY", "f": "maxres1"}},
+{"q": "Koji je ovo slavni viralni video?", "o": ["David After Dentist", "Charlie Bit My Finger", "Numa Numa", "Star Wars Kid"], "a": 0, "img": {"v": "txqiwrbYGrs", "f": "sd1"}},
+{"q": "Koji je ovo viralni glazbeni hit?", "o": ["What Does the Fox Say?", "Gangnam Style", "Harlem Shake", "Friday"], "a": 0, "img": {"v": "jofNR_WkoCE", "f": "maxres3", "z": 1.32}},
+{"q": "Koji je ovo viralni glazbeni hit?", "o": ["Pen-Pineapple-Apple-Pen", "Gangnam Style", "What Does the Fox Say?", "Harlem Shake"], "a": 0, "img": {"v": "0E00Zuayv9Q", "f": "maxres2"}},
+{"q": "Koji je ovo animirani lik-hit iz 2005.?", "o": ["Crazy Frog", "Kermit", "Pepe", "Frogger"], "a": 0, "img": {"v": "k85mRPqvMbE", "f": "maxres1"}},
+{"q": "Koji je ovo slavni internetski mem?", "o": ["Dramatic Chipmunk", "Grumpy Cat", "Keyboard Cat", "Doge"], "a": 0, "img": {"v": "y8Kyi0WNg40", "f": "hq2"}},
+{"q": "Kako se zvala ova mačka iz memova?", "o": ["Grumpy Cat", "Keyboard Cat", "Nyan Cat", "Lil Bub"], "a": 0, "img": {"cm": "4/44/Grumpy_Cat_(14351391937).jpg", "by": "Gage Skidmore from Peoria, AZ, United States of America", "lic": "CC BY-SA 2.0"}},
+{"q": "Koji je mem proslavio ovog psa?", "o": ["Doge", "Grumpy Cat", "Nyan Cat", "Pepe"], "a": 0, "img": {"cm": "d/db/Kabosu_and_Atsuko_Sato_2023-11-02_(4).jpg", "by": "Asanagi", "lic": "CC0"}},
+{"q": "Koji je ovo viralni izazov iz 2014.?", "o": ["Ice Bucket Challenge", "Harlem Shake", "Mannequin Challenge", "Planking"], "a": 0, "img": {"cm": "e/e3/Mission_Accomplished_-_ALS_Ice_Bucket_Challenge_(14848289439).jpg", "by": "Anthony Quintano from Hillsborough, NJ, United States", "lic": "CC BY 2.0"}},
+{"q": "Koji je ovo slavni internetski mem?", "o": ["Keyboard Cat", "Grumpy Cat", "Nyan Cat", "Doge"], "a": 0, "img": {"v": "CzwVoc1MsGo", "f": "sd1"}},
+{"q": "Koja je ovo dječja pjesma-hit?", "o": ["Baby Shark", "Gangnam Style", "Despacito", "Crazy Frog"], "a": 0, "img": {"v": "XqZsoesa55w", "f": "maxres3"}},
 {"q": "Koja je pasmina psa na internetskom memu Doge?", "o": ["Shiba inu", "Akita", "Haski", "Corgi"], "a": 0},
 {"q": "Kako se zove mačka mrzovoljna izraza lica, poznata kao Grumpy Cat?", "o": ["Nyan", "Keyboard Cat", "Tardar Sauce", "Garfield"], "a": 2},
 {"q": "Kakvo je tijelo imala mačka iz mema Nyan Cat?", "o": ["Sladoled", "Hamburger", "Pizzu", "Pop-Tart pecivo"], "a": 3},
@@ -4578,6 +4759,11 @@ const DATA = {
 {"q": "Kojem je kraju tradicionalno jelo purica s mlincima?", "o": ["Dalmaciji", "Zagorju", "Istri", "Slavoniji"], "a": 1}
 ],
 "Slavni parovi i obitelji": [
+{"q": "Koji je ovo slavni par?", "o": ["Barack i Michelle Obama", "Bill i Hillary Clinton", "Joe i Jill Biden", "George i Laura Bush"], "a": 0, "img": {"cm": "8/81/Barack_Michelle.jpg", "by": "vargas2040", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo slavni par na dan vjenčanja?", "o": ["William i Kate", "Harry i Meghan", "Charles i Diana", "Charles i Camilla"], "a": 0, "img": {"cm": "a/a0/All_smiles_Wedding_of_Prince_William_of_Wales_and_Kate_Middleton.jpg", "by": "Robbie Dale", "lic": "CC BY-SA 2.0"}},
+{"q": "Koja je ovo slavna obitelj?", "o": ["Clinton", "Obama", "Bush", "Kennedy"], "a": 0, "img": {"cm": "8/82/The_Clinton_family_congratulates_Senator_Robert_Byrd.jpg", "by": "Office of Senator Robert Byrd", "lic": "Public domain"}},
+{"q": "Koji je ovo slavni glazbeni par?", "o": ["Beyoncé i Jay-Z", "Rihanna i A$AP Rocky", "Kim i Kanye", "Ciara i Russell Wilson"], "a": 0, "img": {"cm": "d/d9/Beyonce_and_Jay-z_2018.jpg", "by": "Erin McCormack", "lic": "CC BY 2.0"}},
+{"q": "Koji je ovo slavni par?", "o": ["John i Jackie Kennedy", "Ronald i Nancy Reagan", "Bill i Hillary Clinton", "Richard i Pat Nixon"], "a": 0, "img": {"cm": "6/64/John_F_Kennedy,_Jacqueline_Kennedy_Onassis,_Patrick_V_McNamara.jpg", "by": "Unknown US federal employee", "lic": "Public domain"}},
 {"q": "Kako su mediji nazivali glumački par Brada Pitta i Angeline Jolie?", "o": ["Kimye", "Bennifer", "Brangelina", "TomKat"], "a": 2},
 {"q": "Koji se glumački par u medijima naziva Bennifer?", "o": ["Brad Pitt i Jennifer Aniston", "Ben Affleck i Jennifer Lopez", "Ben Kingsley i Jennifer Connelly", "Ben Stiller i Christine Taylor"], "a": 1},
 {"q": "Za kojeg je glumca Jennifer Aniston bila udana od 2000. do 2005.?", "o": ["Brada Pitta", "Justina Therouxa", "Bena Afflecka", "Vincea Vaughna"], "a": 0},
@@ -4667,6 +4853,14 @@ const DATA = {
 {"q": "Koliko je supruga imao engleski kralj Henrik VIII.?", "o": ["Tri", "Četiri", "Osam", "Šest"], "a": 3}
 ],
 "Anime": [
+{"q": "Iz kojeg je ovo animea?", "o": ["Avanture male Chihiro", "Moj susjed Totoro", "Princeza Mononoke", "Tvoje ime"], "a": 0, "img": {"v": "fDUFP7EeXLE", "f": "maxres2", "z": 1.04}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Tvoje ime", "Oblik glasa", "Suzume", "Pokretni dvorac"], "a": 0, "img": {"v": "TYku4P7MHdo", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Demon Slayer", "Jujutsu Kaisen", "Bleach", "Chainsaw Man"], "a": 0, "img": {"v": "wyiZWYMilgk", "f": "maxres2"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Napad titana", "Death Note", "Tokyo Ghoul", "Naruto"], "a": 0, "img": {"v": "Dft3Fbgwf-c", "f": "maxres1"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Pokémon", "Digimon", "Yu-Gi-Oh!", "Beyblade"], "a": 0, "img": {"v": "_c_hMehCORQ", "f": "maxres2"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Dragon Ball", "Naruto", "One Piece", "Bleach"], "a": 0, "img": {"v": "W9W5CLUGjbU", "f": "maxres2"}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Moj susjed Totoro", "Ponyo", "Kikina dostava", "Tvoje ime"], "a": 0, "img": {"v": "HaLISMAGdOE", "f": "maxres1", "z": 1.04}},
+{"q": "Iz kojeg je ovo animea?", "o": ["Naruto", "Bleach", "One Piece", "Dragon Ball"], "a": 0, "img": {"v": "22R0j8UKRzY", "f": "maxres2", "z": 1.33}},
 {"q": "Koji je redatelj suosnivač Studija Ghibli i autor filma Spirited Away?", "o": ["Makoto Shinkai", "Isao Takahata", "Hayao Miyazaki", "Mamoru Hosoda"], "a": 2},
 {"q": "Koji je film Hayaoa Miyazakija osvojio Oscara za najbolji animirani film 2003.?", "o": ["Moj susjed Totoro", "Spirited Away", "Princess Mononoke", "Howlov pokretni dvorac"], "a": 1},
 {"q": "Koji je veliki, krznen šumski duh iz filma o dvije sestre na selu postao logotip Studija Ghibli?", "o": ["Totoro", "Kiki", "Ponyo", "Kodama"], "a": 0},
@@ -4754,6 +4948,10 @@ const DATA = {
 {"q": "Koji je anime film iz 2025. prvi japanski film zaradio više od 100 milijardi jena u svijetu?", "o": ["Chainsaw Man: Reze Arc", "Jujutsu Kaisen 0", "One Piece Film: Red", "Demon Slayer: Infinity Castle"], "a": 3}
 ],
 "Estrada i slavne osobe": [
+{"q": "Tko je ova slavna osoba?", "o": ["Taylor Swift", "Katy Perry", "Miley Cyrus", "Selena Gomez"], "a": 0, "img": {"cm": "f/fe/Taylor_Swift_Performance_(31366261870).jpg", "by": "el_ave (Flickr)", "lic": "CC BY 2.0"}},
+{"q": "Tko je ova slavna osoba?", "o": ["Leonardo DiCaprio", "Brad Pitt", "Matt Damon", "Johnny Depp"], "a": 0, "img": {"cm": "e/e4/Leonardo_DiCaprio_Berlinale_2010.jpg", "by": "Siebbi", "lic": "CC BY 3.0"}},
+{"q": "Tko je ova slavna osoba?", "o": ["Tom Cruise", "Tom Hanks", "Keanu Reeves", "Will Smith"], "a": 0, "img": {"cm": "3/34/Tom_Cruise_at_Top_Gun-_Maverick_premiere_(cropped).jpg", "by": "Gabriel Hutchinson", "lic": "CC BY-SA 4.0"}},
+{"q": "Tko je ova slavna osoba?", "o": ["Cristiano Ronaldo", "Lionel Messi", "Neymar", "Luka Modrić"], "a": 0, "img": {"cm": "4/4a/Argentine_-_Portugal_-_Cristiano_Ronaldo.jpg", "by": "Ludovic Péron", "lic": "CC BY-SA 3.0"}},
 {"q": "Koju je zemlju Tajči 1990. predstavljala na Eurosongu pjesmom Hajde da ludujemo?", "o": ["Hrvatsku", "Sloveniju", "Austriju", "Jugoslaviju"], "a": 3},
 {"q": "Koji je hrvatski glumac glumio dr. Luku Kovača u seriji Hitna služba (ER)?", "o": ["Rade Šerbedžija", "Ivo Gregurević", "Filip Šovagović", "Goran Višnjić"], "a": 3},
 {"q": "Koju je lik u seriji Lost glumila hrvatska glumica Mira Furlan?", "o": ["Kate Austen", "Juliet Burke", "Ana Lucia Cortez", "Danielle Rousseau"], "a": 3},

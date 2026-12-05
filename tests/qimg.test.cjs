@@ -20,14 +20,17 @@ test('postoji barem jedno pitanje sa slikom i nema starih isječaka (clip)', () 
 test('slika je Commons datoteka (s autorom i slobodnom licencom) ili YouTube kadar', () => {
   for (const { q } of imgs) {
     if (q.img.cm !== undefined) {
-      assert.deepEqual(Object.keys(q.img).sort(), ['by', 'cm', 'lic'], q.q);
-      assert.match(q.img.cm, /^[0-9a-f]\/[0-9a-f]{2}\/[^/]+\.(jpe?g|png)$/i, q.q);
+      assert.deepEqual(Object.keys(q.img).sort(), q.img.fit ? ['by', 'cm', 'fit', 'lic'] : ['by', 'cm', 'lic'], q.q);
+      assert.ok(q.img.fit === undefined || q.img.fit === 'contain' || q.img.fit === 'logo', 'fit: ' + q.q);
+      assert.match(q.img.cm, /^[0-9a-f]\/[0-9a-f]{2}\/[^/]+\.(jpe?g|png|svg)$/i, q.q);
       assert.match(q.img.lic, /^(Public domain|CC0|CC BY(-SA)? [0-9.]+)$/, q.q);
-      assert.ok(q.img.by.trim().length > 0 && q.img.by.length <= 60, 'autor: ' + q.q);
+      // Autor je obavezan samo uz CC BY (javna domena i CC0 ga ne traže)
+      assert.ok(q.img.by.length <= 60 && (!/^CC BY/.test(q.img.lic) || q.img.by.trim().length > 0), 'autor: ' + q.q);
     } else {
-      assert.deepEqual(Object.keys(q.img).sort(), ['f', 'v'], q.q);
+      assert.deepEqual(Object.keys(q.img).sort(), q.img.z !== undefined ? ['f', 'v', 'z'] : ['f', 'v'], q.q);
+      assert.ok(q.img.z === undefined || (typeof q.img.z === 'number' && q.img.z > 1 && q.img.z <= 1.4), 'zoom: ' + q.q);
       assert.match(q.img.v, /^[A-Za-z0-9_-]{11}$/);
-      assert.ok(['hqdefault', 'hq1', 'hq2', 'hq3'].includes(q.img.f), q.q);
+      assert.ok(['hqdefault', 'hq1', 'hq2', 'hq3', 'sd1', 'sd2', 'sd3', 'maxres1', 'maxres2', 'maxres3'].includes(q.img.f), q.q);
     }
   }
 });
@@ -54,7 +57,8 @@ test('svako pitanje sa slikom ima 4 različita odgovora i ispravan indeks', () =
 
 test('tekst pitanja sa slikom nije duplikat drugog pitanja u kategoriji', () => {
   for (const cat of new Set(imgs.map((x) => x.cat))) {
-    const texts = ctx.DATA.cats[cat].map((q) => q.q);
+    // isti tekst smije se ponoviti uz različit točan odgovor (npr. „Čija je ovo zastava?”); povijest se vodi po tekstu + odgovoru
+    const texts = ctx.DATA.cats[cat].map((q) => q.q + '|' + q.o[q.a]);
     assert.equal(new Set(texts).size, texts.length, cat);
   }
 });

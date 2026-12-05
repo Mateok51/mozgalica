@@ -88,10 +88,12 @@ kartice oslobađaju zaključavanje, a zakašnjeli rezultat prethodnog zahtjeva
 ne zamjenjuje novo zaključavanje. API i njegov raspored događaja simulirani su
 u regresijama; stvarno uspavljivanje iPhonea nije mjereno.
 
-Nove odluke o paktu, zadatku i izazovu vođi šalju ID prikazane ponude.
+Nove odluke o zadatku i izazovu vođi šalju ID prikazane ponude.
 Zakašnjelo prihvaćanje druge ponude odbija se. Stariji APK protokol bez ID-a
 ostaje kompatibilan i zadržava izvorno ponašanje; zaštita vezivanjem ID-a
 vrijedi za ažurirane klijente. Pravila bodovanja i rokovi ponuda ostaju isti.
+Tajni paktovi i izdaje uklonjeni su iz igre; poruke starijih klijenata o paktu
+domaćin odbija bez promjene stanja.
 
 Potvrda uspješnog HTTP stvaranja sobe sprema se prije prve WebSocket poruke.
 Reload i početni timeout nastavljaju tu istu sobu; ekran greške nudi „Pokušaj
@@ -101,9 +103,7 @@ TV domaćina briše se i prethodna greška kako ne bi zaklonila obnovljenu sobu.
 
 Potpuno ista QR pozivnica potvrđenog domaćina bez TV-a u drugoj kartici čuva
 njegove kontrole. Druge pozivnice zadržavaju prednost, a gosti se ne promiču.
-Pravila pakta pripadaju konkretnoj ponudi i koraku: ostaju otvorena pri običnom
-osvježavanju istog konteksta, a zatvaraju se na novu pozivnicu, reset i novu
-fazu kako ne bi blokirala dodire. Provjere koriste stvarne browser handlere,
+Provjere koriste stvarne browser handlere,
 mrežni adapter i metode prijave; kontrolirano uskraćena početna poruka nije
 mjerenje stvarnog iOS gubitka veze.
 

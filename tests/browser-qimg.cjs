@@ -85,7 +85,7 @@ function state(n, ph = 'question', img = IMG) {
     const phoneTv = state(5); phoneTv.tvq = true;
     await p.evaluate((d) => testUI(d, false), phoneTv); await p.waitForTimeout(300);
     assert.equal(await p.locator('.q-img').count(), 0, 'telefon uz TV ne prikazuje sliku');
-    assert.ok(asked.every((x) => /^\/vi\/[A-Za-z0-9_-]{11}\/hq(default|1|2|3)\.jpg$/.test(x) || x.startsWith('/wikipedia/commons/thumb/')), 'traže se samo dopuštene slike: ' + asked);
+    assert.ok(asked.every((x) => /^\/vi\/[A-Za-z0-9_-]{11}\/(hqdefault|hq[123]|sd[123]|maxres[123])\.jpg$/.test(x) || x.startsWith('/wikipedia/commons/thumb/')), 'traže se samo dopuštene slike: ' + asked);
 
     // 6. Commons slika: URL sličice od 960 px (posebni znakovi enkodirani) i potpis autora i licence.
     const cm = { cm: '7/7d/Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol,_Croatia_(48608813081).jpg', by: 'dronepicr', lic: 'CC BY 2.0' };
@@ -100,6 +100,29 @@ function state(n, ph = 'question', img = IMG) {
     assert.equal(await p.locator('.q-img-cr b').count(), 0, 'autor se prikazuje kao tekst, ne HTML');
     await p.evaluate((d) => testUI(d, true), state(9, 'question', cm)); await p.waitForTimeout(300);
     assert.match(await p.locator('.q-img.tv img').getAttribute('src'), /\/960px-Aerial_view_of_Zlatni_rat/, 'TV dobiva veću sličicu (960 px)');
+
+    // 7. SVG (zastava): sličica je PNG koji Commons pretvara iz SVG-a, okvir 3:2 s cijelom slikom, bez potpisa za javnu domenu
+    await p.evaluate((d) => testUI(d, false), state(10, 'question', { cm: '8/80/Flag_of_Croatia.svg', by: '', lic: 'Public domain', fit: 'contain' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img.contain img').getAttribute('src'), 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Flag_of_Croatia.svg/500px-Flag_of_Croatia.svg.png', 'SVG ide kao PNG sličica');
+    const fb = await p.locator('.q-img.contain').boundingBox();
+    assert.ok(Math.abs(fb.width / fb.height - 1.5) < 0.03, 'okvir zastave je 3:2');
+    assert.equal(await p.locator('.q-img-cr').count(), 0, 'javna domena nema potpisa');
+
+    // 8. HD kadar iz videa (maxres2): dopušten i ide izravno s i.ytimg.com
+    await p.evaluate((d) => testUI(d, false), state(11, 'question', { v: 'Ivo1JGv_eh4', f: 'maxres2' })); await p.waitForTimeout(300);
+    assert.equal((await look()).src, 'https://i.ytimg.com/vi/Ivo1JGv_eh4/maxres2.jpg', 'HD kadar');
+    assert.equal(await p.locator('.q-img img').getAttribute('style'), null, 'bez zooma nema stila');
+    await p.evaluate((d) => testUI(d, false), state(12, 'question', { v: 'Ivo1JGv_eh4', f: 'maxres2', z: 1.34 })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img img').getAttribute('style'), 'transform:scale(1.34)', 'zoom skriva crne trake');
+    await p.evaluate((d) => testUI(d, false), state(13, 'question', { v: 'Ivo1JGv_eh4', f: 'maxres2', z: '2);background:url(x' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img img').getAttribute('style'), null, 'neispravan zoom se ignorira');
+
+    // 9. Logotip: cijela slika na svijetloj podlozi (crni znak na prozirnoj pozadini mora se vidjeti); nepoznat fit se ignorira
+    await p.evaluate((d) => testUI(d, false), state(14, 'question', { cm: 'f/fa/Apple_logo_black.svg', by: '', lic: 'Public domain', fit: 'logo' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img.contain.logo').count(), 1, 'logotip ima okvir 3:2 i klasu logo');
+    assert.equal(await p.locator('.q-img.logo').evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(244, 234, 210)', 'svijetla podloga logotipa');
+    await p.evaluate((d) => testUI(d, false), state(15, 'question', { cm: 'f/fa/Apple_logo_black.svg', by: '', lic: 'Public domain', fit: 'x" onerror="alert(1)' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img').getAttribute('class'), 'q-img', 'nepoznat fit nema klasu');
 
     console.log('qimg: slika uz pitanje, mali ekran, otkrivanje, bez slike, neispravni podaci, TV i Commons s potpisom OK');
   } finally { await browser.close(); }
