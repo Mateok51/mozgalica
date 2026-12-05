@@ -85,7 +85,7 @@ function state(n, ph = 'question', img = IMG) {
     const phoneTv = state(5); phoneTv.tvq = true;
     await p.evaluate((d) => testUI(d, false), phoneTv); await p.waitForTimeout(300);
     assert.equal(await p.locator('.q-img').count(), 0, 'telefon uz TV ne prikazuje sliku');
-    assert.ok(asked.every((x) => /^\/vi\/[A-Za-z0-9_-]{11}\/hq(default|1|2|3)\.jpg$/.test(x) || x.startsWith('/wikipedia/commons/thumb/')), 'traže se samo dopuštene slike: ' + asked);
+    assert.ok(asked.every((x) => /^\/vi\/[A-Za-z0-9_-]{11}\/(hqdefault|hq[123]|sd[123]|maxres[123])\.jpg$/.test(x) || x.startsWith('/wikipedia/commons/thumb/')), 'traže se samo dopuštene slike: ' + asked);
 
     // 6. Commons slika: URL sličice od 960 px (posebni znakovi enkodirani) i potpis autora i licence.
     const cm = { cm: '7/7d/Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol,_Croatia_(48608813081).jpg', by: 'dronepicr', lic: 'CC BY 2.0' };
@@ -107,6 +107,10 @@ function state(n, ph = 'question', img = IMG) {
     const fb = await p.locator('.q-img.contain').boundingBox();
     assert.ok(Math.abs(fb.width / fb.height - 1.5) < 0.03, 'okvir zastave je 3:2');
     assert.equal(await p.locator('.q-img-cr').count(), 0, 'javna domena nema potpisa');
+
+    // 8. HD kadar iz videa (maxres2): dopušten i ide izravno s i.ytimg.com
+    await p.evaluate((d) => testUI(d, false), state(11, 'question', { v: 'Ivo1JGv_eh4', f: 'maxres2' })); await p.waitForTimeout(300);
+    assert.equal((await look()).src, 'https://i.ytimg.com/vi/Ivo1JGv_eh4/maxres2.jpg', 'HD kadar');
 
     console.log('qimg: slika uz pitanje, mali ekran, otkrivanje, bez slike, neispravni podaci, TV i Commons s potpisom OK');
   } finally { await browser.close(); }

@@ -29,7 +29,7 @@ test('slika je Commons datoteka (s autorom i slobodnom licencom) ili YouTube kad
     } else {
       assert.deepEqual(Object.keys(q.img).sort(), ['f', 'v'], q.q);
       assert.match(q.img.v, /^[A-Za-z0-9_-]{11}$/);
-      assert.ok(['hqdefault', 'hq1', 'hq2', 'hq3'].includes(q.img.f), q.q);
+      assert.ok(['hqdefault', 'hq1', 'hq2', 'hq3', 'sd1', 'sd2', 'sd3', 'maxres1', 'maxres2', 'maxres3'].includes(q.img.f), q.q);
     }
   }
 });

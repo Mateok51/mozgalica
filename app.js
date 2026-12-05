@@ -4288,7 +4288,8 @@
   const phoneQ = (d, html) => (d && d.tvq ? tvqNote() : html);
   // Slika uz pitanje: Wikimedia Commons (cm: 'a/ab/Datoteka.jpg', s autorom i licencom koje CC BY traži)
   // ili kadar iz službenog YouTube videa (v, f). Bez playera i bez čekanja.
-  const IMG_FRAMES = ['hqdefault', 'hq1', 'hq2', 'hq3'];
+  // hq* su 480x360 (mutno); sd* 640x480 (~35 KB) i maxres* 1280x720 (~70 KB) su oštri automatski kadrovi iz videa
+  const IMG_FRAMES = ['hqdefault', 'hq1', 'hq2', 'hq3', 'sd1', 'sd2', 'sd3', 'maxres1', 'maxres2', 'maxres3'];
   // Širina sličice: mobitel 500 px (~50 KB po slici), TV 960 px (~180 KB). Obje su standardne Commonsove veličine.
   function qImgSrc(m, tv) {
     const c = typeof m.cm === 'string' && m.cm.match(/^([0-9a-f])\/([0-9a-f]{2})\/([^/]+\.(?:jpe?g|png|svg))$/i);
