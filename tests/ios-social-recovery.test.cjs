@@ -61,3 +61,14 @@ for (const [kind, id] of [['krOff', 201], ['krCh', 301]]) {
     finally { legacy.stop(); }
   });
 }
+
+test('leader challenge: the public view carries the challenge id, or the phone buttons do nothing', () => {
+  const game = engine.make({ code: 'ABCD', noTv: true });
+  try {
+    for (const [id, name] of [['ana', 'Ana'], ['boris', 'Boris']]) game.addPlayer(id, name, 0, false, false);
+    Object.assign(game._G, { ph: 'reveal', q: { c: 'Znanost', t: 'T?', o: ['a', 'b', 'c', 'd'], a: 0 }, qn: 6, lc: { id: 77, a: 'ana', b: 'boris', st: 'o', sa: 100, sb: 200, g: 50 } });
+    const lc = JSON.parse(JSON.stringify(game.view())).lc;
+    assert.ok(lc, 'view has lc');
+    assert.equal(lc.id, 77);
+  } finally { game.stop(); }
+});
