@@ -2745,7 +2745,9 @@
     $app.className = 'screen center home-screen' + (homeSeen ? '' : ' home-in');
     if (!homeSeen) { homeSeen = true; setTimeout(() => { if ($app.classList.contains('home-screen')) $app.classList.remove('home-in'); }, 2600); }
     const standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-    const status = (cloudEnabled() || hasPeer()) ? '' : '<div class="home-status">Povezivanje uređaja nije dostupno. Igra protiv botova i dalje radi.</div>';
+    const status = (cloudEnabled() || hasPeer()) ? '' : '<div class="home-status">Povezivanje uređaja nije dostupno. Igra sama i dalje radi.</div>';
+    // TV prikaz otvara se na TV-u ili računalu; na mobitelu (dodirni zaslon, uski prikaz) tipke nema
+    const phoneScreen = !!(window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 700px)').matches);
     const install = standalone || !installEvt ? '' : '<button class="home-link" id="install">Instaliraj kao aplikaciju</button>';
     $app.innerHTML =
       '<div class="home">' +
@@ -2753,9 +2755,9 @@
         '<div class="home-actions">' +
           '<button class="btn home-cta" id="hostp"><span class="hb-t">Igraj</span><span class="hb-s">Otvori sobu i pozovi društvo</span></button>' +
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
-          '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
+          '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj sam (protiv računala)</button>' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v112</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v113</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
