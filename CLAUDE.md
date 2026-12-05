@@ -68,3 +68,10 @@ Velike datoteke ne čitaj cijele: `app.js` (~4400 redaka), `styles.css` (~2800),
 ## Sadržaj pitanja
 
 Nova pitanja o aktualnim događajima i pop kulturi (godine 2025. i dalje) prije dodavanja provjeri web-pretragom; ne oslanjaj se na pamćenje. Tekstovi ne smiju biti duži od najdužih postojećih u istom popisu (raspored na mobitelu). Alati za reviziju (duplikati, curenje odgovora) nisu u repozitoriju; barem pokreni `node --test tests/*.test.cjs`.
+
+## Čekanje na CI i spajanje (stalna uputa korisnika, 5. 12. 2026.)
+
+Ne čekaj beskonačno. Prije nego počneš čekati CI:
+- Provjeri `gh api repos/mateok51/mozgalica/pulls/N --jq .mergeable_state`. Ako je `dirty`, CI se ne pokreće: odmah spoji `origin/main` u granu (nakon squash spajanja razilaze se i konflikt je obično samo oznaka verzije u `sw.js` i `app.js`), pokreni testove i pushaj.
+- Nakon pusha provjeri unutar 60 s da su `test`, `browser`, `webkit` i `cloud` stvarno krenuli (`check-runs` za puni SHA). Ako nisu, traži uzrok umjesto da čekaš.
+- Monitor mora imati rok i izaći i kad nema napretka (nema provjera, `dirty`, neuspjeh), ne samo kad sve završi. Ako se ništa ne događa, javi korisniku što si našao.
