@@ -251,6 +251,8 @@ const DATA = {
 {"q": "Koji je rimski car 27. g. pr. Kr. postao prvi car Rimskog Carstva?", "o": ["Julije Cezar", "Neron", "Oktavijan August", "Trajan"], "a": 2}
 ],
 "Znanost": [
+{"q": "Što se istražuje u ovoj komori s laserima?", "o": ["Nuklearna fuzija", "Crne rupe", "Teleportacija", "Antimaterija"], "a": 0, "img": {"cm": "7/7c/National_Ignition_Facility's_target_chamber.jpg", "by": "Lawrence Livermore National Security", "lic": "CC BY-SA 3.0"}},
+{"q": "Što je ovaj tunel s plavim magnetima?", "o": ["Veliki hadronski sudarač", "Hyperloop", "Plinovod", "Linija metroa"], "a": 0, "img": {"cm": "b/b9/FASER_in_LHC.jpg", "by": "Brice, Maximilien", "lic": "CC BY 4.0"}},
 {"q": "Koji je ovo detektor u CERN-u?", "o": ["ATLAS", "CMS", "ALICE", "LHCb"], "a": 0, "img": {"cm": "4/4d/Installing_the_ATLAS_Calorimeter_-_edit1.jpg", "by": "Maximilien Brice, CERN", "lic": "CC BY 4.0"}},
 {"q": "Koji je ovo svemirski teleskop sa zlatnim zrcalom?", "o": ["James Webb", "Hubble", "Kepler", "Spitzer"], "a": 0, "img": {"cm": "1/10/James_Webb_Primary_Mirror.jpg", "by": "NASA/MSFC/David Higginbotham", "lic": "Public domain"}},
 {"q": "Koji je ovo fizikalni uređaj?", "o": ["Newtonovo njihalo", "Foucaultovo njihalo", "Metronom", "Žiroskop"], "a": 0, "img": {"cm": "3/37/Newtons_Cradle.jpg", "by": "The Dean of Physics", "lic": "CC BY-SA 4.0"}},
@@ -461,6 +463,8 @@ const DATA = {
 {"q": "Koji je vozač 2026. osvojio naslov svjetskog prvaka u Formuli 1?", "o": ["George Russell", "Max Verstappen", "Kimi Antonelli", "Lando Norris"], "a": 2}
 ],
 "Film i TV": [
+{"q": "Iz kojeg je filma ovaj kadar?", "o": ["Wicked", "Les Misérables", "La La Land", "Chicago"], "a": 0, "img": {"v": "6COmYeLsz4c", "f": "maxres2", "z": 1.35}},
+{"q": "Iz kojeg je filma ovaj kadar?", "o": ["Minecraft film", "Jumanji", "Dolittle", "Uncharted"], "a": 0, "img": {"v": "wJO_vIDZn-I", "f": "maxres2", "z": 1.05}},
 {"q": "Iz kojeg je ovo filma?", "o": ["Titanic", "Pearl Harbor", "Romeo i Julija", "Veliki Gatsby"], "a": 0, "img": {"v": "I7c1etV7D7g", "f": "maxres2", "z": 1.34}},
 {"q": "Iz kojeg je ovo filma?", "o": ["Jurski svijet", "King Kong", "Godzilla", "Avatar"], "a": 0, "img": {"v": "RFinNxS5KN4", "f": "maxres2", "z": 1.12}},
 {"q": "Iz kojeg je ovo filma?", "o": ["Gospodar prstenova", "Hobit", "Narnija", "Harry Potter"], "a": 0, "img": {"v": "_nZdmwHrcnw", "f": "maxres1", "z": 1.34}},
@@ -587,6 +591,8 @@ const DATA = {
 {"q": "Koji animirani film o K-pop trojcu koje love demone postao je Netflixov hit 2025.?", "o": ["Moana 2", "KPop Demon Hunters", "Elio", "Arco"], "a": 1}
 ],
 "Glazba": [
+{"q": "Iz kojeg je glazbenog spota ovaj kadar?", "o": ["Houdini", "Levitating", "Physical", "Don't Start Now"], "a": 0, "img": {"v": "suAR1PYFNYA", "f": "maxres1", "z": 1.2}},
+{"q": "Iz kojeg je glazbenog spota ovaj kadar?", "o": ["Birds of a Feather", "Bad Guy", "Lovely", "Ocean Eyes"], "a": 0, "img": {"v": "V9PVRfjEBTI", "f": "maxres1"}},
 {"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Thriller", "Billie Jean", "Bad", "Beat It"], "a": 0, "img": {"v": "sOnqjkJTMaA", "f": "maxres3", "z": 1.33}},
 {"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Bohemian Rhapsody", "We Will Rock You", "Don't Stop Me Now", "Radio Ga Ga"], "a": 0, "img": {"v": "fJ9rUzIMcZQ", "f": "maxres2", "z": 1.33}},
 {"q": "Iz kojeg je ovo glazbenog spota?", "o": ["Gangnam Style", "Gentleman", "Dynamite", "Kill This Love"], "a": 0, "img": {"v": "9bZkp7q19f0", "f": "maxres1"}},
@@ -818,6 +824,7 @@ const DATA = {
 {"q": "Koji se zeleni napitak od mljevenog japanskog čaja 2025. proširio društvenim mrežama?", "o": ["Kombucha", "Matcha", "Kefir", "Chai"], "a": 1}
 ],
 "Životinje": [
+{"q": "Koja je ovo životinja?", "o": ["Saiga", "Gnu", "Orix", "Muflon"], "a": 0, "img": {"v": "nNWXMAJF7ww", "f": "maxres1"}},
 {"q": "Koja je ovo australska životinja?", "o": ["Koala", "Vombat", "Kvoka", "Tasmanijski vrag"], "a": 0, "img": {"cm": "9/90/Koala_in_Zoo_Duisburg.jpg", "by": "Till Niermann", "lic": "CC BY 3.0"}},
 {"q": "Koja je ovo ružičasta ptica?", "o": ["Flamingo", "Ibis", "Kolpica", "Pelikan"], "a": 0, "img": {"cm": "b/b6/001_Greater_flamingo_in_flight_in_the_Camargue_Photo_by_Giles_Laurent.jpg", "by": "Giles Laurent", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo gmaz koji mijenja boju?", "o": ["Kameleon", "Iguana", "Gekon", "Agama"], "a": 0, "img": {"cm": "e/e0/Chamaeleo_calyptratus_01.jpg", "by": "H. Zell", "lic": "CC BY-SA 3.0"}},
@@ -1110,6 +1117,8 @@ const DATA = {
 {"q": "Kako se zove strah od klaunova?", "o": ["Klaustrofobija", "Fonofobija", "Ksenofobija", "Koulrofobija"], "a": 3}
 ],
 "Svemir": [
+{"q": "Kako je Perseverance sletio na Mars?", "o": ["Nebeskom dizalicom", "Zračnim jastucima", "Samo padobranom", "Odskakivanjem"], "a": 0, "img": {"v": "rzmd7RouGrM", "f": "maxres3"}},
+{"q": "Koju je maglicu snimio teleskop Webb?", "o": ["Carina", "Orionova", "Rakova", "Konjska glava"], "a": 0, "img": {"v": "1C_zuHf6lP4", "f": "maxres2", "z": 1.09}},
 {"q": "Koja je ovo raketa?", "o": ["Starship", "Saturn V", "Space Shuttle", "Ariane 5"], "a": 0, "img": {"cm": "2/2f/Starship_SN9_Evening_Rays.jpg", "by": "Jared Krahn", "lic": "CC BY-SA 4.0"}},
 {"q": "Što se događa na ovoj slici?", "o": ["Raketa slijeće na brod", "Raketa tone u more", "Kapsula pada u ocean", "Podmornica izranja"], "a": 0, "img": {"cm": "8/8e/Falcon_9_first_stage_landing_on_Droneship.jpg", "by": "SpaceX", "lic": "CC0"}},
 {"q": "Što se vidi na nebu na ovoj fotografiji?", "o": ["Pomrčina Sunca", "Pomrčina Mjeseca", "Prolazak Venere", "Polarna svjetlost"], "a": 0, "img": {"cm": "8/8e/Solar_eclipse_2024-04-08_(53639924032).jpg", "by": "Steve Jurvetson", "lic": "CC BY 2.0"}},
@@ -1338,6 +1347,7 @@ const DATA = {
 {"q": "Koliko pari rebara ima čovjek?", "o": ["10", "12", "14", "8"], "a": 1}
 ],
 "Kemija": [
+{"q": "Kako se zove ovaj pokus s pjenom?", "o": ["Slonova pasta za zube", "Vulkan od sode", "Šećerna zmija", "Lava svjetiljka"], "a": 0, "img": {"cm": "a/aa/Химический_опыт_МНОГО_ПЕНЫ_ИЗ_НИЧЕГО_part_VI.jpg", "by": "Lizbet Loginova", "lic": "CC BY 4.0"}},
 {"q": "Koji je ovo element s duginim kristalima?", "o": ["Bizmut", "Antimon", "Kositar", "Olovo"], "a": 0, "img": {"cm": "0/0a/Bismuth_crystal_Créer_le_cristal_n02.jpg", "by": "Marie-Lan Taÿ Pamart", "lic": "CC BY 4.0"}},
 {"q": "Koji je ovo plavi kristalni spoj?", "o": ["Bakrov sulfat", "Kuhinjska sol", "Šećer", "Kobaltov klorid"], "a": 0, "img": {"cm": "8/8e/Copper_Sulfate_Crystals.jpg", "by": "Crystal Titan", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo žuti element?", "o": ["Sumpor", "Fosfor", "Zlato", "Selen"], "a": 0, "img": {"cm": "8/88/Sulfur_-_El_Desierto_mine,_San_Pablo_de_Napa,_Daniel_Campos_Province,_Potosí,_Bolivia.jpg", "by": "Ivar Leidus", "lic": "CC BY-SA 4.0"}},
@@ -2071,6 +2081,7 @@ const DATA = {
 {"q": "Koji je kamen omogućio dešifriranje egipatskih hijeroglifa?", "o": ["Kamen iz Gize", "Kamen iz Rosette", "Kamen iz Karnaka", "Kamen iz Babilona"], "a": 1}
 ],
 "Nogomet": [
+{"q": "Tko je ovaj nogometaš?", "o": ["Lionel Messi", "Ángel Di María", "Paulo Dybala", "Julián Álvarez"], "a": 0, "img": {"v": "zhEWqfP6V_w", "f": "maxres2"}},
 {"q": "Koji je ovo stadion Barcelone?", "o": ["Camp Nou", "Montjuïc", "Cornellà", "Mestalla"], "a": 0, "img": {"cm": "e/ed/Camp_Nou_-_FC_Barcelona_-_Barcelona.jpg", "by": "JaflaumS05", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo stadion Real Madrida?", "o": ["Santiago Bernabéu", "Metropolitano", "Mestalla", "San Mamés"], "a": 0, "img": {"cm": "5/53/Santiago_Bernabéu_Stadium_in_2017_before_the_2023_reconstruction.jpg", "by": "Choinowski", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo stadion Bayerna?", "o": ["Allianz Arena", "Signal Iduna Park", "Olympiastadion", "Veltins-Arena"], "a": 0, "img": {"cm": "d/d5/Allianz_arena_daylight_Richard_Bartz.jpg", "by": "Richard Bartz, Munich aka Makro Freak", "lic": "CC BY-SA 2.5"}},
@@ -2380,6 +2391,12 @@ const DATA = {
 {"q": "Koji je proizvođač izradio „Bubu”, simbol njemačkog automobilizma?", "o": ["Volkswagen", "Mercedes-Benz", "Opel", "BMW"], "a": 0}
 ],
 "Videoigre": [
+{"q": "Iz koje je igre ovaj kadar?", "o": ["Elden Ring", "Dark Souls", "Skyrim", "The Witcher 3"], "a": 0, "img": {"v": "E3Huy2cdih0", "f": "maxres1"}},
+{"q": "Iz koje je igre ovaj kadar?", "o": ["Baldur's Gate 3", "Dragon Age", "Skyrim", "Diablo IV"], "a": 0, "img": {"v": "XuCfkgaaa08", "f": "maxres2"}},
+{"q": "Iz koje je igre ovaj kadar?", "o": ["Cyberpunk 2077", "Deus Ex", "Watch Dogs", "Starfield"], "a": 0, "img": {"v": "qIcTM8WXFjk", "f": "maxres1", "z": 1.06}},
+{"q": "Iz koje je igre ovaj kadar?", "o": ["Fortnite", "Apex Legends", "Overwatch", "Valorant"], "a": 0, "img": {"v": "pPCOSEjlSkg", "f": "maxres1", "z": 1.33}},
+{"q": "Iz koje je igre ovaj kadar?", "o": ["Hollow Knight: Silksong", "Hades", "Celeste", "Ori"], "a": 0, "img": {"v": "6XGeJwsUP9c", "f": "maxres2", "z": 1.11}},
+{"q": "Iz koje je igre ovaj kadar?", "o": ["Mario Kart World", "Super Smash Bros.", "Splatoon", "Mario Party"], "a": 0, "img": {"v": "3pE23YTYEZM", "f": "maxres2"}},
 {"q": "Iz koje je ovo videoigre?", "o": ["Super Mario", "Rayman", "Crash Bandicoot", "Kirby"], "a": 0, "img": {"v": "JStAYvbeSHc", "f": "maxres3"}},
 {"q": "Iz koje je ovo videoigre?", "o": ["The Legend of Zelda", "Final Fantasy", "Assassin's Creed", "The Witcher"], "a": 0, "img": {"v": "uHGShqcAHlQ", "f": "maxres2"}},
 {"q": "Iz koje je ovo videoigre?", "o": ["Minecraft", "Roblox", "Terraria", "Fortnite"], "a": 0, "img": {"v": "MmB9b5njVbA", "f": "maxres1"}},
@@ -2524,6 +2541,9 @@ const DATA = {
 {"q": "U kojem se izmišljenom gradu odvija radnja igre GTA VI?", "o": ["Liberty City", "Vice City", "San Andreas", "Los Santos"], "a": 1}
 ],
 "Crtani filmovi": [
+{"q": "Iz kojeg je animiranog filma ovaj kadar?", "o": ["Unutarnji meteži 2", "Vaiana 2", "Zootropolis 2", "Coco"], "a": 0, "img": {"v": "LEjhY15eCx0", "f": "maxres3", "z": 1.35}},
+{"q": "Iz kojeg je animiranog filma ovaj kadar?", "o": ["Vaiana 2", "Unutarnji meteži 2", "Encanto", "Raya i posljednji zmaj"], "a": 0, "img": {"v": "hDZ7y8RP5HE", "f": "maxres3", "z": 1.14}},
+{"q": "Iz kojeg je animiranog filma ovaj kadar?", "o": ["Super Mario Bros. film", "Sonic", "Minioni", "Angry Birds"], "a": 0, "img": {"v": "TnGl01FkMMo", "f": "maxres3", "z": 1.35}},
 {"q": "Iz kojeg je ovo crtanog filma?", "o": ["Malci", "Sing", "Tajni život ljubimaca", "Lorax"], "a": 0, "img": {"v": "P9-FCC6I7u0", "f": "maxres3", "z": 1.04}},
 {"q": "Iz kojeg je ovo crtanog filma?", "o": ["Auti", "Avioni", "Turbo", "Zootopia"], "a": 0, "img": {"v": "XszNWHhpaTc", "f": "maxres1", "z": 1.35}},
 {"q": "Iz kojeg je ovo crtanog filma?", "o": ["Do neba", "Coco", "Ratatouille", "Luca"], "a": 0, "img": {"v": "HWEW_qTLSEE", "f": "sd1"}},
@@ -2630,6 +2650,7 @@ const DATA = {
 {"q": "Koji je Pixarov film o štakoru koji želi postati kuhar u Parizu?", "o": ["Rio", "Zootropolis", "Madagaskar", "Ratatouille"], "a": 3}
 ],
 "Superjunaci i stripovi": [
+{"q": "Koji je ovo superjunak?", "o": ["Superman", "Batman", "Flash", "Zeleni Fenjer"], "a": 0, "img": {"v": "Ox8ZLF6cGM0", "f": "maxres2", "z": 1.05}},
 {"q": "Iz kojeg je ovo filma?", "o": ["Osvetnici: Završnica", "Thor: Ragnarok", "Doktor Strange", "Vječni"], "a": 0, "img": {"v": "TcMBFSGVi1c", "f": "maxres2", "z": 1.34}},
 {"q": "Iz kojeg je ovo Spider-Man filma?", "o": ["Put bez povratka", "Daleko od kuće", "Povratak kući", "Čudesni Spider-Man"], "a": 0, "img": {"v": "JfVOs4VSpmA", "f": "maxres1", "z": 1.36}},
 {"q": "Iz kojeg je ovo filma?", "o": ["Crna Pantera", "Doktor Strange", "Ant-Man", "Kapetan Marvel"], "a": 0, "img": {"v": "xjDjIWPwcPU", "f": "maxres2", "z": 1.36}},
@@ -2731,6 +2752,7 @@ const DATA = {
 {"q": "Koja braća režiraju film „Avengers: Doomsday”?", "o": ["Braća Wachowski", "Braća Coen", "Braća Russo", "Braća Safdie"], "a": 2}
 ],
 "Tehnologija i internet": [
+{"q": "Koji je ovo humanoidni robot?", "o": ["Tesla Optimus", "Atlas", "Figure 01", "Honda ASIMO"], "a": 0, "img": {"v": "DrNcXgoFv20", "f": "maxres2"}},
 {"q": "Koji je ovo uređaj?", "o": ["Apple Vision Pro", "Meta Quest", "PlayStation VR", "HoloLens"], "a": 0, "img": {"cm": "e/e1/Vision_Pro_-_Facing_left.jpg", "by": "Hay Kranen", "lic": "CC BY 4.0"}},
 {"q": "Čiji su ovakvi automobili bez vozača?", "o": ["Waymo", "Uber", "Lyft", "Bolt"], "a": 0, "img": {"cm": "c/c7/Waymo_Self-Driving_Car_(54983869212).jpg", "by": "ajay_suresh", "lic": "CC BY 4.0"}},
 {"q": "Koja tehnologija ima ovaj znak?", "o": ["Bluetooth", "Wi-Fi", "USB", "NFC"], "a": 0, "img": {"cm": "e/e1/Bluetooth_Figure_Mark_Logo.svg", "by": "", "lic": "CC0", "fit": "logo"}},
@@ -3369,6 +3391,7 @@ const DATA = {
 {"q": "Koji je najdublji dio Jadranskog mora?", "o": ["Južnojadranska kotlina", "Jabučka kotlina", "Kvarnerski zaljev", "Palagruški prag"], "a": 0}
 ],
 "Biljke i priroda": [
+{"q": "Koja je ovo biljka s najvećim cvatom?", "o": ["Titanski aron", "Rafflesia", "Lopoč Victoria", "Suncokret"], "a": 0, "img": {"cm": "d/d3/Titan_arum_in_bloom_at_the_U.S._Botanic_Garden_(9343368268).jpg", "by": "USCapitol", "lic": "Public domain"}},
 {"q": "Koje je ovo drvo?", "o": ["Baobab", "Sekvoja", "Eukaliptus", "Banjan"], "a": 0, "img": {"cm": "c/cc/Adansonia_digitata_arbre_MHNT.jpg", "by": "Roger Culos", "lic": "CC BY-SA 3.0"}},
 {"q": "Koja biljka cvjeta na ovom polju?", "o": ["Lavanda", "Kadulja", "Ružmarin", "Smilje"], "a": 0, "img": {"cm": "c/c6/Lavender_field_in_Provence,_France_(51695613559).jpg", "by": "dronepicr", "lic": "CC BY 2.0"}},
 {"q": "Koja je ovo mesožderka?", "o": ["Muholovka", "Rosika", "Bokalnica", "Mastnica"], "a": 0, "img": {"cm": "c/ce/Venus_flytrap_(Dionaea_muscipula)_Zagreb_Botanical_Garden_1060.jpg", "by": "ImagePerson", "lic": "CC BY 4.0"}},
@@ -3640,6 +3663,9 @@ const DATA = {
 {"q": "Koji je grčki znanstvenik oko 240. pr. Kr. prvi izračunao opseg Zemlje?", "o": ["Ptolemej", "Eratosten", "Arhimed", "Aristotel"], "a": 1}
 ],
 "Serije": [
+{"q": "Iz koje je serije ovaj kadar?", "o": ["Kuća zmaja", "Igra prijestolja", "The Witcher", "Vikinzi"], "a": 0, "img": {"v": "DotnJ7tTA34", "f": "maxres2", "z": 1.21}},
+{"q": "Iz koje je serije ovaj kadar?", "o": ["Fallout", "The Last of Us", "Westworld", "The Mandalorian"], "a": 0, "img": {"v": "0kQ8i2FpRDk", "f": "maxres2", "z": 1.35}},
+{"q": "Iz koje je serije ovaj kadar?", "o": ["Severance", "Black Mirror", "Dark", "Westworld"], "a": 0, "img": {"v": "xEQP4VVuyrY", "f": "maxres1", "z": 1.35}},
 {"q": "Iz koje je ovo serije?", "o": ["Igra prijestolja", "Vikinzi", "Witcher", "Kuća zmaja"], "a": 0, "img": {"v": "bjqEWgDVPe0", "f": "maxres3"}},
 {"q": "Iz koje je ovo serije?", "o": ["Breaking Bad", "Better Call Saul", "Narcos", "Ozark"], "a": 0, "img": {"v": "VaOt6tXyf2Y", "f": "maxres3"}},
 {"q": "Iz koje je ovo serije?", "o": ["Stranger Things", "Dark", "Twin Peaks", "Riverdale"], "a": 0, "img": {"v": "b9EkMc79ZSU", "f": "maxres2", "z": 1.12}},
@@ -4228,6 +4254,8 @@ const DATA = {
 {"q": "Iz koje je zemlje aplikacija za dostavu hrane Wolt?", "o": ["Estonije", "Norveške", "Finske", "Danske"], "a": 2}
 ],
 "Eurosong": [
+{"q": "Koju pjesmu izvodi ovaj izvođač na Eurosongu?", "o": ["The Code", "Zitti e buoni", "Wasted Love", "Tattoo"], "a": 0, "img": {"v": "CO_qJf-nW0k", "f": "maxres1", "z": 1.33}},
+{"q": "Koju pjesmu izvodi ovaj izvođač na Eurosongu?", "o": ["Wasted Love", "The Code", "Tattoo", "Stefania"], "a": 0, "img": {"v": "4xrUFhBjGWg", "f": "maxres3"}},
 {"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Baby Lasagna", "Måneskin", "Kalush Orchestra", "Käärijä"], "a": 0, "img": {"v": "YIBjarAiAVc", "f": "maxres3"}},
 {"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Loreen", "Conchita Wurst", "Netta", "Ruslana"], "a": 0, "img": {"v": "Pfo-8z86x80", "f": "maxres3"}},
 {"q": "Tko je ovaj izvođač s Eurosonga?", "o": ["Måneskin", "Lordi", "Kalush Orchestra", "Baby Lasagna"], "a": 0, "img": {"v": "RVH5dn1cxAQ", "f": "maxres1"}},
@@ -4685,6 +4713,7 @@ const DATA = {
 {"q": "Koja je igračka od plišanog stvorenja sa zubićima, tvrtke Pop Mart, postala viralna 2025.?", "o": ["Furby", "Jellycat", "Labubu", "Tamagotchi"], "a": 2}
 ],
 "Božić i blagdani": [
+{"q": "U kojem je gradu snimljena ova adventska fotografija?", "o": ["Zagreb", "Beč", "Prag", "Budimpešta"], "a": 0, "img": {"cm": "3/3e/Zagreb,_Jelačićev_plac_za_Božić_2015.jpg", "by": "Silverije", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je ovo ukras s četiri svijeće?", "o": ["Adventski vijenac", "Jaslice", "Betlehemska zvijezda", "Badnjak"], "a": 0, "img": {"cm": "5/54/Advent_wreath_in_Einsiedeln_Abbey.jpg", "by": "Armineaghayan", "lic": "CC BY-SA 4.0"}},
 {"q": "Uz koji se blagdan režu ovakve bundeve?", "o": ["Noć vještica", "Dan zahvalnosti", "Uskrs", "Sveti Nikola"], "a": 0, "img": {"cm": "7/74/Jack-O-Lantern_at_night.jpg", "by": "Alabama Extension", "lic": "CC0"}},
 {"q": "Koji se blagdan slavi uz ove svijeće?", "o": ["Hanuka", "Božić", "Diwali", "Kwanzaa"], "a": 0, "img": {"cm": "f/fe/A_cat_looks_at_a_Menorah.jpg", "by": "Explodingcreepsr", "lic": "CC BY 4.0"}},
@@ -4867,6 +4896,9 @@ const DATA = {
 {"q": "Koliko je supruga imao engleski kralj Henrik VIII.?", "o": ["Tri", "Četiri", "Osam", "Šest"], "a": 3}
 ],
 "Anime": [
+{"q": "Koji je ovo lik iz animea?", "o": ["Sukuna", "Gojo", "Itadori", "Toji"], "a": 0, "img": {"v": "pkKu9hLT-t8", "f": "maxres3"}},
+{"q": "Iz kojeg je animea ovaj kadar?", "o": ["Frieren", "Naruto", "Bleach", "Fairy Tail"], "a": 0, "img": {"v": "Iwr1aLEDpe4", "f": "maxres2"}},
+{"q": "Iz kojeg je animea ovaj kadar?", "o": ["Spy x Family", "Death Note", "Haikyu!!", "Bleach"], "a": 0, "img": {"v": "ofXigq9aIpo", "f": "maxres2"}},
 {"q": "Iz kojeg je ovo animea?", "o": ["Avanture male Chihiro", "Moj susjed Totoro", "Princeza Mononoke", "Tvoje ime"], "a": 0, "img": {"v": "fDUFP7EeXLE", "f": "maxres2", "z": 1.04}},
 {"q": "Iz kojeg je ovo animea?", "o": ["Tvoje ime", "Oblik glasa", "Suzume", "Pokretni dvorac"], "a": 0, "img": {"v": "TYku4P7MHdo", "f": "maxres1"}},
 {"q": "Iz kojeg je ovo animea?", "o": ["Demon Slayer", "Jujutsu Kaisen", "Bleach", "Chainsaw Man"], "a": 0, "img": {"v": "wyiZWYMilgk", "f": "maxres2"}},
