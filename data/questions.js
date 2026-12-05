@@ -1067,6 +1067,9 @@ const DATA = {
 {"q": "Kako se zove strah od klaunova?", "o": ["Klaustrofobija", "Fonofobija", "Ksenofobija", "Koulrofobija"], "a": 3}
 ],
 "Svemir": [
+{"q": "Koja je ovo susjedna galaksija?", "o": ["Andromeda", "Trokut", "Vrtlog", "Sombrero"], "a": 0, "img": {"cm": "9/98/Andromeda_Galaxy_(with_h-alpha).jpg", "by": "Adam Evans", "lic": "CC BY 2.0"}},
+{"q": "Koja je ovo ostatak supernove?", "o": ["Rakova maglica", "Maglica Orion", "Prstenasta maglica", "Mačje oko"], "a": 0, "img": {"cm": "0/00/Crab_Nebula.jpg", "by": "NASA, ESA, J. Hester and A. Loll (Arizona State University)", "lic": "Public domain"}},
+{"q": "Što je ovo u Zemljinoj orbiti?", "o": ["Svemirska postaja ISS", "Mir", "Tiangong", "Skylab"], "a": 0, "img": {"cm": "0/04/International_Space_Station_after_undocking_of_STS-132.jpg", "by": "NASA/Crew of STS-132", "lic": "Public domain"}},
 {"q": "Koji planet ima ove prstenove?", "o": ["Saturn", "Jupiter", "Uran", "Neptun"], "a": 0, "img": {"cm": "c/c7/Saturn_during_Equinox.jpg", "by": "NASA / JPL / Space Science Institute", "lic": "Public domain"}},
 {"q": "Koji planet ima ovu golemu oluju?", "o": ["Jupiter", "Saturn", "Mars", "Neptun"], "a": 0, "img": {"cm": "4/4f/Jupiters_iconic_Great_Red_Spot.jpg", "by": "NASA/JPL-Caltech/SwRI/MSSS/Gerald Eichstädt/Seán Doran", "lic": "Public domain"}},
 {"q": "Koja je ovo maglica?", "o": ["Orion", "Rakova", "Orao", "Konjska glava"], "a": 0, "img": {"cm": "f/f3/Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg", "by": "NASA, ESA, M. Robberto (Space Telescope Science Institute/ES", "lic": "Public domain"}},
@@ -2614,6 +2617,15 @@ const DATA = {
 {"q": "Koja braća režiraju film „Avengers: Doomsday”?", "o": ["Braća Wachowski", "Braća Coen", "Braća Russo", "Braća Safdie"], "a": 2}
 ],
 "Tehnologija i internet": [
+{"q": "Koji je ovo stroj za šifriranje iz Drugog svjetskog rata?", "o": ["Enigma", "Lorenz", "Colossus", "Bombe"], "a": 0, "img": {"cm": "b/b0/Enigma_Machine_A16672_open_plugboard.agr.jpg", "by": "ArnoldReinhold", "lic": "CC BY-SA 4.0"}},
+{"q": "Koje je ovo kultno kućno računalo?", "o": ["Commodore 64", "ZX Spectrum", "Amiga 500", "Atari ST"], "a": 0, "img": {"cm": "e/e9/Commodore-64-Computer-FL.jpg", "by": "Evan-Amos", "lic": "Public domain"}},
+{"q": "Koja je ovo prijenosna konzola?", "o": ["Game Boy", "Atari Lynx", "Game Gear", "PSP"], "a": 0, "img": {"cm": "8/88/Nintendo_Game_Boy_DMG-01-0243.jpg", "by": "Raimond Spekking", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo uređaj?", "o": ["Telefon s brojčanikom", "Telegraf", "Pager", "Radio"], "a": 0, "img": {"cm": "6/66/Telephone_modele_U43-MGR_Lyon-IMG_9923.jpg", "by": "Rama", "lic": "CC BY-SA 2.0"}},
+{"q": "Koja je ovo konzola iz 1977.?", "o": ["Atari 2600", "NES", "ColecoVision", "Intellivision"], "a": 0, "img": {"cm": "7/79/Atari-2600-Light-Sixer-FL.jpg", "by": "Evan-Amos", "lic": "Public domain"}},
+{"q": "Koji je ovo neuništivi mobitel?", "o": ["Nokia 3310", "Nokia 1100", "Ericsson T28", "Motorola RAZR"], "a": 0, "img": {"cm": "7/7b/Nokia_3310_grey_all_sides.jpg", "by": "Multicherry", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo uređaj za pisanje?", "o": ["Pisaći stroj", "Telegraf", "Linotype", "Šifrirni stroj"], "a": 0, "img": {"cm": "1/17/Olympia_Simplex.jpg", "by": "Sammlung der Medien und Wissenschaft", "lic": "CC BY 4.0"}},
+{"q": "Koji je ovo medij za pohranu podataka?", "o": ["Disketa", "CD", "Kaseta", "Zip disk"], "a": 0, "img": {"cm": "a/a0/2023_Dyskietki_Verbatim_DataLifePlus.jpg", "by": "Jacek Halicki", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo nosač zvuka?", "o": ["Gramofonska ploča", "CD", "Kaseta", "Minidisc"], "a": 0, "img": {"cm": "b/b6/12in-Vinyl-LP-Record-Angle.jpg", "by": "Evan-Amos", "lic": "Public domain"}},
 {"q": "Tko je sa Steveom Wozniakom osnovao tvrtku Apple?", "o": ["Steve Jobs", "Bill Gates", "Michael Dell", "Larry Page"], "a": 0},
 {"q": "Tko je s Billom Gatesom osnovao Microsoft?", "o": ["Steve Wozniak", "Larry Ellison", "Paul Allen", "Sergey Brin"], "a": 2},
 {"q": "Tko je izumio World Wide Web?", "o": ["Alan Turing", "Linus Torvalds", "Charles Babbage", "Tim Berners-Lee"], "a": 3},
@@ -3738,6 +3750,8 @@ const DATA = {
 {"q": "U kojoj igri igrači grade naselja i trguju žitom, ovcama i drvom na otoku?", "o": ["Carcassonne", "Risk", "Dixit", "Catan"], "a": 3}
 ],
 "Moda": [
+{"q": "Koja je ovo japanska tradicionalna odjeća?", "o": ["Kimono", "Hanbok", "Ao dai", "Cheongsam"], "a": 0, "img": {"cm": "4/49/Kimono_and_Trouser_suit,_Victoria_and_Albert_Museum,_Dundee.jpg", "by": "Rob Oo", "lic": "CC BY 2.0"}},
+{"q": "Koji je ovo svečani šešir?", "o": ["Cilindar", "Fedora", "Bombeta", "Panama"], "a": 0, "img": {"cm": "d/d1/Top_hat_-_Hardy_Brothers_(1).jpg", "by": "Toxophilus", "lic": "CC BY-SA 4.0"}},
 {"q": "Koja je modna kuća poznata po logotipu s dva isprepletena slova C?", "o": ["Chanel", "Dior", "Cartier", "Gucci"], "a": 0},
 {"q": "Tko je osnovao modnu kuću poznatu po „maloj crnoj haljini“ i parfemu No. 5?", "o": ["Elsa Schiaparelli", "Coco Chanel", "Christian Dior", "Yves Saint Laurent"], "a": 1},
 {"q": "Koja modna kuća ima logotip s dva isprepletena slova G?", "o": ["Goyard", "Givenchy", "Chanel", "Gucci"], "a": 3},
@@ -4268,6 +4282,17 @@ const DATA = {
 {"q": "Koja je tvrtka koristila slogan „Live in your world, play in ours”?", "o": ["Xbox", "PlayStation", "Nintendo", "Sega"], "a": 1}
 ],
 "Kuhinje svijeta": [
+{"q": "Koje je ovo balkansko jelo?", "o": ["Ćevapi", "Ražnjići", "Burek", "Sarma"], "a": 0, "img": {"cm": "5/52/Pazarski_ćevapi_-_cevapcici_from_Novi_Pazar_(Serbia)_03.jpg", "by": "Miomir Magdevski", "lic": "CC BY-SA 4.0"}},
+{"q": "Koje je ovo tradicionalno pecivo s nadjevom?", "o": ["Burek", "Palačinka", "Krafna", "Mekike"], "a": 0, "img": {"cm": "8/8a/Meat_burek_(GAK_bakery,_Belgrade,_Serbia).jpg", "by": "Petar Milošević", "lic": "CC BY-SA 4.0"}},
+{"q": "Koje je ovo američko jelo?", "o": ["Hamburger", "Hot dog", "Burrito", "Sendvič"], "a": 0, "img": {"cm": "6/62/NCI_Visuals_Food_Hamburger.jpg", "by": "Len Rizzi (photographer)", "lic": "Public domain"}},
+{"q": "Koje je ovo meksičko jelo?", "o": ["Tacos", "Burrito", "Enchilada", "Tamales"], "a": 0, "img": {"cm": "7/73/001_Tacos_de_carnitas,_carne_asada_y_al_pastor.jpg", "by": "Larry Miller", "lic": "CC BY-SA 2.0"}},
+{"q": "Koja je ovo japanska juha s rezancima?", "o": ["Ramen", "Pho", "Laksa", "Tom yum"], "a": 0, "img": {"cm": "6/69/Ramen_Bowl_2.jpg", "by": "Shisma", "lic": "CC BY 4.0"}},
+{"q": "Koje je ovo britansko jelo?", "o": ["Fish and chips", "Sunday roast", "Haggis", "Shepherd's pie"], "a": 0, "img": {"cm": "f/ff/Fish_and_chips_blackpool.jpg", "by": "Matthias Meckel", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo slastica od filo tijesta?", "o": ["Baklava", "Tulumba", "Hurmašica", "Kadaif"], "a": 0, "img": {"cm": "1/12/2018-04-28_Turkish_baklava_in_Australian_turkish_cafe.jpg", "by": "Maksym Kozlenko", "lic": "CC BY-SA 4.0"}},
+{"q": "Koje je ovo jelo od slanutka?", "o": ["Falafel", "Humus", "Šavarma", "Kibbeh"], "a": 0, "img": {"cm": "7/76/Dishes_at_falafel_shop_in_Roppongi_2.jpg", "by": "Syced", "lic": "CC0"}},
+{"q": "Koje je ovo kinesko jelo na pari?", "o": ["Dim sum", "Gyoza", "Wonton", "Baozi"], "a": 0, "img": {"cm": "7/77/Three_dim_sum_in_steamer_basket.jpg", "by": "Mshuang2", "lic": "CC0"}},
+{"q": "Koje je ovo austrijsko jelo?", "o": ["Bečki odrezak", "Gulaš", "Štrudla", "Knedle"], "a": 0, "img": {"cm": "a/ae/Wiener-Schnitzel02.jpg", "by": "Kobako", "lic": "CC BY-SA 2.5"}},
+{"q": "Koje su ovo punjene okruglice iz Poljske?", "o": ["Pierogi", "Njoki", "Ravioli", "Pelmeni"], "a": 0, "img": {"cm": "e/e2/2019-07-06_Pierogi_ruskie.jpg", "by": "Maksym Kozlenko", "lic": "CC BY-SA 4.0"}},
 {"q": "Koje je indijsko jelo od riže, začina i mesa pripremljeno u slojevima?", "o": ["Dal", "Korma", "Samosa", "Biryani"], "a": 3},
 {"q": "Od čega se pravi indijsko jelo dal?", "o": ["Od sira", "Od leće i mahunarki", "Od riže", "Od povrća"], "a": 1},
 {"q": "Kako se zove indijski svježi sir koji se ne topi pri pečenju?", "o": ["Feta", "Ghee", "Paneer", "Halloumi"], "a": 2},
@@ -4429,6 +4454,11 @@ const DATA = {
 {"q": "Koja je igračka od plišanog stvorenja sa zubićima, tvrtke Pop Mart, postala viralna 2025.?", "o": ["Furby", "Jellycat", "Labubu", "Tamagotchi"], "a": 2}
 ],
 "Božić i blagdani": [
+{"q": "Koji je ovo ukras s četiri svijeće?", "o": ["Adventski vijenac", "Jaslice", "Betlehemska zvijezda", "Badnjak"], "a": 0, "img": {"cm": "5/54/Advent_wreath_in_Einsiedeln_Abbey.jpg", "by": "Armineaghayan", "lic": "CC BY-SA 4.0"}},
+{"q": "Uz koji se blagdan režu ovakve bundeve?", "o": ["Noć vještica", "Dan zahvalnosti", "Uskrs", "Sveti Nikola"], "a": 0, "img": {"cm": "7/74/Jack-O-Lantern_at_night.jpg", "by": "Alabama Extension", "lic": "CC0"}},
+{"q": "Koji se blagdan slavi uz ove svijeće?", "o": ["Hanuka", "Božić", "Diwali", "Kwanzaa"], "a": 0, "img": {"cm": "f/fe/A_cat_looks_at_a_Menorah.jpg", "by": "Explodingcreepsr", "lic": "CC BY 4.0"}},
+{"q": "Što prikazuje ova božićna scena?", "o": ["Jaslice", "Adventski vijenac", "Badnjak", "Vertep"], "a": 0, "img": {"cm": "7/79/Dülmen,_St.-Viktor-Kirche,_Innenansicht,_Krippe_--_2018_--_0614.jpg", "by": "Dietmar Rabich", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo božićna slastica?", "o": ["Kuća od medenjaka", "Panettone", "Pandišpanj", "Božićni kolač"], "a": 0, "img": {"cm": "8/86/Pepparkakshus.JPG", "by": "PatríciaR", "lic": "CC BY-SA 4.0"}},
 {"q": "U kojoj je zemlji nastao običaj kićenja božićnog drvca u današnjem obliku?", "o": ["Njemačkoj", "Engleskoj", "Sjedinjenim Državama", "Švedskoj"], "a": 0},
 {"q": "Tko je u 19. stoljeću popularizirao božićno drvce u Velikoj Britaniji?", "o": ["Elizabeta I.", "Princ Albert", "Princ Charles", "Kralj George III."], "a": 1},
 {"q": "Kako se zove njemačko kuhano vino začinjeno klinčićima i cimetom?", "o": ["Eierlikör", "Schnaps", "Glühwein", "Sekt"], "a": 2},
