@@ -3,6 +3,14 @@
 const DATA = {
 "cats": {
 "Geografija": [
+{"q": "Koja je ovo planina?", "o": ["Matterhorn", "Mont Blanc", "Eiger", "Triglav"], "a": 0, "img": {"cm": "2/21/Matterhorn,_March_2019_(01).jpg", "by": "Liridon", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo grčki otok?", "o": ["Santorini", "Mikonos", "Kreta", "Rodos"], "a": 0, "img": {"cm": "2/27/1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg", "by": "Giles Laurent", "lic": "CC BY-SA 4.0"}},
+{"q": "U kojoj je državi ova stijena?", "o": ["Australija", "Namibija", "SAD", "Maroko"], "a": 0, "img": {"cm": "f/f2/Petermann_Ranges_(AU),_Uluru-Kata_Tjuta_National_Park,_Uluru_--_2019_--_3679-83.jpg", "by": "Dietmar Rabich", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo kanjon?", "o": ["Veliki kanjon", "Kanjon Tare", "Kanjon Colca", "Fish River"], "a": 0, "img": {"cm": "9/9d/Mather_Point_at_Grand_Canyon.jpg", "by": "Bigmacthealmanac", "lic": "CC BY 4.0"}},
+{"q": "U kojoj je državi ovaj zaljev?", "o": ["Vijetnam", "Tajland", "Filipini", "Indonezija"], "a": 0, "img": {"cm": "f/fa/Ha_Long_Bay,_Vietnam,_View_from_above.jpg", "by": "Vyacheslav Argenberg", "lic": "CC BY 4.0"}},
+{"q": "U kojoj je državi ova regija?", "o": ["Turska", "Grčka", "Maroko", "Jordan"], "a": 0, "img": {"cm": "9/94/Hot_air_balloon_over_Cappadocia,_Turkey.JPG", "by": "MusikAnimal", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo grad?", "o": ["Rio de Janeiro", "Lisabon", "Buenos Aires", "Cape Town"], "a": 0, "img": {"cm": "0/04/Rio_de_Janeiro_skyline_and_Sugarloaf_Mountain_at_sunset,_Brazil_3.jpg", "by": "Wilfredo Rodríguez (Wilfredor)", "lic": "CC0"}},
+{"q": "Koji su ovo slapovi?", "o": ["Iguazú", "Viktorijini slapovi", "Nijagarini slapovi", "Angelov slap"], "a": 0, "img": {"cm": "a/a9/IG_-_Devil's_Throat_from_the_Brazilian_side_of_Iguazu_Falls,_2023.jpg", "by": "Josep M. Gracia", "lic": "CC BY-SA 4.0"}},
 {"q": "Koji je glavni grad Australije?", "o": ["Sydney", "Melbourne", "Canberra", "Perth"], "a": 2},
 {"q": "Koja je najduža rijeka u Europi?", "o": ["Dunav", "Volga", "Rajna", "Dnjepar"], "a": 1},
 {"q": "Koji je najviši vrh Hrvatske?", "o": ["Sljeme", "Dinara (Sinjal)", "Sveti Jure", "Vojak"], "a": 1},
@@ -429,9 +437,6 @@ const DATA = {
 {"q": "Koji je vozač 2026. osvojio naslov svjetskog prvaka u Formuli 1?", "o": ["George Russell", "Max Verstappen", "Kimi Antonelli", "Lando Norris"], "a": 2}
 ],
 "Film i TV": [
-{"q": "Iz kojeg je filma ovaj kadar?", "o": ["Povratak u budućnost", "Istjerivači duhova", "Kratki spoj", "Istraživači"], "a": 0, "img": {"v": "zzHoWtI30NM", "f": "hq1"}},
-{"q": "Iz kojeg je filma ovaj kadar s morskim psom?", "o": ["Ralje", "Dubina", "Piranha", "Orca"], "a": 0, "img": {"v": "u1c_E-LuSxs", "f": "hqdefault"}},
-{"q": "Iz kojeg je animiranog filma ovaj crveni lik?", "o": ["Izvrnuto obrnuto", "Elementi", "Duša", "Crvena panda"], "a": 0, "img": {"v": "Ivo1JGv_eh4", "f": "hq3"}},
 {"q": "Tko je režirao film Titanic iz 1997.?", "o": ["Steven Spielberg", "James Cameron", "Ridley Scott", "Christopher Nolan"], "a": 1},
 {"q": "Koji je zagrebački crtani film 1962. osvojio Oscara?", "o": ["Surogat", "Profesor Baltazar", "Čudesna šuma", "Lijepa naša"], "a": 0},
 {"q": "Kako se zove čarobnjak iz Gospodara prstenova kojeg glumi Ian McKellen?", "o": ["Saruman", "Gandalf", "Radagast", "Elrond"], "a": 1},
@@ -767,6 +772,14 @@ const DATA = {
 {"q": "Koji se zeleni napitak od mljevenog japanskog čaja 2025. proširio društvenim mrežama?", "o": ["Kombucha", "Matcha", "Kefir", "Chai"], "a": 1}
 ],
 "Životinje": [
+{"q": "Koja je ovo afrička životinja?", "o": ["Okapi", "Zebra", "Antilopa bongo", "Tapir"], "a": 0, "img": {"cm": "3/3a/Saint-Aignan_(Loir-et-Cher)._Okapi.jpg", "by": "Daniel Jolivet", "lic": "CC BY 2.0"}},
+{"q": "Koji je ovo vodozemac?", "o": ["Aksolotl", "Čovječja ribica", "Pjegavi daždevnjak", "Veliki vodenjak"], "a": 0, "img": {"cm": "1/15/Axolotl_ambystoma_mexicanum_anfibio_ASAG.jpg", "by": "Amandasofiarana", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo glodavac?", "o": ["Kapibara", "Dabar", "Nutrija", "Svizac"], "a": 0, "img": {"cm": "2/2b/Hydrochoerus_hydrochaeris_in_Petrópolis,_Rio_de_Janeiro,_Brazil_09.jpg", "by": "Wilfredo Rodríguez (Wilfredor)", "lic": "CC0"}},
+{"q": "Koji je ovo sisavac?", "o": ["Ljuskavac", "Pasanac", "Mravojed", "Ježur"], "a": 0, "img": {"cm": "9/9d/Trenggiling_Sunda_Sunda_Pangolin_Manis_javanica.jpg", "by": "Frendi Apen Irawan", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo primat?", "o": ["Mandril", "Babun", "Makaki", "Gibon"], "a": 0, "img": {"cm": "9/9a/Mandrill_at_SF_Zoo.jpg", "by": "Sanjay Acharya", "lic": "CC BY-SA 4.0"}},
+{"q": "Koja je ovo životinja?", "o": ["Tapir", "Pekari", "Mravojed", "Okapi"], "a": 0, "img": {"cm": "4/4c/Tapirus_terrestris_136722113.jpg", "by": "Mark Bolnik", "lic": "CC BY 4.0"}},
+{"q": "Koja je ovo lisica?", "o": ["Fenek", "Korsak", "Crvena lisica", "Arktička lisica"], "a": 0, "img": {"cm": "9/9f/Fennec_Fox_Vulpes_zerda.jpg", "by": "Drew Avery", "lic": "CC BY 2.0"}},
+{"q": "Koja je ovo ptica?", "o": ["Kazuar", "Emu", "Noj", "Nandu"], "a": 0, "img": {"cm": "7/73/Casuarius_casuarius_333552429.jpg", "by": "Wairambar Rainforest", "lic": "CC BY 4.0"}},
 {"q": "Koja je najbrža kopnena životinja?", "o": ["Lav", "Gepard", "Antilopa", "Konj"], "a": 1},
 {"q": "Koja je životinja prikazana na hrvatskoj kovanici od 1 eura?", "o": ["Kuna", "Lav", "Orao", "Dupin"], "a": 0},
 {"q": "Koliko srca ima hobotnica?", "o": ["1", "2", "3", "4"], "a": 2},
@@ -2666,6 +2679,14 @@ const DATA = {
 {"q": "Što znači pojam „vibe coding”, riječ godine 2025. prema rječniku Collins?", "o": ["Programiranje uz glazbu", "Programiranje u timu na daljinu", "Programiranje bez računala", "Programiranje uz opis zadatka umjetnoj inteligenciji"], "a": 3}
 ],
 "Hrvatski gradovi i otoci": [
+{"q": "Koji je ovo grad?", "o": ["Dubrovnik", "Korčula", "Kotor", "Piran"], "a": 0, "img": {"cm": "b/b4/Casco_viejo_de_Dubrovnik,_Croacia,_2014-04-14,_DD_04.JPG", "by": "Diego Delso", "lic": "CC BY-SA 3.0"}},
+{"q": "Koji je ovo istarski grad?", "o": ["Rovinj", "Poreč", "Piran", "Umag"], "a": 0, "img": {"cm": "f/f1/Rovinj_Sunrise.jpg", "by": "Ironbernietyrol", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo istarski gradić na brdu?", "o": ["Motovun", "Grožnjan", "Hum", "Buzet"], "a": 0, "img": {"cm": "1/13/Medieval_town_Motovun_on_a_top_of_a_hill,_Croatia_(52829257291).jpg", "by": "Jernej Furman", "lic": "CC BY 2.0"}},
+{"q": "U kojem je gradu ovaj amfiteatar?", "o": ["Pula", "Split", "Zadar", "Solin"], "a": 0, "img": {"cm": "f/ff/Anfiteatro_de_Pula,_Croacia,_2017-04-17,_DD_13-18_HDR_PAN.jpg", "by": "Diego Delso", "lic": "CC BY-SA 4.0"}},
+{"q": "Na kojem je otoku ova plaža?", "o": ["Brač", "Hvar", "Pag", "Korčula"], "a": 0, "img": {"cm": "7/7d/Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol,_Croatia_(48608813081).jpg", "by": "dronepicr", "lic": "CC BY 2.0"}},
+{"q": "U kojem je gradu ova katedrala?", "o": ["Šibenik", "Zadar", "Trogir", "Split"], "a": 0, "img": {"cm": "9/93/Cathedral_of_St._James,_Šibenik_01.jpg", "by": "Bernard Gagnon", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo otočni grad?", "o": ["Hvar", "Korčula", "Vis", "Supetar"], "a": 0, "img": {"cm": "8/84/Aerial_image_of_Hvar_(view_from_the_south).jpg", "by": "Carsten Steger", "lic": "CC BY-SA 4.0"}},
+{"q": "Koji je ovo dalmatinski grad?", "o": ["Trogir", "Šibenik", "Omiš", "Zadar"], "a": 0, "img": {"cm": "0/0e/Trogir_panorama_se_starým_mostem.jpg", "by": "VitVit", "lic": "CC BY-SA 4.0"}},
 {"q": "Na kojem se otoku nalazi Stari Grad, čija je drevna poljoprivredna ravnica pod zaštitom UNESCO-a?", "o": ["Hvar", "Brač", "Korčula", "Vis"], "a": 0},
 {"q": "Na kojem se otoku nalazi poznata plaža Zlatni rat kod Bola?", "o": ["Hvar", "Brač", "Pag", "Rab"], "a": 1},
 {"q": "Koje je otočje u šibenskom akvatoriju 1980. proglašeno nacionalnim parkom?", "o": ["Kornati", "Elafiti", "Brijuni", "Pakleni otoci"], "a": 0},

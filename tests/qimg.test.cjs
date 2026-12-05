@@ -17,11 +17,30 @@ test('postoji barem jedno pitanje sa slikom i nema starih isječaka (clip)', () 
   for (const list of Object.values(ctx.DATA.cats)) for (const q of list) assert.equal(q.clip, undefined, 'video isječci su uklonjeni: ' + q.q);
 });
 
-test('slika je YouTube ID od 11 znakova i jedan od dopuštenih kadrova', () => {
+test('slika je Commons datoteka (s autorom i slobodnom licencom) ili YouTube kadar', () => {
   for (const { q } of imgs) {
-    assert.match(q.img.v, /^[A-Za-z0-9_-]{11}$/);
-    assert.ok(['hqdefault', 'hq1', 'hq2', 'hq3'].includes(q.img.f), q.q);
-    assert.deepEqual(Object.keys(q.img).sort(), ['f', 'v']);
+    if (q.img.cm !== undefined) {
+      assert.deepEqual(Object.keys(q.img).sort(), ['by', 'cm', 'lic'], q.q);
+      assert.match(q.img.cm, /^[0-9a-f]\/[0-9a-f]{2}\/[^/]+\.(jpe?g|png)$/i, q.q);
+      assert.match(q.img.lic, /^(Public domain|CC0|CC BY(-SA)? [0-9.]+)$/, q.q);
+      assert.ok(q.img.by.trim().length > 0 && q.img.by.length <= 60, 'autor: ' + q.q);
+    } else {
+      assert.deepEqual(Object.keys(q.img).sort(), ['f', 'v'], q.q);
+      assert.match(q.img.v, /^[A-Za-z0-9_-]{11}$/);
+      assert.ok(['hqdefault', 'hq1', 'hq2', 'hq3'].includes(q.img.f), q.q);
+    }
+  }
+});
+
+test('ista slika se ne koristi dvaput', () => {
+  const keys = imgs.map(({ q }) => q.img.cm || q.img.v + '/' + q.img.f);
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test('pitanja sa slikom su kratka (raspored na mobitelu)', () => {
+  for (const { q } of imgs) {
+    assert.ok(q.q.length <= 60, q.q);
+    for (const o of q.o) assert.ok(o.length <= 26, o);
   }
 });
 
@@ -43,6 +62,7 @@ test('tekst pitanja sa slikom nije duplikat drugog pitanja u kategoriji', () => 
 test('CSP dopušta slike s i.ytimg.com i ne dopušta iframe', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /img-src [^;]*https:\/\/i\.ytimg\.com/);
+  assert.match(html, /img-src [^;]*https:\/\/thumb\.wikimedia\.org/);
   assert.match(html, /frame-src 'none'/);
 });
 
@@ -65,8 +85,8 @@ function game(clips) {
 
 test('engine: samo slike najprije daje sva pitanja sa slikom, zatim obična', () => {
   const g = game(true), got = [];
-  for (let i = 0; i < imgs.length + 2; i++) { g._startQ(); assert.equal(g._G.ph, 'question', 'slika ne uvodi posebnu fazu'); got.push(g._G.q.img ? g._G.q.img.v : null); }
-  assert.deepEqual(got.slice(0, imgs.length).sort(), imgs.map((x) => x.q.img.v).sort());
+  for (let i = 0; i < imgs.length + 2; i++) { g._startQ(); assert.equal(g._G.ph, 'question', 'slika ne uvodi posebnu fazu'); got.push(g._G.q.img ? g._G.q.img.cm || g._G.q.img.v : null); }
+  assert.deepEqual(got.slice(0, imgs.length).sort(), imgs.map((x) => x.q.img.cm || x.q.img.v).sort());
   assert.deepEqual(got.slice(imgs.length), [null, null], 'kad slika ponestane, igra nastavlja običnim pitanjima');
   const v = JSON.parse(JSON.stringify(g.view()));
   assert.equal(v.q.img, undefined);

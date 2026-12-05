@@ -34,7 +34,7 @@ function state(n, ph = 'question', img = IMG) {
     await p.addInitScript(() => { localStorage.setItem('mz_pid', 'one'); });
     await p.route('**/*', (r) => {
       const u = new URL(r.request().url());
-      if (u.hostname === 'i.ytimg.com') { asked.push(u.pathname); return r.fulfill({ path: path.join(root, 'icon-512.png'), contentType: 'image/png' }); }
+      if (u.hostname === 'i.ytimg.com' || u.hostname === 'thumb.wikimedia.org') { asked.push(u.pathname); return r.fulfill({ path: path.join(root, 'icon-512.png'), contentType: 'image/png' }); }
       if (u.hostname !== 'game.test') return r.abort();
       return u.pathname === '/' ? r.fulfill({ body: html, contentType: 'text/html' }) : r.fulfill({ path: path.join(root, u.pathname.slice(1)) });
     });
@@ -85,8 +85,20 @@ function state(n, ph = 'question', img = IMG) {
     const phoneTv = state(5); phoneTv.tvq = true;
     await p.evaluate((d) => testUI(d, false), phoneTv); await p.waitForTimeout(300);
     assert.equal(await p.locator('.q-img').count(), 0, 'telefon uz TV ne prikazuje sliku');
-    assert.ok(asked.every((x) => /^\/vi\/[A-Za-z0-9_-]{11}\/hq(default|1|2|3)\.jpg$/.test(x)), 'traže se samo dopuštene slike: ' + asked);
+    assert.ok(asked.every((x) => /^\/vi\/[A-Za-z0-9_-]{11}\/hq(default|1|2|3)\.jpg$/.test(x) || x.startsWith('/wikipedia/commons/thumb/')), 'traže se samo dopuštene slike: ' + asked);
 
-    console.log('qimg: slika uz pitanje, mali ekran, otkrivanje, bez slike, neispravni podaci i TV OK');
+    // 6. Commons slika: URL sličice od 960 px (posebni znakovi enkodirani) i potpis autora i licence.
+    const cm = { cm: '7/7d/Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol,_Croatia_(48608813081).jpg', by: 'dronepicr', lic: 'CC BY 2.0' };
+    await p.evaluate((d) => testUI(d, false), state(6, 'question', cm)); await p.waitForTimeout(400);
+    i = await look();
+    assert.equal(i.src, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol%2C_Croatia_(48608813081).jpg/960px-Aerial_view_of_Zlatni_rat_(Golden_Horn)_Beach_in_Bol%2C_Croatia_(48608813081).jpg');
+    assert.ok(i.loaded, 'Commons slika se učitala');
+    assert.equal(await p.locator('.q-img-cr').innerText(), 'dronepicr · CC BY 2.0', 'potpis autora i licence');
+    await p.evaluate((d) => testUI(d, false), state(7, 'question', { cm: '../x/evil.jpg', by: 'x', lic: 'CC0' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img').count(), 0, 'neispravna Commons putanja se ne prikazuje');
+    await p.evaluate((d) => testUI(d, false), state(8, 'question', { cm: '7/7d/a.jpg', by: '<b>x</b>', lic: 'CC0' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img-cr b').count(), 0, 'autor se prikazuje kao tekst, ne HTML');
+
+    console.log('qimg: slika uz pitanje, mali ekran, otkrivanje, bez slike, neispravni podaci, TV i Commons s potpisom OK');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
