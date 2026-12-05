@@ -163,3 +163,25 @@ test('throne: a player with no points stakes nothing but still earns points for 
     assert.equal(g._p('c').score, 1500);
   } finally { g.stop(); }
 });
+
+test('copy: offered only to a player whose category vote lost, and not again within three questions', () => {
+  const mkVote = () => {
+    const g = mk(['a', 'b', 'c', 'd']);
+    ['a', 'b', 'c', 'd'].forEach((id, k) => { g._p(id).score = [9000, 6000, 4000, 2000][k]; });
+    Object.assign(g._G, { ph: 'vote', s: 10, bdone: 5, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
+    g._p('a').vote = 1; g._p('b').vote = 1; g._p('c').vote = 0; g._p('d').vote = -1;
+    return g;
+  };
+  const seen = { a: 0, b: 0, c: 0, d: 0 };
+  for (let i = 0; i < 400; i++) { const g = mkVote(); try { g._startPower(); for (const id of Object.keys(seen)) if (g._p(id).offers.includes('copy')) seen[id]++; } finally { g.stop(); } }
+  assert.equal(seen.a, 0, 'the leader never gets it, even after losing the vote');
+  assert.ok(seen.b > 0 && seen.b < 200, 'a loser of the vote sometimes (not usually) gets it: ' + seen.b + '/400');
+  assert.equal(seen.c, 0, 'the winner of the vote never gets it');
+  assert.equal(seen.d, 0, 'someone who did not vote never gets it');
+  const g = mkVote();
+  try {
+    g._G.cpAt = 4; for (let i = 0; i < 80; i++) { g._startPower(); assert.ok(!g._p('b').offers.includes('copy'), 'cooldown after a Copy'); }
+    g._G.cpAt = 2; let any = false; for (let i = 0; i < 200 && !any; i++) { g._startPower(); any = g._p('b').offers.includes('copy'); }
+    assert.ok(any, 'offered again three questions later');
+  } finally { g.stop(); }
+});

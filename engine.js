@@ -584,7 +584,7 @@ function createGame(o) {
     seedHistory();
     G.catRec = [];
     G.pi = -1; G.qn = 0; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
-    G.bn = -1;
+    G.bn = -1; G.cpAt = null;
     applyLen(G.opt.len);
     const nb = plan.filter((it) => it.t === 'battle').length;
     for (const p of list()) { p.betRes = 0; p.cpUsed = 0; p.xb = 0; p.rx = 0; p.rcSent = 0; p.rcWon = false; p.tb = 0; }
@@ -717,13 +717,14 @@ function createGame(o) {
     if (POWERS[k].atk) return 1;
     if (k === 'stit') return 0.3 + 0.9 * t;
     if (k === 'pola') return 0.4 + 1.0 * t;
-    if (k === 'copy') return t === 0 ? 0 : 0.5 + 0.8 * t;   // vodeći ga ne dobiva; svaki igrač ga može upotrijebiti jednom po igri
+    if (k === 'copy') return t === 0 ? 0 : COPY_W;   // vodeći ga ne dobiva
     if (k === 'dupli') {
       if (G.inFinale && !G.throne && (t === 0 || p.fstep >= cfg.steps - 2)) return 0;
       return 0.3 + 1.4 * t;
     }
     return 1;
   }
+  const COPY_W = 0.5;
   function weightedPick(keys, wf) {
     const ws = keys.map(wf), sum = ws.reduce((a, b) => a + b, 0);
     if (sum <= 0) return null;
@@ -731,9 +732,13 @@ function createGame(o) {
     for (let i = 0; i < keys.length; i++) { r -= ws[i]; if (r <= 0 && ws[i] > 0) return keys[i]; }
     return keys[keys.length - 1];
   }
+  // Copy se nudi rijetko: samo igraču čiji je glas za kategoriju izgubio (utjeha), najviše jednom po igri po igraču, najviše jednom u tri pitanja, nikad vođi ni u finalu
+  function copyEligible(p) {
+    return !G.inFinale && !G.qv && active().length >= 3 && !p.cpUsed && (G.bdone || 0) - (G.cpAt == null ? -9 : G.cpAt) >= 3 && G.cw >= 0 && p.vote >= 0 && p.vote !== G.cw;
+  }
   function offersFor(p, t, multi) {
     // u finalu (točno/netočno) pola-pola i grickalice nemaju smisla
-    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && (G.inFinale || active().length < 3 || p.cpUsed)));
+    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && !copyEligible(p)));
     // Posljednja korištena moć rjeđe se ponavlja; dupli i štit se nikad ne nude dva puta zaredom.
     const wf = (k) => powerWeight(k, t, p) * (k === p.lastPw ? (k === 'dupli' || k === 'stit' ? 0 : 0.2) : 1) * (k === 'oklada' && (p.lastOf || []).includes('oklada') ? 0 : 1);
     // Piramida: vodećem i onome pri vrhu dupli nije dostupan, pa bi im "uvijek jedna osobna moć" značilo štit u svakoj ponudi.
@@ -793,7 +798,7 @@ function createGame(o) {
         if (k === 'pola') p.pola = true;
         if (k === 'utjeha') p.uc = true;
         if (k === 'oklada') p.okl = p.pw.t;
-        if (k === 'copy') { if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; } copiers++; p.cp = 1; p.cpSel = p.pw.t; p.cpUsed = 1; }
+        if (k === 'copy') { if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; } copiers++; p.cp = 1; p.cpSel = p.pw.t; p.cpUsed = 1; G.cpAt = G.bdone || 0; }
         G.ev.push({ f: p.pid, p: k });
       }
     }
