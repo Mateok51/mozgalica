@@ -2770,7 +2770,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v109</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v110</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -4291,16 +4291,19 @@
   const IMG_FRAMES = ['hqdefault', 'hq1', 'hq2', 'hq3'];
   // Širina sličice: mobitel 500 px (~50 KB po slici), TV 960 px (~180 KB). Obje su standardne Commonsove veličine.
   function qImgSrc(m, tv) {
-    const c = typeof m.cm === 'string' && m.cm.match(/^([0-9a-f])\/([0-9a-f]{2})\/([^/]+\.(?:jpe?g|png))$/i);
-    if (c) { const n = encodeURIComponent(c[3]); return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + c[1] + '/' + c[2] + '/' + n + '/' + (tv ? 960 : 500) + 'px-' + n; }
+    const c = typeof m.cm === 'string' && m.cm.match(/^([0-9a-f])\/([0-9a-f]{2})\/([^/]+\.(?:jpe?g|png|svg))$/i);
+    // SVG (npr. zastave) Commons sam pretvara u PNG: ime sličice je datoteka + '.png'
+    if (c) { const n = encodeURIComponent(c[3]); return 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + c[1] + '/' + c[2] + '/' + n + '/' + (tv ? 960 : 500) + 'px-' + n + (/\.svg$/i.test(c[3]) ? '.png' : ''); }
     if (/^[A-Za-z0-9_-]{11}$/.test(m.v) && IMG_FRAMES.indexOf(m.f) >= 0) return 'https://i.ytimg.com/vi/' + m.v + '/' + m.f + '.jpg';
     return '';
   }
   function qImgHtml(q, tv) {
     const m = q.img, src = m && qImgSrc(m, tv);
     if (!src) return '';
-    const cr = m.cm && m.by ? '<span class="q-img-cr">' + esc(m.by) + (m.lic ? ' · ' + esc(m.lic) : '') + '</span>' : '';
-    return '<div class="q-img' + (tv ? ' tv' : '') + '"><img src="' + src + '" alt="Slika uz pitanje" decoding="async" referrerpolicy="no-referrer">' + cr + '</div>';
+    // Potpis samo tamo gdje ga licenca traži (CC BY); javna domena i CC0 ne traže autora.
+    const cr = m.cm && m.by && /^CC BY/.test(m.lic || '') ? '<span class="q-img-cr">' + esc(m.by) + ' · ' + esc(m.lic) + '</span>' : '';
+    // fit: 'contain' (zastave): cijela slika bez rezanja, okvir 3:2
+    return '<div class="q-img' + (tv ? ' tv' : '') + (m.fit === 'contain' ? ' contain' : '') + '"><img src="' + src + '" alt="Slika uz pitanje" decoding="async" referrerpolicy="no-referrer">' + cr + '</div>';
   }
   function qTextHtml(d, tv) {
     const q = d.q;

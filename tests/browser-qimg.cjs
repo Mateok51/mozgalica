@@ -101,6 +101,13 @@ function state(n, ph = 'question', img = IMG) {
     await p.evaluate((d) => testUI(d, true), state(9, 'question', cm)); await p.waitForTimeout(300);
     assert.match(await p.locator('.q-img.tv img').getAttribute('src'), /\/960px-Aerial_view_of_Zlatni_rat/, 'TV dobiva veću sličicu (960 px)');
 
+    // 7. SVG (zastava): sličica je PNG koji Commons pretvara iz SVG-a, okvir 3:2 s cijelom slikom, bez potpisa za javnu domenu
+    await p.evaluate((d) => testUI(d, false), state(10, 'question', { cm: '8/80/Flag_of_Croatia.svg', by: '', lic: 'Public domain', fit: 'contain' })); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.q-img.contain img').getAttribute('src'), 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Flag_of_Croatia.svg/500px-Flag_of_Croatia.svg.png', 'SVG ide kao PNG sličica');
+    const fb = await p.locator('.q-img.contain').boundingBox();
+    assert.ok(Math.abs(fb.width / fb.height - 1.5) < 0.03, 'okvir zastave je 3:2');
+    assert.equal(await p.locator('.q-img-cr').count(), 0, 'javna domena nema potpisa');
+
     console.log('qimg: slika uz pitanje, mali ekran, otkrivanje, bez slike, neispravni podaci, TV i Commons s potpisom OK');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

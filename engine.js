@@ -838,7 +838,7 @@ function createGame(o) {
     const q = D.cats[cat][qi];
     const order = shuffle([0, 1, 2, 3]);
     G.q = { c: cat, t: q.q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) };
-    if (q.img) G.q.img = q.img.cm ? { cm: q.img.cm, by: q.img.by, lic: q.img.lic } : { v: q.img.v, f: q.img.f };
+    if (q.img) G.q.img = q.img.cm ? { cm: q.img.cm, by: q.img.by, lic: q.img.lic, fit: q.img.fit === 'contain' ? 'contain' : undefined } : { v: q.img.v, f: q.img.f };
     G.qn += 1; G.sxDone = null;
     for (const p of list()) {
       p.ans = -1; p.ansMs = 0; p.gained = 0; p.ch = -1;
