@@ -137,7 +137,7 @@ test('ordinary and crown questions include answer text when allocating reading t
   ], a: 0 }] };
   for (const crown of [false, true]) {
     const s = session('sort', { data, plan: [{ t: crown ? 'finale' : 'battle' }],
-      cfg: { cast: 0, betEvents: [0, 0], qv: { who: 0, emoji: 0 }, sgd: { on: false } } });
+      cfg: { cast: 0, qv: { who: 0, emoji: 0 }, sgd: { on: false } } });
     try {
       if (crown) {
         s.ready();
@@ -159,9 +159,8 @@ test('the first ordinary power choice is longer while later choices return to th
   const s = session('sort');
   try {
     for (const [round, expected] of [[1, 25000], [2, 18000]]) {
-      Object.assign(s.game._G, { ph: 'bet', s: s.game._G.s + 1, bdone: round, inFinale: false });
-      for (const id of ['one', 'two']) s.game._p(id).done = false;
-      s.input('one', { b: 0 }); s.input('two', { b: 0 });
+      Object.assign(s.game._G, { ph: 'vote', s: s.game._G.s + 1, bdone: round, inFinale: false });
+      s.game._startPower();
       assert.equal(s.game.view().ph, 'power');
       assert.equal(s.game.view().dur, expected);
     }
