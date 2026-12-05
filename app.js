@@ -1,7 +1,6 @@
 (function () {
   'use strict';
   const $app = document.getElementById('app');
-  let lastD = null; // zadnje stanje igre za isječak (vidi CLIP)
   const SHAPES = ['A', 'B', 'C', 'D'];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -2771,7 +2770,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj protiv botova</button><button class="home-link" id="host">Prikaži igru na TV-u</button>' + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v102</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v103</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -3661,81 +3660,6 @@
     }
     return { grab, put };
   })();
-  // Isječak (YouTube, bez zvuka) živi u stalnom sloju izvan #app. iframe se ne smije micati iz DOM-a
-  // (preglednik bi ga ponovno učitao i isječak bi krenuo ispočetka), pa sloj samo prati položaj
-  // mjesta #clip-slot u trenutnom prikazu. YouTubeovo sučelje se ne vidi: iframe je viši od okvira,
-  // pa naslov (gore) i logo (dolje) padaju u skriveni dio, a pokrivalo skriva početni gumb i završni
-  // ekran. Stanje i vrijeme playera stižu postMessageom (enablejsapi), bez YouTubeove skripte.
-  const CLIP = (() => {
-    const YT = 'https://www.youtube-nocookie.com', LEAD = 2;
-    let box = null, f = null, key = '', raf = 0, st = -1, t = 0, tAt = 0, msg = false, t0 = 0, hello = -1e9, lastPlay = 0, revealAt = 0, endAt = 0, phase = '', rect = '';
-    function post(o) { try { if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify(Object.assign({ id: 1, channel: 'widget' }, o)), YT); } catch (_) { /* player još nije spreman */ } }
-    function cmd(func, args) { post({ event: 'command', func, args: args || [] }); }
-    function onMsg(e) {
-      if (!f || e.source !== f.contentWindow || e.origin !== YT) return;
-      let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (_) { return; }
-      if (!m || typeof m !== 'object') return;
-      if (!msg) { msg = true; cmd('addEventListener', ['onStateChange']); }
-      if (m.event === 'onReady') { cmd('mute'); cmd('playVideo'); }
-      const i = m.info;
-      if (m.event === 'onStateChange' && typeof i === 'number') st = i;
-      if (m.event === 'infoDelivery' && i && typeof i === 'object') {
-        if (typeof i.playerState === 'number') st = i.playerState;
-        if (typeof i.currentTime === 'number') { t = i.currentTime; tAt = performance.now(); }
-      }
-    }
-    function at() { return st === 1 ? t + (performance.now() - tAt) / 1000 : t; }
-    function set(p) { if (p !== phase) { phase = p; box.className = 'clip-layer ' + p; } }
-    function frame() {
-      raf = 0; if (!box) return;
-      const slot = document.getElementById('clip-slot');
-      if (!slot) box.style.visibility = 'hidden';
-      else {
-        const r = slot.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
-        if (k !== rect) { rect = k; Object.assign(box.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); box.style.setProperty('--crop', (r.width >= 560 ? 88 : 64) + 'px'); }
-        box.style.visibility = '';
-      }
-      const now = performance.now(), ms = now - t0;
-      if (!msg && ms < 10000 && now - hello > 250) { hello = now; post({ event: 'listening' }); }
-      if (phase !== 'done') {
-        if (msg) {
-          const ct = at();
-          if (st === 0 || (st === 1 && ct >= endAt)) { set('done'); cmd('pauseVideo'); }
-          else if (st === 1 && ct >= revealAt - 0.05) set('live');
-          // zaustavljen ili zapeo (npr. autoplay): pokreni ponovno, isječak se ne može pauzirati
-          else if (st !== 1 && st !== 3 && ms > 1500 && now - lastPlay > 700) { lastPlay = now; cmd('mute'); cmd('playVideo'); }
-        } else if (ms > 6000) set('live'); // player ne javlja stanje: pokaži video kakav jest
-      }
-      raf = requestAnimationFrame(frame);
-    }
-    function unmount() { if (raf) cancelAnimationFrame(raf); raf = 0; if (box) box.remove(); box = f = null; key = ''; }
-    function mount(q) {
-      unmount();
-      const c = q.clip, start = Math.max(0, (c.s | 0) - LEAD);
-      revealAt = start + LEAD; endAt = revealAt + ((c.e | 0) - (c.s | 0));
-      st = -1; t = start; tAt = performance.now(); t0 = tAt; msg = false; hello = -1e9; lastPlay = 0; phase = ''; rect = '';
-      box = document.createElement('div');
-      f = document.createElement('iframe');
-      f.id = 'clip-frame'; f.dataset.n = q.n; f.title = 'Isječak uz pitanje'; f.tabIndex = -1;
-      f.allow = 'autoplay; encrypted-media'; f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      const org = /^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '';
-      f.src = YT + '/embed/' + encodeURIComponent(c.v) + '?start=' + start + '&end=' + (Math.ceil(endAt) + 1) + '&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&modestbranding=1&autoplay=1&enablejsapi=1' + org;
-      f.addEventListener('load', () => { hello = -1e9; });
-      const cv = document.createElement('div');
-      cv.className = 'clip-cover';
-      cv.innerHTML = '<span class="clip-ico" aria-hidden="true">🎬</span><span class="clip-wait">Isječak kreće…</span><span class="clip-end">Kraj isječka</span>';
-      box.append(f, cv); set('wait'); document.body.appendChild(box);
-      raf = requestAnimationFrame(frame);
-    }
-    function sync(d) {
-      const q = d && d.q;
-      if (!d || d.ph !== 'clip' || !q || !q.clip || !document.getElementById('clip-slot')) { if (box) unmount(); return; }
-      const k = q.n + '|' + q.clip.v;
-      if (k !== key) { mount(q); key = k; } else if (!raf) raf = requestAnimationFrame(frame);
-    }
-    addEventListener('message', onMsg);
-    return { sync };
-  })();
   const SCENE = (() => {
     let ph0 = null, t0 = 0, tIn = -1e9, cls0 = '';
 
@@ -3759,7 +3683,6 @@
         tIn = now;
       }
       $app.innerHTML = html;
-      CLIP.sync(lastD);
       if (cont) $app.classList.remove('fresh');
       $app.style.setProperty('--pel', Math.round(now - t0) + 'ms');
       if (now - tIn < 300) $app.classList.add('scene-in');
@@ -3852,10 +3775,6 @@
           '<div class="tv-mid"><div class="tv-title">Vrijeme je za moći!</div><div class="powers-legend">' + legend + '</div></div>' + lineup(d, { check: true });
         break;
       }
-      case 'clip':
-        h = tvTop(d, '<span class="pill">' + esc(d.q.c) + '</span>') + timerHtml() +
-          '<div class="tv-mid"><div class="clip-slot tv' + clipShape(d) + '" id="clip-slot"></div><div class="q-text">' + esc(d.q.t) + '</div></div>' + lineup(d, {});
-        break;
       case 'question': case 'reveal': {
         const rev = d.ph === 'reveal';
         const opts = d.q.o.map((o, i) => '<div class="opt o' + i + (rev ? (i === d.cor ? ' correct' : ' dim') : '') + '"><span class="shape">' + SHAPES[i] + '</span><span class="txt">' + esc(o) + '</span>' + (rev && d.cnt ? '<span class="cnt">' + d.cnt[i] + '</span>' : '') + '</div>').join('');
@@ -3922,7 +3841,6 @@
         break;
     }
     KEEP.grab(fresh);
-    lastD = d;
     SCENE.swap(demoBar + h, fresh, 't:' + d.ph);
     fitScreen();
     lobbyFeedback(d);
@@ -4167,7 +4085,6 @@
       case 'duelResult': h = head + (d.du && d.du.rope ? ropeResult(d) : duelResultHtml(d, false)); break;
       case 'secret': case 'secret2': h = head + secretPhone(d, me); break;
       case 'power': h = head + timerHtml() + powerPhone(d, me); break;
-      case 'clip': h = head + clipPhone(d); break;
       case 'question': h = head + questionPhone(d, me); break;
       case 'reveal': h = head + revealPhone(d, me); break;
       case 'sort': h = head + timerHtml() + sortPhone(d, me); break;
@@ -4216,7 +4133,6 @@
     if (freshP && me) { phoneStep = L.s; phoneSound(d, me); }
     if (me && (!d.ntv || d.ph !== 'fq') && (d.ph === 'power' || d.ph === 'question' || d.ph === 'reveal' || d.ph === 'fq')) h += barRow(d);
     KEEP.grab(freshP);
-    lastD = d;
     SCENE.swap(demoBar + h, freshP, 'p:' + d.ph);
     $app.classList.toggle('lobfit', !!d && d.ph === 'lobby');
     $app.classList.toggle('final-question', !!d && d.ph === 'fq');
@@ -4370,6 +4286,13 @@
   // Pitanje samo na TV-u (odluka domaćina na TV-u): mobitel umjesto teksta pitanja pokazuje kratku uputu, a odgovori ostaju.
   const tvqNote = () => '<div class="tvq-note"><span aria-hidden="true">📺</span> Pitanje je na TV-u</div>';
   const phoneQ = (d, html) => (d && d.tvq ? tvqNote() : html);
+  // Kadar iz filma uz pitanje: slika iz službenog YouTube videa (i.ytimg.com), bez playera i bez čekanja.
+  const IMG_FRAMES = ['hqdefault', 'hq1', 'hq2', 'hq3'];
+  function qImgHtml(q, tv) {
+    const m = q.img;
+    if (!m || !/^[A-Za-z0-9_-]{11}$/.test(m.v) || IMG_FRAMES.indexOf(m.f) < 0) return '';
+    return '<div class="q-img' + (tv ? ' tv' : '') + '"><img src="https://i.ytimg.com/vi/' + m.v + '/' + m.f + '.jpg" alt="Kadar iz filma" decoding="async" referrerpolicy="no-referrer"></div>';
+  }
   function qTextHtml(d, tv) {
     const q = d.q;
     if (!tv && d.tvq) return tvqNote();
@@ -4379,7 +4302,7 @@
         (q.cl || []).map((t, i) => '<li style="--cd:' + (i * step) + 'ms"><i>' + (i + 1) + '.</i>' + esc(t) + '</li>').join('') + '</ol></div>';
     }
     if (q.k === 'emoji') return '<div class="emo">' + esc(q.t) + '</div>';
-    return '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
+    return qImgHtml(q, tv) + '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
   }
   const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?' };
   function howtoHtml(d) {
@@ -4644,8 +4567,8 @@
   document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-len]'); if (!b || !game) return; AUDIO.play('tap'); game.setOpt('len', b.dataset.len); });
   function clipsToggle(d) {
     if (!d.opt) return '';
-    if (!game) return d.opt.clips ? '<div class="lob-info">🎬 Samo isječci je uključeno (test)</div>' : '';
-    return '<div class="lob-opt"><span class="lob-opt-l">🎬 Samo isječci (test)<small>Igra uzima samo pitanja s isječkom prije odgovora.</small></span><button class="tgl' + (d.opt.clips ? '' : ' off') + '" data-clipsopt="' + (d.opt.clips ? 0 : 1) + '">' + (d.opt.clips ? 'Uključeno' : 'Isključeno') + '</button></div>';
+    if (!game) return d.opt.clips ? '<div class="lob-info">🖼️ Samo slike je uključeno (test)</div>' : '';
+    return '<div class="lob-opt"><span class="lob-opt-l">🖼️ Samo slike (test)<small>Igra uzima samo pitanja sa slikom (kadar iz filma).</small></span><button class="tgl' + (d.opt.clips ? '' : ' off') + '" data-clipsopt="' + (d.opt.clips ? 0 : 1) + '">' + (d.opt.clips ? 'Uključeno' : 'Isključeno') + '</button></div>';
   }
   function cmToggle(d) {
     if (!d.opt) return '';
@@ -4931,11 +4854,6 @@
     return headH('Odaberi jednu moć', 'Vrijedi za sljedeće pitanje.') + '<div class="pw-cards">' + offers.map((k) => card(k, '', 'button')).join('') + '</div><button class="btn ghost" id="nopw">Preskoči</button>';
   }
 
-  function clipShape(d) { return d.q && d.q.clip && d.q.clip.r === 'p' ? ' portrait' : ''; }
-  function clipPhone(d) {
-    if (d.tvq) return timerHtml() + '<div class="waiting">Gledaj ekran: isječak se prikazuje na TV-u.</div>';
-    return timerHtml() + '<div class="clip-slot' + clipShape(d) + '" id="clip-slot"></div><div class="p-q">' + esc(d.q.t) + '</div>';
-  }
   function questionPhone(d, me) {
     const answered = L.sent || me.ok;
     const expired = d.ms <= 0;

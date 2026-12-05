@@ -479,7 +479,7 @@ function createGame(o) {
       case 'vote': return resolveVote();
       case 'voteResult': return afterCategory();
       case 'howto': return afterHowto();
-      case 'clip': return setPhase('question', questionSecs(cfg.q));
+      case 'clip': return setPhase('question', questionSecs(cfg.q)); // stara faza isječka (sobe spremljene prije v103)
       case 'order': return scoreOrder();
       case 'hilo': return scoreHilo();
       case 'blitz': return scoreBlitz();
@@ -694,7 +694,7 @@ function createGame(o) {
     startVote0();
   }
   function startVote0() {
-    const avail = enabledCats().filter((c) => D.cats[c].some((_, i) => !G.used.q.has(c + '|' + i)));
+    const avail = enabledCats().filter((c) => D.cats[c].some((_, i) => plain(c, i)));
     if (!avail.length) return next();
     G.bn = (G.bn == null ? -1 : G.bn) + 1;
     G.qv = G.qvAt && G.qvAt.get(G.bn) || null;
@@ -823,27 +823,28 @@ function createGame(o) {
   }
 
   function afterPower() { return G.throne ? throneAfterPower() : G.inFinale ? beginFinaleQ() : startQuestion(); }
-  function clipCands() { const out = []; for (const c of Object.keys(D.cats)) D.cats[c].forEach((q, i) => { if (q.clip) out.push([c, i]); }); return out; }
+  // Pitanja sa slikom (kadar iz filma) dolaze samo kroz postavku 'samo slike'; drugdje bi ostala bez slike.
+  function plain(c, i) { return !G.used.q.has(c + '|' + i) && !D.cats[c][i].img; }
+  function imgCands() { const out = []; for (const c of Object.keys(D.cats)) D.cats[c].forEach((q, i) => { if (q.img && !G.used.q.has(c + '|' + i)) out.push([c, i]); }); return out; }
   function startQuestion() {
     if (G.qv) return startVariantQ();
     let cat = G.cats[G.cw];
-    // Način 'samo isječci' (test): uzima pitanja s isječkom iz svih kategorija.
-    const clipPick = G.opt.clips ? clipCands().filter((x) => !G.used.q.has(x[0] + '|' + x[1])) : [];
-    if (clipPick.length) cat = pick(clipPick)[0];
-    const pool = clipPick.length ? clipPick.filter((x) => x[0] === cat).map((x) => x[1]) : D.cats[cat].map((q, i) => i).filter((i) => !G.used.q.has(cat + '|' + i));
+    // Način 'samo slike' (test, ključ 'clips'): uzima pitanja sa slikom iz svih kategorija.
+    const imgPick = G.opt.clips ? imgCands() : [];
+    if (imgPick.length) cat = pick(imgPick)[0];
+    const pool = imgPick.length ? imgPick.filter((x) => x[0] === cat).map((x) => x[1]) : D.cats[cat].map((q, i) => i).filter((i) => plain(cat, i));
     const qi = pick(pool);
     G.used.q.add(cat + '|' + qi);
     const q = D.cats[cat][qi];
     const order = shuffle([0, 1, 2, 3]);
     G.q = { c: cat, t: q.q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) };
-    if (q.clip) { G.q.clip = { v: q.clip.v, s: q.clip.s, e: q.clip.e }; if (q.clip.r === 'p') G.q.clip.r = 'p'; }
+    if (q.img) G.q.img = { v: q.img.v, f: q.img.f };
     G.qn += 1; G.sxDone = null;
     for (const p of list()) {
       p.ans = -1; p.ansMs = 0; p.gained = 0; p.ch = -1;
       if (p.pola) p.hide = shuffle([0, 1, 2, 3].filter((i) => i !== G.q.a)).slice(0, 2);
     }
-    if (G.q.clip) setPhase('clip', clipSecs(G.q.clip));
-    else setPhase('question', questionSecs(cfg.q));
+    setPhase('question', questionSecs(cfg.q));
   }
   // koliko običnih pitanja (bitaka) još nije odigrano; projekcija samo ako partija ima piramidu
   const fcTotal = () => plan.filter((it) => it.t === 'battle').length;
@@ -988,8 +989,6 @@ function createGame(o) {
     const seen = G.seenTasks.has(key); G.seenTasks.add(key);
     return seen ? base : Math.max(base, first);
   }
-  // isječak + 2 s skrivenog početka (YouTube tada još pokazuje svoje gumbe) + do 3 s učitavanja
-  function clipSecs(c) { return Math.min(24, Math.max(6, (c.e - c.s) + 5)); }
   function questionSecs(base) {
     return readSecs(base, G.q.t + ' ' + G.q.o.join(' '), 24);
   }
@@ -1210,9 +1209,9 @@ function createGame(o) {
   function beginFinaleQ() {
     G.crown = list().filter((p) => p.fu >= pyrTop()).map((p) => p.pid);
     if (G.crown.length) {
-      const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => !G.used.q.has(c + '|' + i)));
+      const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => plain(c, i)));
       if (cats.length) {
-        const cat = pickCat(cats), qi = pick(D.cats[cat].map((_, i) => i).filter((i) => !G.used.q.has(cat + '|' + i)));
+        const cat = pickCat(cats), qi = pick(D.cats[cat].map((_, i) => i).filter((i) => plain(cat, i)));
         G.used.q.add(cat + '|' + qi);
         const q = D.cats[cat][qi], order = shuffle([0, 1, 2, 3]);
         G.q = { c: '👑 Pitanje za krunu · ' + cat, t: q.q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a), crown: 1 };
@@ -1415,9 +1414,9 @@ function createGame(o) {
     throneQ(false);
   }
   function throneQ(tie) {
-    const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => !G.used.q.has(c + '|' + i)));
+    const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => plain(c, i)));
     if (!cats.length) return finish();
-    const cat = pickCat(cats), qi = pick(D.cats[cat].map((_, i) => i).filter((i) => !G.used.q.has(cat + '|' + i)));
+    const cat = pickCat(cats), qi = pick(D.cats[cat].map((_, i) => i).filter((i) => plain(cat, i)));
     G.used.q.add(cat + '|' + qi);
     const q = D.cats[cat][qi], order = shuffle([0, 1, 2, 3]);
     if (!tie) G.tq += 1;
@@ -2018,10 +2017,10 @@ function createGame(o) {
   }
   function startDuel() {
     if (G.du && G.du.rope) return startRope();
-    const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => !G.used.q.has(c + '|' + i)));
+    const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => plain(c, i)));
     if (!cats.length) { G.du = null; return next(); }
     const cat = pickCat(cats);
-    const pool = D.cats[cat].map((q, i) => i).filter((i) => !G.used.q.has(cat + '|' + i));
+    const pool = D.cats[cat].map((q, i) => i).filter((i) => plain(cat, i));
     const qi = pick(pool);
     G.used.q.add(cat + '|' + qi);
     const q = D.cats[cat][qi], order = shuffle([0, 1, 2, 3]);
@@ -2988,9 +2987,9 @@ function createGame(o) {
     if (ph === 'vote' || ph === 'voteResult') v.cats = G.cats;
     if (ph === 'voteResult') { v.cw = G.cw; v.tie = G.tie; if (G.tb) { v.tb = G.tb; v.rd = Math.round(cfg.roul * 1000); } }
     if (ph === 'bet') { v.cats = G.cats; v.cw = G.cw; }
-    if (ph === 'clip') v.q = { c: G.q.c, t: G.q.t, n: G.qn, clip: G.q.clip };
     if (ph === 'question' || ph === 'reveal' || ph === 'fq' || ph === 'fr') {
       v.q = { c: G.q.c, t: G.q.t, o: G.q.o, n: G.qn };
+      if (G.q.img && (ph === 'question' || ph === 'reveal')) v.q.img = G.q.img;
       if (G.q.k && (ph === 'question' || ph === 'reveal')) { v.q.k = G.q.k; if (G.q.cl) v.q.cl = G.q.cl; }
     }
     if (ph === 'howto' && G.ht) v.ht = Object.assign({ kd: KIND[G.ht.k] || '' }, G.ht, HOWTO[G.ht.k]);
@@ -3048,7 +3047,7 @@ function createGame(o) {
 
   // samo za testove
   function _score(pid, n) { const p = R.get(pid); if (p) p.score = n; }
-  return { refresh: () => { cleanOffers(); rcClean(); }, _pact: (a, b) => { const A = R.get(a), B = R.get(b); if (!A || !B || !krFree(A) || !krFree(B)) return false; krPactMake({}, A, B); return true; }, sfScenario, pactAction, priv, setOpt, addPlayer, addBot, setBots, setAvatar, setInput, syncPeers, start, skip, restart, view, usedKeys, _offerCats: offerCats, stop: clear, _score, _td: () => TD.state, _tdf: () => TD, _p: (pid) => R.get(pid), _pyrUnits: (sc) => pyrUnitsOf(sc), _plan: () => plan.slice(), _G: G };
+  return { refresh: () => { cleanOffers(); rcClean(); }, _pact: (a, b) => { const A = R.get(a), B = R.get(b); if (!A || !B || !krFree(A) || !krFree(B)) return false; krPactMake({}, A, B); return true; }, sfScenario, pactAction, priv, setOpt, addPlayer, addBot, setBots, setAvatar, setInput, syncPeers, start, skip, restart, view, usedKeys, _offerCats: offerCats, stop: clear, _score, _td: () => TD.state, _tdf: () => TD, _p: (pid) => R.get(pid), _pyrUnits: (sc) => pyrUnitsOf(sc), _plan: () => plan.slice(), _startQ: startQuestion, _G: G };
 }
 // Versioned local journal: replay restores closures, timers and seeded random choices.
 function createRecoverableGame(options, saved) {

@@ -2889,20 +2889,7 @@
   .tv .finale-q:has(.pyramid.expanded) .who .bob { max-width: 40px; }
 }
 
-/* Mjesto za isječak u prikazu; sam player je u .clip-layer (izvan #app) i prati položaj ovog okvira. */
-.clip-slot { width: 100%; max-width: 360px; margin: 6px auto 8px; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; }
-.clip-slot.tv { max-width: 640px; }
-.clip-slot.portrait { height: min(46vh, 430px); width: calc(min(46vh, 430px) * 9 / 16); max-width: 100%; aspect-ratio: auto; }
-.clip-slot.tv.portrait { height: min(56vh, 640px); width: calc(min(56vh, 640px) * 9 / 16); }
-.clip-layer { position: fixed; z-index: 2; overflow: hidden; border-radius: 12px; background: #000; isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 0 0 2px rgba(222, 178, 96, 0.55), 0 10px 26px rgba(0, 0, 0, 0.55); }
-/* iframe je viši od okvira: YouTube video stane točno u okvir, a naslov i logo ostaju u skrivenom dijelu */
-.clip-layer iframe { position: absolute; left: 0; top: calc(-1 * var(--crop, 64px)); width: 100%; height: calc(100% + 2 * var(--crop, 64px)); border: 0; pointer-events: none; }
-.clip-cover { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(circle at 50% 42%, #3a2512 0%, #1a110a 62%, #0d0805 100%); color: #f1dfb8; font: 800 0.95rem var(--font-body); letter-spacing: 0.04em; text-align: center; transition: opacity 0.35s ease; }
-.clip-ico { font-size: 2.2rem; animation: clipPulse 1.2s ease-in-out infinite; }
-.clip-end { display: none; }
-.clip-layer.live .clip-cover { opacity: 0; }
-.clip-layer.done .clip-wait { display: none; }
-.clip-layer.done .clip-end { display: block; }
-.clip-layer.done .clip-ico { animation: none; }
-@keyframes clipPulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.12); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .clip-ico { animation: none; } .clip-cover { transition: none; } }
+/* Kadar iz filma uz pitanje: 16:9, izrez preko crnih traka YouTubeovih sličica; na mobitelu najviše 26% visine da odgovori ostanu vidljivi. */
+.q-img { width: min(100%, 380px, calc(26vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 4px auto 8px; border-radius: 12px; overflow: hidden; background: #120c08; box-shadow: 0 0 0 2px rgba(222, 178, 96, 0.55), 0 8px 20px rgba(0, 0, 0, 0.5); }
+.q-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.q-img.tv { width: min(100%, 620px, calc(34vh * 16 / 9)); margin-bottom: 12px; }
