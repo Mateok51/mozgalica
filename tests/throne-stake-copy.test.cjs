@@ -120,7 +120,7 @@ test('copy: if the target did not answer, the copier gets nothing', () => {
   } finally { g.stop(); }
 });
 
-test('copy: one copier among four players, once per game, never to the leader, never with fewer than three players', () => {
+test('copy: one copier among four players, never with fewer than three players', () => {
   const g = mk(['a', 'b', 'c', 'd']);
   try {
     Object.assign(g._G, { ph: 'vote', s: 10, bdone: 1, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
@@ -129,17 +129,7 @@ test('copy: one copier among four players, once per game, never to the leader, n
     g.setInput('d', { s: g._G.s, p: '' });
     toPhase(g, 'question');
     assert.equal(['a', 'b', 'c'].filter((id) => g._p(id).cp).length, 1, 'The others are told it is taken');
-    const used = ['a', 'b', 'c'].find((id) => g._p(id).cp);
-    assert.equal(g._p(used).cpUsed, 1);
-    g._G.ph = 'vote'; g._startPower();
-    for (let i = 0; i < 30; i++) { g._startPower(); assert.ok(!g._p(used).offers.includes('copy'), 'Once per game'); }
   } finally { g.stop(); }
-  const lead = mk(['a', 'b', 'c']);
-  try {
-    lead._p('a').score = 9000; lead._p('b').score = 5000; lead._p('c').score = 2000;
-    Object.assign(lead._G, { ph: 'vote', s: 10, bdone: 1, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
-    for (let i = 0; i < 60; i++) { lead._startPower(); assert.ok(!lead._p('a').offers.includes('copy'), 'The leader is never offered Copy'); }
-  } finally { lead.stop(); }
   for (let i = 0; i < 40; i++) {
     const two = mk(['a', 'b']);
     try {
@@ -164,24 +154,29 @@ test('throne: a player with no points stakes nothing but still earns points for 
   } finally { g.stop(); }
 });
 
-test('copy: offered only to a player whose category vote lost, and not again within three questions', () => {
-  const mkVote = () => {
+test('copy: offered to everyone whose category vote lost, but limited per player', () => {
+  const mkVote = (bdone = 5) => {
     const g = mk(['a', 'b', 'c', 'd']);
     ['a', 'b', 'c', 'd'].forEach((id, k) => { g._p(id).score = [9000, 6000, 4000, 2000][k]; });
-    Object.assign(g._G, { ph: 'vote', s: 10, bdone: 5, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
+    Object.assign(g._G, { ph: 'vote', s: 10, bdone, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
     g._p('a').vote = 1; g._p('b').vote = 1; g._p('c').vote = 0; g._p('d').vote = -1;
     return g;
   };
   const seen = { a: 0, b: 0, c: 0, d: 0 };
-  for (let i = 0; i < 400; i++) { const g = mkVote(); try { g._startPower(); for (const id of Object.keys(seen)) if (g._p(id).offers.includes('copy')) seen[id]++; } finally { g.stop(); } }
-  assert.equal(seen.a, 0, 'the leader never gets it, even after losing the vote');
-  assert.ok(seen.b > 0 && seen.b < 200, 'a loser of the vote sometimes (not usually) gets it: ' + seen.b + '/400');
+  for (let i = 0; i < 600; i++) { const g = mkVote(); try { g._startPower(); for (const id of Object.keys(seen)) if (g._p(id).offers.includes('copy')) seen[id]++; } finally { g.stop(); } }
+  assert.ok(seen.a > 0 && seen.a < 300, 'even the leader gets it when their category lost: ' + seen.a);
+  assert.ok(seen.b > 0 && seen.b < 300, 'a loser of the vote sometimes (not usually) gets it: ' + seen.b);
   assert.equal(seen.c, 0, 'the winner of the vote never gets it');
   assert.equal(seen.d, 0, 'someone who did not vote never gets it');
-  const g = mkVote();
+  // isti igrač: najviše dvaput po igri i nikad u dva pitanja zaredom
+  const g = mkVote(1);
   try {
-    g._G.cpAt = 4; for (let i = 0; i < 80; i++) { g._startPower(); assert.ok(!g._p('b').offers.includes('copy'), 'cooldown after a Copy'); }
-    g._G.cpAt = 2; let any = false; for (let i = 0; i < 200 && !any; i++) { g._startPower(); any = g._p('b').offers.includes('copy'); }
-    assert.ok(any, 'offered again three questions later');
+    const at = [];
+    for (let q = 1; q <= 60; q++) { g._G.bdone = q; g._startPower(); if (g._p('b').offers.includes('copy')) at.push(q); }
+    assert.ok(at.length <= 2, 'at most two offers per player: ' + at);
+    assert.ok(at.every((q, i) => i === 0 || q - at[i - 1] >= 2), 'never in consecutive questions: ' + at);
   } finally { g.stop(); }
+  let many = 0;
+  for (let i = 0; i < 300; i++) { const h = mkVote(1); try { for (let q = 1; q <= 9; q++) { h._G.bdone = q; h._startPower(); } if ((h._p('b').cpOffers || 0) === 2) many++; } finally { h.stop(); } }
+  assert.ok(many > 0, 'a player can be offered it more than once in a game');
 });

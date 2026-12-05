@@ -13,7 +13,7 @@ const POWERS = {
   stit:  { n: 'Štit',         atk: false, d: 'Odbija sve napade na tebe u ovom pitanju.' },
   oklada: { n: 'Oklada',      atk: false, tg: true, d: 'Kladi se na igrača. Ako oboje točno odgovorite, dobivaš i njegove bodove.' },
   utjeha: { n: 'Novčić utjehe', atk: false, d: 'Za pogrešan odgovor dobivaš 250 bodova. Bez odgovora nema bonusa.' },
-  copy: { n: 'Copy', atk: false, tg: true, d: 'Biraš igrača i tajno preuzimaš njegov odgovor. Nitko ne zna čiji. Jednom po igri.' },
+  copy: { n: 'Copy', atk: false, tg: true, d: 'Biraš igrača i tajno preuzimaš njegov odgovor. Nitko ne zna čiji.' },
 };
 const POWER_KEYS = Object.keys(POWERS);
 const BUFF_KEYS = POWER_KEYS.filter((k) => !POWERS[k].atk);
@@ -259,7 +259,7 @@ function createGame(o) {
       pid, name: uniqueName(nm, pid), av: avFree(av, pid, !bot) ? av : firstFreeAv(pid, !bot), local: !!local,
       score: 0, gained: 0, on: true, bot: !!bot, done: false, lastIn: '',
       vote: -1, offers: [], pw: null, fx: [], dbl: false, pola: false, sh: false, uc: false, ub: 0, hide: null,
-      ans: -1, ansMs: 0, ch: -1, sortA: null, linkA: null, cnt: 0, fstep: 0, mv: 0, fst: 0, lastPw: '', betRes: 0, cp: 0, cpT: null, cpSel: null, cpUsed: 0,
+      ans: -1, ansMs: 0, ch: -1, sortA: null, linkA: null, cnt: 0, fstep: 0, mv: 0, fst: 0, lastPw: '', betRes: 0, cp: 0, cpT: null, cpSel: null, cpOffers: 0, cpLastOff: null,
     };
     R.set(pid, p);
     if (!bot) bumpBots(p);
@@ -584,10 +584,10 @@ function createGame(o) {
     seedHistory();
     G.catRec = [];
     G.pi = -1; G.qn = 0; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
-    G.bn = -1; G.cpAt = null;
+    G.bn = -1;
     applyLen(G.opt.len);
     const nb = plan.filter((it) => it.t === 'battle').length;
-    for (const p of list()) { p.betRes = 0; p.cpUsed = 0; p.xb = 0; p.rx = 0; p.rcSent = 0; p.rcWon = false; p.tb = 0; }
+    for (const p of list()) { p.betRes = 0; p.cpOffers = 0; p.cpLastOff = null; p.xb = 0; p.rx = 0; p.rcSent = 0; p.rcWon = false; p.tb = 0; }
     G.tk = { cur: null, res: null, n: 0, offered: 0, seq: 0, lastBn: -9, got: {}, log: [] };
     G.rc = { offers: [], act: null, res: null, n: 0, seq: 0 };
     // mini-igre: nasumično koji izazovi i koje posebne bitke, da nije svaka partija ista
@@ -717,14 +717,14 @@ function createGame(o) {
     if (POWERS[k].atk) return 1;
     if (k === 'stit') return 0.3 + 0.9 * t;
     if (k === 'pola') return 0.4 + 1.0 * t;
-    if (k === 'copy') return t === 0 ? 0 : COPY_W;   // vodeći ga ne dobiva
+    if (k === 'copy') return COPY_W;
     if (k === 'dupli') {
       if (G.inFinale && !G.throne && (t === 0 || p.fstep >= cfg.steps - 2)) return 0;
       return 0.3 + 1.4 * t;
     }
     return 1;
   }
-  const COPY_W = 0.5;
+  const COPY_W = 0.4;
   function weightedPick(keys, wf) {
     const ws = keys.map(wf), sum = ws.reduce((a, b) => a + b, 0);
     if (sum <= 0) return null;
@@ -732,9 +732,9 @@ function createGame(o) {
     for (let i = 0; i < keys.length; i++) { r -= ws[i]; if (r <= 0 && ws[i] > 0) return keys[i]; }
     return keys[keys.length - 1];
   }
-  // Copy se nudi rijetko: samo igraču čiji je glas za kategoriju izgubio (utjeha), najviše jednom po igri po igraču, najviše jednom u tri pitanja, nikad vođi ni u finalu
+  // Copy se nudi rijetko: samo igraču čiji je glas za kategoriju izgubio (utjeha), istom igraču najviše dvaput po igri i ne u dva pitanja zaredom; nikad u finalu
   function copyEligible(p) {
-    return !G.inFinale && !G.qv && active().length >= 3 && !p.cpUsed && (G.bdone || 0) - (G.cpAt == null ? -9 : G.cpAt) >= 3 && G.cw >= 0 && p.vote >= 0 && p.vote !== G.cw;
+    return !G.inFinale && !G.qv && active().length >= 3 && (p.cpOffers || 0) < 2 && (G.bdone || 0) - (p.cpLastOff == null ? -9 : p.cpLastOff) >= 2 && G.cw >= 0 && p.vote >= 0 && p.vote !== G.cw;
   }
   function offersFor(p, t, multi) {
     // u finalu (točno/netočno) pola-pola i grickalice nemaju smisla
@@ -772,6 +772,7 @@ function createGame(o) {
       p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null;
       p.lastOf = p.offers || [];
       p.offers = firstQ ? [] : offersFor(p, st.has(p.pid) ? st.get(p.pid) : 0.5, multi);
+      if (p.offers.includes('copy')) { p.cpOffers = (p.cpOffers || 0) + 1; p.cpLastOff = G.bdone || 0; }
     }
     if (firstQ) { G.ev = []; return afterPower(); }
     setPhase('power', decisionSecs(G.inFinale ? 'fpower' : 'power', G.inFinale ? cfg.fpower : cfg.power, G.inFinale ? 18 : 25));
@@ -798,7 +799,7 @@ function createGame(o) {
         if (k === 'pola') p.pola = true;
         if (k === 'utjeha') p.uc = true;
         if (k === 'oklada') p.okl = p.pw.t;
-        if (k === 'copy') { if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; } copiers++; p.cp = 1; p.cpSel = p.pw.t; p.cpUsed = 1; G.cpAt = G.bdone || 0; }
+        if (k === 'copy') { if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; } copiers++; p.cp = 1; p.cpSel = p.pw.t; }
         G.ev.push({ f: p.pid, p: k });
       }
     }
