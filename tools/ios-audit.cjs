@@ -56,7 +56,9 @@ const AUDIT = () => {
     return r.fulfill({ body: fs.readFileSync(f), contentType: mime[path.extname(f)] || 'application/octet-stream' });
   });
   const page = await ctx.newPage();
-  const errors = [];
+  const errors = []; let lastS = 0;
+  page.on('crash', () => errors.push('STRANICA SE SRUŠILA oko simulirane sekunde ' + lastS));
+  page.on('close', () => errors.push('stranica zatvorena oko sekunde ' + lastS));
   page.on('pageerror', (e) => errors.push(String(e.message || e).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 160)); });
   await page.clock.install({ time: 0 });
@@ -69,10 +71,13 @@ const AUDIT = () => {
 
   let clicks = 0;
   const total = MINUTES * 60;
+  let lastSig = '';
+  try {
   for (let s = 1; s <= total; s++) {
+    lastS = s; if (process.env.DBG && s % 5 === 0) console.log('s=' + s + ' ' + lastSig.slice(0, 80));
     await page.clock.runFor(+process.env.STEP || 1000);
     if (s % 3 === 0) {
-      const a = await page.evaluate(AUDIT);
+      const a = await page.evaluate(AUDIT); lastSig = a.sig;
       let e = seen.get(a.sig);
       if (!e) {
         const shot = tag + '_' + String(seen.size).padStart(3, '0') + '.png';
@@ -96,6 +101,7 @@ const AUDIT = () => {
     }
     if (errors.length > 30) break;
   }
+  } catch (e) { errors.push('PAD: ' + String(e.message).slice(0, 80) + ' u sekundi ' + lastS + ', zadnji ekran ' + lastSig); }
   const rows = [...seen.entries()].map(([sig, e]) => ({ sig, ...e }));
   const bad = rows.filter((r) => r.issues.length);
   console.log(tag + ': simulirano ' + MINUTES + ' min, klikova ' + clicks + ', različitih ekrana ' + rows.length + ', ekrana s nalazima ' + bad.length + ', pogrešaka stranice ' + errors.length);

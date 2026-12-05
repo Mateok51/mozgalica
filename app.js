@@ -4489,6 +4489,7 @@
     A.style.zoom = ''; A.style.removeProperty('--fitz');
     A.style.width = '';
     A.style.maxWidth = '';
+    A.style.height = ''; A.style.overflowY = ''; A.classList.remove('land-scroll');
     const phone = A.classList.contains('phone');
     if (!phone && !A.classList.contains('tv')) return;
     const bodyStyle = getComputedStyle(document.body);
@@ -4511,10 +4512,14 @@
     const key = phone && S && S.q ? [S.code, S.q.n, geometry].join(':') : null;
     const pk = S ? [S.s, S.ph, S.ph === 'power' ? (L.pw || '') : S.ph === 'lobby' ? (L.lobPanel || '') : '', geometry].join(':') : null;
     const finish = (scale) => {
+      // Mobitel u pejzažu (visina oko 340 px): ekran se ne smije smanjiti do nečitljivosti (gumbi odgovora bili su visoki 9 px); ispod praga se ekran pomiče.
+      let floored = false;
+      if (phone && innerWidth > innerHeight && scale < 0.72) { scale = 0.72; floored = true; }
       // ista faza: ne raste natrag, a sitna razlika (do 3 %) ne mijenja mjerilo; jače smanjenje samo ako sadržaj stvarno ne stane
       if (phaseFit && phaseFit.key === pk) scale = scale >= phaseFit.scale * 0.97 ? phaseFit.scale : scale;
       if (phone && S && S.ph === 'reveal' && questionFit && questionFit.key === key) scale = scale >= questionFit.scale * 0.98 ? questionFit.scale : Math.min(scale, questionFit.scale);
       measure(scale);
+      if (floored) { A.style.height = Math.floor(available / scale) + 'px'; A.style.overflowY = 'auto'; A.classList.add('land-scroll'); }
       if (phone && S && S.ph === 'question') questionFit = { key, scale };
       phaseFit = { key: pk, scale };
     };
