@@ -3567,7 +3567,7 @@
           return '<div class="door o' + i + cls + (ppT ? ' pp-on' : '') + '"' + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="vcount' + (counts[i] ? '' : ' zero') + '" data-bk="vc' + i + '">' + counts[i] + '</span><div class="dn"><span>' + esc(c) + '</span></div><div class="voters">' + voters + '</div><span class="knob"></span></div>';
         }).join('');
         const voted = d.P.filter((p) => p.vt !== undefined).length;
-        const label = d.ph === 'vote' ? 'Glasajte za kategoriju! Glasalo ' + voted + ' od ' + d.P.filter((p) => p.c).length
+        const label = d.ph === 'vote' ? (d.ir ? '🖼️ Pitanje sa slikom! ' : '') + 'Glasajte za kategoriju! Glasalo ' + voted + ' od ' + d.P.filter((p) => p.c).length
           : rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">Neriješeno! Ždrijeb bira kategoriju…</span><span class="rl-post" style="--rd:' + rl.R + 'ms">Kategorija: ' + esc(d.cats[d.cw]) + '</span>' : 'Kategorija: ' + esc(d.cats[d.cw]);
         h = (rl ? '<style>' + rl.css + '</style>' : '') + tvTop(d, label) + (d.ph === 'vote' ? timerHtml() : '<div class="timer spent" aria-hidden="true"><div></div></div>') +
           '<div class="tv-mid"><div class="doors">' + doors + '</div>' +
@@ -3873,7 +3873,7 @@
             '<span class="dvoters">' + faces + '</span></button>';
         }).join('');
         const resT = 'Kategorija: <span style="color:var(--gold)">' + esc(d.cats[d.cw]) + '</span>';
-        h = (rl ? '<style>' + rl.css + '</style>' : '') + head + '<div class="vote-head"><div class="p-title">' + (res ? (rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">Ždrijeb bira…</span><span class="rl-post" style="--rd:' + rl.R + 'ms">' + resT + '</span>' : resT) : 'Odaberi kategoriju') + '</div>' +
+        h = (rl ? '<style>' + rl.css + '</style>' : '') + head + '<div class="vote-head"><div class="p-title">' + (res ? (rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">Ždrijeb bira…</span><span class="rl-post" style="--rd:' + rl.R + 'ms">' + resT + '</span>' : resT) : (d.ir ? '🖼️ Pitanje sa slikom' : 'Odaberi kategoriju')) + '</div>' +
           '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>Neriješeno! Odlučio je ždrijeb.</span>' : ppBy ? '⭐ Power pick: ' + esc(ppBy.n) : 'Kreće pitanje…') : ppBy ? '⭐ Power pick: ' + esc(ppBy.n) + ' bira kategoriju' : mine !== -1 ? 'Glas zaprimljen ✔︎' : L.ppOn ? '⭐ Power pick: dodirni vrata koja želiš' : 'Glasaj za kategoriju: dodirni vrata.') + '</div></div>' + (res ? '<div class="timer spent" aria-hidden="true"><div></div></div>' : timerHtml()) +
           '<div class="door-btns">' + doorBtns + '</div>' + ppBar +
 

@@ -603,6 +603,13 @@ function createGame(o) {
       const wantV = [['who', cfg.qv ? cfg.qv.who : rnd(cfg.varMax + 1)], ['emoji', cfg.qv ? cfg.qv.emoji : rnd(cfg.varMax + 1)]];
       for (const [k, n] of wantV) for (let j = 0; j < n && slots.length; j++) if ((D[DATA_KEY[k]] || []).length && mgOn(k)) G.qvAt.set(slots.shift(), k);
     }
+    // Jedno pitanje po igri je rezervirano za sliku: ponude se samo kategorije koje imaju slike (ne prva runda, ne mjesto izazova-varijante)
+    G.imgAt = -1; G.imgR = 0;
+    if (!fixedPlan && !G.opt.clips && nb > 0 && imgCats().length) {
+      const taken = new Set(G.qvAt ? [...G.qvAt.keys()] : []), qpr = Math.max(1, Math.round(nb / (G.nr || 1))), first = nb > qpr ? qpr : 0;
+      const ok = Array.from({ length: nb }, (_, b) => b).filter((b) => !taken.has(b) && b >= first);
+      if (ok.length) G.imgAt = pick(ok);
+    }
     G.seenHow = new Set(); G.seenTasks = new Set();
     TD.reset();
     krReset();
@@ -686,7 +693,9 @@ function createGame(o) {
     G.bn = (G.bn == null ? -1 : G.bn) + 1;
     G.qv = G.qvAt && G.qvAt.get(G.bn) || null;
     if (G.qv) { G.cats = null; G.cw = -1; return startHowto(G.qv); }
-    G.cats = offerCats(avail);
+    const imgA = G.bn === G.imgAt && !G.opt.clips ? imgCats() : [];
+    G.imgR = imgA.length ? 1 : 0;
+    G.cats = G.imgR ? shuffle(sampleCats(imgA, 4)) : offerCats(avail);
     G.cw = -1;
     for (const p of list()) { p.vote = -1; p.ppc = -1; }
     G.ppv = null; G.ppw = null; G.ppHeld = 0;
@@ -816,6 +825,8 @@ function createGame(o) {
   function afterPower() { return G.inFinale ? beginFinaleQ() : startQuestion(); }
   // Pitanja sa slikom (kadar iz filma) dolaze samo kroz postavku 'samo slike'; drugdje bi ostala bez slike.
   function plain(c, i) { return !G.used.q.has(c + '|' + i) && !D.cats[c][i].img; }
+  // kategorije koje još imaju neiskorištenih pitanja sa slikom
+  function imgCats() { return enabledCats().filter((c) => D.cats[c].some((q, i) => q.img && !G.used.q.has(c + '|' + i))); }
   function imgCands() { const out = []; for (const c of Object.keys(D.cats)) D.cats[c].forEach((q, i) => { if (q.img && !G.used.q.has(c + '|' + i)) out.push([c, i]); }); return out; }
   function startQuestion() {
     if (G.qv) return startVariantQ();
@@ -823,7 +834,10 @@ function createGame(o) {
     // Način 'samo slike' (test, ključ 'clips'): uzima pitanja sa slikom iz svih kategorija.
     const imgPick = G.opt.clips ? imgCands() : [];
     if (imgPick.length) cat = pick(imgPick)[0];
-    const pool = imgPick.length ? imgPick.filter((x) => x[0] === cat).map((x) => x[1]) : D.cats[cat].map((q, i) => i).filter((i) => plain(cat, i));
+    const imgRound = G.imgR && !imgPick.length;
+    G.imgR = 0;
+    let pool = imgPick.length ? imgPick.filter((x) => x[0] === cat).map((x) => x[1]) : D.cats[cat].map((q, i) => i).filter((i) => plain(cat, i));
+    if (imgRound) { const ip = D.cats[cat].map((q, i) => i).filter((i) => D.cats[cat][i].img && !G.used.q.has(cat + '|' + i)); if (ip.length) pool = ip; }
     const qi = pick(pool);
     G.used.q.add(cat + '|' + qi);
     const q = D.cats[cat][qi];
@@ -2590,7 +2604,7 @@ function createGame(o) {
     if (ph === 'intro') v.it = G.intro;
     if (ph === 'deal' && G.dl) v.dl = { n: G.dl.n, solo: G.dl.solo, t: G.dl.line };
     if (bsOn() && G.ph !== 'lobby') v.bs = 1;
-    if (ph === 'vote' || ph === 'voteResult') v.cats = G.cats;
+    if (ph === 'vote' || ph === 'voteResult') { v.cats = G.cats; if (G.imgR) v.ir = 1; }
     if (ph === 'voteResult') { v.cw = G.cw; v.tie = G.tie; if (G.tb) { v.tb = G.tb; v.rd = Math.round(cfg.roul * 1000); } }
     if (ph === 'question' || ph === 'reveal' || ph === 'fq' || ph === 'fr') {
       v.q = { c: G.q.c, t: G.q.t, o: G.q.o, n: G.qn };
