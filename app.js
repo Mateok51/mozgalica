@@ -2828,7 +2828,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj sam (protiv računala)</button>' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button>' + (window.MZ_SEASON ? '<button class="home-link" id="homeSeason">Tema</button>' : '') + '</div>' + '<span class="home-ver">v124</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button>' + (window.MZ_SEASON ? '<button class="home-link" id="homeSeason">Tema</button>' : '') + '</div>' + '<span class="home-ver">v125</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
@@ -4228,11 +4228,33 @@
     return qImgHtml(q, tv) + '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
   }
   const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?' };
+  // Primjer uz upute: konkretan, animiran prikaz zadatka (podaci su iz same igre) da se vidi što se točno radi.
+  const HT_DEMO = (() => {
+    const chip = (t, extra, k) => '<span class="ht-chip' + (extra ? ' ' + extra : '') + '"' + (k !== undefined ? ' style="--k:' + k + '"' : '') + '>' + esc(t) + '</span>';
+    const step = (n, html) => '<div class="ht-st" style="--k:' + n + '">' + html + '</div>';
+    return {
+      order: () => ['Planeti: od <b>najmanjeg</b> do <b>najvećeg</b>', '<div class="ht-chips">' + [['Zemlja', 3], ['Merkur', 1], ['Jupiter', 4], ['Mars', 2]].map(([w, n]) => '<span class="ht-chip tap" style="--k:' + n + '"><i>' + n + '</i>' + esc(w) + '</span>').join('') + '</div>', 'Dodiruješ redom: Merkur, Mars, Zemlja, Jupiter.'],
+      sort: () => ['Voće ili povrće?', step(1, chip('Jabuka') + '<em>➜</em>' + chip('Voće', 'ok')) + step(2, chip('Mrkva') + '<em>➜</em>' + chip('Povrće', 'ok')), 'Svaku karticu staviš u košaru kojoj pripada.'],
+      link: () => ['Država i glavni grad', step(1, chip('Francuska') + '<em>＋</em>' + chip('Pariz', 'ok') + '<u>✔︎</u>') + step(2, chip('Španjolska') + '<em>＋</em>' + chip('Madrid', 'ok') + '<u>✔︎</u>'), 'Dodirneš jedan pojam, pa onaj koji mu pripada.'],
+      hilo: () => ['Koji grad ima više stanovnika?', '<div class="ht-two">' + chip('Split', 'ok tap', 1) + chip('Rijeka', '', 1) + '</div>', 'Točan odgovor produžuje niz. Prva greška ga prekida.'],
+      blitz: () => ['„Mjesec nema vlastitu svjetlost.”', '<div class="ht-two">' + chip('Točno  +100', 'ok tap', 1) + chip('Netočno  −50', '', 1) + '</div>', 'Što više tvrdnji u 30 sekundi.'],
+      maj: () => ['Bolji doručak?', '<div class="ht-chips">' + chip('Palačinke  ●●●', 'ok tap', 1) + chip('Burek  ●') + chip('Žitarice  ●') + '</div>', 'Većina je izabrala palačinke: bodove dobivaju oni koji su izabrali isto.'],
+      who: () => ['Tko sam ja?', step(1, chip('Rođen sam 1856. u Lici.')) + step(2, chip('Razvio sam izmjeničnu struju.')) + step(3, chip('Nikola Tesla', 'ok') + '<u>✔︎</u>'), 'Tragovi stižu jedan po jedan; što ranije pogodiš, više bodova.'],
+      emoji: () => ['Koji je film?', '<div class="ht-big">🦁👑</div><div class="ht-two">' + chip('Kralj lavova', 'ok tap', 1) + chip('Madagaskar', '', 1) + '</div>', 'Emojiji opisuju naslov.'],
+      uljez: () => ['Tema: voće', '<div class="ht-two">' + chip('Znaš temu: jabuka', 'ok') + chip('Uljez ne zna temu', '') + '</div>', 'Uljez nagađa i pokušava se uklopiti; ostali ga traže.']
+    };
+  })();
+  function htDemoHtml(h) {
+    const f = HT_DEMO[h.k];
+    if (!f) return '';
+    const [title, body] = f();
+    return '<div class="ht-demo" role="group" aria-label="Primjer"><div class="ht-demo-t">' + title + '</div><div class="ht-demo-b">' + body + '</div></div>';
+  }
   function howtoHtml(d) {
     const h = d.ht;
     return '<div class="ht"><div class="ht-i"><img src="ui/challenge-medal.webp" alt="" aria-hidden="true"></div><div class="ht-k">' + (h.chal ? 'Izazov' : 'Posebna bitka') + '</div><div class="ht-t">' + esc(h.n) + '</div>' +
       (HT_KICK[h.kd] && !(h.first || L.htFull) ? '<div class="ht-kick">' + HT_KICK[h.kd] + '</div>' : '') +
-      (h.first || L.htFull ? '<ol>' + h.r.map((r, i) => '<li style="--cd:' + (h.first ? 350 + i * 500 : 0) + 'ms"><b>' + (i + 1) + '</b>' + esc(r) + '</li>').join('') + '</ol>' : '<div class="mg-s">Podsjetnik: ' + esc(h.r[0]) + '</div>' + (phoneShown() ? '<button class="pk-b ht-full" id="htfull">📜 Cijele upute</button>' : '')) +
+      (h.first || L.htFull ? '<ol>' + h.r.map((r, i) => '<li style="--cd:' + (h.first ? 350 + i * 500 : 0) + 'ms">' + (h.r.length > 1 ? '<b>' + (i + 1) + '</b>' : '') + esc(r) + '</li>').join('') + '</ol>' + htDemoHtml(h) : '<div class="mg-s">Podsjetnik: ' + esc(h.r[0]) + '</div>' + (phoneShown() ? '<button class="pk-b ht-full" id="htfull">📜 Cijele upute</button>' : '')) +
       howtoReady(d) + '</div>';
   }
   // tko je pročitao: mobitel ima tipku, TV i svi vide koliko je spremno
