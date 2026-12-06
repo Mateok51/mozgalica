@@ -2817,3 +2817,13 @@
 /* v114: dodir na svoje ime u zaglavlju otvara izbornik (izlaz iz igre); tri točke to nagovještavaju */
 .p-me[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .p-me .me-dots { flex: none; opacity: 1; color: #f3d9a4; font-weight: 900; font-size: 1.35em; line-height: 1; padding: 6px 8px; margin: -6px 0; }
+
+/* ---------- v116: najmanji iPhone (visina do 560 px: SE sa Safarijevim trakama) ---------- */
+/* Tu ekran s pitanjem nije stajao u visinu pa se zumirao do ~36 px visokih gumba odgovora. Uklanja se ono što nije potrebno za odgovaranje:
+   traka s likovima i značkama odgovora (tko je odgovorio vidi se na TV-u i u rezultatima), zadani savjet pod odgovorima i debela vremenska traka
+   (sekunde ostaju uz kategoriju). Potvrda odgovora, bombe i otključavanje ostaju. Veći ekrani nepromijenjeni. */
+@media (max-height: 560px) and (orientation: portrait) {
+  html .phone .bar-row { display: none; }
+  html .phone .timer { --h: 14px; margin-top: 2px; margin-bottom: 2px; }
+  html .phone .waiting.q-hint { display: none; }
+}
