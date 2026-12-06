@@ -1273,6 +1273,10 @@
     border-style: solid; border-width: 0 calc(var(--H) * 0.364); border-image: url("ui/title-plaque.webp") 0 60 0 60 fill / 0 calc(var(--H) * 0.364) 0 calc(var(--H) * 0.364) stretch;
     font-size: clamp(1.05rem, 5.2vw, 1.45rem); line-height: 1.05; color: #fff3d8; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
   @media (max-height: 640px) { .phone .vote-head .p-title { --H: 33px; font-size: clamp(1rem, 4.8vw, 1.3rem); } }
+  /* duga kategorija na ploči: bez riječi „Kategorija:” i manjim slovima, uvijek u jednom redu (vrata pobjednika su ionako istaknuta) */
+  .phone .vote-head .p-title .vk.long { display: none; }
+  .phone .vote-head .p-title .vc { white-space: nowrap; }
+  .phone .vote-head .p-title .vc.long { font-size: min(0.82em, 4.3vw); }
   .vote-head .p-sub { font-size: 0.92rem; margin-top: 2px; }
   .door .vcount { display: none !important; }
   .door .voters, .door-btn .dvoters { bottom: 15%; gap: 0; }
@@ -1488,6 +1492,8 @@
   :focus { outline: none; }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-small); box-shadow: 0 0 0 6px rgba(240, 180, 90, 0.22); }
   .form input:focus-visible, .form input:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* drveni gumbi imaju zaobljene rubove slike: prsten fokusa prati ih umjesto oštrog pravokutnika */
+  .btn:focus-visible, .p-opt:focus-visible, .door-btn:focus-visible, .pw-card:focus-visible { border-radius: 14px; }
   /* bacanje moći: natpis i imena u stilu drva i pergamenta, bez neon ljubičaste */
   .cast-banner { font-family: var(--font-body); font-weight: 900; color: var(--text-main); background: rgba(42, 23, 11, 0.9); border: 2px solid rgba(176, 122, 58, 0.85); box-shadow: var(--shadow-soft); }
   .cast-banner .carr { color: var(--amber); }
@@ -1610,7 +1616,7 @@
   .tv .du-vs .tm-fig { width: clamp(120px, 12vw, 200px); }
   .du-res { text-align: center; font-family: var(--font-body); font-weight: 900; font-size: 1.15rem; color: var(--text-main); }
   .du-res b { color: var(--amber-hi); }
-  .du-ms { text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
+  .du-ms { text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); } .du-ms b { color: var(--amber-hi); }
   /* tajni događaj: osoban, tih ekran */
   .se { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; text-align: center; }
   .se-k { font-family: var(--font-display); font-size: clamp(1.8rem, 9vw, 2.6rem); text-transform: uppercase; color: var(--amber-hi); text-shadow: 0 2px 0 rgba(150, 92, 24, 0.95); }
@@ -1621,6 +1627,8 @@
   .se-list .btn { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.05rem; }
   .se-list .btn .mini { width: 40px; height: 40px; display: inline-flex; }
   .se-list .btn .mini > * { width: 100%; height: 100%; object-fit: contain; }
+  .se-wait .se-wn { max-width: 22em; font-size: 0.95rem; color: var(--text-main); opacity: 0.85; }
+  .tv .se-wait .se-wn { font-size: clamp(1.1rem, 1.8vw, 1.6rem); }
   .se-wait { min-height: 50dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
   .se-wait .tm-t { font-size: clamp(1.4rem, 7vw, 2.4rem); animation: none; }
   .tv .se-wait .tm-t { font-size: clamp(2.4rem, 5vw, 4.4rem); }
@@ -1721,6 +1729,9 @@
   @keyframes fbPop { from { transform: scale(1.25); } }
   .mg-tf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .mg-tf .btn { min-height: 72px; font-size: 1.25rem; }
+  /* Točno/Netočno u mini-igrama: iste zelene i crvene ploče kao u finalu */
+  .mg-tf .p-opt { justify-content: center; min-height: 88px; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.1rem, 5.6vw, 1.45rem); letter-spacing: 0; padding-left: 6px; padding-right: 6px; }
+  .mg-tf .p-opt .otxt { white-space: nowrap; }
   .mj-bars { display: flex; flex-direction: column; gap: 8px; }
   .mj-bar { position: relative; overflow: hidden; border-radius: 10px; padding: 10px 14px; background: rgba(42, 23, 11, 0.85); box-shadow: inset 0 0 0 1px rgba(176, 122, 58, 0.5); font-weight: 900; color: var(--text-main); display: flex; justify-content: space-between; }
   .mj-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: rgba(232, 170, 80, 0.28); transform-origin: left; animation: barGrow 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: calc(300ms - var(--pel, 0ms)); }
@@ -1760,6 +1771,7 @@
   /* poruke prije i poslije ždrijeba dijele isto mjesto (rešetka), pa naslov koji se prelomi u dva retka gura sadržaj ispod umjesto da ga prekrije */
   .p-title:has(.rl-pre), .tv-sub:has(.rl-pre) { display: grid; justify-items: center; }
   .p-title:has(.rl-pre) > .rl-pre, .p-title:has(.rl-pre) > .rl-post, .tv-sub:has(.rl-pre) > .rl-pre, .tv-sub:has(.rl-pre) > .rl-post { grid-area: 1 / 1; }
+  .phone .vote-head .p-title .rl-pre { white-space: nowrap; }
   @keyframes rlHide { to { opacity: 0; visibility: hidden; } }
   @keyframes rlShow { from { opacity: 0; transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { .spot { display: none; } }
@@ -1924,7 +1936,7 @@
   .tv .du-note { font-size: 1.4rem; }
   /* ===== Legende ove krčme: osobni pregled preko završnog ekrana, s vlastitim pomicanjem ===== */
   .lg-wrap { position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    padding: calc(12px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom)); background: rgba(16, 8, 3, 0.62); }
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom)); background: rgba(16, 8, 3, 0.9); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   .lg-book { position: relative; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 14px 16px; border-radius: 18px;
     background: radial-gradient(120% 70% at 50% 0%, rgba(120, 76, 28, 0.55), rgba(42, 23, 11, 0.96) 60%), #2a170b;
     box-shadow: inset 0 0 0 2px rgba(232, 170, 80, 0.9), inset 0 0 0 5px rgba(42, 23, 11, 0.95), inset 0 0 0 6px rgba(232, 170, 80, 0.4), 0 12px 40px rgba(0, 0, 0, 0.55);
@@ -2442,7 +2454,7 @@
   .risk-c.dim { filter: brightness(0.55) saturate(0.6); }
   /* Dugi popisi u završnici imaju vlastiti prostor; ostatak zaslona ostaje čitljiv. */
   .phone .fs-rows, .phone .th-court { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-  .phone .fs-rows { max-height: clamp(90px, 18svh, 160px); flex: none; }
+  .phone .fs-rows { max-height: clamp(90px, max(18svh, calc(100svh - 600px)), 280px); flex: none; }
   .phone .th-court { max-height: clamp(75px, 16svh, 145px); }
   .phone .fs-row .nm, .phone .th-ch b { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
   @media (max-height: 700px) {
@@ -2491,6 +2503,7 @@
   .phone .pw-cards.fit-scroll, .phone .targets.fit-scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; flex: none; }
   .score-detail { text-align: center; color: #ffe2a6; font: 800 0.8rem/1.25 var(--font-body); }
   .phone .solution-scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; flex: none; }
+  .phone .solution-scroll { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); padding-bottom: 18px; }
   .phone.final-question .q-area.more-answers::after { content: '↓ Povuci za ostale odgovore'; position: sticky; bottom: 0; display: block; height: 24px; margin-top: -24px; pointer-events: none; text-align: center; font: 800 12px/24px var(--font-body); color: #fff3d6; background: linear-gradient(90deg, transparent, rgba(35, 18, 7, .95) 20%, rgba(35, 18, 7, .95) 80%, transparent); text-shadow: 0 1px 2px #000; }
   /* likovi u otkrivanju kreću s vlastitog mjesta u redu likova (vidljivi od prvog trenutka) */
   @keyframes walkIn { from { transform: translate(var(--wx), var(--wy, 70vh)); opacity: var(--wo, 0); } 12% { opacity: 1; } }
@@ -2767,7 +2780,7 @@
 .pyramid.expanded .pstep:nth-child(4n):has(.climber:only-child) .here { left: 39%; right: -39%; }
 .phone .phone-pyr.big .pyramid.expanded { --H: 26px; }
 .phone .fs:has(.pyramid.expanded) { gap: 4px; }
-.phone .fs:has(.pyramid.expanded) .fs-rows { max-height: 92px; }
+.phone .fs:has(.pyramid.expanded) .fs-rows { max-height: clamp(92px, calc(100svh - 620px), 280px); }
 .phone .fs:has(.pyramid.expanded) .fs-rule { line-height: 1.2; }
 .phone .fs:has(.pyramid.expanded) .fs-row .nm { white-space: nowrap; text-overflow: ellipsis; }
 .phone .fs .phone-pyr.big .pyramid.expanded { --H: 26px; }
@@ -2810,6 +2823,11 @@
 /* Kadar iz filma uz pitanje: 16:9, izrez preko crnih traka YouTubeovih sličica; na mobitelu najviše 26% visine da odgovori ostanu vidljivi. */
 .q-img { position: relative; width: min(100%, 380px, calc(26svh * 16 / 9)); aspect-ratio: 16 / 9; margin: 4px auto 8px; border-radius: 12px; overflow: hidden; background: #120c08; box-shadow: 0 0 0 2px rgba(222, 178, 96, 0.55), 0 8px 20px rgba(0, 0, 0, 0.5); }
 .q-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.q-img::before { content: 'Slika se učitava…'; position: absolute; inset: 0; display: grid; place-items: center; padding: 0 12px; text-align: center; color: rgba(243, 227, 196, 0.6); font: 800 0.9rem/1.3 var(--font-body); }
+.q-img.fail::before { content: 'Slika se nije učitala. Provjeri vezu.'; color: rgba(243, 227, 196, 0.85); }
+.q-img img { position: relative; }
+.q-img.fail img { visibility: hidden; }
+.q-img.logo::before { color: rgba(60, 36, 14, 0.6); }
 .q-img.tv { width: min(100%, 620px, calc(34vh * 16 / 9)); margin-bottom: 12px; }
 /* potpis autora i licence (CC BY ga traži): sitno, u kutu, ne pokriva motiv */
 /* Zastave: cijela slika bez rezanja, okvir 3:2 */
