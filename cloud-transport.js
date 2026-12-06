@@ -13,7 +13,7 @@
     const base = origin(options.apiOrigin);
     if (!base) throw Error('Neispravna adresa servera.');
     let socket = null, credentials = null, generation = 0, retry = null, heartbeat = null, login = null, admission = null, probe = null;
-    let retries = 0, stopped = true, admitted = false, received = 0, attemptAt = 0, loseCurrent = null;
+    let retries = 0, stopped = true, admitted = false, foreign = false, received = 0, attemptAt = 0, loseCurrent = null;
     const status = value => { if (options.onStatus) options.onStatus(value); };
     function timers() { clearTimeout(retry); clearTimeout(login); clearTimeout(admission); clearTimeout(probe); clearInterval(heartbeat); retry = login = heartbeat = admission = probe = null; }
     function close() {
@@ -82,7 +82,7 @@
         }
         if (value.code !== credentials.code || !Array.isArray(value.P) || value.P.length > 12 ||
             typeof value.ph !== 'string' || !Number.isSafeInteger(value.s) || !Number.isFinite(value.ms) || !Number.isFinite(value.dur) || !value.cloud) return;
-        if (credentials.role !== 'host' && !value.P.some(p => p.id === credentials.pid)) return;
+        if (credentials.role !== 'host' && !value.P.some(p => p.id === credentials.pid)) { foreign = true; return; }   // soba odgovara, ali nas u njoj nema
         if (!admitted) { admitted = true; retries = 0; clearTimeout(login); clearTimeout(admission); admission = null; status('connected'); }
         if (options.onState) options.onState(value);
       };
@@ -101,11 +101,11 @@
       if (!value || !/^[A-Z]{4}$/.test(value.code) || !['host', 'player'].includes(value.role) ||
           (value.secret != null && !hasSecret) || (value.role === 'host' && !hasSecret))
         throw Error('Provjeri kod sobe ili pozivnicu domaćina.');
-      credentials = { ...value }; stopped = false; retries = 0;
+      credentials = { ...value }; stopped = false; retries = 0; foreign = false;
       const expected = generation;
       admission = setTimeout(() => {
         if (stopped || generation !== expected || admitted) return;
-        close(); if (options.onError) options.onError({ t: 'error', reason: 'unavailable' });
+        const absent = foreign; close(); if (options.onError) options.onError({ t: 'error', reason: absent ? 'not_member' : 'unavailable' });
       }, 30000);
       status('connecting'); open(generation);
     }

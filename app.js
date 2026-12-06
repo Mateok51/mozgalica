@@ -951,11 +951,12 @@
           mode = 'superseded'; document.documentElement.dataset.ph = 'superseded';
           render(); return;
         }
-        const terminal = ['auth', 'full', 'started', 'not_found', 'expired', 'invalid', 'unavailable'].includes(error.reason);
+        const terminal = ['auth', 'full', 'started', 'not_found', 'expired', 'invalid', 'unavailable', 'not_member'].includes(error.reason);
         const message = error.reason === 'full' ? 'Soba je puna: najviše 6 igrača, uključujući domaćina ako igra.'
           : error.reason === 'auth' ? 'Prijava nije uspjela. Provjeri kod sobe ili pozivnicu domaćina.'
           : error.reason === 'started' ? 'Igra je već počela. Novi igrači mogu ući u sljedeću partiju.'
           : error.reason === 'expired' || error.reason === 'not_found' ? 'Soba je završila ili više nije dostupna.'
+          : error.reason === 'not_member' ? 'Više nisi u toj igri (soba te ne prepoznaje). Pridruži se ponovno ili otvori novu igru.'
           : error.reason === 'unavailable' ? 'Ne mogu se spojiti na sobu. Provjeri internet i je li pozivnica još važeća.'
           : 'Server trenutačno ne može obraditi zahtjev. Pokušaj ponovno.';
         if (!terminal) { toolNotice(message); return; }
@@ -2787,7 +2788,7 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj sam (protiv računala)</button>' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v116</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v117</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
