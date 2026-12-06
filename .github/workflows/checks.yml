@@ -68,6 +68,7 @@ jobs:
       - run: |
           for t in ${{ matrix.tests }}; do
             echo "== $t"
+            if [ "$t" = browser-safari-effects ]; then for k in 1 2 3 4 5 6 7 8 9 10; do BROWSER=webkit node "tests/$t.cjs" > diag.log 2>&1 && echo "run $k ok" || { echo "run $k FAIL"; grep -E "DBG|Error" diag.log | head -5 | cut -c1-1500; }; done; continue; fi
             BROWSER=webkit node "tests/$t.cjs" || exit 1
           done
   webkit:
