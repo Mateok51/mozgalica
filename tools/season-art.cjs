@@ -10,7 +10,7 @@ const leaf = (x, y, r, f) => `<path transform='translate(${x} ${y}) rotate(${r})
 // ---- pozadine: gornji i donji traka (ponavljaju se vodoravno) ----
 const A = {};
 A.christmas = {
-  top: U(120, 52, `<path d='M0 10Q30 34 60 10T120 10' stroke='#14502d' stroke-width='14' fill='none'/><path d='M0 10Q30 34 60 10T120 10' stroke='#2f9a57' stroke-width='6' fill='none' stroke-dasharray='3 5'/><circle cx='30' cy='30' r='8' fill='#e0383c'/><rect x='27' y='19' width='6' height='5' fill='#f4d27a'/><circle cx='90' cy='30' r='8' fill='#f4c542'/><rect x='87' y='19' width='6' height='5' fill='#f4d27a'/><circle cx='60' cy='15' r='3.5' fill='#e0383c'/><circle cx='0' cy='15' r='3.5' fill='#e0383c'/>`), topH: 52,
+  top: U(120, 52, `<path d='M-2 10Q30 34 60 10Q90 34 122 10' stroke='#1d7a40' stroke-width='14' fill='none'/><path d='M-2 10Q30 34 60 10Q90 34 122 10' stroke='#6fe09a' stroke-width='5' fill='none' stroke-dasharray='2 5'/><circle cx='30' cy='37' r='8' fill='#e0383c'/><rect x='27' y='25' width='6' height='6' fill='#f4d27a'/><circle cx='90' cy='37' r='8' fill='#f4c542'/><rect x='87' y='25' width='6' height='6' fill='#f4d27a'/><circle cx='60' cy='11' r='3.5' fill='#e0383c'/><circle cx='0' cy='11' r='3.5' fill='#e0383c'/><circle cx='120' cy='11' r='3.5' fill='#e0383c'/>`), topH: 52,
   bot: U(220, 78, `<path d='M40 56l16-34 16 34zM44 44l12-26 12 26z' fill='#0f4a29'/><path d='M150 56l12-26 12 26z' fill='#0f4a29'/><path d='M0 54Q55 34 110 54T220 54V78H0Z' fill='#eef4ff'/><path d='M0 62Q55 46 110 62T220 62V78H0Z' fill='#cfdcf4'/><circle cx='56' cy='20' r='3' fill='#f4d27a'/>`), botH: 78,
   base: 'linear-gradient(180deg, #0f4a2c 0%, #0a2a1c 55%, #4a0e16 100%)', tint: 'radial-gradient(60% 35% at 50% 100%, rgba(255,220,160,.12), transparent 70%)'
 };
@@ -81,6 +81,7 @@ LG.summer = L(`<g transform='translate(1130 110)'>${[...Array(12)].map((_, i) =>
 LG.autumn = L([[90, 120, 20], [200, 70, 70], [1130, 100, 110], [1180, 760, 10], [80, 770, 200], [1060, 800, 140]].map(([x, y, r], i) => `<g transform='scale(2.2)' transform-origin='0 0'>${leaf(x / 2.2, y / 2.2, r, ['#e8650f', '#c0392b', '#f0a020'][i % 3])}</g>`).join('') + `<g transform='translate(1190 160)'><ellipse rx='30' ry='38' fill='#a0642a'/><path d='M-32 -14Q0 -50 32 -14Z' fill='#5a3014'/></g>`);
 LG.winter = L(`<path d='M120 100Q170 60 260 78Q360 40 460 78Q560 56 640 80Q760 52 860 80Q970 52 1050 90Q1110 80 1160 110' stroke='#fff' stroke-width='22' fill='none' stroke-linecap='round'/><path d='M200 100l8 50 8-50M420 90l8 70 8-70M820 90l8 60 8-60M1000 100l8 44 8-44' stroke='#bfe3ff' stroke-width='10' fill='none'/>${star(120, 760, 30, '#fff')}${star(1180, 770, 26, '#cfe9ff')}`);
 
+const bulbTile = (pts) => U(120, 52, pts.map(([x, c]) => { const y = 10 + 48 * (x % 60 / 60) * (1 - x % 60 / 60); return `<circle cx='${x}' cy='${y + 3}' r='4.2' fill='${c}'/><rect x='${x - 1.5}' y='${y - 1}' width='3' height='4' fill='#3a2a14'/>`; }).join(''));
 const KEYS = Object.keys(A);
 const rules = [];
 for (const k of KEYS) {
@@ -92,6 +93,12 @@ const css = `  /* season-art:start (generirano: node tools/season-art.cjs) */
     var(--sc-top) left top / auto var(--sc-top-h) repeat-x,
     var(--sc-bot) left bottom / auto var(--sc-bot-h) repeat-x,
     var(--sc-tint) fixed, var(--sc-base) fixed var(--abyss); }
+  .season-lights { position: absolute; left: 0; right: 0; top: 0; height: 52px; }
+  .season-lights::before, .season-lights::after { content: ""; position: absolute; inset: 0; background-repeat: repeat-x; background-position: left top; background-size: auto 52px; filter: drop-shadow(0 0 4px rgba(255, 230, 150, 0.95)); animation: seasonBlink 1.6s ease-in-out infinite; }
+  .season-lights::before { background-image: ${bulbTile([[15, '#ff5a5a'], [75, '#5cc8ff']])}; }
+  .season-lights::after { background-image: ${bulbTile([[45, '#ffd45a'], [105, '#5cf08a']])}; animation-delay: -0.8s; }
+  @keyframes seasonBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) { .season-lights::before, .season-lights::after { animation: none; } .season-lights::after { opacity: 0.55; } }
   html[data-season] .h, html[data-season] .p-title, html[data-season] .tv-title { text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9); }
   html[data-season] .logo:has(.lt)::before { display: block; content: ""; position: absolute; inset: -26.1% 0 0 0; z-index: 2; pointer-events: none; background: var(--sc-logo) center / contain no-repeat; }
 ${rules.map((r) => '  ' + r).join('\n')}
