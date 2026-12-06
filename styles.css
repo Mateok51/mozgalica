@@ -2827,3 +2827,6 @@
   html .phone .timer { --h: 14px; margin-top: 2px; margin-bottom: 2px; }
   html .phone .waiting.q-hint { display: none; }
 }
+
+/* v117: dodirna površina izbornika u zaglavlju je 44 px visoka, a izgled i raspored ostaju isti (padding poništen negativnim marginom) */
+.p-top .p-me[role="button"] { padding-block: 10px; margin-block: -10px; }

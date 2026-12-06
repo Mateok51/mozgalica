@@ -194,3 +194,17 @@ test('throne: a finished secret task is not shown again on every throne question
     assert.ok(g.view().P.every((p) => !p.kb), 'No task chip in the throne reveal');
   } finally { g.stop(); }
 });
+
+test('throne: leftover bonus chips from the last normal question are not shown in throne reveals', () => {
+  const g = mk(['a', 'b', 'c']);
+  try {
+    g._p('a').score = 9000; g._p('b').score = 8000; g._p('c').score = 4000;
+    // ostaci s običnog pitanja: tajni bonus, rivalski prijenos, bonus dogovora i oklada
+    Object.assign(g._p('a'), { xb: 300, rx: -200, tb: 150, betRes: 100 });
+    g._G.inFinale = false;
+    g._throneStart();
+    toPhase(g, 'reveal');
+    const a = g.view().P.find((p) => p.id === 'a');
+    assert.ok(!a.xb && !a.rx && !a.tb && !a.br, 'No stale bonus chips in the throne reveal: ' + JSON.stringify({ xb: a.xb, rx: a.rx, tb: a.tb, br: a.br }));
+  } finally { g.stop(); }
+});
