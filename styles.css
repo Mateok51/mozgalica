@@ -2880,27 +2880,29 @@
   html[data-season="winter"] { --sc-top: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'44'%20viewBox%3D'0%200%20100%2044'%3E%3Cpath%20d%3D'M0%200H100V8H0Z'%20fill%3D'%23eaf3ff'%2F%3E%3Cpath%20d%3D'M5%208L10%2028L15%208Z'%20fill%3D'%23bfe3ff'%20opacity%3D'.9'%2F%3E%3Cpath%20d%3D'M29%208L34%2038L39%208Z'%20fill%3D'%23bfe3ff'%20opacity%3D'.9'%2F%3E%3Cpath%20d%3D'M53%208L58%2024L63%208Z'%20fill%3D'%23bfe3ff'%20opacity%3D'.9'%2F%3E%3Cpath%20d%3D'M75%208L80%2034L85%208Z'%20fill%3D'%23bfe3ff'%20opacity%3D'.9'%2F%3E%3C%2Fsvg%3E"); --sc-top-h: 44px; --sc-bot: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'270'%20height%3D'84'%20viewBox%3D'0%200%20270%2084'%3E%3Cpath%20d%3D'M0%2084V50Q70%2030%20140%2052T270%2048V84Z'%20fill%3D'%23eef6ff'%2F%3E%3Cpath%20d%3D'M0%2084V64Q90%2050%20180%2066T270%2062V84Z'%20fill%3D'%23c8dcf6'%2F%3E%3Cg%20transform%3D'translate(200%2018)'%3E%3Ccircle%20cx%3D'0'%20cy%3D'40'%20r%3D'15'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'0'%20cy%3D'18'%20r%3D'11'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'-3.5'%20cy%3D'15'%20r%3D'1.5'%20fill%3D'%23222'%2F%3E%3Ccircle%20cx%3D'3.5'%20cy%3D'15'%20r%3D'1.5'%20fill%3D'%23222'%2F%3E%3Cpath%20d%3D'M0%2019l9%202-9%202z'%20fill%3D'%23ff7a1a'%2F%3E%3Crect%20x%3D'-12'%20y%3D'24'%20width%3D'24'%20height%3D'4'%20fill%3D'%23d33'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --sc-bot-h: 84px; --sc-base: linear-gradient(180deg, rgba(27, 74, 138, 0.76) 0%, rgba(15, 44, 88, 0.76) 55%, rgba(9, 26, 54, 0.76) 100%); --sc-tint: radial-gradient(60% 30% at 50% 0%, rgba(180,220,255,.25), transparent 70%); --sc-logo: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%20-220%201280%201062'%3E%3Cpath%20d%3D'M120%20100Q170%2060%20260%2078Q360%2040%20460%2078Q560%2056%20640%2080Q760%2052%20860%2080Q970%2052%201050%2090Q1110%2080%201160%20110'%20stroke%3D'%23fff'%20stroke-width%3D'22'%20fill%3D'none'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M200%20100l8%2050%208-50M420%2090l8%2070%208-70M820%2090l8%2060%208-60M1000%20100l8%2044%208-44'%20stroke%3D'%23bfe3ff'%20stroke-width%3D'10'%20fill%3D'none'%2F%3E%3Cpath%20d%3D'M120.0%20730.0L127.4%20749.8L148.5%20750.7L132.0%20763.9L137.6%20784.3L120.0%20772.6L102.4%20784.3L108.0%20763.9L91.5%20750.7L112.6%20749.8Z'%20fill%3D'%23fff'%2F%3E%3Cpath%20d%3D'M1180.0%20744.0L1186.4%20761.2L1204.7%20762.0L1190.4%20773.4L1195.3%20791.0L1180.0%20780.9L1164.7%20791.0L1169.6%20773.4L1155.3%20762.0L1173.6%20761.2Z'%20fill%3D'%23cfe9ff'%2F%3E%3C%2Fsvg%3E"); }
   /* slikovne pozadine (portret) po temi; vodoravno (TV/računalo) ostaje boja + SVG ukrasi */
   @media (orientation: portrait) {
-    html[data-season="christmas"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/christmas.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="christmas"] body { background: url("ui/season/christmas.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="christmas"] .season-lights { display: none; }
-    html[data-season="newyear"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/newyear.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="newyear"] body { background: url("ui/season/newyear.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="newyear"] .season-lights { display: none; }
-    html[data-season="valentine"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/valentine.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="valentine"] body { background: url("ui/season/valentine.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="valentine"] .season-lights { display: none; }
-    html[data-season="carnival"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/carnival.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="carnival"] body { background: url("ui/season/carnival.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="carnival"] .season-lights { display: none; }
-    html[data-season="easter"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/easter.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="easter"] body { background: url("ui/season/easter.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="easter"] .season-lights { display: none; }
-    html[data-season="halloween"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/halloween.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="halloween"] body { background: url("ui/season/halloween.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="halloween"] .season-lights { display: none; }
-    html[data-season="spring"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/spring.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="spring"] body { background: url("ui/season/spring.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="spring"] .season-lights { display: none; }
-    html[data-season="summer"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/summer.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="summer"] body { background: url("ui/season/summer.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="summer"] .season-lights { display: none; }
-    html[data-season="autumn"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/autumn.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="autumn"] body { background: url("ui/season/autumn.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="autumn"] .season-lights { display: none; }
-    html[data-season="winter"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/winter.webp") center / cover fixed no-repeat #0b0b0b; }
+    html[data-season="winter"] body { background: url("ui/season/winter.webp") center / cover fixed no-repeat #0b0b0b; }
     html[data-season="winter"] .season-lights { display: none; }
   }
+  /* zimska slika ima svijetli zid: zatamnjenje radi čitljivosti bijelog teksta */
+  @media (orientation: portrait) { html[data-season="winter"] body { background: linear-gradient(rgba(6, 14, 30, 0.42), rgba(6, 14, 30, 0.42)) fixed, url("ui/season/winter.webp") center / cover fixed no-repeat #0b0b0b; } }
   /* season-art:end */
 
   /* Dijalog postavke teme */
