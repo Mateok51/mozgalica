@@ -4,10 +4,11 @@ const CACHE = 'mozgalica-v128';
 const CORE = ['./', './index.html', './styles.css', './fonts/cinzel-800-latin.woff2', './fonts/cinzel-800-latin-ext.woff2', './fonts/nunito-latin.woff2', './fonts/nunito-latin-ext.woff2', './runtime-config.js', './cloud-transport.js', './diagnostics.js', './season.js', './app.js', './sw-register.js', './engine.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './vendor/qrcode.js', './vendor/peerjs.min.js', './ui/challenge-medal.webp', './ui/bomb-effect.webp', './ui/bug-effect.webp', './ui/bot-medal.webp', './ui/pw-utjeha.webp'];
 // Pitanja (800 KB) treba samo uređaj koji vodi igru ili demo, pa se ne preuzimaju pri instalaciji ni u pozadini za goste.
 // Kad domaćin prvi put otvori sobu, spremi ih fetch rukovatelj ispod i dalje rade bez mreže. Popis provjerava tests/offline.test.cjs.
-const LAZY = ['./data/questions.js', './ui/season/christmas.webp', './ui/season/newyear.webp', './ui/season/valentine.webp', './ui/season/carnival.webp', './ui/season/easter.webp', './ui/season/halloween.webp', './ui/season/spring.webp', './ui/season/summer.webp', './ui/season/autumn.webp', './ui/season/winter.webp'];
+const LAZY = ['./data/questions.js'];
 // Ostale datoteke igre (likovi, grafika, zvukovi): ne blokiraju instalaciju, nego se spremaju u pozadini kad stranica to zatraži,
 // da instalirana igra radi i bez mreže. Popis mora sadržavati sve iz chars/, ui/ i audio/ (provjerava tests/offline.test.cjs).
 const EXTRA = [
+  './ui/season/christmas.webp', './ui/season/newyear.webp', './ui/season/valentine.webp', './ui/season/carnival.webp', './ui/season/easter.webp', './ui/season/halloween.webp', './ui/season/spring.webp', './ui/season/summer.webp', './ui/season/autumn.webp', './ui/season/winter.webp',
   './audio/beep.mp3', './audio/boom.mp3', './audio/confirm.mp3', './audio/correct.mp3', './audio/crack.mp3', './audio/fanfare.mp3',
   './audio/freeze.mp3', './audio/music.mp3', './audio/pop.mp3', './audio/score.mp3', './audio/splat.mp3', './audio/squish.mp3', './audio/step.mp3',
   './audio/stingDuel.mp3', './audio/stingRise.mp3', './audio/stingSmall.mp3', './audio/stingTension.mp3', './audio/stingUp.mp3', './audio/tap.mp3',
