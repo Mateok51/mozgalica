@@ -1,4 +1,5 @@
 import { createRecoverableGame } from './generated/engine.mjs';
+export { DailyBoard } from './daily.mjs';
 import { ROOM_TTL, IDLE_TTL, MAX_PACKET, MAX_JOURNAL, validCode, validIdentity, validSecret, validAvatar, validHistory, historyList, MAX_HISTORY_KEYS, bounded, randomSecret, randomCode, controlAllowed, gamePayload } from './policy.mjs';
 
 const json = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
@@ -42,6 +43,14 @@ export default {
         if (!validIdentity(value) || typeof value.noTv!=='boolean' || !bounded(rest)) return cors(failure('invalid','Provjeri ime i podatke sobe.'),request);
         const directory=env.DIRECTORY.get(env.DIRECTORY.idFromName('rooms'));
         return cors(await directory.fetch('https://directory/create',{method:'POST',body:JSON.stringify(value)}),request);
+      }
+      // Dnevna tura: sve radnje idu jednom objektu (ljestvica je zajednička); tijelo je ograničeno kao i za sobe
+      const daily=url.pathname.match(/^\/api\/daily\/(state|name|start|clue|answer|board|forget)$/);
+      if (daily && request.method==='POST') {
+        const body=await bodyJson(request);
+        if (!body) return cors(failure('invalid','Neispravan zahtjev.'),request);
+        const board=env.DAILY.get(env.DAILY.idFromName('daily'));
+        return cors(await board.fetch('https://daily/',{method:'POST',body:JSON.stringify({action:daily[1],body})}),request);
       }
       const match=url.pathname.match(/^\/api\/rooms\/([A-Z]{4})$/);
       if (match && request.method==='GET' && request.headers.get('Upgrade')?.toLowerCase()==='websocket') {

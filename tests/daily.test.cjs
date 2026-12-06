@@ -1,11 +1,12 @@
-// Dnevna tura: raspored (data/daily.js) i pravila (datum, ocjena, serija) iz daily.js.
+// Dnevna tura: raspored (server/daily-schedule.json, samo na serveru) i datum u klijentu (daily.js).
+// Ocjenu, vrijeme, seriju i ljestvicu provjerava server/tests/daily.test.mjs.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
 
-const ctx = {}; new Function('window', fs.readFileSync(path.join(root, 'data', 'daily.js'), 'utf8'))(ctx);
-const D = ctx.MZ_DAILY_DATA;
+const SCHED = path.join(root, 'server', 'daily-schedule.json');
+const D = JSON.parse(fs.readFileSync(SCHED, 'utf8'));
 function loadModule() {
   const store = new Map();
   const win = {};
@@ -16,7 +17,7 @@ function loadModule() {
 
 test('raspored: isti početak u modulu i podacima, svaki dan ima pet ispravnih zadataka', () => {
   const src = fs.readFileSync(path.join(root, 'daily.js'), 'utf8');
-  assert.ok(src.includes("const START = '" + D.start + "'"), 'START u daily.js i data/daily.js mora biti isti');
+  assert.ok(src.includes("const START = '" + D.start + "'"), 'START u daily.js i rasporedu mora biti isti');
   assert.ok(D.days.length >= 180, 'raspored treba pokriti barem pola godine');
   const seen = new Set();
   D.days.forEach((day, n) => {
@@ -36,16 +37,20 @@ test('raspored: isti početak u modulu i podacima, svaki dan ima pet ispravnih z
 });
 
 test('generator samo nadopunjuje: ponovno pokretanje ne mijenja objavljene dane', () => {
-  const before = fs.readFileSync(path.join(root, 'data', 'daily.js'), 'utf8');
+  const before = fs.readFileSync(SCHED, 'utf8');
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'daily-'));
-  // generator čita i piše data/daily.js; radimo na kopiji repozitorijskih datoteka koje trebaju
-  fs.mkdirSync(path.join(tmp, 'data')); fs.mkdirSync(path.join(tmp, 'tools'));
+  for (const d of ['data', 'tools', 'server']) fs.mkdirSync(path.join(tmp, d));
   fs.copyFileSync(path.join(root, 'data', 'questions.js'), path.join(tmp, 'data', 'questions.js'));
-  fs.copyFileSync(path.join(root, 'data', 'daily.js'), path.join(tmp, 'data', 'daily.js'));
+  fs.copyFileSync(SCHED, path.join(tmp, 'server', 'daily-schedule.json'));
   fs.copyFileSync(path.join(root, 'tools', 'daily-gen.cjs'), path.join(tmp, 'tools', 'daily-gen.cjs'));
   require('node:child_process').execFileSync(process.execPath, [path.join(tmp, 'tools', 'daily-gen.cjs')], { stdio: 'ignore' });
-  assert.equal(fs.readFileSync(path.join(tmp, 'data', 'daily.js'), 'utf8'), before);
+  assert.equal(fs.readFileSync(path.join(tmp, 'server', 'daily-schedule.json'), 'utf8'), before);
   fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('odgovori se ne poslužuju igračima: raspored nije u igri ni u predmemoriji', () => {
+  assert.ok(!fs.existsSync(path.join(root, 'data', 'daily.js')));
+  for (const f of ['sw.js', 'index.html', 'daily.js', 'tools/build-cloud.mjs']) assert.ok(!fs.readFileSync(path.join(root, f), 'utf8').includes('daily-schedule'), f);
 });
 
 test('broj ture prati ponoć po hrvatskom vremenu (i ljetno računanje vremena)', () => {
@@ -60,27 +65,10 @@ test('broj ture prati ponoć po hrvatskom vremenu (i ljetno računanje vremena)'
   assert.ok(Math.abs(ms - 2 * 3600e3) <= 1000, 'do ponoći 2 h');
 });
 
-test('ocjena: točno, djelomično, netočno', () => {
-  const g = loadModule()._test.grade;
-  const who = { k: 'who', a: 2 };
-  assert.equal(g(who, { pick: 2, cl: 1 }), 2); assert.equal(g(who, { pick: 2, cl: 2 }), 2);
-  assert.equal(g(who, { pick: 2, cl: 3 }), 1); assert.equal(g(who, { pick: 1, cl: 1 }), 0); assert.equal(g(who, { pick: -1, cl: 4 }, true), 0);
-  assert.equal(g({ k: 'q', a: 1 }, { pick: 1 }), 2); assert.equal(g({ k: 'q', a: 1 }, { pick: -1 }, true), 0);
-  const link = { k: 'link' };
-  assert.equal(g(link, { m: [0, 1, 2, 3] }), 2); assert.equal(g(link, { m: [0, 1, 3, 2] }), 1); assert.equal(g(link, { m: [1, 0, -1, -1] }, true), 0);
-  assert.equal(g(link, { m: [0, 1, -1, -1] }, true), 1, 'djelomični napredak pri isteku vremena se priznaje');
-  const ord = { k: 'order' };
-  assert.equal(g(ord, { seq: [0, 1, 2, 3] }), 2); assert.equal(g(ord, { seq: [0, 1, 3, 2] }), 1); assert.equal(g(ord, { seq: [3, 2, 1, 0] }), 0);
-  assert.equal(g(ord, { seq: [0, 1] }, true), 1);
-});
-
-test('serija: uzastopni dani, zamrzavanje nakon 7 dana pokriva jedan propušteni dan', () => {
-  const M = loadModule(); M._test.reset();
-  let s;
-  const close = (d) => JSON.parse(JSON.stringify(M._test.closeDay(d)));
-  for (let d = 1; d <= 7; d++) s = close(d);
-  assert.deepEqual(s, { cur: 7, max: 7, frz: 1 });
-  s = close(9); assert.deepEqual(s, { cur: 8, max: 8, frz: 0 }, 'dan 8 propušten, zamrzavanje potrošeno');
-  s = close(11); assert.equal(s.cur, 1, 'bez zamrzavanja serija kreće ispočetka'); assert.equal(s.max, 8);
-  s = close(11); assert.equal(s.cur, 1, 'isti dan se ne broji dvaput');
+test('klijent i server jednako broje ture i vrijeme do ponoći', async () => {
+  const M = loadModule(), srv = await import('../server/daily.mjs');
+  for (let t = Date.parse('2026-12-05T20:00:00Z'); t < Date.parse('2027-11-05T00:00:00Z'); t += 3 * 3600e3 + 77e3) {
+    assert.equal(M._test.dayNo(t), srv.dayNo(t), new Date(t).toISOString());
+    assert.equal(M._test.msToNext(t), srv.msToNext(t), new Date(t).toISOString());
+  }
 });
