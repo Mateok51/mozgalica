@@ -82,17 +82,24 @@ LG.autumn = L([[90, 120, 20], [200, 70, 70], [1130, 100, 110], [1180, 760, 10], 
 LG.winter = L(`<path d='M120 100Q170 60 260 78Q360 40 460 78Q560 56 640 80Q760 52 860 80Q970 52 1050 90Q1110 80 1160 110' stroke='#fff' stroke-width='22' fill='none' stroke-linecap='round'/><path d='M200 100l8 50 8-50M420 90l8 70 8-70M820 90l8 60 8-60M1000 100l8 44 8-44' stroke='#bfe3ff' stroke-width='10' fill='none'/>${star(120, 760, 30, '#fff')}${star(1180, 770, 26, '#cfe9ff')}`);
 
 const bulbTile = (pts) => U(120, 52, pts.map(([x, c]) => { const y = 10 + 48 * (x % 60 / 60) * (1 - x % 60 / 60); return `<circle cx='${x}' cy='${y + 3}' r='4.2' fill='${c}'/><rect x='${x - 1.5}' y='${y - 1}' width='3' height='4' fill='#3a2a14'/>`; }).join(''));
+const tr = (g, a) => g.replace(/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/gi, (m, r, g2, b) => `rgba(${parseInt(r, 16)}, ${parseInt(g2, 16)}, ${parseInt(b, 16)}, ${a})`);
 const KEYS = Object.keys(A);
 const rules = [];
 for (const k of KEYS) {
   const a = A[k], key = k;
-  rules.push(`html[data-season="${key}"] { --sc-top: ${a.top}; --sc-top-h: ${a.topH}px; --sc-bot: ${a.bot}; --sc-bot-h: ${a.botH}px; --sc-base: ${a.base}; --sc-tint: ${a.tint}; --sc-logo: ${LG[k]}; }`);
+  rules.push(`html[data-season="${key}"] { --sc-top: ${a.top}; --sc-top-h: ${a.topH}px; --sc-bot: ${a.bot}; --sc-bot-h: ${a.botH}px; --sc-base: ${tr(a.base, 0.76)}; --sc-tint: ${a.tint}; --sc-logo: ${LG[k]}; }`);
 }
 const css = `  /* season-art:start (generirano: node tools/season-art.cjs) */
   html[data-season] body { background:
     var(--sc-top) left top / auto var(--sc-top-h) repeat-x,
     var(--sc-bot) left bottom / auto var(--sc-bot-h) repeat-x,
-    var(--sc-tint) fixed, var(--sc-base) fixed var(--abyss); }
+    var(--sc-tint) fixed, var(--sc-base) fixed, var(--sc-wood) center / cover fixed no-repeat var(--abyss); }
+  html[data-season] { --sc-wood: url("ui/bg-p.webp"); }
+  @media (orientation: landscape) { html[data-season] { --sc-wood: url("ui/bg-l.webp"); } }
+  @media (orientation: portrait) { html[data-season] { --sc-wood: url("ui/bg-mobile.webp"); } }
+  /* tijekom igre vrh je zauzet gornjom trakom (igrač, runda, bodovi): bez vijenca i lampica */
+  html[data-season][data-ph]:not([data-ph="lobby"]):not(:has(#app .home)) { --sc-top: none; }
+  html[data-season][data-ph]:not([data-ph="lobby"]):not(:has(#app .home)) .season-lights { display: none; }
   .season-lights { position: absolute; left: 0; right: 0; top: 0; height: 52px; }
   .season-lights::before, .season-lights::after { content: ""; position: absolute; inset: 0; background-repeat: repeat-x; background-position: left top; background-size: auto 52px; filter: drop-shadow(0 0 4px rgba(255, 230, 150, 0.95)); animation: seasonBlink 1.6s ease-in-out infinite; }
   .season-lights::before { background-image: ${bulbTile([[15, '#ff5a5a'], [75, '#5cc8ff']])}; }
