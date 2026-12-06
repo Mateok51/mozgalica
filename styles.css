@@ -2335,11 +2335,7 @@
   .phone .tgl, .phone .home-link, .phone .demo-bar .btn.ghost { min-height: 44px; }
   .phone .lob-opt-l { min-width: 0; overflow-wrap: anywhere; }
   .phone .p-opt .otxt { overflow-wrap: anywhere; }
-  @media (max-width: 360px) {
-    .phone .lob-opt { flex-wrap: wrap; }
-    .phone .lob-opt-l { flex: 1 1 100%; }
-    .phone .lob-opt .tgl { margin-left: auto; }
-  }
+
 
   /* POWER PICK kao jasan gumb ispod vrata: medaljon + natpis, pulsira dok je dostupan */
   .pp-bar { display: flex; align-items: center; gap: 10px; align-self: center; width: min(100%, 330px); margin: 12px auto 0; padding: 5px 16px 5px 6px; border: 2px solid #f0c66e; border-radius: 999px; cursor: pointer; text-align: left;
@@ -3082,3 +3078,61 @@
   .dl-link-btn { border: 0; background: none; padding: 6px 2px; color: #ffcf8a; font: 800 0.8rem var(--font-body); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-shadow: inherit; }
   .dl-link-btn.warn { color: #ff9b7a; }
   @media (max-height: 600px) { .dl { gap: 7px; } .dl-plan li { padding-block: 5px; } .dl-go { min-height: 52px; } .dl-sq { font-size: 1.7rem; } }
+
+  /* v139: oslikane ikone umjesto sistemskih emojija */
+  img.ic { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.24em; object-fit: contain; margin: 0 0.06em; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); }
+  .lg-ic img.ic, .risk-c .risk-i img.ic { width: 1.1em; height: 1.1em; vertical-align: middle; }
+  .pyramid .climber .pb-win img.ic { width: 1em; height: 1em; }
+  .ht-i.ht-med { position: relative; width: clamp(54px, 15vw, 80px); aspect-ratio: 1; }
+  .tv .ht-i.ht-med { width: clamp(80px, 9vw, 120px); }
+  .ht-i.ht-med img { position: absolute; display: block; object-fit: contain; aspect-ratio: 1; height: auto; }
+  .ht-i.ht-med .ht-mb { inset: 0; width: 100%; }
+  .ht-i.ht-med .ht-mi { left: 21%; top: 21%; width: 58%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+
+  /* v139: postavke sobe – skupine, jednaki reci i prekidači */
+  .lob-sec { flex: none; margin: 6px 2px -2px; font-family: var(--font-display); font-weight: 800; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #e2b764; }
+  .lob-sec:first-child { margin-top: 0; }
+  .lob-settings > .lob-sec + .lob-bots, .lob-settings > .lob-sec + .lob-len { margin-top: 0; }
+  .lob-bots, .lob-opt { min-height: 52px; }
+  .lob-bots-l, .lob-opt-l { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left; }
+  .lob-bots-l > :not(img), .lob-opt-l > :not(img) { grid-column: 2; }
+  .lob-bots-l > img, .lob-opt-l > img { grid-row: 1 / span 2; width: 26px; height: 26px; }
+  .lob-bots-l small, .lob-opt-l small { grid-column: 1 / -1; }
+  .lob-bots-l > img ~ small, .lob-opt-l > img ~ small { grid-column: 2; }
+  .lob-opt.lob-nav { width: 100%; border: 0; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+  .lob-opt.lob-nav .lob-val { flex: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 900; font-size: 0.86rem; color: #e2ac54; white-space: nowrap; }
+  .lob-opt.lob-nav .lob-val::after { content: ''; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+  .lob-opt.lob-nav:active { transform: scale(0.98); }
+  .lob-opt.lob-nav.cat-bad { box-shadow: inset 0 0 0 2px #e0644a; }
+  .lob-opt.lob-nav.cat-bad small { color: #f0a08a; }
+  .lob-opt.lob-nav:focus-visible, .tgl:focus-visible, .lob-dev-b:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
+  .tgl { position: relative; min-width: 0; width: 52px; height: 30px; min-height: 30px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; background: linear-gradient(180deg, #f0c66e, #c4892f); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(122, 79, 23, 0.8); }
+  .tgl.off { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(243, 227, 196, 0.35); }
+  .tgl .tgl-k { position: absolute; top: 3px; left: 25px; width: 24px; height: 24px; border-radius: 50%; background: #fff3dc; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); transition: left 140ms ease-out; }
+  .tgl.off .tgl-k { left: 3px; background: #c9b79a; }
+  .phone .tgl { min-height: 30px; }
+  .phone .tgl::before { content: ''; position: absolute; inset: -8px -4px; }
+  .tgl .sr, .lob-opt .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lob-dev-b { flex: none; align-self: center; min-height: 36px; padding: 0 12px; border: 0; background: none; cursor: pointer; font-family: var(--font-body); font-weight: 800; font-size: 0.8rem; color: rgba(243, 227, 196, 0.65); text-decoration: underline; text-underline-offset: 3px; }
+  .lob-dev-b[aria-expanded="true"] { color: #f3e3c4; }
+  .lob-links { flex: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+  .lob-links .home-link { min-height: 40px; font-size: 0.85rem; }
+  @media (prefers-reduced-motion: reduce) { .tgl .tgl-k { transition: none; } }
+  @media (max-height: 700px) { #app.lobfit .waiting-room.set-open .lob-players { display: none; } }
+  /* v139: najava runde na oslikanoj vrpci (krajevi se ne rastežu, sredina da) */
+  .ann .ann-t { box-sizing: content-box; white-space: nowrap; overflow-wrap: normal; line-height: 1; padding: 1.02em 2.6em 0.43em; border-style: solid; border-color: transparent; border-width: 0;
+    border-image: url(ui/banner.webp) 0 250 fill / 0 2.58em stretch; color: #fff1d6;
+    font-size: min(10vw, calc(94vw / (var(--n, 7) * 0.7 + 5.4)), 6.5rem);
+    text-shadow: 0 2px 0 rgba(70, 8, 10, 0.9), 0 4px 10px rgba(0, 0, 0, 0.5); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)); }
+  .ann.fin .ann-t { color: #ffe2a6; text-shadow: 0 2px 0 rgba(70, 8, 10, 0.95), 0 0 14px rgba(232, 160, 60, 0.3); }
+  .tv .ann .ann-t { font-size: min(7vw, calc(80vw / (var(--n, 7) * 0.7 + 5.4)), 9rem); }
+  /* v139: odgovori u mini-igrama na drvenoj ploči (razlikuju se od pergamenta pitanja); odabir svijetli zlatno */
+  .mg-btn.mg-btn { background: none; border: 0 solid transparent; border-image: url(ui/opt-wood.webp) 70 72 fill / 14px 16px stretch; box-shadow: none; color: #2e1906; text-shadow: 0 1px 0 rgba(255, 236, 196, 0.45);
+    filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); }
+  .mg-btn.mg-btn .n { box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.35), 0 1px 2px rgba(0, 0, 0, 0.4); }
+  .mg-btn.mg-btn .val { color: rgba(46, 25, 6, 0.8); }
+  .mg-btn.mg-btn.set { filter: drop-shadow(0 0 2px #ffe08a) drop-shadow(0 0 7px rgba(255, 196, 70, 0.85)) brightness(1.06); }
+  .mg-btn.mg-btn.set .n { background: linear-gradient(180deg, #f6d27a, #c98d2e); color: #2a1606; }
+  .mg-btn.mg-btn.ok { filter: drop-shadow(0 0 2px #b8f08a) drop-shadow(0 0 7px rgba(110, 200, 70, 0.9)); }
+  .mg-btn.mg-btn.bad { filter: drop-shadow(0 0 2px #ff9a80) drop-shadow(0 0 7px rgba(220, 80, 50, 0.85)) saturate(0.85); }
+  .mg-btn.mg-btn:disabled:not(.set):not(.ok):not(.bad) { filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)) brightness(0.92); }
