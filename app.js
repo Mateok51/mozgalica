@@ -4865,6 +4865,12 @@
   // nakon otkrivanja: "+N" se odvoji od broja bodova i odleti u HUD, HUD se kratko "primi"
   // za automatske testove (ne utječe na igru)
   window.__dbg = { get L() { return L; }, makeFx: (k) => makeFx(k), phoneRender: (f) => phoneRender(f) };
+  // Dnevna tura (daily.js) crta se istim dijelovima kao glavna igra: prijelazi scena, poskoci, ploča s konopima, prilagodba veličine, vibracija.
+  window.MZ_UI = {
+    swap(html, fresh, key) { SCENE.swap(html, fresh, key); $app.classList.toggle('fresh', !!fresh); fitScreen(); MOTION.after(key); drawLinks(); },
+    lnk(Lt, Rt, pairs, key, sel) { return lnkBoard({ li: { L: Lt, R: Rt } }, pairs, key, sel).replace('<div class="lnk-board">', '<div class="lnk-board" data-pairs="' + pairs.join(',') + '">'); },
+    haptic(k) { try { if (HAPTIC[k]) HAPTIC[k](); } catch (e) {} },
+  };
   function flyPoints(s0, g, d) {
     setTimeout(() => {
       if (L.s !== s0) return;

@@ -64,7 +64,7 @@
     if (!v.me) view = 'name';
     else if (r && r.done) { view = view === 'fb' && last ? 'fb' : 'res'; if (!B) loadBoard(); }
     else if (r && r.task) {
-      if (view !== 'task' || !T || T.i !== r.i) { T = { i: r.i, ...r.task }; S = T.k === 'link' ? { m: [-1, -1, -1, -1], sel: -1 } : T.k === 'order' ? { seq: [] } : { pick: -1 }; }
+      if (view !== 'task' || !T || T.i !== r.i) { T = { i: r.i, ...r.task }; S = T.k === 'link' ? { m: [-1, -1, -1, -1], sel: -1, selR: -1 } : T.k === 'order' ? { seq: [] } : { pick: -1 }; }
       else T = { ...T, ...r.task, i: r.i };
       deadline = Date.now() + r.left; view = 'task';
     }
@@ -84,6 +84,9 @@
   function open() { view = 'load'; V = null; B = null; T = null; last = null; msg = ''; confirmForget = false; draw(); act('state'); }
 
   // ---------- iscrtavanje ----------
+  // Sve se crta kroz MZ_UI.swap iz app.js (isti prijelazi scena kao u glavnoj igri); zadatak i povratna informacija
+  // idu izravno u #app kao ekrani glavne igre (gornja traka, sat, pitanje, odgovori), ostali ekrani u omotač .dl.
+  let lastKey = '';
   function draw() {
     if (!active()) return stopClock();
     const n = V ? V.n : dayNo();
@@ -96,8 +99,15 @@
     else if (view === 'task') h = taskV(n);
     else if (view === 'fb') h = fbV(n);
     else h = resV(n);
+    const game = view === 'task' || view === 'fb';
+    if (!game) h = '<div class="dl' + (busy ? ' busy' : '') + '">' + h + '</div>';
+    const key = 'd:' + view + ':' + (game && T ? T.i : '');
+    const fresh = key !== lastKey; lastKey = key;
     const f = document.activeElement && document.activeElement.id === 'dlname' ? document.activeElement.value : null;
-    root.innerHTML = '<div class="dl' + (busy ? ' busy' : '') + '" data-v="' + view + '">' + h + '</div>';
+    root.className = 'screen phone daily-screen' + (game ? ' dl-game' : '') + (busy ? ' dl-busy' : '');
+    root.dataset.v = view;
+    if (window.MZ_UI) MZ_UI.swap(h, fresh, key); else root.innerHTML = h;
+    if (view === 'task' && T && T.k === 'link' && S.selR >= 0) { const c = root.querySelector('[data-lr="' + S.selR + '"]'); if (c) c.classList.add('sel'); }
     if (f !== null) { const el = document.getElementById('dlname'); if (el) { el.value = f; el.focus(); } }
     if (view === 'task' || view === 'res') startClock(); else stopClock();
     const me = view === 'res' && root.querySelector('.dl-board .dl-lb.me'), pn = me && root.querySelector('.dl-panel');
@@ -130,48 +140,72 @@
       '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="next"' + (busy ? ' disabled' : '') + '><span class="hb-t">Nastavi</span></button><button class="btn ghost" data-dl="home">Početni ekran</button></div>';
   }
   function progress(res, cur) { return '<div class="dl-prog" aria-label="Zadatak ' + Math.min(5, cur + 1) + ' od 5">' + [0, 1, 2, 3, 4].map((i) => '<span class="' + (res[i] != null ? 'g' + res[i] : i === cur ? 'now' : '') + '"></span>').join('') + '</div>'; }
-  function timer() { const left = Math.max(0, deadline - Date.now()), fr = left / (V.plan[T.i].s * 1000); return '<div class="dl-tm"><div class="timer' + (left <= 5000 ? ' urgent' : '') + '" id="dltimer"><div id="dlbar" style="width:' + (Math.min(1, fr) * 100).toFixed(1) + '%"></div></div><span id="dlnum">' + Math.ceil(left / 1000) + '</span></div>'; }
-  function optsHtml(o, cls, show, pick) {
-    return '<div class="dl-opts' + (cls ? ' ' + cls : '') + '">' + o.map((x, i) => '<button class="p-opt o' + (i % 4) + (show ? (i === show.a ? ' dl-ok' : i === pick ? ' dl-bad' : ' dim') : '') + '" data-dl="opt" data-i="' + i + '"' + (show || busy ? ' disabled' : '') + '><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + esc(x) + '</span></button>').join('') + '</div>';
+  const bodova = (k) => (k % 10 === 1 && k % 100 !== 11 ? 'bod' : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? 'boda' : 'bodova');
+  // gornja traka kao u glavnoj igri: tko, koji zadatak, bodovi
+  function hud(i) {
+    const pts = (V.run.res || []).reduce((a, b) => a + b, 0);
+    return '<div class="p-top dl-hud"><span class="p-me"><span>📅 Tura #' + V.n + '</span></span><span>Zadatak ' + Math.min(5, i + 1) + '/5</span><span data-bk="dlpts">' + pts + ' b</span></div>';
   }
+  function pill(t) { return t.k === 'q' ? (t.kr ? '👑 ' : '') + t.c : label(t); }
+  function timer() {
+    const left = Math.max(0, deadline - Date.now()), fr = Math.min(1, left / (V.plan[T.i].s * 1000));
+    return '<div class="timer' + (left <= 5000 ? ' urgent' : '') + '" id="dltimer"><div id="dlbar" data-lv="' + (fr > 0.5 ? 'g' : fr > 0.2 ? 'a' : 'r') + '" style="width:' + (fr * 100).toFixed(1) + '%"></div></div>' +
+      '<div class="p-top"><span class="pill">' + esc(pill(T)) + '</span><span id="dlnum">' + Math.ceil(left / 1000) + '</span></div>';
+  }
+  function optsHtml(o) {
+    return '<div class="q-area"><div class="p-opts">' + o.map((x, i) => '<button class="p-opt o' + (i % 4) + '" data-dl="opt" data-i="' + i + '"' + (busy ? ' disabled' : '') + '><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + esc(x) + '</span></button>').join('') + '</div></div>';
+  }
+  // otkrivanje kao u glavnoj igri: točan odgovor svijetli, krivi izbor je crven, ostali se povuku
+  function revHtml(o, a, pick) {
+    return '<div class="rv-opts">' + o.map((x, i) => '<div class="p-opt o' + (i % 4) + (i === a ? ' rv-ok' + (pick === i ? ' mine' : '') : pick === i ? ' rv-bad' : ' rv-dim') + '"><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + esc(x) + '</span></div>').join('') + '</div>';
+  }
+  function whoHtml(t, cl, upto) { return '<div class="whoq all"><div class="whoq-k">Tko sam ja? · ' + esc(t.c) + '</div><ol>' + cl.map((c, i) => '<li data-bk="dlcl' + i + '"' + (upto != null && i >= upto ? ' class="more"' : '') + '><i>' + (i + 1) + '.</i>' + esc(c) + '</li>').join('') + '</ol></div>'; }
   function taskV() {
     const t = T, s = S, dis = busy ? ' disabled' : '';
-    const top = progress(V.run.res, t.i) + timer() + '<div class="dl-k">' + esc(label(t)) + (t.k === 'q' ? '<small>' + esc(t.c) + '</small>' : '') + '</div>';
+    const top = hud(t.i) + timer();
     if (t.k === 'who') {
-      return top + '<div class="dl-who"><div class="dl-wk">' + esc(t.c) + '</div><ol>' + t.cl.map((c, i) => '<li><i>' + (i + 1) + '.</i>' + esc(c) + '</li>').join('') + '</ol></div>' +
-        optsHtml(t.o, 'two') + '<div class="dl-row"><button class="btn ghost dl-small" data-dl="clue"' + (t.cl.length >= 4 || busy ? ' disabled' : '') + '>Još jedan trag (' + t.cl.length + '/4)</button></div>' +
-        '<div class="dl-hint">Pogodak iz 1. ili 2. traga je 🟩, iz 3. ili 4. je 🟨.</div>' + msgV();
+      return top + whoHtml(t, t.cl) + optsHtml(t.o) +
+        '<div class="mg-row"><button class="btn ghost" data-dl="clue"' + (t.cl.length >= 4 || busy ? ' disabled' : '') + '>Još jedan trag (' + t.cl.length + '/4)</button></div>' +
+        '<div class="waiting q-hint">Pogodak iz 1. ili 2. traga je 🟩, iz 3. ili 4. je 🟨.</div>' + msgV();
     }
-    if (t.k === 'emoji') return top + '<div class="dl-emo" aria-label="Emoji zagonetka">' + esc(t.e) + '</div><div class="dl-sub">' + esc(t.c) + '</div>' + optsHtml(t.o) + msgV();
-    if (t.k === 'q') return top + '<div class="p-q dl-q">' + esc(t.t) + '</div>' + optsHtml(t.o) + msgV();
-    if (t.k === 'ulj') return top + '<div class="dl-sub">Četiri pojma imaju nešto zajedničko. Koji je uljez?</div>' + optsHtml(t.o, 'ulj') + msgV();
+    if (t.k === 'emoji') return top + '<div class="emo" aria-label="Emoji zagonetka">' + esc(t.e) + '</div><div class="p-sub">' + esc(t.c) + '</div>' + optsHtml(t.o) + msgV();
+    if (t.k === 'q') return top + '<div class="p-q">' + esc(t.t) + '</div>' + optsHtml(t.o) + '<div class="waiting q-hint">Jedan pokušaj, bez žurbe do isteka vremena.</div>' + msgV();
+    if (t.k === 'ulj') return top + '<div class="mg"><div class="mg-t">Uljez</div><div class="mg-s">Četiri pojma imaju nešto zajedničko. Koji je uljez?</div></div>' + optsHtml(t.o) + msgV();
     if (t.k === 'link') {
-      const col = (l) => (l >= 0 ? ' c' + l : '');
-      const L = t.L.map((x, l) => '<button class="mg-btn dl-lk' + col(s.m[l] >= 0 ? l : -1) + (s.sel === l ? ' sel' : '') + '" data-dl="L" data-i="' + l + '"' + dis + '>' + esc(x) + '</button>').join('');
-      const R = t.R.map((x, j) => '<button class="mg-btn dl-lk' + col(s.m.indexOf(j)) + '" data-dl="R" data-i="' + j + '"' + dis + '>' + esc(x) + '</button>').join('');
-      return top + '<div class="dl-sub">' + esc(t.t) + ': dodirni pojam lijevo, pa njegov par desno.</div><div class="dl-link"><div>' + L + '</div><div>' + R + '</div></div>' +
-        '<div class="dl-row"><button class="btn dl-small" data-dl="check"' + (s.m.every((x) => x >= 0) && !busy ? '' : ' disabled') + '>Provjeri</button></div>' + msgV();
+      const left = s.m.filter((x) => x < 0).length;
+      return top + '<div class="lnk"><div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + esc(t.t) + '</div><div class="p-sub">Dodirni pojam lijevo, pa njegov par desno.</div></div>' +
+        MZ_UI.lnk(t.L, t.R, s.m, null, s.sel >= 0 ? s.sel : null) +
+        '<button class="btn ghost" data-dl="check"' + (left || busy ? ' disabled' : '') + '>Provjeri</button></div>' + msgV();
     }
     if (t.k === 'order') {
-      return top + '<div class="dl-sub"><b>' + esc(t.t) + '</b><br>Dodiruj redom: 1 = ' + esc(t.lo) + ' … 4 = ' + esc(t.hi) + '</div><div class="mg-list dl-ord">' +
+      return top + '<div class="mg"><div class="mg-t">' + esc(t.t) + '</div><div class="mg-s">Dodiruj redom: <b>1 = ' + esc(t.lo) + '</b> … <b>4 = ' + esc(t.hi) + '</b></div><div class="mg-list">' +
         t.it.map((x, j) => { const pos = s.seq.indexOf(j); return '<button class="mg-btn' + (pos >= 0 ? ' set' : '') + '" data-dl="ord" data-i="' + j + '"' + (pos >= 0 || busy ? ' disabled' : '') + '><span class="n">' + (pos >= 0 ? pos + 1 : '') + '</span>' + esc(x) + '</button>'; }).join('') + '</div>' +
-        '<div class="dl-row"><button class="btn ghost dl-small" data-dl="undo"' + (s.seq.length && !busy ? '' : ' disabled') + '>Poništi</button><button class="btn dl-small" data-dl="check"' + (s.seq.length === 4 && !busy ? '' : ' disabled') + '>Provjeri</button></div>' + msgV();
+        '<div class="mg-row"><button class="btn ghost" data-dl="undo"' + (s.seq.length && !busy ? '' : ' disabled') + '>Poništi</button><button class="btn ghost" data-dl="check"' + (s.seq.length === 4 && !busy ? '' : ' disabled') + '>Provjeri</button></div></div>' + msgV();
     }
     return '';
   }
   function fbV(n) {
     if (!last || !T) { view = V.run && V.run.done ? 'res' : 'ready'; return view === 'res' ? resV(n) : readyV(n); }
     const t = T, s = S, g = last.g, rv = last.rv || {}, done = V.run && V.run.done;
-    const verdict = '<div class="dl-verdict g' + g + '">' + ((last.timeUp || last.late) && g === 0 ? '⏱ Vrijeme je isteklo' : g === 2 ? '✔︎ Točno!' : g === 1 ? 'Djelomično točno' : '✘ Netočno') + '</div>';
+    const timeUp = (last.timeUp || last.late) && g === 0;
+    const pts = '<div class="rv-pts' + (g ? '' : ' zero') + '" data-bk="dlrv" data-ba="pop">+' + g + ' <small>' + bodova(g) + '</small></div>';
+    const note = (x) => '<div class="p-sub dl-verdict g' + g + '">' + x + '</div>';
+    const title = timeUp ? '⏱ Vrijeme je isteklo' : g === 2 ? '✔︎ Točno!' : g === 1 ? 'Djelomično točno' : '✘ Netočno';
     let body = '';
-    if (t.k === 'who' && rv.cl) body = '<div class="dl-who all"><div class="dl-wk">' + esc(t.c) + '</div><ol>' + rv.cl.map((c, i) => '<li' + (i < last.cl ? '' : ' class="more"') + '><i>' + (i + 1) + '.</i>' + esc(c) + '</li>').join('') + '</ol></div><div class="dl-ans">' + esc(t.o[rv.a]) + (g ? ' · pogođeno iz ' + last.cl + '. traga' : '') + '</div>';
-    else if (t.k === 'emoji') body = '<div class="dl-emo">' + esc(t.e) + '</div><div class="dl-ans">' + esc(t.o[rv.a]) + '</div>';
-    else if (t.k === 'q') body = '<div class="p-q dl-q">' + esc(t.t) + '</div>' + optsHtml(t.o, '', { a: rv.a }, s.pick);
-    else if (t.k === 'ulj') body = '<div class="dl-ans">Uljez: <b>' + esc(t.o[rv.a]) + '</b><br><small>Ostali: ' + esc(rv.t) + '</small></div>';
-    else if (t.k === 'link' && rv.R) body = '<div class="dl-sub">' + esc(t.t) + '</div><div class="mg-list">' + t.L.map((x, l) => '<div class="mg-btn set dl-pair' + (s.m[l] === rv.R[l] ? ' ok' : ' no') + '">' + esc(x) + ' — ' + esc(t.R[rv.R[l]]) + '</div>').join('') + '</div>';
-    else if (t.k === 'order' && rv.seq) body = '<div class="dl-sub">' + esc(t.t) + '</div><div class="mg-list">' + rv.seq.map((j, k) => '<div class="mg-btn set dl-pair' + (s.seq[k] === j ? ' ok' : ' no') + '"><span class="n">' + (k + 1) + '</span>' + esc(t.it[j]) + (rv.v ? '<span class="val">' + esc(rv.v[k]) + '</span>' : '') + '</div>').join('') + '</div>';
-    return progress(V.run.res, -1) + '<div class="dl-k">' + esc(label(t)) + '</div>' + verdict + body + msgV() +
-      '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="' + (done ? 'res' : 'next') + '"' + (busy ? ' disabled' : '') + '><span class="hb-t">' + (done ? 'Rezultat' : 'Dalje') + '</span></button></div>';
+    if (t.k === 'who') body = whoHtml(t, (rv.cl || t.cl).slice(0, Math.max(1, last.cl || 1))) + revHtml(t.o, rv.a, s.pick) + note(title + (g ? ' · pogođeno iz ' + last.cl + '. traga' : '')) + pts;
+    else if (t.k === 'emoji') body = '<div class="emo">' + esc(t.e) + '</div>' + revHtml(t.o, rv.a, s.pick) + note(title) + pts;
+    else if (t.k === 'q') body = '<div class="p-q">' + esc(t.t) + '</div>' + revHtml(t.o, rv.a, s.pick) + note(title) + pts;
+    else if (t.k === 'ulj') body = '<div class="mg"><div class="mg-t">Uljez</div><div class="mg-s">Ostali: ' + esc(rv.t) + '</div></div>' + revHtml(t.o, rv.a, s.pick) + note(title) + pts;
+    else {
+      const ok = t.k === 'link' ? s.m.filter((j, l) => j === rv.R[l]).length : s.seq.filter((j, k) => j === rv.seq[k]).length;
+      const result = '<div class="result ' + (g ? 'ok' : 'none') + '"><div class="p-title">' + (timeUp ? '⏱ Vrijeme je isteklo' : 'Točno ' + ok + ' od 4') + '</div><div class="pts" data-bk="dlrv" data-ba="pop">+' + g + '</div><div class="score-detail">' + bodova(g) + ' · ' + SQ[g] + '</div></div>';
+      if (t.k === 'link') body = '<div class="lnk sent"><div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + esc(t.t) + '</div></div>' + MZ_UI.lnk(t.L, t.R, s.m, rv.R, null) + '</div>' + result;
+      else body = '<div class="mg"><div class="mg-t">' + esc(t.t) + '</div><div class="mg-list">' + rv.seq.map((j, k) => '<div class="mg-btn set dl-pair' + (s.seq[k] === j ? ' ok' : ' no') + '"><span class="n">' + (k + 1) + '</span>' + esc(t.it[j]) + (rv.v ? '<span class="val">' + esc(rv.v[k]) + '</span>' : '') + '</div>').join('') + '</div></div>' + result;
+    }
+    // --el: vrijeme od otkrivanja, da ponovno iscrtavanje ne pokreće animacije ispočetka (kao u glavnoj igri)
+    return hud(t.i) + '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill">' + esc(pill(t)) + '</span><span>' + SQ[g] + '</span></div>' +
+      '<div class="rv dl-rv" style="--el:' + Math.round(performance.now() - (last.at || 0)) + 'ms"><div class="rv-a">' + body + '</div></div>' + msgV() +
+      '<button class="btn home-cta dl-go" data-dl="' + (done ? 'res' : 'next') + '"' + (busy ? ' disabled' : '') + '><span class="hb-t">' + (done ? 'Rezultat' : 'Dalje') + '</span></button>';
   }
   function boardRows(rows, me) {
     if (!rows || !rows.length) return '<div class="dl-empty">Još nitko nije na ljestvici.</div>';
@@ -223,7 +257,7 @@
     if (view !== 'task' || !T) return;
     const left = Math.max(0, deadline - Date.now()), total = V.plan[T.i].s * 1000;
     const bar = document.getElementById('dlbar'), numEl = document.getElementById('dlnum'), tm = document.getElementById('dltimer');
-    if (bar) bar.style.width = (Math.min(1, left / total) * 100).toFixed(1) + '%';
+    if (bar) { const fr = Math.min(1, left / total); bar.style.width = (fr * 100).toFixed(1) + '%'; bar.dataset.lv = fr > 0.5 ? 'g' : fr > 0.2 ? 'a' : 'r'; }
     if (numEl) numEl.textContent = Math.ceil(left / 1000);
     if (tm) tm.classList.toggle('urgent', left <= 5000);
     const sec = Math.ceil(left / 1000);
@@ -237,10 +271,11 @@
     if (busy || view !== 'task' || !T) return;
     const s = S, ans = T.k === 'link' ? s.m.slice() : T.k === 'order' ? s.seq.slice() : s.pick;
     act('answer', { i: T.i, ans }, (v) => {
-      last = { ...v.last, timeUp };
+      last = { ...v.last, timeUp, at: performance.now() };
       V = v; remember(v); view = 'fb';
       if (v.run && v.run.done) loadBoard();
       sfx(last.g === 2 ? 'correct' : last.g === 1 ? 'pop' : 'wrong');
+      if (window.MZ_UI) MZ_UI.haptic(last.g ? 'confirm' : 'error');
     });
   }
   async function share() {
@@ -261,7 +296,19 @@
     const renaming = !!(V && V.me);
     act('name', { name }, (v) => { apply(v); if (renaming && v.run && v.run.done) { view = 'res'; B = null; loadBoard(); } });
   }
+  // Poveži: isto kao u glavnoj igri, dodirni pojam s bilo koje strane pa njegov par; dodir na spojeni pojam ga odspaja
+  function linkTap(left, i) {
+    const s = S, pair = (l, j) => { const o = s.m.indexOf(j); if (o >= 0) s.m[o] = -1; s.m[l] = j; s.sel = -1; s.selR = -1; sfx('pop'); };
+    if (left) { if (s.selR >= 0) pair(i, s.selR); else if (s.m[i] >= 0) { s.m[i] = -1; s.sel = i; sfx('tap'); } else { s.sel = s.sel === i ? -1 : i; sfx('tap'); } }
+    else { const o = s.m.indexOf(i); if (s.sel >= 0) pair(s.sel, i); else if (o >= 0) { s.m[o] = -1; s.selR = i; sfx('tap'); } else { s.selR = s.selR === i ? -1 : i; sfx('tap'); } }
+    draw();
+  }
+  function onKey(e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.lnk-card[tabindex]')) { e.preventDefault(); onClick(e); }
+  }
   function onClick(e) {
+    const card = e.target.closest && e.target.closest('.lnk-card');
+    if (card && active() && view === 'task' && T && T.k === 'link' && !busy) return linkTap(card.dataset.ll !== undefined, +(card.dataset.ll !== undefined ? card.dataset.ll : card.dataset.lr));
     const b = e.target.closest('[data-dl]');
     if (!b || b.disabled || !active()) return;
     const a = b.dataset.dl, i = +b.dataset.i;
@@ -281,8 +328,6 @@
     if (a === 'opt') { s.pick = i; return submit(false); }
     if (a === 'clue' && t.k === 'who') { sfx('pop'); return act('clue'); }
     if (t.k === 'link') {
-      if (a === 'L') { if (s.m[i] >= 0) { s.m[i] = -1; s.sel = -1; } else s.sel = s.sel === i ? -1 : i; sfx('tap'); return draw(); }
-      if (a === 'R') { const had = s.m.indexOf(i); if (s.sel >= 0) { if (had >= 0) s.m[had] = -1; s.m[s.sel] = i; s.sel = -1; } else if (had >= 0) s.m[had] = -1; sfx('tap'); return draw(); }
       if (a === 'check' && s.m.every((x) => x >= 0)) return submit(false);
     }
     if (t.k === 'order') {
@@ -295,12 +340,12 @@
   window.MZ_DAILY = {
     // Poziva app.js kad je mode 'daily'. root je #app; api: { home(), sfx(name), url() }
     render(el, apiObj) {
-      if (root !== el) { root = el; root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); }
+      if (root !== el) { root = el; root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); root.addEventListener('keydown', onKey); }
       API = apiObj || {};
       el.className = 'screen phone daily-screen';
       if (view === 'load' || !V) open(); else draw();
     },
-    leave() { stopClock(); view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
+    leave() { stopClock(); lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
     // Za gumb na početnom ekranu (bez mreže; iz lokalne kopije zadnjeg odgovora servera)
     homeInfo() {
       const s = load(), n = dayNo(), h = s.h[n];
