@@ -9,7 +9,7 @@ const LAZY = ['./data/questions.js'];
 // da instalirana igra radi i bez mreže. Popis mora sadržavati sve iz chars/, ui/ i audio/ (provjerava tests/offline.test.cjs).
 const EXTRA = [
   './ui/title-plaque.webp',
-  './ui/logo-christmas.webp', './ui/logo-newyear.webp', './ui/logo-valentine.webp', './ui/logo-halloween.webp', './ui/logo-winter.webp', './ui/logo-carnival.webp', './ui/logo-easter.webp', './ui/logo-spring.webp', './ui/logo-summer.webp',
+  './ui/logo-christmas.webp', './ui/logo-newyear.webp', './ui/logo-valentine.webp', './ui/logo-halloween.webp', './ui/logo-winter.webp', './ui/logo-carnival.webp', './ui/logo-easter.webp', './ui/logo-spring.webp', './ui/logo-summer.webp', './ui/logo-autumn.webp',
   './ui/season/christmas.webp', './ui/season/newyear.webp', './ui/season/valentine.webp', './ui/season/carnival.webp', './ui/season/easter.webp', './ui/season/halloween.webp', './ui/season/spring.webp', './ui/season/summer.webp', './ui/season/autumn.webp', './ui/season/winter.webp',
   './audio/beep.mp3', './audio/boom.mp3', './audio/confirm.mp3', './audio/correct.mp3', './audio/crack.mp3', './audio/fanfare.mp3',
   './audio/freeze.mp3', './audio/music.mp3', './audio/pop.mp3', './audio/score.mp3', './audio/splat.mp3', './audio/squish.mp3', './audio/step.mp3',

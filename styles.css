@@ -2926,6 +2926,8 @@
   html[data-season="spring"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-spring.webp"); mask-image: url("ui/logo-spring.webp"); }
   html[data-season="summer"] .logo:has(.lt) { background-image: url("ui/logo-summer.webp"); }
   html[data-season="summer"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-summer.webp"); mask-image: url("ui/logo-summer.webp"); }
+  html[data-season="autumn"] .logo:has(.lt) { background-image: url("ui/logo-autumn.webp"); }
+  html[data-season="autumn"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-autumn.webp"); mask-image: url("ui/logo-autumn.webp"); }
   /* season-art:end */
 
   /* Dijalog postavke teme */
