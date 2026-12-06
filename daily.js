@@ -130,7 +130,7 @@
   function introV(n) {
     const s = V.me.streak;
     return head(n, '<div class="dl-streak">' + esc(V.me.name) + (s ? ' · 🔥 ' + s + ' ' + dani(s) + ' zaredom' : '') + '</div>') +
-      '<ol class="dl-plan">' + V.plan.map((t) => '<li><span class="dl-ic">' + (t.kr ? '👑' : ICON[t.k]) + '</span><span>' + esc(t.kr ? 'Pitanje za krunu' : NAME[t.k]) + (t.c ? '<small>' + esc(t.c) + '</small>' : '') + '</span><em>' + t.s + ' s</em></li>').join('') + '</ol>' +
+      '<ol class="dl-plan">' + V.plan.map((t) => '<li><span class="dl-ic">' + (t.kr ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : ICON[t.k]) + '</span><span>' + esc(t.kr ? 'Pitanje za krunu' : NAME[t.k]) + (t.c ? '<small>' + esc(t.c) + '</small>' : '') + '</span><em>' + t.s + ' s</em></li>').join('') + '</ol>' +
       '<div class="dl-rules"><p>Jedan pokušaj dnevno, zadaci su isti za sve.</p><p>Bodovi za ljestvicu: 🟩 2, 🟨 1.</p></div>' + msgV() +
       '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="go"' + (busy ? ' disabled' : '') + '><span class="hb-t">Kreni</span></button><button class="btn ghost" data-dl="home">Natrag</button></div>';
   }
@@ -144,7 +144,7 @@
   // gornja traka kao u glavnoj igri: tko, koji zadatak, bodovi
   function hud(i) {
     const pts = (V.run.res || []).reduce((a, b) => a + b, 0);
-    return '<div class="p-top dl-hud"><span class="p-me"><span>📅 Tura #' + V.n + '</span></span><span>Zadatak ' + Math.min(5, i + 1) + '/5</span><span data-bk="dlpts">' + pts + ' b</span></div>';
+    return '<div class="p-top dl-hud"><span class="p-me"><span><img class="ic" src="ui/ic-calendar.webp" alt="" draggable="false"> Tura #' + V.n + '</span></span><span>Zadatak ' + Math.min(5, i + 1) + '/5</span><span data-bk="dlpts">' + pts + ' b</span></div>';
   }
   function pill(t) { return t.k === 'q' ? (t.kr ? '👑 ' : '') + t.c : label(t); }
   function timer() {
@@ -220,7 +220,7 @@
     if (tab === 'today') {
       const d = B.today;
       return '<div class="dl-today"><div class="dl-tl">Danas igralo <b>' + d.players + '</b> · prosjek <b>' + num(d.avg, 1) + '/5</b>' + (d.rank ? ' · ti si <b>' + d.rank + '.</b>' : '') + '</div>' +
-        V.plan.map((t, i) => '<div class="dl-bar"><span class="k">' + (t.kr ? '👑' : ICON[t.k]) + '</span><span class="b"><i style="width:' + d.pct[i] + '%"></i></span><span class="c">' + d.pct[i] + ' %</span></div>').join('') +
+        V.plan.map((t, i) => '<div class="dl-bar"><span class="k">' + (t.kr ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : ICON[t.k]) + '</span><span class="b"><i style="width:' + d.pct[i] + '%"></i></span><span class="c">' + d.pct[i] + ' %</span></div>').join('') +
         '<div class="dl-dt">Koliko je igrača točno riješilo pojedini zadatak</div></div>';
     }
     const L = tab === 'week' ? B.week : B.all;
