@@ -2710,6 +2710,8 @@
 /* Optional connection tools reuse the existing invitation panels and buttons. */
 .diag-card { max-height: calc(100dvh - 48px); overflow-y: auto; }
 .diag-card p { margin: 4px 0 10px; font: 600 .9rem/1.4 var(--font-body); }
+.ios-steps { margin: 4px 0 10px; padding-left: 1.3em; text-align: left; font: 600 .9rem/1.45 var(--font-body); }
+.ios-steps li { margin: 0 0 6px; }
 .invite-link { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px; font: 600 .85rem var(--font-body); }
 .home-foot .home-link { font-size: .75rem; }
 .diag-card { box-sizing: border-box; }

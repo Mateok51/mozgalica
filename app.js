@@ -1201,6 +1201,27 @@
     const previous = modal.__returnFocus; modal.remove();
     if (restoreFocus && previous && previous.isConnected) previous.focus();
   }
+  // iOS nema ponudu instalacije (beforeinstallprompt): igra pokaže kako se dodaje na početni zaslon iz Safarija.
+  function iosInstallable() {
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    return ios && !navigator.standalone;
+  }
+  function openIosInstall() {
+    if (document.getElementById('iosInstall')) return;
+    const previous = document.activeElement;
+    const modal = document.createElement('div'); modal.id = 'iosInstall'; modal.className = 'inv-modal';
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Instaliraj na iPhone');
+    modal.innerHTML = '<div class="inv-card diag-card"><h2>Instaliraj na iPhone</h2>' +
+      '<ol class="ios-steps"><li>Otvori igru u <b>Safariju</b>.</li><li>Dodirni <b>Dijeli</b> (kvadrat sa strelicom prema gore). Ako ga ne vidiš, prvo dodirni <b>⋯</b>.</li><li>Odaberi <b>Dodaj na početni zaslon</b>, pa <b>Dodaj</b>.</li></ol>' +
+      '<p class="p-sub">Igra se zatim otvara s početnog zaslona preko cijelog ekrana, kao aplikacija.</p><button class="btn ghost" type="button" id="iosInstallClose">Zatvori</button></div>';
+    document.body.appendChild(modal);
+    const close = () => { modal.remove(); if (previous && previous.isConnected) previous.focus(); };
+    modal.querySelector('#iosInstallClose').onclick = close;
+    modal.onclick = e => { if (e.target === modal) close(); };
+    modal.onkeydown = e => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); if (e.key === 'Escape') close(); } };
+    modal.querySelector('#iosInstallClose').focus();
+  }
   function openHapticSettings() {
     if (document.getElementById('hapticModal')) return;
     const previous = document.activeElement;
@@ -2833,7 +2854,7 @@
     const status = (cloudEnabled() || hasPeer()) ? '' : '<div class="home-status">Povezivanje uređaja nije dostupno. Igra sama i dalje radi.</div>';
     // TV prikaz otvara se na TV-u ili računalu; na mobitelu (dodirni zaslon, uski prikaz) tipke nema
     const phoneScreen = !!(window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 700px)').matches);
-    const install = standalone || !installEvt ? '' : '<button class="home-link" id="install">Instaliraj kao aplikaciju</button>';
+    const install = standalone || (!installEvt && !iosInstallable()) ? '' : '<button class="home-link" id="install">Instaliraj kao aplikaciju</button>';
     // Tri izbora: Igraj (otvara podizbornik: soba, pridruživanje, solo, TV), Dnevna tura, Postavke.
     // Podizbornik ostaje otvoren dok je igrač na početnom ekranu (npr. ispod dijaloga), a povratak s drugog ekrana ga zatvara.
     if (!wasHome) homeMenu = '';
@@ -2867,7 +2888,7 @@
     bind('daily', () => { mode = 'daily'; render(); });
     bind('hostp', () => { hostErr = ''; mode = 'hostform'; render(); });
     bind('install', async () => {
-      if (!installEvt) return;
+      if (!installEvt) { if (iosInstallable()) openIosInstall(); return; }
       installEvt.prompt();
       try { await installEvt.userChoice; } catch (e) {}
       installEvt = null; render();
