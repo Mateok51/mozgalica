@@ -2900,3 +2900,22 @@
 
   /* v123: "Cijele upute" bar 44 px na zaslonu */
   html .phone .ht-full { min-height: max(44px, calc(46px / var(--fitz, 1))); }
+
+  /* Primjer uz upute izazova (htDemoHtml): konkretan animirani prikaz zadatka */
+  .ht-demo { width: min(100%, 480px); padding: 10px 12px 8px; border-radius: var(--radius-medium, 14px); background: rgba(255, 226, 166, 0.09); box-shadow: inset 0 0 0 1px rgba(255, 226, 166, 0.35); display: flex; flex-direction: column; gap: 8px; text-align: center; animation: htDemoIn 0.5s ease 1.9s backwards; }
+  @keyframes htDemoIn { from { opacity: 0; transform: translateY(8px); } }
+  .ht-demo-t { font-weight: 800; font-size: 0.92rem; color: var(--amber-hi, #ffe2a6); }
+  .ht-demo-n { font-size: 0.82rem; opacity: 0.85; }
+  .ht-chips, .ht-two { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .ht-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; background: rgba(42, 23, 11, 0.9); box-shadow: inset 0 0 0 1px rgba(176, 122, 58, 0.6); font-weight: 800; font-size: 0.9rem; }
+  .ht-chip.ok { box-shadow: inset 0 0 0 2px #7ad47a; }
+  .ht-chip i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e7bd70; color: #3b2610; font: 900 0.75rem var(--font-body); font-style: normal; opacity: 0; animation: htShow 6s ease calc(var(--k) * 0.8s) infinite; }
+  .ht-chip.tap.ok, .ht-chip.tap { animation: htPulse 3s ease calc(var(--k, 1) * 0.6s) infinite; }
+  .ht-st { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 3px 0; opacity: 0; animation: htShow 6s ease calc(var(--k) * 0.9s) infinite; }
+  .ht-st em { font-style: normal; opacity: 0.8; }
+  .ht-st u { text-decoration: none; color: #7ad47a; font-weight: 900; }
+  .ht-big { font-size: 2.2rem; line-height: 1.1; }
+  @keyframes htShow { 0%, 6% { opacity: 0; transform: scale(0.6); } 14%, 78% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; transform: scale(1); } }
+  @keyframes htPulse { 0%, 55%, 100% { transform: scale(1); } 25% { transform: scale(1.07); } }
+  @media (prefers-reduced-motion: reduce) { .ht-chip i, .ht-st { animation: none; opacity: 1; } .ht-chip.tap { animation: none; } .ht-demo { animation: none; } }
+  .tv .ht-demo { width: min(100%, 720px); } .tv .ht-demo-t { font-size: 1.3rem; } .tv .ht-chip { font-size: 1.3rem; padding: 10px 16px; } .tv .ht-demo-n { font-size: 1.1rem; }

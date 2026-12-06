@@ -10,11 +10,11 @@ const { CFG, HOWTO, DATA } = context;
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const words = (s) => String(s).trim().split(/\s+/).length;
 
-test('every mini-game is explained in at most three short lines', () => {
+test('every mini-game is explained in one or two very short lines', () => {
   for (const [key, h] of Object.entries(HOWTO)) {
-    assert.ok(h.r.length >= 2 && h.r.length <= 3, key + ': ' + h.r.length + ' lines');
-    for (const line of h.r) assert.ok(line.length <= 76 && words(line) <= 12, key + ': line too long: ' + line);
-    assert.ok(h.r.reduce((a, l) => a + words(l), 0) <= 30, key + ': more than 30 words in total');
+    assert.ok(h.r.length >= 1 && h.r.length <= 2, key + ': ' + h.r.length + ' lines');
+    for (const line of h.r) assert.ok(line.length <= 64 && words(line) <= 10, key + ': line too long: ' + line);
+    assert.ok(h.r.reduce((a, l) => a + words(l), 0) <= 16, key + ': more than 16 words in total');
   }
 });
 

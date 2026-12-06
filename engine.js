@@ -117,20 +117,20 @@ const INPUT_PHASES = { tbet: 1, rope: 1, deal: 1, vote: 1, power: 1, question: 1
 // Mini-igre: objašnjenje prije prve igre (kratak podsjetnik kad se ponovi)
 const HOWTO = {
   // Upute su kratke namjerno: jedan redak što radiš, jedan što donosi bodove. Treći redak samo kad bez njega igra nije jasna.
-  who: { n: 'Tko sam ja?', i: '🕵️', r: ['Tragovi stižu jedan po jedan.', 'Raniji pogodak nosi više bodova. Imaš jedan pokušaj!'] },
-  emoji: { n: 'Emoji zagonetka', i: '🤔', r: ['Emojiji opisuju film, seriju ili bajku.', 'Odaberi što opisuju. Brže = više bodova.'] },
-  sort: { n: 'Razvrstavanje', i: '🗂️', r: ['Povuci karticu ili dodirni košaru.', 'Svaki točan pojam nosi bodove.', 'Završi tipkom „Pošalji rješenje”.'] },
-  link: { n: 'Spajanje parova', i: '🔗', r: ['Dodirni dva pojma koja čine par.', 'Svaki točan par nosi bodove.', 'Završi tipkom „Pošalji rješenje”.'] },
-  order: { n: 'Poredaj', i: '🔢', r: ['Dodiruj pojmove traženim redom.', 'Četvrti odabir šalje rješenje.', 'Svaki točan položaj donosi bodove.'] },
-  hilo: { n: 'Više ili manje', i: '⚖️', r: ['Odgovaraj na pitanja redom.', 'Prva greška završava tvoj krug.', 'Bodovi za točne odgovore ostaju.'] },
-  blitz: { n: 'Munjeviti krug', i: '⚡', r: ['Riješi što više tvrdnji u 30 sekundi.', 'Točno +100, netočno −50.'] },
-  maj: { n: 'Što misli većina?', i: '🗳️', r: ['Nema točnog odgovora.', 'Bodove dobiva tko odabere isto kao većina.'] },
+  who: { n: 'Tko sam ja?', i: '🕵️', r: ['Pogodi tko je po tragovima.', 'Jedan pokušaj; ranije = više bodova.'] },
+  emoji: { n: 'Emoji zagonetka', i: '🤔', r: ['Pogodi film, seriju ili bajku po emojijima.', 'Brže = više bodova.'] },
+  sort: { n: 'Razvrstavanje', i: '🗂️', r: ['Razvrstaj pojmove u prave košare.'] },
+  link: { n: 'Spajanje parova', i: '🔗', r: ['Spoji pojmove koji čine par.'] },
+  order: { n: 'Poredaj', i: '🔢', r: ['Poredaj pojmove zadanim redom, npr. od najmanjeg do najvećeg.'] },
+  hilo: { n: 'Više ili manje', i: '⚖️', r: ['Odaberi točan odgovor. Prva greška prekida niz.'] },
+  blitz: { n: 'Munjeviti krug', i: '⚡', r: ['Točno ili netočno: što više u 30 sekundi.', 'Točno +100, netočno −50.'] },
+  maj: { n: 'Što misli većina?', i: '🗳️', r: ['Odaberi isto što i većina: to nosi bodove.'] },
 };
 const CHALLENGES = ['sort', 'link', 'order', 'hilo', 'blitz', 'maj'];
 // skupine izazova po osjećaju igre (Smart Game Director izmjenjuje skupine)
 const KIND = { who: 'assoc', emoji: 'assoc', order: 'logic', hilo: 'logic', sort: 'logic', link: 'logic', blitz: 'fast', maj: 'social' };
 const DATA_KEY = { who: 'who', emoji: 'emoji', order: 'order', hilo: 'hilo', blitz: 'tf', maj: 'maj', sort: 'sort', link: 'link' };
-HOWTO.uljez = { n: 'Uljez u krčmi', i: '🎭', r: ['Svi znaju temu osim uljeza.', 'Odaberite dva pojma; uljez se pokušava uklopiti.', 'Pogodite uljeza. Uljez pobjeđuje ako ostane neotkriven.'] };
+HOWTO.uljez = { n: 'Uljez u krčmi', i: '🎭', r: ['Odaberi dva pojma uz temu. Uljez ne zna temu.', 'Zatim pogodi tko je uljez.'] };
 KIND.uljez = 'social'; DATA_KEY.uljez = 'ulj'; CHALLENGES.push('uljez');
 const MG_ALL = CHALLENGES.concat(['who', 'emoji']);
 const SKIPPABLE = { fstart: 1, tstart: 1, intro: 1, voteResult: 1, reveal: 1, sortReveal: 1, linkReveal: 1, fr: 1, moment: 1, duelIntro: 1, duelResult: 1, howto: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, majReveal: 1, uljezReveal: 1 };
