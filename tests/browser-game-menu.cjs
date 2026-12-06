@@ -38,6 +38,8 @@ function state(ph) {
     await page.evaluate((d) => window.testUI(d), state('question'));
     await page.waitForSelector('#meMenu');
     // "Natrag u igru" zatvara izbornik i ostaje u igri
+    const hit = await page.evaluate(() => { const r = document.querySelector('#meMenu').getBoundingClientRect(); return r.height; });
+    assert.ok(hit >= 44, 'dodirna površina izbornika premala: ' + Math.round(hit) + ' px');
     await page.locator('#meMenu').click();
     await page.waitForSelector('#gameMenuModal #gmLeave');
     await page.locator('#gmClose').click();

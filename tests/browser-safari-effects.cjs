@@ -6,7 +6,7 @@ const root=path.join(__dirname,'..'),engine=process.env.BROWSER||'chromium';
 let html=require('./page-source.cjs');
 if(process.env.SAFARI_EFFECT_APP_SOURCE){const current=fs.readFileSync(path.join(root,'app.js'),'utf8');html=html.replace(current,()=>fs.readFileSync(process.env.SAFARI_EFFECT_APP_SOURCE,'utf8'));}
 const marker='  setInterval(tick, 100);';assert(html.includes(marker));
-html=html.replace(marker,marker+'window.effectUI={apply(d,resuming=false){mode="player";applyState(d,resuming);},local(){return {s:L.s,fx:L.fx?L.fx.k:null,left:L.fx?L.fx.left:null,queue:L.fxq.slice(),sent:L.sent};}};');
+html=html.replace(marker,marker+'setInterval(()=>{lastStateAt=Date.now();},1000);/* test has no transport: keep the 12s stale-state watchdog from reading a loaded CPU as a lost connection */window.effectUI={apply(d,resuming=false){mode="player";applyState(d,resuming);},dbg(){const f=document.querySelector("#app #fx"),r=f&&f.getBoundingClientRect(),cs=f&&getComputedStyle(f);return {viewport:[innerWidth,innerHeight],sh:phoneShown(),exp:L.expiredPresentation,ph:S&&S.ph,Ss:S&&S.s,Ls:L.s,fxk:L.fx&&L.fx.k,fxEl:!!f,rect:r&&[r.width,r.height],vis:cs&&[cs.visibility,cs.display,cs.opacity],app:document.querySelector("#app").innerHTML.slice(0,160)};},local(){return {s:L.s,fx:L.fx?L.fx.k:null,left:L.fx?L.fx.left:null,queue:L.fxq.slice(),sent:L.sent};}};');
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(s=>s.trim());
 (html.split('</head>')[0].match(/sha256-[A-Za-z0-9+/=]+/g)||[]).forEach((h,i)=>{html=html.replace(h,'sha256-'+crypto.createHash('sha256').update(scripts[i]).digest('base64'));});
 const box=vm.createContext({setTimeout,clearTimeout});vm.runInContext(require('./engine-source.cjs')+';this.game=createGame({code:"TEST",noTv:true});',box);
@@ -119,13 +119,13 @@ function state(ph='fq',effects=['sluz']){
    await page.evaluate(d=>effectUI.apply(d,true),resumed);
    // Wait for the restored surface instead of a fixed sleep: under load the
    // render can land after 80ms (this failed once on a loaded CI WebKit run).
-   await page.waitForFunction(()=>document.querySelectorAll('#app #fx.fx-sluz').length===1,{},{timeout:3000}).catch(()=>{});
+   await page.waitForFunction(()=>document.querySelectorAll('#app #fx.fx-sluz').length===1,{},{timeout:15000}).catch(()=>{});
    assert.equal(await page.locator('#app #fx.fx-sluz').count(),1,'Authoritative same-step resume restores the effect with remaining time');
    assert(await page.locator('#app [data-c]').evaluateAll(es=>es.every(el=>!el.disabled)),'Restored questions must not retain the expired disabled state');
    const restored=await page.evaluate(()=>{const el=document.querySelector('#app #fx'),r=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent('pointerdown',{pointerId:21,pointerType:'touch',clientX:r.left+r.width*.2,clientY:r.top+r.height*.2,bubbles:true,cancelable:true}));el.dispatchEvent(new PointerEvent('pointerup',{pointerId:21,pointerType:'touch',bubbles:true,cancelable:true}));return effectUI.local();});assert(restored.left<48,'Restored slime remains interactive');assert.equal(restored.sent,null);
    // A finger whose pointerup never arrived (iOS) must not block wiping with the next touch.
    await show(state('fq',['sluz']));
-   await page.waitForSelector('#app #fx.fx-sluz',{timeout:5000});   // render može zakasniti na opterećenom WebKitu
+   await page.waitForSelector('#app #fx.fx-sluz',{timeout:15000}).catch(async e=>{e.message+=' DBG '+JSON.stringify(await page.evaluate(()=>effectUI.dbg()));throw e;});   // render može zakasniti na opterećenom WebKitu
    const stuck=await page.evaluate(()=>{const el=document.querySelector('#app #fx'),r=el.getBoundingClientRect();
     const ev=(t,id,x,y)=>el.dispatchEvent(new PointerEvent(t,{pointerId:id,pointerType:'touch',clientX:r.left+r.width*x,clientY:r.top+r.height*y,bubbles:true,cancelable:true}));
     ev('pointerdown',31,.1,.1);               // prvi prst: pointerup se nikad ne dogodi
