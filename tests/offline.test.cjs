@@ -71,7 +71,7 @@ test('the page asks for the background precache only on a good connection', () =
 });
 
 test('questions and the daily tour are loaded on demand: not downloaded at install or by the guest background precache', () => {
-  assert.deepEqual(LAZY, ['./data/questions.js', './data/daily.js']);
+  assert.deepEqual(LAZY, ['./data/questions.js']);
   for (const f of LAZY) assert.ok(!CORE.includes(f) && !EXTRA.includes(f));
 });
 

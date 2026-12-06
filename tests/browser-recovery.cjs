@@ -17,7 +17,7 @@ await page.addInitScript(()=>{ window.Peer=class {
  on(e,fn){const old=this.handlers[e];this.handlers[e]=(...args)=>{old?.(...args);fn(...args);};} destroy(){this.destroyed=true;} reconnect(){} };
 });
 await page.goto('http://game.test/');
-await page.locator('#hostp').click(); await page.locator('#hname').fill('Ana'); await page.locator('#hform button[type=submit]').click();
+await page.locator('#play').click();await page.locator('#hostp').click(); await page.locator('#hname').fill('Ana'); await page.locator('#hform button[type=submit]').click();
 await page.locator('#lobSettings').click();
 await page.locator('[data-bots="1"]').click();
 await page.locator('#dstart').click();

@@ -62,14 +62,14 @@ function state(ph) {
     // izlaz uz potvrdu vraća na početni ekran
     await page.locator('#gmLeave').click();
     await page.locator('#gmYes').click();
-    await page.waitForSelector('#demo');
+    await page.waitForSelector('#play');
     assert.equal(await page.locator('#gameMenuModal').count(), 0);
     assert.equal(await page.locator('#meMenu').count(), 0);
     // zaglavljeni ekran "Spajam se…" (obnovljena soba bez odgovora): uvijek postoji izlaz na početni ekran
     await page.evaluate(() => window.testConnecting());
     await page.waitForSelector('text=Spajam se');
     await page.locator('#leave').click();
-    await page.waitForSelector('#demo');
+    await page.waitForSelector('#play');
     // domaćin na TV-u: isti izbornik na natpisu runde
     await page.evaluate((d) => window.testUI(d, true), state('question'));
     await page.waitForSelector('#meMenu');

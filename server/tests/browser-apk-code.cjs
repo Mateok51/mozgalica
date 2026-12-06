@@ -43,7 +43,7 @@ const service='https://trivia-tavern.chaos-ballad.workers.dev',local='http://127
    return p;
   }
   const host=await apk();await host.goto(home);
-  await host.locator('#hostp').click();await host.locator('#hname').fill('Ana');
+  await host.locator('#play').click();await host.locator('#hostp').click();await host.locator('#hname').fill('Ana');
   await host.locator('#hform button[type=submit]').click();await host.locator('#dstart').waitFor();
   const room=await host.evaluate(()=>JSON.parse(localStorage.getItem('mz_cloud_resume_v1')));
   assert(room?.secret);assert(apiOrigins.includes(new URL(home).origin),'Bundled origin must reach the API with CORS');
@@ -54,7 +54,7 @@ const service='https://trivia-tavern.chaos-ballad.workers.dev',local='http://127
    c.port1.onmessage=e=>window.nativeCommands.push(e.data);c.port1.start();
    window.dispatchEvent(new MessageEvent('message',{data:'trivia-native-connect',ports:[c.port2]}));
   });
-  await guest.locator('#join').click();await guest.locator('#code').fill(room.code.toLowerCase());
+  await guest.locator('#play').click();await guest.locator('#join').click();await guest.locator('#code').fill(room.code.toLowerCase());
   await guest.locator('#name').fill('Mateo');await guest.locator('#form button[type=submit]').click();
   await guest.locator('.lob-row').nth(1).waitFor();
   assert.equal(guest.url(),home,'Join stays inside bundled APK page');
@@ -62,7 +62,7 @@ const service='https://trivia-tavern.chaos-ballad.workers.dev',local='http://127
   assert.equal(await guest.evaluate(()=>JSON.parse(localStorage.getItem('mz_cloud_resume_v1')).secret),null);
   const stale=await apk();await stale.goto(home);
   await stale.evaluate(code=>sessionStorage.setItem('mz_rs_'+code,'b'.repeat(22)),room.code);
-  await stale.locator('#join').click();await stale.locator('#code').fill(room.code);
+  await stale.locator('#play').click();await stale.locator('#join').click();await stale.locator('#code').fill(room.code);
   await stale.locator('#name').fill('StariKod');await stale.locator('#form button[type=submit]').click();
   await stale.locator('.lob-row').nth(2).waitFor();
   assert(hellos.some(m=>m.name==='StariKod'&&m.secret==null),'Typed code must ignore stale cached invite secrets');

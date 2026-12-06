@@ -21,7 +21,7 @@ await page.addInitScript(()=>window.addEventListener('load',()=>setTimeout(()=>{
  window.postMessage('trivia-native-connect',location.origin,[channel.port2]);
 },10)));
 await page.goto('http://game.test/');
-await page.locator('#hostp').click(); await page.locator('#hname').fill('Ana'); await page.locator('#hform button[type=submit]').click();
+await page.locator('#play').click();await page.locator('#hostp').click(); await page.locator('#hname').fill('Ana'); await page.locator('#hform button[type=submit]').click();
 await page.locator('#lobSettings').click();
 await page.locator('[data-bots="1"]').click();
 await page.locator('#dstart').click();

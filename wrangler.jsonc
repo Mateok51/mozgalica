@@ -13,11 +13,13 @@
   "durable_objects": {
     "bindings": [
       { "name": "DIRECTORY", "class_name": "RoomDirectory" },
-      { "name": "ROOMS", "class_name": "GameRoom" }
+      { "name": "ROOMS", "class_name": "GameRoom" },
+      { "name": "DAILY", "class_name": "DailyBoard" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["RoomDirectory", "GameRoom"] }
+    { "tag": "v1", "new_sqlite_classes": ["RoomDirectory", "GameRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["DailyBoard"] }
   ],
   "observability": { "enabled": false }
 }

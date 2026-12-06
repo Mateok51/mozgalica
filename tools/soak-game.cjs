@@ -27,8 +27,8 @@ const mime = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html
   page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text().slice(0, 160)); });
   await page.clock.install({ time: 0 });
   await page.goto('http://game.test/');
-  await page.waitForSelector('#demo');
-  await page.locator('#demo').dispatchEvent('click');
+  await page.waitForSelector('#play');
+  await page.locator('#play').dispatchEvent('click'); await page.locator('#demo').dispatchEvent('click');
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('HeapProfiler.enable'); await cdp.send('Runtime.enable');
 

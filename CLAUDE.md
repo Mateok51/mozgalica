@@ -76,9 +76,11 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Nakon pusha provjeri unutar 60 s da su `test`, `browser`, `webkit` i `cloud` stvarno krenuli (`check-runs` za puni SHA). Ako nisu, traži uzrok umjesto da čekaš.
 - Monitor mora imati rok i izaći i kad nema napretka (nema provjera, `dirty`, neuspjeh), ne samo kad sve završi. Ako se ništa ne događa, javi korisniku što si našao.
 
-## Dnevna tura (od v135)
+## Dnevna tura i ljestvica (od v136)
 
-- `daily.js` (modul, mode `daily` u `app.js`), `data/daily.js` (raspored, u `LAZY`), `tools/daily-gen.cjs` (generator), testovi `tests/daily.test.cjs` i `tests/browser-daily.cjs` (i u WebKit matrici).
-- Tura #1 je 6. 12. 2026.; nova tura u ponoć po hrvatskom vremenu. Napredak, serija i statistika su samo u pregledniku (`localStorage` ključ `mz_daily_v1`); nema servera ni računa.
-- Raspored pokriva 210 dana (do 3. 7. 2027.), nakon toga se vrti ispočetka. Produženje: `node tools/daily-gen.cjs <ukupno dana>`; generator samo dodaje dane i nikad ne mijenja objavljene (svi igrači moraju imati iste zadatke). `START` se ne smije mijenjati.
+- Klijent `daily.js` (mode `daily` u `app.js`); server `server/daily.mjs` (Durable Object `DailyBoard`, binding `DAILY`, migracija `v2`, SQLite tablice `players` i `runs`), rute `POST /api/daily/(state|name|start|clue|answer|board|forget)`. Testovi: `server/tests/daily.test.mjs`, `tests/daily.test.cjs`, `tests/browser-daily.cjs` (lažni server iz iste jezgre, i u WebKit matrici).
+- Server daje zadatke bez odgovora, mjeri vrijeme (uz 3,5 s tolerancije), ocjenjuje i vodi seriju; jedan pokušaj po igraču i danu. Igrač je tajni ključ iz `localStorage` (`mz_daily_sec`, na serveru samo SHA-256) i javni nadimak (2–16 znakova, filtar psovki, jedinstven). IP se ne sprema. „Obriši moje podatke” briše igrača i njegove ture.
+- GitHub Pages nema servera: klijent zove `https://trivia-tavern.chaos-ballad.workers.dev` (u CSP `connect-src` u `index.html`; Worker dopušta podrijetlo iz `ALLOWED_ORIGINS`). Tura zato treba internet.
+- Raspored je `server/daily-schedule.json` (samo na serveru, nikad u `dist/` ni u igri). Tura #1 je 6. 12. 2026.; nova tura u ponoć po hrvatskom vremenu. Pokriva 210 dana (do 3. 7. 2027.), zatim se vrti ispočetka. Produženje: `node tools/daily-gen.cjs <ukupno dana>`; generator samo dodaje dane i nikad ne mijenja objavljene. `START` se ne smije mijenjati.
+- Ograničenje: repozitorij i `data/questions.js` su javni, pa igrač može potražiti odgovor dok teče vrijeme. Server sprječava lažne rezultate, ponavljanje, varanje s vremenom i tragovima, ali ne to.
 - Za produženje treba novog sadržaja: „Tko sam ja?” je potrošen (ostao 1), Uljez 12, Poredaj 14, Poveži 33, emoji 53.

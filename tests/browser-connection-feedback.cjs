@@ -37,7 +37,7 @@ function state(){
   if(process.env.TRIVIA_SCREENSHOTS)await page.screenshot({path:screenshot});
  }
  await page.goto('http://game.test/');
- await page.locator('#homeDiagnostics').click();assert(await page.locator('#diagModal').isVisible());await checkDialog('#diagModal',['#diagExport','#diagClose'],'/tmp/trivia-v78-diag.png');await page.locator('#diagClose').click();
+ await page.locator('#settings').click();await page.locator('#homeDiagnostics').click();assert(await page.locator('#diagModal').isVisible());await checkDialog('#diagModal',['#diagExport','#diagClose'],'/tmp/trivia-v78-diag.png');await page.locator('#diagClose').click();
  const d=state();await page.evaluate(d=>testUI(d),d);await page.locator('[data-c="0"]').click();
  assert.equal(await page.locator('#answerReceipt').innerText(),'Šaljem odgovor…');
  await page.waitForTimeout(3300);assert.equal(await page.locator('#answerReceipt').innerText(),'Odgovor još nije potvrđen.');assert((await page.evaluate(()=>window.testPackets.length))>=2);

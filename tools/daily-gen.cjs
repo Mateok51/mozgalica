@@ -6,15 +6,14 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..');
-const OUT = path.join(root, 'data', 'daily.js');
+const OUT = path.join(root, 'server', 'daily-schedule.json');   // samo na serveru: igrači dobivaju zadatke bez odgovora
 const START = '2026-12-06';   // Tura #1
 const want = Math.max(1, +(process.argv[2] || 0) || 0);
 const DATA = new Function(fs.readFileSync(path.join(root, 'data', 'questions.js'), 'utf8') + ';return DATA')();
 
 let old = { start: START, days: [] };
 if (fs.existsSync(OUT)) {
-  const ctx = {}; new Function('window', fs.readFileSync(OUT, 'utf8'))(ctx);
-  old = ctx.MZ_DAILY_DATA;
+  old = JSON.parse(fs.readFileSync(OUT, 'utf8'));
   if (old.start !== START) throw new Error('START se ne smije mijenjati nakon objave');
 }
 const total = Math.max(want, old.days.length);
@@ -69,8 +68,8 @@ for (let n = days.length; n < total; n++) {
   days.push([z, makeQ(qs[0]), lg, makeQ(qs[1]), makeQ(qs[2], true)]);
 }
 
-const body = '// Generirano: node tools/daily-gen.cjs (ne uređivati ručno; objavljeni dani se ne smiju mijenjati)\n' +
-  'window.MZ_DAILY_DATA = {"v":1,"start":' + JSON.stringify(START) + ',"days":[\n' + days.map((d) => JSON.stringify(d)).join(',\n') + '\n]};\n';
+// Generirano: node tools/daily-gen.cjs (ne uređivati ručno; objavljeni dani se ne smiju mijenjati)
+const body = '{"v":1,"start":' + JSON.stringify(START) + ',"days":[\n' + days.map((d) => JSON.stringify(d)).join(',\n') + '\n]}\n';
 fs.writeFileSync(OUT, body);
 const last = new Date(Date.parse(START + 'T00:00:00Z') + (days.length - 1) * 864e5).toISOString().slice(0, 10);
 console.log('dana:', days.length, '(do ' + last + ')', Math.round(body.length / 1024) + ' KB');

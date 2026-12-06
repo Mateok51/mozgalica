@@ -64,7 +64,7 @@ const ids = [['ABCD', 'a'.repeat(22)], ['WXYZ', 'b'.repeat(22)]];
     // must not change which room a subsequently used second tab can restore.
     await first.goto(origin); await second.goto(origin);
     for (const page of [first, second]) {
-      await page.locator('#hostp').click(); await page.locator('#hname').fill('Ana');
+      await page.locator('#play').click();await page.locator('#hostp').click(); await page.locator('#hname').fill('Ana');
       await page.locator('#hform button[type=submit]').click(); await page.locator('#dstart').waitFor();
     }
     assert.equal(creates, 2);
@@ -109,12 +109,12 @@ const ids = [['ABCD', 'a'.repeat(22)], ['WXYZ', 'b'.repeat(22)]];
     }
     if (!selected || selected === 'leave') {
       heartbeat('WXYZ'); await second.waitForFunction(() => JSON.parse(localStorage.getItem('mz_cloud_resume_v1')).code === 'WXYZ');
-      await first.locator('#leave').click(); await first.locator('#hostp').waitFor();
+      await first.locator('#leave').click(); await first.locator('#play').waitFor();
       assert.equal(await recordCode(), 'WXYZ', 'Leaving room ABCD must not erase the active WXYZ recovery record');
       const beforeResume = admissions.length;
       await first.evaluate(() => { window.dispatchEvent(new Event('online')); window.dispatchEvent(new Event('pageshow')); document.dispatchEvent(new Event('visibilitychange')); });
       await first.waitForTimeout(300);
-      assert.equal(await first.locator('#hostp').count(), 1, 'Leaving a room must stay on the homepage when lifecycle recovery runs');
+      assert.equal(await first.locator('#play').count(), 1, 'Leaving a room must stay on the homepage when lifecycle recovery runs');
       assert.equal(admissions.length, beforeResume, 'The dismissed tab cannot silently join the other room’s shared fallback');
     }
     assert.equal(creates, 2, 'Recovery cannot create another room');

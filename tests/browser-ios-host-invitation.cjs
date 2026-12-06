@@ -81,7 +81,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       return page;
     };
     const host = await makePage(context);
-    await host.goto(origin); await host.locator('#hostp').click(); await host.locator('#hname').fill('Ana');
+    await host.goto(origin); await host.locator('#play').click();await host.locator('#hostp').click(); await host.locator('#hname').fill('Ana');
     await host.locator('#hform button[type=submit]').click(); await host.locator('#dstart').waitFor();
     const saved = await host.evaluate(() => JSON.parse(localStorage.getItem('mz_cloud_resume_v1')));
     assert.equal(saved.role, 'host'); assert.equal(saved.noTv, true); assert(saved.secret);
@@ -123,7 +123,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     assert.equal(await wrong.locator('#code').inputValue(), saved.code);
     // A full invitation for another room must also remain the selected target.
     const secondContext = await makeContext(), otherHost = await makePage(secondContext);
-    await otherHost.goto(origin); await otherHost.locator('#hostp').click(); await otherHost.locator('#hname').fill('Drugi');
+    await otherHost.goto(origin); await otherHost.locator('#play').click();await otherHost.locator('#hostp').click(); await otherHost.locator('#hname').fill('Drugi');
     await otherHost.locator('#hform button[type=submit]').click(); await otherHost.locator('#dstart').waitFor();
     const other = rooms.get('EFGH'), different = await makePage(context), previous = connections.length;
     await different.goto(origin + '/#' + other.code + '-' + other.secret);

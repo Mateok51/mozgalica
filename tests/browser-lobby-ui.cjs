@@ -16,7 +16,7 @@ const html = require('./page-source.cjs')
         const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1));
         return fs.existsSync(f) ? r.fulfill({ body: u.pathname === '/' ? html : fs.readFileSync(f), contentType: u.pathname === '/' ? 'text/html' : undefined }) : r.abort();
       });
-      await p.goto('http://game.test/'); await p.locator('#demo').click(); await p.waitForTimeout(300);
+      await p.goto('http://game.test/'); await p.locator('#play').click();await p.locator('#demo').click(); await p.waitForTimeout(300);
       await p.evaluate(() => reviewHost());
       await p.locator('#lobInv').click(); await p.locator('#invModal').waitFor(); await p.locator('#invClose').click();
       const base = await p.locator('#dstart').boundingBox();

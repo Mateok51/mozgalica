@@ -159,7 +159,7 @@ bržeg odgovora. Obnovljene stare sobe zadržavaju stara pravila; nova pravila v
 kad se otvori nova soba.
 
 ## Instalacija na mobitel
-Chrome → izbornik ⋮ → **Dodaj na početni zaslon** (ili gumb *Instaliraj kao aplikaciju* na početnom ekranu igre).
+Chrome → izbornik ⋮ → **Dodaj na početni zaslon** (ili gumb *Instaliraj kao aplikaciju* u Postavkama na početnom ekranu igre).
 
 ## Tehnički
 
