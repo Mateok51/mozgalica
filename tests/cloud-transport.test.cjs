@@ -62,3 +62,14 @@ test('a closing WebSocket during hello does not leave admission without an error
  assert.doesNotThrow(()=>ws.open());assert.equal(ws.readyState,3);
  assert(f.statuses.includes('reconnecting'));assert.equal(f.client.connected,false);
 });
+
+test('a room that answers without listing the player ends as not_member, not a retryable timeout',()=>{
+ // Inače spremljena soba nikad ne bi bila obrisana, pa bi svako ponovno otvaranje stranice vraćalo na "Spajam se…".
+ const f=fixture();f.client.connect(credentials);const ws=f.sockets[0];ws.open();
+ ws.message({...state(),P:[{id:'someone-else'}]});
+ assert.equal(f.client.connected,false);
+ const deadline=[...f.jobs.values()].find(j=>j.ms===30000);
+ deadline.fn();
+ assert.equal(f.errors.length,1);
+ assert.equal(f.errors[0].reason,'not_member');
+});
