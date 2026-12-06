@@ -7,7 +7,7 @@ const { build } = await import('../server/build.mjs');
 if (typeof build === 'function') await build();
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-for (const name of ['index.html', 'styles.css', 'app.js', 'engine.js', 'diagnostics.js', 'season.js', 'cloud-transport.js',
+for (const name of ['index.html', 'styles.css', 'app.js', 'engine.js', 'diagnostics.js', 'season.js', 'daily.js', 'cloud-transport.js',
   'sw.js', 'sw-register.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'icon.svg', 'og.jpg', 'audio', 'chars', 'data', 'fonts', 'src', 'ui', 'vendor']) {
   await cp(path.join(root, name), path.join(out, name), { recursive: true });

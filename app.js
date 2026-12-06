@@ -2790,6 +2790,7 @@
       if (mode === 'superseded') return supersededV();
       if (mode === 'home') { tvStep = -1; phoneStep = -1; SCENE.reset(); return homeV(); }
       if (mode === 'join') return joinV();
+      if (mode === 'daily') return dailyV();
       if (mode === 'player') return phoneRender(true);
       if (mode === 'demo') return demoView === 'tv' ? tvV(game.view()) : phoneRender(true);
       if (mode === 'hostp') return phoneRender(true);
@@ -2810,6 +2811,18 @@
     bind('home', reset);
   }
 
+  // Dnevna tura (daily.js): zaseban način rada bez sobe i bez veze; povratak ide na početni ekran
+  function dailyV() {
+    if (!window.MZ_DAILY) { mode = 'home'; return homeV(); }
+    MZ_DAILY.render($app, { home: () => { MZ_DAILY.leave(); mode = 'home'; render(); }, sfx: (n) => AUDIO.play(n), url: () => appUrl() });
+  }
+  function dailyBtn() {
+    if (!window.MZ_DAILY) return '';
+    let i; try { i = MZ_DAILY.homeInfo(); } catch (e) { return ''; }
+    const sub = i.played ? 'Odigrano ' + i.won + '/5' + (i.streak ? ' · 🔥 ' + i.streak : '') + ' · nova za ' + i.next
+      : i.inProgress ? 'Nastavi započetu turu' : i.streak ? '🔥 ' + i.streak + ' · današnja tura te čeka' : 'Pet kratkih zadataka · isti za sve';
+    return '<div class="home-daily"><button class="btn ghost dl-home' + (i.played ? ' done' : '') + '" id="daily"><span class="hb-t">Dnevna tura #' + i.n + '</span><span class="hb-s">' + esc(sub) + '</span></button></div>';
+  }
   let homeSeen = false;
   function homeV() {
     // ulazna koreografija samo pri prvom prikazu; kasnija iscrtavanja (npr. ponuda instalacije) ne ponavljaju je
@@ -2825,15 +2838,16 @@
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions">' +
           '<button class="btn home-cta" id="hostp"><span class="hb-t">Igraj</span><span class="hb-s">Otvori sobu i pozovi društvo</span></button>' +
-          '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
+          '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' + dailyBtn() +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj sam (protiv računala)</button>' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button>' + (window.MZ_SEASON ? '<button class="home-link" id="homeSeason">Tema</button>' : '') + '</div>' + '<span class="home-ver">v134</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button>' + (window.MZ_SEASON ? '<button class="home-link" id="homeSeason">Tema</button>' : '') + '</div>' + '<span class="home-ver">v135</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
     bind('homeSeason', openSeasonSettings);
     bind('host', startHost); bind('join', () => { mode = 'join'; render(); }); bind('demo', startDemo);
+    bind('daily', () => { mode = 'daily'; render(); });
     bind('hostp', () => { hostErr = ''; mode = 'hostform'; render(); });
     bind('install', async () => {
       if (!installEvt) return;

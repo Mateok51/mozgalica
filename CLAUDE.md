@@ -75,3 +75,10 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Provjeri `gh api repos/mateok51/mozgalica/pulls/N --jq .mergeable_state`. Ako je `dirty`, CI se ne pokreće: odmah spoji `origin/main` u granu (nakon squash spajanja razilaze se i konflikt je obično samo oznaka verzije u `sw.js` i `app.js`), pokreni testove i pushaj.
 - Nakon pusha provjeri unutar 60 s da su `test`, `browser`, `webkit` i `cloud` stvarno krenuli (`check-runs` za puni SHA). Ako nisu, traži uzrok umjesto da čekaš.
 - Monitor mora imati rok i izaći i kad nema napretka (nema provjera, `dirty`, neuspjeh), ne samo kad sve završi. Ako se ništa ne događa, javi korisniku što si našao.
+
+## Dnevna tura (od v135)
+
+- `daily.js` (modul, mode `daily` u `app.js`), `data/daily.js` (raspored, u `LAZY`), `tools/daily-gen.cjs` (generator), testovi `tests/daily.test.cjs` i `tests/browser-daily.cjs` (i u WebKit matrici).
+- Tura #1 je 6. 12. 2026.; nova tura u ponoć po hrvatskom vremenu. Napredak, serija i statistika su samo u pregledniku (`localStorage` ključ `mz_daily_v1`); nema servera ni računa.
+- Raspored pokriva 210 dana (do 3. 7. 2027.), nakon toga se vrti ispočetka. Produženje: `node tools/daily-gen.cjs <ukupno dana>`; generator samo dodaje dane i nikad ne mijenja objavljene (svi igrači moraju imati iste zadatke). `START` se ne smije mijenjati.
+- Za produženje treba novog sadržaja: „Tko sam ja?” je potrošen (ostao 1), Uljez 12, Poredaj 14, Poveži 33, emoji 53.
