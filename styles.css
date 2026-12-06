@@ -2830,3 +2830,28 @@
 
 /* v117: dodirna površina izbornika u zaglavlju je 44 px visoka, a izgled i raspored ostaju isti (padding poništen negativnim marginom) */
 .p-top .p-me[role="button"] { padding-block: 10px; margin-block: -10px; }
+
+  /* ===== Blagdanski način (season.js): ukrasi su fiksni slojevi, raspored se ne mijenja ===== */
+  #season-fx { position: fixed; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; contain: strict; }
+  #season-fx i { position: absolute; top: -2rem; left: var(--x); font-style: normal; font-size: var(--s); line-height: 1; opacity: 0.65;
+    color: #fff; text-shadow: 0 0 6px rgba(255, 255, 255, 0.7); will-change: transform;
+    animation: seasonFall var(--d) linear var(--t) infinite; }
+  @keyframes seasonFall { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(var(--w), 55vh, 0) rotate(180deg); } 100% { transform: translate3d(calc(var(--w) * -0.6), 112vh, 0) rotate(360deg); } }
+  html[data-ph="question"] #season-fx i, html[data-ph="fq"] #season-fx i, html[data-ph="fr"] #season-fx i, html[data-ph="duel"] #season-fx i { display: none; }
+  html[data-season="halloween"] #season-fx i, html[data-season="easter"] #season-fx i { opacity: 0.9; text-shadow: none; }
+  .season-garland { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 14px;
+    background: linear-gradient(180deg, transparent 0 3px, rgba(20, 10, 6, 0.85) 3px 4px, transparent 4px); }
+  .season-garland::before, .season-garland::after { content: ""; position: absolute; inset: 0; background-size: 72px 14px; background-repeat: repeat-x;
+    background-image: radial-gradient(circle at 9px 9px, #ff4b4b 0 4px, transparent 5px), radial-gradient(circle at 27px 9px, #ffd45a 0 4px, transparent 5px), radial-gradient(circle at 45px 9px, #5cf08a 0 4px, transparent 5px), radial-gradient(circle at 63px 9px, #5cc8ff 0 4px, transparent 5px);
+    filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.8)); animation: seasonBlink 1.8s ease-in-out infinite; }
+  .season-garland::after { background-position: 36px 0; animation-delay: -0.9s; }
+  @keyframes seasonBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .season-garland::before, .season-garland::after { animation: none; } .season-garland::after { opacity: 0.35; } }
+  html[data-season="christmas"] { --magenta: #e0383c; --good: #8be88f; }
+  html[data-season="christmas"] body { background: radial-gradient(60% 40% at 15% 0%, rgba(214, 48, 49, 0.22), transparent 70%), radial-gradient(60% 40% at 85% 0%, rgba(40, 150, 80, 0.2), transparent 70%), radial-gradient(120% 80% at 50% 0%, var(--plum) 0%, var(--velvet) 45%, var(--abyss) 100%) fixed var(--abyss); }
+  html[data-season="christmas"] .logo::after { content: "🎄"; position: absolute; right: -0.1em; top: -0.42em; font-size: 0.5em; line-height: 1; transform: rotate(10deg); text-shadow: none; z-index: 2; }
+  html[data-season="christmas"] .logo:has(.lt)::before { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(224, 56, 60, 0.55)); }
+  html[data-season="halloween"] { --magenta: #ff7a1a; --cyan: #c58bff; }
+  html[data-season="halloween"] .logo::after { content: "🎃"; position: absolute; right: -0.1em; top: -0.42em; font-size: 0.5em; line-height: 1; text-shadow: none; z-index: 2; }
+  html[data-season="easter"] { --magenta: #ff7eb6; --cyan: #9be8c2; }
+  html[data-season="easter"] .logo::after { content: "🐣"; position: absolute; right: -0.1em; top: -0.42em; font-size: 0.5em; line-height: 1; text-shadow: none; z-index: 2; }
