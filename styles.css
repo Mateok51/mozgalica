@@ -1260,6 +1260,11 @@
   /* glasanje: vrata su jedini bogati element; glasači su mali kružni avatari pri dnu vrata */
   .vote-head { text-align: center; }
   .vote-head .p-title { font-size: clamp(1.4rem, 6.4vw, 1.8rem); }
+  /* naslovna ploča (AI asset ui/title-plaque.webp): krajevi zadržavaju omjer, sredina se rasteže */
+  .phone .vote-head .p-title { --H: 38px; box-sizing: border-box; min-height: var(--H); display: flex; align-items: center; justify-content: center; padding: 0 2px; margin-inline: auto; max-width: 100%;
+    border-style: solid; border-width: 0 calc(var(--H) * 0.364); border-image: url("ui/title-plaque.webp") 0 60 0 60 fill / 0 calc(var(--H) * 0.364) 0 calc(var(--H) * 0.364) stretch;
+    font-size: clamp(1.05rem, 5.2vw, 1.45rem); line-height: 1.05; color: #fff3d8; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+  @media (max-height: 640px) { .phone .vote-head .p-title { --H: 33px; font-size: clamp(1rem, 4.8vw, 1.3rem); } }
   .vote-head .p-sub { font-size: 0.92rem; margin-top: 2px; }
   .door .vcount { display: none !important; }
   .door .voters, .door-btn .dvoters { bottom: 15%; gap: 0; }
