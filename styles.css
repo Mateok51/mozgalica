@@ -2881,25 +2881,25 @@
   /* slikovne pozadine (portret) po temi; vodoravno (TV/računalo) ostaje boja + SVG ukrasi */
   @media (orientation: portrait) {
     html[data-season="christmas"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/christmas.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="christmas"] .season-lights, html[data-season="christmas"] .logo:has(.lt)::before { display: none; }
+    html[data-season="christmas"] .season-lights { display: none; }
     html[data-season="newyear"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/newyear.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="newyear"] .season-lights, html[data-season="newyear"] .logo:has(.lt)::before { display: none; }
+    html[data-season="newyear"] .season-lights { display: none; }
     html[data-season="valentine"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/valentine.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="valentine"] .season-lights, html[data-season="valentine"] .logo:has(.lt)::before { display: none; }
+    html[data-season="valentine"] .season-lights { display: none; }
     html[data-season="carnival"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/carnival.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="carnival"] .season-lights, html[data-season="carnival"] .logo:has(.lt)::before { display: none; }
+    html[data-season="carnival"] .season-lights { display: none; }
     html[data-season="easter"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/easter.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="easter"] .season-lights, html[data-season="easter"] .logo:has(.lt)::before { display: none; }
+    html[data-season="easter"] .season-lights { display: none; }
     html[data-season="halloween"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/halloween.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="halloween"] .season-lights, html[data-season="halloween"] .logo:has(.lt)::before { display: none; }
+    html[data-season="halloween"] .season-lights { display: none; }
     html[data-season="spring"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/spring.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="spring"] .season-lights, html[data-season="spring"] .logo:has(.lt)::before { display: none; }
+    html[data-season="spring"] .season-lights { display: none; }
     html[data-season="summer"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/summer.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="summer"] .season-lights, html[data-season="summer"] .logo:has(.lt)::before { display: none; }
+    html[data-season="summer"] .season-lights { display: none; }
     html[data-season="autumn"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/autumn.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="autumn"] .season-lights, html[data-season="autumn"] .logo:has(.lt)::before { display: none; }
+    html[data-season="autumn"] .season-lights { display: none; }
     html[data-season="winter"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/winter.webp") center / cover fixed no-repeat #0b0b0b; }
-    html[data-season="winter"] .season-lights, html[data-season="winter"] .logo:has(.lt)::before { display: none; }
+    html[data-season="winter"] .season-lights { display: none; }
   }
   /* season-art:end */
 

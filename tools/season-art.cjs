@@ -106,7 +106,7 @@ const css = `  /* season-art:start (generirano: node tools/season-art.cjs) */
 ${rules.map((r) => '  ' + r).join('\n')}
   /* slikovne pozadine (portret) po temi; vodoravno (TV/računalo) ostaje boja + SVG ukrasi */
   @media (orientation: portrait) {
-${IMGS.map((k) => `    html[data-season="${k}"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/${k}.webp") center / cover fixed no-repeat #0b0b0b; }\n    html[data-season="${k}"] .season-lights, html[data-season="${k}"] .logo:has(.lt)::before { display: none; }`).join('\n')}
+${IMGS.map((k) => `    html[data-season="${k}"] body { background: linear-gradient(180deg, rgba(8, 6, 4, 0.46) 0%, rgba(8, 6, 4, 0.26) 24%, rgba(8, 6, 4, 0.06) 42%, rgba(8, 6, 4, 0.1) 100%) fixed, url("ui/season/${k}.webp") center / cover fixed no-repeat #0b0b0b; }\n    html[data-season="${k}"] .season-lights { display: none; }`).join('\n')}
   }
   /* season-art:end */`;
 const p = path.join(__dirname, '..', 'styles.css');
