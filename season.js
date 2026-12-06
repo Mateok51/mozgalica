@@ -84,6 +84,7 @@
       if (doc.getElementById('season-fx') || html.dataset.seasonKey !== key) return;
       var calm = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var box = doc.createElement('div'); box.id = 'season-fx'; box.setAttribute('aria-hidden', 'true'); box.dataset.motion = S.motion;
+      if (S.cls === 'christmas') { var lg = doc.createElement('div'); lg.className = 'season-lights'; box.appendChild(lg); }
       if (!calm) {
         var n = Math.max(5, Math.round(((win.innerWidth || 400) >= 900 ? 26 : 14) * S.n)), seed = 7;
         var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
