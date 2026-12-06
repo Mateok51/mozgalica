@@ -70,9 +70,9 @@ test('the page asks for the background precache only on a good connection', () =
   assert.deepEqual(run({ effectiveType: '2g' }), []);
 });
 
-test('questions are loaded on demand: not downloaded at install or by the guest background precache', () => {
-  assert.deepEqual(LAZY, ['./data/questions.js']);
-  assert.ok(!CORE.includes('./data/questions.js') && !EXTRA.includes('./data/questions.js'));
+test('questions and the daily tour are loaded on demand: not downloaded at install or by the guest background precache', () => {
+  assert.deepEqual(LAZY, ['./data/questions.js', './data/daily.js']);
+  for (const f of LAZY) assert.ok(!CORE.includes(f) && !EXTRA.includes(f));
 });
 
 // fetch rukovatelj: lažni Cache i mreža; provjerava redoslijed (predmemorija ili mreža) i što se sprema.

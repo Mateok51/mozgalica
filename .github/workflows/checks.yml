@@ -57,7 +57,7 @@ jobs:
       matrix:
         include:
           - tests: 'browser-phones browser-safari-effects browser-safari-viewport browser-safari-cloud-recovery browser-ios-gestures browser-ios-invitation-navigation browser-ios-recovery-followup browser-ios-dialogs'
-          - tests: 'browser-pyramid-layout browser-season browser-ios-duel-expiry browser-ios-input-lifecycle browser-ios-answer-recovery browser-ios-host-invitation browser-ios-multiroom-recovery'
+          - tests: 'browser-pyramid-layout browser-season browser-daily browser-ios-duel-expiry browser-ios-input-lifecycle browser-ios-answer-recovery browser-ios-host-invitation browser-ios-multiroom-recovery'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
