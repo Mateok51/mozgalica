@@ -1,6 +1,6 @@
 // Mozgalica: kod igre (HTML, JS, CSS) uvijek ide preko mreže, a bez interneta se poslužuje zadnja spremljena verzija.
 // Slike, zvukovi i fontovi poslužuju se iz predmemorije odmah, a u pozadini se osvježavaju (brže otvaranje na slaboj mreži).
-const CACHE = 'mozgalica-v139';
+const CACHE = 'mozgalica-v140';
 const CORE = ['./', './index.html', './styles.css', './fonts/cinzel-800-latin.woff2', './fonts/cinzel-800-latin-ext.woff2', './fonts/nunito-latin.woff2', './fonts/nunito-latin-ext.woff2', './runtime-config.js', './cloud-transport.js', './diagnostics.js', './season.js', './daily.js', './app.js', './sw-register.js', './engine.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './vendor/qrcode.js', './vendor/peerjs.min.js', './ui/challenge-medal.webp', './ui/bomb-effect.webp', './ui/bug-effect.webp', './ui/bot-medal.webp', './ui/pw-utjeha.webp'];
 // Pitanja (800 KB) treba samo uređaj koji vodi igru ili demo, pa se ne preuzimaju pri instalaciji ni u pozadini za goste.
 // Kad domaćin prvi put otvori sobu, spremi ih fetch rukovatelj ispod i dalje rade bez mreže. Popis provjerava tests/offline.test.cjs.
@@ -10,7 +10,7 @@ const LAZY = ['./data/questions.js'];
 const EXTRA = [
   './ui/title-plaque.webp',
   './ui/ic-swords.webp', './ui/ic-shield.webp', './ui/ic-crown.webp', './ui/ic-scroll.webp', './ui/ic-trophy.webp', './ui/ic-calendar.webp', './ui/ic-bolt.webp',
-  './ui/ic-rope.webp', './ui/ic-scales.webp', './ui/ic-mask.webp', './ui/ic-crowd.webp', './ui/ic-ladder.webp', './ui/mg-medal.webp', './ui/banner.webp', './ui/opt-wood.webp',
+  './ui/ic-rope.webp', './ui/ic-scales.webp', './ui/ic-mask.webp', './ui/ic-crowd.webp', './ui/ic-ladder.webp', './ui/mg-medal.webp', './ui/banner.webp', './ui/opt-wood.webp', './ui/panel-frame.webp',
   './ui/logo-christmas.webp', './ui/logo-newyear.webp', './ui/logo-valentine.webp', './ui/logo-halloween.webp', './ui/logo-winter.webp', './ui/logo-carnival.webp', './ui/logo-easter.webp', './ui/logo-spring.webp', './ui/logo-summer.webp', './ui/logo-autumn.webp',
   './ui/season/christmas.webp', './ui/season/newyear.webp', './ui/season/valentine.webp', './ui/season/carnival.webp', './ui/season/easter.webp', './ui/season/halloween.webp', './ui/season/spring.webp', './ui/season/summer.webp', './ui/season/autumn.webp', './ui/season/winter.webp',
   './audio/beep.mp3', './audio/boom.mp3', './audio/confirm.mp3', './audio/correct.mp3', './audio/crack.mp3', './audio/fanfare.mp3',

@@ -2513,8 +2513,8 @@
 
   const CAST = (() => {
     let run = 0, fx = [], cv = null, ctx = null, stage = null, W = 1, H = 1, last = 0, looping = false;
-    const SND = { utjeha: 'correct', oklada: 'correct', led: 'freeze', sluz: 'splat', grick: 'squish', bomba: 'zap', dupli: 'correct', pola: 'pop', stit: 'step' };
-    const COL = { utjeha: '#f0c66a', oklada: '#f0c66a', led: '#bcdbe6', sluz: '#a8c46a', grick: '#e0b07a', bomba: '#e8a55a', dupli: '#f0c66a', pola: '#f1dcb0', stit: '#9cc7a4' };
+    const SND = { utjeha: 'correct', oklada: 'correct', copy: 'pop', led: 'freeze', sluz: 'splat', grick: 'squish', bomba: 'zap', dupli: 'correct', pola: 'pop', stit: 'step' };
+    const COL = { utjeha: '#f0c66a', oklada: '#f0c66a', copy: '#c8a8f0', led: '#bcdbe6', sluz: '#a8c46a', grick: '#e0b07a', bomba: '#e8a55a', dupli: '#f0c66a', pola: '#f1dcb0', stit: '#9cc7a4' };
     const S = () => W / 960;
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -2713,6 +2713,12 @@
           if (e.p === 'stit') { fa.querySelector('.cshield').classList.add('on'); burst(core.x, core.y, 20, { color: COL.stit, v: 6, shape: 'spark' }); }
           if (e.p === 'dupli') { fa.classList.add('gold'); burst(core.x, core.y - 20 * S(), 26, { color: '#ffd23c', v: 6, up: 3, g: 0.12, shape: 'star' }); badge(fa, '×2', 'b-dupli'); }
           if (e.p === 'utjeha') { burst(core.x, core.y - 20 * S(), 18, { color: '#ffd36a', v: 5, up: 2, g: 0.12, shape: 'star' }); badge(fa, 'UTJEHA', 'b-dupli'); fa.insertAdjacentHTML('beforeend', '<img class="ccoin" src="ui/pw-utjeha.webp" alt="" aria-hidden="true" draggable="false">'); const cc = fa.querySelector('.ccoin:last-of-type'); cc.addEventListener('animationend', () => cc.remove()); }
+          if (e.p === 'oklada' || e.p === 'copy') {   // pomoći s metom: meta se ne otkriva, ali se vidi da je moć bačena
+            const ok = e.p === 'oklada';
+            burst(core.x, core.y - 20 * S(), ok ? 22 : 16, ok ? { color: '#ffd36a', v: 5, up: 2, g: 0.12, shape: 'star' } : { color: '#c8a8f0', v: 5, up: 1, shape: 'spark' });
+            badge(fa, ok ? 'OKLADA' : 'COPY', ok ? 'b-dupli' : 'b-copy');
+            fa.insertAdjacentHTML('beforeend', '<img class="ccoin" src="ui/pw-' + e.p + '.webp" alt="" aria-hidden="true" draggable="false">'); const cc = fa.querySelector('.ccoin:last-of-type'); cc.addEventListener('animationend', () => cc.remove());
+          }
           if (e.p === 'pola') { burst(core.x, core.y - 30 * S(), 18, { color: '#f1dcb0', v: 5, shape: 'spark' }); badge(fa, '50:50', 'b-pola'); fa.insertAdjacentHTML('beforeend', '<span class="csplit"><i></i><i></i></span>'); }
           await sleep(per * 0.55); if (my !== run) return;
           pose(fa, fp.a, 'idle');
@@ -2851,11 +2857,13 @@
   function dailyBtn() {
     if (!window.MZ_DAILY) return '';
     let i; try { i = MZ_DAILY.homeInfo(); } catch (e) { return ''; }
-    const sub = i.played ? 'Odigrano ' + i.won + '/5' + (i.streak ? ' · 🔥 ' + i.streak : '') + ' · nova za ' + i.next
-      : i.inProgress ? 'Nastavi započetu turu' : i.streak ? "🔥 " + i.streak + " · današnja tura te čeka" : "Pet zadataka · ljestvica";
+    // podnaslov objašnjava što je tura: isti zadaci za sve, jednom dnevno
+    const days = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? ' dan' : ' dana');
+    const sub = i.played ? 'Danas ' + i.won + '/5 točno · nova za ' + i.next
+      : i.inProgress ? 'Nastavi današnju turu' : i.streak ? 'Niz: ' + days(i.streak) + ' · današnji zadaci te čekaju' : '5 dnevnih zadataka, isti za sve';
     return '<div class="home-daily"><button class="btn ghost dl-home' + (i.played ? ' done' : '') + '" id="daily"><span class="hb-t"><img class="ic" src="ui/ic-calendar.webp" alt="" draggable="false"> Dnevna tura #' + i.n + '</span><span class="hb-s">' + esc(sub) + '</span></button></div>';
   }
-  let homeSeen = false, homeMenu = '';
+  let homeSeen = false, homeMenu = '', lobSetSc = 0;
   function homeV() {
     // ulazna koreografija samo pri prvom prikazu; kasnija iscrtavanja (npr. ponuda instalacije) ne ponavljaju je
     const wasHome = $app.classList.contains('home-screen');
@@ -2872,21 +2880,21 @@
     let menu;
     if (homeMenu === 'play') menu =
       '<div class="home-sub" role="group" aria-labelledby="homeSubT"><div class="home-sub-t" id="homeSubT">Igraj</div>' +
-        '<button class="btn home-cta" id="hostp"><span class="hb-t">Otvori sobu</span><span class="hb-s">Pozovi društvo na mobitele</span></button>' +
-        '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button><button class="btn ghost home-two" id="demo"><span class="hb-t">Igraj sam</span><span class="hb-s">protiv računala</span></button></div>' +
+        '<button class="btn home-cta" id="hostp"><span class="hb-t">Otvori sobu</span><span class="hb-s">Društvo igra na mobitelima</span></button>' +
+        '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button><button class="btn ghost home-two" id="demo"><span class="hb-t">Igraj sam</span><span class="hb-s">Protiv računala</span></button></div>' +
         '<div class="home-try">' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + '<button class="home-link" id="homeBack">Natrag</button></div></div>';
     else if (homeMenu === 'set') menu =
       '<div class="home-sub" role="group" aria-labelledby="homeSubT"><div class="home-sub-t" id="homeSubT">Postavke</div>' +
         '<div class="home-sec">' + (window.MZ_SEASON ? '<button class="btn ghost" id="homeSeason">Tema</button>' : '') + '<button class="btn ghost" id="homeHaptics">Vibracija</button><button class="btn ghost" id="homeDiagnostics">Pomoć s vezom</button></div>' +
         '<div class="home-try">' + install + '<button class="home-link" id="homeBack">Natrag</button></div></div>';
     else menu =
-      '<button class="btn home-cta" id="play"><span class="hb-t">Igraj</span><span class="hb-s">Soba za društvo ili igra sam</span></button>' +
+      '<button class="btn home-cta" id="play"><span class="hb-t">Igraj</span></button>' +
       dailyBtn() + '<div class="home-sec"><button class="btn ghost" id="settings">Postavke</button></div>';
     $app.innerHTML =
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v139</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v140</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3978,7 +3986,7 @@
           '<div class="lob-tools"><button class="btn ghost" id="lobAvatar" aria-expanded="' + (L.lobPanel === 'avatar') + '">Promijeni lika</button>' +
           (settings ? '<button class="btn ghost" id="lobSettings" aria-expanded="' + (L.lobPanel === 'settings') + '">Postavke igre</button>' : '') + '</div>' +
           (L.lobPanel === 'avatar' ? '<div class="av-grid">' + grid + '</div>' : '') +
-          (L.lobPanel === 'settings' ? '<div class="lob-settings">' + settings + '<div class="lob-links"><button class="home-link" id="lobbyHaptics">Vibracija</button>' + (mode === 'demo' ? '' : '<button class="home-link" id="lobbyDiagnostics">Pomoć s vezom</button>') + '</div></div>' : '') +
+          (L.lobPanel === 'settings' ? '<div class="lob-settings">' + settings + (mode === 'demo' ? '' : '<div class="lob-links"><button class="home-link" id="lobbyDiagnostics">Pomoć s vezom</button></div>') + '</div>' : '') +
           actions + '<button class="home-link" id="leave">Izađi</button></div>';
         break;
       }
@@ -5239,10 +5247,12 @@
     bind('shareInvite', shareInvitation);
     bind('connectionDiagnostics', openDiagnostics);
     bind('lobbyDiagnostics', openDiagnostics);
-    bind('lobbyHaptics', openHapticSettings);
     bind('lobDev', () => lobbyChange('lobDev', () => { L.lobDev = !L.lobDev; phoneRender(true); }, '.lob-settings'));
     bind('invClose', () => { L.inv = false; phoneRender(true); });
     { const m = document.getElementById('invModal'); if (m) m.onclick = (e) => { if (e.target === m) { L.inv = false; phoneRender(true); } }; }
+    // postavke sobe: nakon promjene (npr. prekidača) panel ostaje na istom mjestu umjesto da skoči na vrh
+    { const ls = $app.querySelector('.lob-settings');
+      if (ls) { const y = lobSetSc; const put = () => { if (ls.isConnected) ls.scrollTop = y; }; put(); requestAnimationFrame(put); setTimeout(put, 80); ls.onscroll = () => { lobSetSc = ls.scrollTop; }; } else lobSetSc = 0; }
     // predvorje: popis igrača se pomiče sam za sebe; pamti položaj i pokaži da ima još redova
     { const lp = $app.querySelector('.lob-players');
       if (lp) { const upd = () => lp.classList.toggle('more', lp.scrollTop + lp.clientHeight < lp.scrollHeight - 4); lp.scrollTop = L.lobSc || 0; lp.onscroll = () => { L.lobSc = lp.scrollTop; upd(); }; upd(); } }

@@ -84,7 +84,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
         const sq = await p.textContent('.dl-sq');
         // Tko sam ja? iz 4. traga je djelomično (🟨), sve ostalo točno
         assert.equal(sq, (first.k === 'who' ? '🟨' : '🟩') + '🟩🟩🟩🟩', 'rezultat ' + sq);
-        assert.ok((await p.textContent('.dl-tl')).includes('ti si 1.'), await p.textContent('.dl-tl'));
+        { const st = await p.textContent('.dl-stats'); assert.ok(st.includes('1.tvoje mjesto'), st); }
         await p.click('[data-dl="tab"][data-k="week"]'); await p.waitForSelector('.dl-lb.me');
         assert.ok((await p.textContent('.dl-lb.me')).includes('Tester ' + vp.width));
         await p.click('[data-dl="tab"][data-k="all"]'); await p.waitForSelector('.dl-lb.me'); await fits(p, 'ljestvica');
@@ -94,7 +94,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
         assert.ok(shared.includes(sq + ' ' + (first.k === 'who' ? 4 : 5) + '/5') && shared.includes('🔥 1') && shared.includes('🏆 1./1') && shared.includes('http://game.test/'), shared);
         // jedan pokušaj: nakon osvježavanja ostaje rezultat, nema ponovne igre
         await p.reload(); await p.waitForSelector('#daily');
-        assert.ok((await p.textContent('#daily')).includes('Odigrano'), 'početni gumb pokazuje odigranu turu');
+        assert.ok((await p.textContent('#daily')).includes('Danas '), 'početni gumb pokazuje odigranu turu');
         await p.click('#daily'); await p.waitForSelector('#app[data-v="res"]');
         assert.equal(await p.locator('[data-dl="go"]').count(), 0);
         assert.equal(t.errors.length, 0, t.errors.join('|'));
