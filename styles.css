@@ -2858,3 +2858,6 @@
 
   /* v120: kad se zaslon jako smanji da stane (mali iPhone), primarni gumbi "Nastavi/Spreman" ostaju bar 44 px visoki na zaslonu */
   html .phone .btn.kr-go, html .phone .btn.sf-ok, html .phone .btn.ht-ok { min-height: max(54px, calc(46px / var(--fitz, 1))); }
+
+  /* v121: gumb "Natrag" u obrascima (niski zaslon s tipkovnicom) bar 44 px */
+  html .phone .btn.ghost#back { min-height: max(44px, calc(46px / var(--fitz, 1))); }
