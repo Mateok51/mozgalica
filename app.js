@@ -2820,12 +2820,13 @@
     if (!window.MZ_DAILY) return '';
     let i; try { i = MZ_DAILY.homeInfo(); } catch (e) { return ''; }
     const sub = i.played ? 'Odigrano ' + i.won + '/5' + (i.streak ? ' · 🔥 ' + i.streak : '') + ' · nova za ' + i.next
-      : i.inProgress ? 'Nastavi započetu turu' : i.streak ? '🔥 ' + i.streak + ' · današnja tura te čeka' : 'Pet kratkih zadataka · isti za sve';
+      : i.inProgress ? 'Nastavi započetu turu' : i.streak ? "🔥 " + i.streak + " · današnja tura te čeka" : "Pet zadataka · ljestvica";
     return '<div class="home-daily"><button class="btn ghost dl-home' + (i.played ? ' done' : '') + '" id="daily"><span class="hb-t">Dnevna tura #' + i.n + '</span><span class="hb-s">' + esc(sub) + '</span></button></div>';
   }
-  let homeSeen = false;
+  let homeSeen = false, homeMenu = '';
   function homeV() {
     // ulazna koreografija samo pri prvom prikazu; kasnija iscrtavanja (npr. ponuda instalacije) ne ponavljaju je
+    const wasHome = $app.classList.contains('home-screen');
     $app.className = 'screen center home-screen' + (homeSeen ? '' : ' home-in');
     if (!homeSeen) { homeSeen = true; setTimeout(() => { if ($app.classList.contains('home-screen')) $app.classList.remove('home-in'); }, 2600); }
     const standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
@@ -2833,16 +2834,32 @@
     // TV prikaz otvara se na TV-u ili računalu; na mobitelu (dodirni zaslon, uski prikaz) tipke nema
     const phoneScreen = !!(window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 700px)').matches);
     const install = standalone || !installEvt ? '' : '<button class="home-link" id="install">Instaliraj kao aplikaciju</button>';
+    // Tri izbora: Igraj (otvara podizbornik: soba, pridruživanje, solo, TV), Dnevna tura, Postavke.
+    // Podizbornik ostaje otvoren dok je igrač na početnom ekranu (npr. ispod dijaloga), a povratak s drugog ekrana ga zatvara.
+    if (!wasHome) homeMenu = '';
+    let menu;
+    if (homeMenu === 'play') menu =
+      '<div class="home-sub" role="group" aria-labelledby="homeSubT"><div class="home-sub-t" id="homeSubT">Igraj</div>' +
+        '<button class="btn home-cta" id="hostp"><span class="hb-t">Otvori sobu</span><span class="hb-s">Pozovi društvo na mobitele</span></button>' +
+        '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button><button class="btn ghost home-two" id="demo"><span class="hb-t">Igraj sam</span><span class="hb-s">protiv računala</span></button></div>' +
+        '<div class="home-try">' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + '<button class="home-link" id="homeBack">Natrag</button></div></div>';
+    else if (homeMenu === 'set') menu =
+      '<div class="home-sub" role="group" aria-labelledby="homeSubT"><div class="home-sub-t" id="homeSubT">Postavke</div>' +
+        '<div class="home-sec">' + (window.MZ_SEASON ? '<button class="btn ghost" id="homeSeason">Tema</button>' : '') + '<button class="btn ghost" id="homeHaptics">Vibracija</button><button class="btn ghost" id="homeDiagnostics">Pomoć s vezom</button></div>' +
+        '<div class="home-try">' + install + '<button class="home-link" id="homeBack">Natrag</button></div></div>';
+    else menu =
+      '<button class="btn home-cta" id="play"><span class="hb-t">Igraj</span><span class="hb-s">Soba za društvo ili igra sam</span></button>' +
+      dailyBtn() + '<div class="home-sec"><button class="btn ghost" id="settings">Postavke</button></div>';
     $app.innerHTML =
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
-        '<div class="home-actions">' +
-          '<button class="btn home-cta" id="hostp"><span class="hb-t">Igraj</span><span class="hb-s">Otvori sobu i pozovi društvo</span></button>' +
-          '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' + dailyBtn() +
-          '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj sam (protiv računala)</button>' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + install + '</div>' +
-        '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button>' + (window.MZ_SEASON ? '<button class="home-link" id="homeSeason">Tema</button>' : '') + '</div>' + '<span class="home-ver">v136</span></div>' +
+        '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v136</span></div>' +
       '</div>';
+    const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el) el.focus({ preventScroll: true }); };
+    bind('play', () => goMenu('play', 'hostp'));
+    bind('settings', () => goMenu('set', 'homeSeason'));
+    bind('homeBack', () => goMenu('', homeMenu === 'set' ? 'settings' : 'play'));
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
     bind('homeSeason', openSeasonSettings);

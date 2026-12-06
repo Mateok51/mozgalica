@@ -40,7 +40,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     for (const vp of [{ width: 390, height: 664 }, { width: 320, height: 460 }]) {
       t = await open('?sezona=ljeto', { viewport: vp });
       assert.equal(await t.page.evaluate(() => document.documentElement.dataset.season), 'summer');
-      await t.page.click('#homeSeason'); await t.page.waitForSelector('#seasonModal');
+      await t.page.click('#settings'); await t.page.click('#homeSeason'); await t.page.waitForSelector('#seasonModal');
       assert.equal(await t.page.getAttribute('[data-season-pref="ljeto"]', 'aria-pressed'), 'true');
       assert.ok((await t.page.textContent('#seasonAutoNow')).startsWith('sada: '));
       const small = await t.page.$$eval('#seasonModal button', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 44));

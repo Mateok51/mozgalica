@@ -28,7 +28,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   return page;
  }
  const host=await makePage(),player=await makePage();
- await host.goto('http://game.test/');await host.locator('#hostp').click();await host.locator('#hname').fill('Ana');await host.locator('#hform button[type=submit]').click();
+ await host.goto('http://game.test/');await host.locator('#play').click();await host.locator('#hostp').click();await host.locator('#hname').fill('Ana');await host.locator('#hform button[type=submit]').click();
  await host.waitForFunction(()=>sessionStorage.getItem('mz_recovery_v1'));
  const code=await host.evaluate(()=>JSON.parse(sessionStorage.getItem('mz_recovery_v1')).code);
  await player.goto('http://game.test/#'+code);await player.locator('#name').fill('Ivo');await player.locator('#form button[type=submit]').click();

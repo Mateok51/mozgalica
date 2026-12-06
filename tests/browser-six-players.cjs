@@ -31,8 +31,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  for (const tv of [false,true]) {
  const host=await makePage(); const players=[];
  await host.goto('http://game.test/');
- if (tv) await host.locator('#host').click();
- else { await host.locator('#hostp').click();await host.locator('#hname').fill('Host');await host.locator('#hform button[type=submit]').click(); }
+ if (tv) { await host.locator('#play').click();await host.locator('#host').click(); }
+ else { await host.locator('#play').click();await host.locator('#hostp').click();await host.locator('#hname').fill('Host');await host.locator('#hform button[type=submit]').click(); }
  await host.waitForFunction(()=>sessionStorage.getItem('mz_recovery_v1'));
  const code=await host.evaluate(()=>JSON.parse(sessionStorage.getItem('mz_recovery_v1')).code);
  for(let i=0;i<(tv?6:5);i++) {

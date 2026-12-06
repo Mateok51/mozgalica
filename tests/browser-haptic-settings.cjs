@@ -13,7 +13,7 @@ const root = path.join(__dirname, '..');
    await page.evaluate(()=>{window.nativeEvents=[];const c=new MessageChannel();window.testPort=c.port2;c.port2.onmessage=e=>nativeEvents.push(e.data);window.postMessage('trivia-native-connect',location.origin,[c.port1]);});
   }
   await connect(); await page.waitForFunction(()=>nativeEvents.includes('haptic-level:mild'));
-  await page.locator('#homeHaptics').click();
+  await page.locator('#settings').click();await page.locator('#homeHaptics').click();
   await page.locator('[data-haptic-level="off"]').click();
   await page.waitForFunction(()=>localStorage.getItem('mz_haptic_level')==='off');
   assert.equal(await page.locator('#hapticTest').isDisabled(),true);
@@ -26,7 +26,7 @@ const root = path.join(__dirname, '..');
   assert(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=375&&bounds.y+bounds.height<=553,'dialog must fit the small viewport');
   await page.keyboard.press('Escape'); assert.equal(await page.locator('#hapticModal').count(),0);
   await page.reload(); await connect(); await page.waitForFunction(()=>nativeEvents.includes('haptic-level:normal'));
-  await page.locator('#homeHaptics').click();assert.equal(await page.locator('[data-haptic-level="normal"]').getAttribute('aria-pressed'),'true');
+  await page.locator('#settings').click();await page.locator('#homeHaptics').click();assert.equal(await page.locator('[data-haptic-level="normal"]').getAttribute('aria-pressed'),'true');
   assert.deepEqual(errors,[]); console.log('PASS vibration choice persists, default mild and native sync work, test emits one tap, dialog fits 375x553');
  } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

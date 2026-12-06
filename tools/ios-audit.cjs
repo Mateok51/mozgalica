@@ -63,11 +63,11 @@ const AUDIT = () => {
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 160)); });
   await page.clock.install({ time: 0 });
   await page.goto('http://game.test/');
-  await page.waitForSelector('#demo');
+  await page.waitForSelector('#play');
   await page.screenshot({ path: path.join(OUT, tag + '_home.png') });
   const home = await page.evaluate(AUDIT);
   const seen = new Map([[home.sig, { n: 1, issues: home.issues, shot: tag + '_home.png' }]]);
-  await page.locator('#demo').dispatchEvent('click');
+  await page.locator('#play').dispatchEvent('click'); await page.locator('#demo').dispatchEvent('click');
 
   let clicks = 0;
   const total = MINUTES * 60;

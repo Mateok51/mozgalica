@@ -76,6 +76,11 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
+        // Igra je već tamna i crta svoje boje. Tamni način sustava ili proizvođača (npr. "tamni način za aplikacije")
+        // ne smije je dodatno prebojati, jer tada slike, logo i tipke izgledaju krivo.
+        if (Build.VERSION.SDK_INT >= 29) { web.setForceDarkAllowed(false); getWindow().getDecorView().setForceDarkAllowed(false); }
+        if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
+        else if (Build.VERSION.SDK_INT >= 29) s.setForceDark(WebSettings.FORCE_DARK_OFF);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {

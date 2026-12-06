@@ -1147,7 +1147,10 @@
   .home-logo { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; padding-bottom: clamp(16px, 5svh, 56px); }
   .home .logo:has(.lt) { width: min(78vw, 32svh, 400px); margin: 0; filter: none; }
   .home-actions { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: clamp(18px, 3.6svh, 34px); }
-  .home .btn, .home #host, .home #join, .home #hostp { border-image-source: url("ui/btn-neutral.webp"); }
+  .home .btn, .home #host, .home #join, .home #hostp, .home #demo { border-image-source: url("ui/btn-neutral.webp"); }
+  .home-sec .btn.home-two { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 54px; padding-block: 4px; }
+  .home-two .hb-t { line-height: 1.1; }
+  .home-two .hb-s { font-family: var(--font-body); font-weight: 800; font-size: 0.74rem; color: #e8cf9c; letter-spacing: 0.01em; text-transform: none; }
   .home .home-cta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 70px; width: 100%;
     filter: drop-shadow(0 0 7px rgba(232, 170, 80, 0.45)) brightness(1.08); }
   .home .home-cta:hover, .home .home-cta:focus-visible { filter: drop-shadow(0 0 8px rgba(232, 170, 80, 0.55)) brightness(1.14); }
@@ -1157,6 +1160,11 @@
   .home-sec { display: flex; flex-direction: column; gap: 10px; padding: 0 6%; }
   .home-sec .btn.ghost { width: 100%; min-height: 50px; font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; letter-spacing: 0.03em; }
   .home-try { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .home-sub { display: flex; flex-direction: column; align-items: stretch; gap: clamp(12px, 2.4svh, 22px); animation: homeSubIn 0.22s ease-out both; }
+  .home-sub-t { text-align: center; font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.06em; text-transform: uppercase; color: #ffe2a6; text-shadow: 0 2px 0 rgba(140, 86, 24, 0.95), 0 4px 10px rgba(0, 0, 0, 0.5); }
+  .home-sub .home-try { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  @keyframes homeSubIn { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .home-sub { animation: none; } }
   .home-sep { display: flex; align-items: center; gap: 10px; width: 70%; font-family: var(--font-body); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(243, 227, 196, 0.55); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
   .home-sep::before, .home-sep::after { content: ""; flex: 1; height: 1px; background: rgba(196, 146, 66, 0.4); }
   .home-link { min-height: 44px; padding: 0 14px; background: none; border: 0; font-family: var(--font-body); font-weight: 800; font-size: 1rem; color: #f3e3c4;
