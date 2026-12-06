@@ -2866,3 +2866,6 @@
   html .phone :is(.p-opts, .rv-opts):not(.two) .p-opt { min-height: max(44px, calc(44px / var(--fitz, 1))); }
   /* Na niskom zaslonu reveal skriva praznu traku mjerača da odgovori od 44 px stanu bez promjene mjerila */
   @media (max-height: 600px) and (orientation: portrait) { html[data-ph="reveal"] .phone .bar-row { display: none; } }
+
+  /* v123: "Cijele upute" bar 44 px na zaslonu */
+  html .phone .ht-full { min-height: max(44px, calc(46px / var(--fitz, 1))); }
