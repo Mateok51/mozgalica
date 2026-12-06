@@ -3136,3 +3136,52 @@
   .mg-btn.mg-btn.ok { filter: drop-shadow(0 0 2px #b8f08a) drop-shadow(0 0 7px rgba(110, 200, 70, 0.9)); }
   .mg-btn.mg-btn.bad { filter: drop-shadow(0 0 2px #ff9a80) drop-shadow(0 0 7px rgba(220, 80, 50, 0.85)) saturate(0.85); }
   .mg-btn.mg-btn:disabled:not(.set):not(.ok):not(.bad) { filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)) brightness(0.92); }
+
+  /* v140: oslikani okvir (tamno drvo + mjed) za poredak, popis meta, „Ukupno” i legende */
+  .mboard.mboard, .targets.targets, .result.result, .lg-card.lg-card {
+    background: none; border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; border-radius: 0;
+    box-shadow: none; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45)); }
+  .mboard.mboard { padding: 14px 16px; }
+  .targets.targets { padding: 14px 15px; }
+  .phone .targets.pw-step.pw-step { padding: 14px 14px; gap: 6px; }
+  .phone .targets .target { border-bottom: 0; border-radius: 10px; padding: 6px 8px; background: rgba(255, 222, 160, 0.06); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.35); }
+  .phone .targets .target:active { box-shadow: inset 0 0 0 2px rgba(232, 172, 84, 0.95); }
+  .result.result { padding: 16px 16px 14px; }
+  .result.result.ok .pts { color: #ffe08a; }
+  .lg-card.lg-card { padding: 16px 22px 16px; overflow: visible; }
+  .tv .mboard.mboard, .tv .result.result { border-image-width: 44px; padding: 20px 26px; }
+  .lg-crown.lg-card { filter: drop-shadow(0 0 10px rgba(255, 190, 80, 0.45)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45)); }
+  .cbadge.b-copy { color: #2a1240; background: linear-gradient(#f1e6ff, #b892e6); box-shadow: 0 0 12px rgba(184, 146, 230, 0.6); }
+  /* v140: postavke sobe u oslikanom okviru; unutra jednostavni reci s tankim crtama */
+  .waiting-room .lob-settings { border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; padding: 14px 15px; gap: 6px; }
+  .lob-settings .lob-opt, .lob-settings .lob-bots { min-height: 48px; padding: 6px 4px; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid rgba(214, 160, 76, 0.25); }
+  .lob-settings .lob-opt.lob-nav { border-bottom: 1px solid rgba(214, 160, 76, 0.25); }
+  .lob-settings .lob-opt.lob-nav.cat-bad { box-shadow: none; border-bottom-color: #e0644a; }
+  .lob-settings .lob-sec { margin-top: 4px; }
+  /* v140: sporedne tipke (Natrag, Izađi, Pomoć s vezom…) kao manja drvena ploča, u istom stilu kao glavne */
+  .home-link:not(.home-foot .home-link) { background: none; border-style: solid; border-width: 8px 12px; border-radius: 0; border-image: url("ui/btn-wood.webp") 44 52 fill / 8px 12px / 0 stretch;
+    box-shadow: none; text-decoration: none; padding: 0 12px; min-height: 42px; color: #f6e6c6; font-family: var(--font-display); font-weight: 400; font-size: 0.92rem; letter-spacing: 0.04em; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+  .home-link:not(.home-foot .home-link):hover, .home-link:not(.home-foot .home-link):focus-visible { box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)) brightness(1.12); }
+  .dl-home .hb-t { white-space: nowrap; font-size: min(1em, 5.6vw); }
+  /* v140: Dnevna tura, rezultat – okvir kao u igri, jasniji graf po zadatku */
+  .dl-panel.dl-panel { border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; border-radius: 0; background: none; box-shadow: none; padding: 14px 18px; }
+  .dl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+  .dl-st { display: flex; flex-direction: column; align-items: center; padding: 4px 2px; border-radius: 8px; background: rgba(255, 222, 160, 0.06); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.3); }
+  .dl-st b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; color: #ffe2a6; line-height: 1.1; }
+  .dl-st span { font-size: 0.68rem; font-weight: 800; color: rgba(243, 227, 196, 0.75); }
+  .dl-today .dl-dt { margin: 6px 0 0; text-align: left; font-size: 0.74rem; letter-spacing: 0.02em; color: #e2b764; }
+  .dl-bar.dl-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm c" "b b"; row-gap: 3px; column-gap: 8px; font-size: 0.82rem; }
+  .dl-bar .nm { grid-area: nm; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dl-bar .c { grid-area: c; color: #ffe2a6; }
+  .dl-bar .b { grid-area: b; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.25); overflow: hidden; }
+  .dl-bar .b i { border-radius: 4px; background: linear-gradient(90deg, #c4892f, #f0c66e); }
+  .dl-today .mk { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-style: normal; font-size: 0.7rem; font-weight: 900; color: #fff; }
+  .dl-today .mk.ok { background: #4f9a3a; } .dl-today .mk.no { background: #b2463a; }
+  .dl-leg { margin-top: 2px; font-size: 0.68rem; font-weight: 800; color: rgba(243, 227, 196, 0.6); text-align: right; }
+  .dl-leg .mk { width: 13px; height: 13px; font-size: 0.6rem; vertical-align: -2px; }
+  /* v140: kategorija na zlatnim vratima tamnim slovima (bijela se gubila na svijetlom drvu) */
+  .door-btn.o2, .door.o2 .dn, .door-btn.o2 .dname { color: #2a1406; text-shadow: 0 1px 0 rgba(255, 236, 190, 0.75), 0 0 8px rgba(255, 226, 160, 0.85), 0 0 2px rgba(255, 240, 200, 0.9); }
+  /* rezultat glasanja na mobitelu: samo ime kategorije, u jednom redu, centrirano */
+  .phone .vote-head .p-title .vk { display: none; }
+  .phone .vote-head .p-title .vc { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .phone .vote-head .p-title .rl-post { display: block; max-width: 100%; min-width: 0; text-align: center; }

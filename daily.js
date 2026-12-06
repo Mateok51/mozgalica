@@ -219,9 +219,12 @@
     if (B.err) return '<div class="dl-empty">Ljestvica se nije učitala. <button class="dl-link-btn" data-dl="board">Pokušaj ponovno</button></div>';
     if (tab === 'today') {
       const d = B.today;
-      return '<div class="dl-today"><div class="dl-tl">Danas igralo <b>' + d.players + '</b> · prosjek <b>' + num(d.avg, 1) + '/5</b>' + (d.rank ? ' · ti si <b>' + d.rank + '.</b>' : '') + '</div>' +
-        V.plan.map((t, i) => '<div class="dl-bar"><span class="k">' + (t.kr ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : ICON[t.k]) + '</span><span class="b"><i style="width:' + d.pct[i] + '%"></i></span><span class="c">' + d.pct[i] + ' %</span></div>').join('') +
-        '<div class="dl-dt">Koliko je igrača točno riješilo pojedini zadatak</div></div>';
+      const res = (V.run && V.run.res) || [];
+      const stat = (v, l) => '<div class="dl-st"><b>' + v + '</b><span>' + l + '</span></div>';
+      return '<div class="dl-today"><div class="dl-stats">' + stat(d.players, d.players === 1 ? 'igrač danas' : 'igrača danas') + stat(num(d.avg, 1) + '/5', 'prosjek') + (d.rank ? stat(d.rank + '.', 'tvoje mjesto') : '') + '</div>' +
+        '<div class="dl-dt">Koliko je igrača točno riješilo svaki zadatak</div>' +
+        V.plan.map((t, i) => '<div class="dl-bar"><span class="nm"><i class="mk ' + (res[i] === 2 ? 'ok' : 'no') + '" title="' + (res[i] === 2 ? 'Ti: točno' : 'Ti: netočno') + '">' + (res[i] === 2 ? '✓' : '✗') + '</i>' + esc(t.kr ? 'Pitanje za krunu' : t.k === 'q' && t.c ? t.c : NAME[t.k]) + '</span><span class="c">' + d.pct[i] + ' %</span><span class="b"><i style="width:' + d.pct[i] + '%"></i></span></div>').join('') +
+        '<div class="dl-leg"><i class="mk ok">✓</i> / <i class="mk no">✗</i> tvoj odgovor</div></div>';
     }
     const L = tab === 'week' ? B.week : B.all;
     return '<div class="dl-board"><div class="dl-lb hd"><span class="r">#</span><span class="nm">Nadimak</span><span class="p">bodovi</span></div>' + boardRows(L.top, L.me) + '</div>';
@@ -233,7 +236,7 @@
     const tabs = [['today', 'Krčma danas'], ['week', 'Ovaj tjedan'], ['all', 'Sve vrijeme']];
     return head(n) +
       '<div class="dl-sq" aria-label="' + w + ' od 5 točno">' + r.res.map((g) => '<span>' + SQ[g] + '</span>').join('') + '</div>' +
-      '<div class="dl-score"><b>' + w + '/5</b> · ' + r.pts + ' bod.' + ' · 🔥 ' + me.streak + (me.frz ? ' · ❄️' : '') + '</div>' +
+      '<div class="dl-score"><b>' + w + '/5</b> točno · ' + r.pts + ' ' + (r.pts % 10 === 1 && r.pts % 100 !== 11 ? 'bod' : 'bodova') + (me.streak ? ' · niz ' + me.streak + ' ' + dani(me.streak) : '') + (me.frz ? ' · niz zaštićen' : '') + '</div>' +
       '<div class="dl-tabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" class="' + (tab === k ? 'on' : '') + '" data-dl="tab" data-k="' + k + '">' + l + '</button>').join('') + '</div>' +
       '<div class="dl-panel" role="tabpanel">' + panel() + '</div>' +
       '<div class="dl-next">Nova tura za <b id="dlnext">' + untilText(msToNext()) + '</b></div>' +
