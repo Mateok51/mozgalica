@@ -2855,3 +2855,6 @@
   html[data-season="halloween"] .logo::after { content: "🎃"; position: absolute; right: -0.1em; top: -0.42em; font-size: 0.5em; line-height: 1; text-shadow: none; z-index: 2; }
   html[data-season="easter"] { --magenta: #ff7eb6; --cyan: #9be8c2; }
   html[data-season="easter"] .logo::after { content: "🐣"; position: absolute; right: -0.1em; top: -0.42em; font-size: 0.5em; line-height: 1; text-shadow: none; z-index: 2; }
+
+  /* v120: kad se zaslon jako smanji da stane (mali iPhone), primarni gumbi "Nastavi/Spreman" ostaju bar 44 px visoki na zaslonu */
+  html .phone .btn.kr-go, html .phone .btn.sf-ok, html .phone .btn.ht-ok { min-height: max(54px, calc(46px / var(--fitz, 1))); }
