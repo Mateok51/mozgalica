@@ -35,6 +35,32 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     assert.equal(await t.page.evaluate(() => localStorage.getItem('mz_season')), 'off'); await t.ctx.close();
     // 4) smanjeno kretanje: lampice ostaju, pahulje ne
     t = await open('?sezona=bozic', { reducedMotion: 'reduce' }); assert.equal(await t.page.locator('#season-fx i').count(), 0); assert.equal(await t.page.locator('.season-garland').count(), 1); await t.ctx.close();
-    console.log(engine + ': blagdanski način (Božić, off, smanjeno kretanje, dodir, raspored)');
+    // 5) postavka na početnom zaslonu: odabir teme, običan izgled, automatika; gumbi bar 44 px i na niskom zaslonu
+    for (const vp of [{ width: 390, height: 664 }, { width: 320, height: 460 }]) {
+      t = await open('?sezona=ljeto', { viewport: vp });
+      assert.equal(await t.page.evaluate(() => document.documentElement.dataset.season), 'summer');
+      assert.equal(await t.page.locator('#season-fx .season-garland').count(), 0, 'Godišnja doba nemaju ukrasne lampice');
+      await t.page.click('#homeSeason'); await t.page.waitForSelector('#seasonModal');
+      assert.equal(await t.page.getAttribute('[data-season-pref="ljeto"]', 'aria-pressed'), 'true');
+      assert.ok((await t.page.textContent('#seasonAutoNow')).startsWith('sada: '));
+      const small = await t.page.$$eval('#seasonModal button', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)).filter((h) => h < 44));
+      assert.deepEqual(small, [], 'Gumbi u dijalogu teme bar 44 px');
+      assert.equal(await t.page.locator('#seasonModal [data-season-pref]').count(), 13, '11 tema + automatski + običan izgled');
+      await t.page.click('[data-season-pref="off"]');
+      assert.equal(await t.page.locator('#season-fx').count(), 0); assert.equal(await t.page.evaluate(() => document.documentElement.dataset.season || ''), '');
+      assert.equal(await t.page.evaluate(() => localStorage.getItem('mz_season')), 'off');
+      await t.page.click('[data-season-pref="zima"]');
+      assert.equal(await t.page.evaluate(() => document.documentElement.dataset.season), 'winter'); assert.ok(await t.page.locator('#season-fx i').count() >= 5);
+      await t.page.click('[data-season-pref="bozic"]');
+      assert.equal(await t.page.locator('#season-fx .season-garland').count(), 1);
+      await t.page.click('[data-season-pref="auto"]');
+      assert.equal(await t.page.evaluate(() => localStorage.getItem('mz_season')), null, 'Automatika briše ručni izbor');
+      // dijalog je pomičan i zadnji gumb dohvatljiv i na niskom zaslonu
+      await t.page.locator('#seasonClose').scrollIntoViewIfNeeded(); await t.page.click('#seasonClose');
+      assert.equal(await t.page.locator('#seasonModal').count(), 0);
+      await t.page.click('#homeSeason'); await t.page.keyboard.press('Escape'); assert.equal(await t.page.locator('#seasonModal').count(), 0, 'Escape zatvara');
+      assert.equal(t.errors.length, 0, t.errors.join('|')); await t.ctx.close();
+    }
+    console.log(engine + ': blagdanski način (teme, postavka, off/auto, smanjeno kretanje, dodir, raspored)');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -2831,30 +2831,61 @@
 /* v117: dodirna površina izbornika u zaglavlju je 44 px visoka, a izgled i raspored ostaju isti (padding poništen negativnim marginom) */
 .p-top .p-me[role="button"] { padding-block: 10px; margin-block: -10px; }
 
-  /* ===== Blagdanski način (season.js): ukrasi su fiksni slojevi, raspored se ne mijenja ===== */
+  /* ===== Blagdanski i sezonski izgled (season.js): ukrasi su fiksni slojevi, raspored se ne mijenja ===== */
   #season-fx { position: fixed; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; contain: strict; }
   #season-fx i { position: absolute; top: -2rem; left: var(--x); font-style: normal; font-size: var(--s); line-height: 1; opacity: 0.65;
-    color: #fff; text-shadow: 0 0 6px rgba(255, 255, 255, 0.7); will-change: transform;
+    color: #fff; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6); will-change: transform;
     animation: seasonFall var(--d) linear var(--t) infinite; }
   @keyframes seasonFall { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(var(--w), 55vh, 0) rotate(180deg); } 100% { transform: translate3d(calc(var(--w) * -0.6), 112vh, 0) rotate(360deg); } }
+  #season-fx[data-motion="rise"] i { top: auto; bottom: -2rem; animation-name: seasonRise; }
+  @keyframes seasonRise { 0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; } 15% { opacity: 0.7; } 50% { transform: translate3d(var(--w), -55vh, 0) scale(1); } 100% { transform: translate3d(calc(var(--w) * -0.6), -112vh, 0) scale(1.1); opacity: 0; } }
+  html:not([data-season="christmas"]):not([data-season="winter"]):not([data-season="newyear"]) #season-fx i { text-shadow: none; opacity: 0.8; }
   html[data-ph="question"] #season-fx i, html[data-ph="fq"] #season-fx i, html[data-ph="fr"] #season-fx i, html[data-ph="duel"] #season-fx i { display: none; }
-  html[data-season="halloween"] #season-fx i, html[data-season="easter"] #season-fx i { opacity: 0.9; text-shadow: none; }
-  .season-garland { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 14px;
+  .season-garland { --g1: #ff4b4b; --g2: #ffd45a; --g3: #5cf08a; --g4: #5cc8ff; position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 14px;
     background: linear-gradient(180deg, transparent 0 3px, rgba(20, 10, 6, 0.85) 3px 4px, transparent 4px); }
   .season-garland::before, .season-garland::after { content: ""; position: absolute; inset: 0; background-size: 72px 14px; background-repeat: repeat-x;
-    background-image: radial-gradient(circle at 9px 9px, #ff4b4b 0 4px, transparent 5px), radial-gradient(circle at 27px 9px, #ffd45a 0 4px, transparent 5px), radial-gradient(circle at 45px 9px, #5cf08a 0 4px, transparent 5px), radial-gradient(circle at 63px 9px, #5cc8ff 0 4px, transparent 5px);
+    background-image: radial-gradient(circle at 9px 9px, var(--g1) 0 4px, transparent 5px), radial-gradient(circle at 27px 9px, var(--g2) 0 4px, transparent 5px), radial-gradient(circle at 45px 9px, var(--g3) 0 4px, transparent 5px), radial-gradient(circle at 63px 9px, var(--g4) 0 4px, transparent 5px);
     filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.8)); animation: seasonBlink 1.8s ease-in-out infinite; }
   .season-garland::after { background-position: 36px 0; animation-delay: -0.9s; }
   @keyframes seasonBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
   @media (prefers-reduced-motion: reduce) { .season-garland::before, .season-garland::after { animation: none; } .season-garland::after { opacity: 0.35; } }
-  html[data-season="christmas"] { --magenta: #e0383c; --good: #8be88f; }
-  html[data-season="christmas"] body { background: radial-gradient(60% 40% at 15% 0%, rgba(214, 48, 49, 0.22), transparent 70%), radial-gradient(60% 40% at 85% 0%, rgba(40, 150, 80, 0.2), transparent 70%), radial-gradient(120% 80% at 50% 0%, var(--plum) 0%, var(--velvet) 45%, var(--abyss) 100%) fixed var(--abyss); }
-  html[data-season="christmas"] .logo::after { content: "🎄"; position: absolute; right: -0.1em; top: -0.42em; font-size: 0.5em; line-height: 1; transform: rotate(10deg); text-shadow: none; z-index: 2; }
-  html[data-season="christmas"] .logo:has(.lt)::before { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(224, 56, 60, 0.55)); }
-  html[data-season="halloween"] { --magenta: #ff7a1a; --cyan: #c58bff; }
-  html[data-season="halloween"] .logo::after { content: "🎃"; position: absolute; right: -0.1em; top: -0.42em; font-size: 0.5em; line-height: 1; text-shadow: none; z-index: 2; }
-  html[data-season="easter"] { --magenta: #ff7eb6; --cyan: #9be8c2; }
-  html[data-season="easter"] .logo::after { content: "🐣"; position: absolute; right: -0.1em; top: -0.42em; font-size: 0.5em; line-height: 1; text-shadow: none; z-index: 2; }
+  html[data-season] body { background: var(--season-tint, none), radial-gradient(120% 80% at 50% 0%, var(--plum) 0%, var(--velvet) 45%, var(--abyss) 100%) fixed var(--abyss); }
+  html[data-season="christmas"] { --magenta: #e0383c; --good: #8be88f;
+    --season-tint: radial-gradient(60% 40% at 15% 0%, rgba(214, 48, 49, 0.22), transparent 70%) fixed, radial-gradient(60% 40% at 85% 0%, rgba(40, 150, 80, 0.2), transparent 70%) fixed; }
+  html[data-season="newyear"] { --cyan: #ffe08a;
+    --season-tint: radial-gradient(60% 40% at 20% 0%, rgba(255, 212, 90, 0.2), transparent 70%) fixed, radial-gradient(60% 40% at 80% 0%, rgba(160, 110, 255, 0.22), transparent 70%) fixed; }
+  html[data-season="newyear"] .season-garland { --g1: #ffd45a; --g2: #f4f4ff; --g3: #c58bff; --g4: #ffd45a; }
+  html[data-season="valentine"] { --magenta: #ff4f8b;
+    --season-tint: radial-gradient(70% 45% at 50% 0%, rgba(255, 79, 139, 0.25), transparent 72%) fixed; }
+  html[data-season="valentine"] .season-garland { --g1: #ff5d8f; --g2: #ff9ec0; --g3: #ff3d6e; --g4: #ffd1e0; }
+  html[data-season="carnival"] {
+    --season-tint: radial-gradient(55% 40% at 15% 0%, rgba(255, 75, 157, 0.22), transparent 70%) fixed, radial-gradient(55% 40% at 85% 0%, rgba(92, 200, 255, 0.2), transparent 70%) fixed; }
+  html[data-season="carnival"] .season-garland { --g1: #ff4b9d; --g2: #ffd45a; --g3: #5cf08a; --g4: #5cc8ff; }
+  html[data-season="easter"] { --magenta: #ff7eb6; --cyan: #9be8c2;
+    --season-tint: radial-gradient(60% 40% at 20% 0%, rgba(255, 179, 217, 0.2), transparent 70%) fixed, radial-gradient(60% 40% at 80% 0%, rgba(168, 240, 198, 0.18), transparent 70%) fixed; }
+  html[data-season="easter"] .season-garland { --g1: #ffb3d9; --g2: #fff09a; --g3: #a8f0c6; --g4: #b9d4ff; }
+  html[data-season="statehood"] {
+    --season-tint: radial-gradient(55% 40% at 15% 0%, rgba(255, 59, 59, 0.22), transparent 70%) fixed, radial-gradient(55% 40% at 85% 0%, rgba(59, 123, 255, 0.22), transparent 70%) fixed; }
+  html[data-season="statehood"] .season-garland { --g1: #ff3b3b; --g2: #ffffff; --g3: #3b7bff; --g4: #ffffff; }
+  html[data-season="halloween"] { --magenta: #ff7a1a; --cyan: #c58bff;
+    --season-tint: radial-gradient(60% 40% at 20% 0%, rgba(255, 122, 26, 0.22), transparent 70%) fixed, radial-gradient(60% 40% at 80% 0%, rgba(150, 90, 255, 0.2), transparent 70%) fixed; }
+  html[data-season="halloween"] .season-garland { --g1: #ff8a1a; --g2: #b56bff; --g3: #ff8a1a; --g4: #7dff6b; }
+  html[data-season="spring"] { --good: #9be36a;
+    --season-tint: radial-gradient(70% 40% at 50% 0%, rgba(140, 220, 120, 0.16), transparent 72%) fixed, radial-gradient(50% 30% at 90% 100%, rgba(255, 160, 200, 0.12), transparent 70%) fixed; }
+  html[data-season="summer"] { --cyan: #ffd27a;
+    --season-tint: radial-gradient(55% 35% at 88% 0%, rgba(255, 200, 80, 0.3), transparent 70%) fixed, radial-gradient(60% 35% at 10% 100%, rgba(60, 200, 190, 0.16), transparent 70%) fixed; }
+  html[data-season="autumn"] {
+    --season-tint: radial-gradient(70% 40% at 50% 0%, rgba(230, 120, 40, 0.2), transparent 72%) fixed, radial-gradient(50% 30% at 10% 100%, rgba(160, 70, 30, 0.16), transparent 70%) fixed; }
+  html[data-season="winter"] {
+    --season-tint: radial-gradient(70% 40% at 50% 0%, rgba(120, 180, 255, 0.18), transparent 72%) fixed; }
+
+  /* Dijalog postavke teme */
+  .season-card { max-height: calc(100vh - 32px); max-height: calc(100svh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .season-card h3 { margin: 10px 0 4px; font-size: 0.95rem; opacity: 0.85; }
+  .season-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 6px; }
+  .season-grid .btn { min-width: 0; min-height: 44px; padding: 8px 6px; font: 700 .9rem var(--font-body); }
+  .season-grid .btn small { display: block; font-weight: 600; font-size: .72rem; opacity: .8; }
+  .season-grid [aria-pressed="true"] { outline: 2px solid #e7bd70; outline-offset: 1px; }
 
   /* v120: kad se zaslon jako smanji da stane (mali iPhone), primarni gumbi "Nastavi/Spreman" ostaju bar 44 px visoki na zaslonu */
   html .phone .btn.kr-go, html .phone .btn.sf-ok, html .phone .btn.ht-ok { min-height: max(54px, calc(46px / var(--fitz, 1))); }
