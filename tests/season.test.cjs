@@ -17,7 +17,6 @@ test('Blagdani po datumu', () => {
     [d(2026, 2, 10), 'valentinovo'], [d(2026, 2, 14), 'valentinovo'],
     [d(2026, 2, 15), 'fasnik'], [d(2026, 2, 17), 'fasnik'],
     [d(2026, 3, 29), 'uskrs'], [d(2026, 4, 6), 'uskrs'],
-    [d(2026, 5, 28), 'drzavnost'], [d(2026, 5, 30), 'drzavnost'],
     [d(2026, 10, 24), 'vjestice'], [d(2026, 11, 1), 'vjestice']
   ];
   for (const [date, want] of cases) assert.equal(S.auto(date), want, String(date));
@@ -27,8 +26,6 @@ test('Granice blagdana: dan prije i poslije nisu blagdan', () => {
   assert.notEqual(S.auto(d(2026, 2, 18)), 'fasnik');
   assert.notEqual(S.auto(d(2026, 3, 28)), 'uskrs');
   assert.notEqual(S.auto(d(2026, 4, 7)), 'uskrs');
-  assert.notEqual(S.auto(d(2026, 5, 27)), 'drzavnost');
-  assert.notEqual(S.auto(d(2026, 5, 31)), 'drzavnost');
   assert.notEqual(S.auto(d(2026, 10, 23)), 'vjestice');
   assert.notEqual(S.auto(d(2026, 11, 2)), 'vjestice');
   assert.notEqual(S.auto(d(2027, 1, 7)), 'bozic');
@@ -57,8 +54,8 @@ test('Ručni izbor nadjačava datum; off gasi; nepoznato se zanemaruje', () => {
 });
 test('Popis tema za izbornik: blagdani i godišnja doba, sve s oznakom i ikonom', () => {
   const list = S.list();
-  assert.equal(list.length, 11);
-  assert.equal(list.filter((x) => x.kind === 'holiday').length, 7);
+  assert.equal(list.length, 10);
+  assert.equal(list.filter((x) => x.kind === 'holiday').length, 6);
   assert.equal(list.filter((x) => x.kind === 'season').length, 4);
   for (const x of list) { assert.ok(x.key && x.label && x.icon); assert.ok(S.SEASONS[x.key].flakes.length >= 3); }
 });

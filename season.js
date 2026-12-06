@@ -11,14 +11,13 @@
     valentinovo: { cls: 'valentine', kind: 'holiday', label: 'Valentinovo', icon: '💖', flakes: ['💖', '💗', '❤', '✦'], motion: 'rise', n: 0.8, theme: '#1d0c16' },
     fasnik: { cls: 'carnival', kind: 'holiday', label: 'Fašnik', icon: '🎭', flakes: ['🎉', '🎊', '🎭', '✦'], motion: 'fall', n: 1, theme: '#170d22' },
     uskrs: { cls: 'easter', kind: 'holiday', label: 'Uskrs', icon: '🐣', flakes: ['🌷', '🐣', '🥚', '✿'], motion: 'fall', n: 0.9, theme: '#171a10' },
-    drzavnost: { cls: 'statehood', kind: 'holiday', label: 'Dan državnosti', icon: '🇭🇷', flakes: ['✦', '⭐', '✧'], motion: 'fall', n: 0.7, theme: '#0f1022' },
     vjestice: { cls: 'halloween', kind: 'holiday', label: 'Noć vještica', icon: '🎃', flakes: ['🎃', '🦇', '🕸', '✦'], motion: 'fall', n: 0.9, theme: '#150b1c' },
     proljece: { cls: 'spring', kind: 'season', label: 'Proljeće', icon: '🌸', flakes: ['🌸', '🌷', '🍃', '✿'], motion: 'fall', n: 0.55, theme: '#12170f' },
     ljeto: { cls: 'summer', kind: 'season', label: 'Ljeto', icon: '☀️', flakes: ['☀️', '🌴', '🐚', '🫧'], motion: 'rise', n: 0.45, theme: '#1a120a' },
     jesen: { cls: 'autumn', kind: 'season', label: 'Jesen', icon: '🍂', flakes: ['🍂', '🍁', '🍃'], motion: 'fall', n: 0.55, theme: '#1b0f08' },
     zima: { cls: 'winter', kind: 'season', label: 'Zima', icon: '⛄', flakes: ['❄', '❅', '❆'], motion: 'fall', n: 0.55, theme: '#0b1220' }
   };
-  var ORDER = ['novagodina', 'bozic', 'valentinovo', 'fasnik', 'uskrs', 'drzavnost', 'vjestice', 'proljece', 'ljeto', 'jesen', 'zima'];
+  var ORDER = ['novagodina', 'bozic', 'valentinovo', 'fasnik', 'uskrs', 'vjestice', 'proljece', 'ljeto', 'jesen', 'zima'];
 
   function easter(y) {                       // Meeusov/Jonesov algoritam (gregorijanski)
     var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
@@ -42,7 +41,6 @@
     var diff = fromEaster(now);
     if (diff >= -52 && diff <= -47) return 'fasnik';                          // pokladni dani do Pepelnice
     if (diff >= -7 && diff <= 1) return 'uskrs';                              // tjedan prije do Uskrsnog ponedjeljka
-    if (dayIn(now, 5, 28, 5, 30)) return 'drzavnost';
     if (dayIn(now, 10, 24, 11, 1)) return 'vjestice';
     if (dayIn(now, 3, 20, 6, 20)) return 'proljece';
     if (dayIn(now, 6, 21, 9, 22)) return 'ljeto';
