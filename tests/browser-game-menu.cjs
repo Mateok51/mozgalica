@@ -10,7 +10,7 @@ const engine = process.env.BROWSER || 'chromium';
 let html = require('./page-source.cjs');
 const anchor = '  setInterval(tick, 100);';
 assert.ok(html.includes(anchor));
-html = html.replace(anchor, anchor + ' window.testUI=(d,tv)=>{if(tv){mode="host";tvV(d);}else{mode="player";applyState(d);}};');
+html = html.replace(anchor, anchor + ' window.testUI=(d,tv)=>{if(tv){mode="host";tvV(d);}else{mode="player";applyState(d);}}; window.testConnecting=()=>{mode="player";pcode="CKWL";S=null;PV=null;render();};');
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => s.trim());
 (html.split('</head>')[0].match(/sha256-[A-Za-z0-9+/=]+/g) || []).forEach((h, i) => {
   html = html.replace(h, 'sha256-' + crypto.createHash('sha256').update(scripts[i]).digest('base64'));
@@ -54,6 +54,11 @@ function state(ph) {
     await page.waitForSelector('#demo');
     assert.equal(await page.locator('#gameMenuModal').count(), 0);
     assert.equal(await page.locator('#meMenu').count(), 0);
+    // zaglavljeni ekran "Spajam se…" (obnovljena soba bez odgovora): uvijek postoji izlaz na početni ekran
+    await page.evaluate(() => window.testConnecting());
+    await page.waitForSelector('text=Spajam se');
+    await page.locator('#leave').click();
+    await page.waitForSelector('#demo');
     // domaćin na TV-u: isti izbornik na natpisu runde
     await page.evaluate((d) => window.testUI(d, true), state('question'));
     await page.waitForSelector('#meMenu');
