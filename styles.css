@@ -2918,6 +2918,16 @@
   html[data-season="halloween"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-halloween.webp"); mask-image: url("ui/logo-halloween.webp"); }
   html[data-season="winter"] .logo:has(.lt) { background-image: url("ui/logo-winter.webp"); }
   html[data-season="winter"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-winter.webp"); mask-image: url("ui/logo-winter.webp"); }
+  html[data-season="carnival"] .logo:has(.lt) { background-image: url("ui/logo-carnival.webp"); }
+  html[data-season="carnival"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-carnival.webp"); mask-image: url("ui/logo-carnival.webp"); }
+  html[data-season="easter"] .logo:has(.lt) { background-image: url("ui/logo-easter.webp"); }
+  html[data-season="easter"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-easter.webp"); mask-image: url("ui/logo-easter.webp"); }
+  html[data-season="spring"] .logo:has(.lt) { background-image: url("ui/logo-spring.webp"); }
+  html[data-season="spring"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-spring.webp"); mask-image: url("ui/logo-spring.webp"); }
+  html[data-season="summer"] .logo:has(.lt) { background-image: url("ui/logo-summer.webp"); }
+  html[data-season="summer"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-summer.webp"); mask-image: url("ui/logo-summer.webp"); }
+  html[data-season="autumn"] .logo:has(.lt) { background-image: url("ui/logo-autumn.webp"); }
+  html[data-season="autumn"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-autumn.webp"); mask-image: url("ui/logo-autumn.webp"); }
   /* season-art:end */
 
   /* Dijalog postavke teme */

@@ -1,6 +1,6 @@
 // Mozgalica: kod igre (HTML, JS, CSS) uvijek ide preko mreže, a bez interneta se poslužuje zadnja spremljena verzija.
 // Slike, zvukovi i fontovi poslužuju se iz predmemorije odmah, a u pozadini se osvježavaju (brže otvaranje na slaboj mreži).
-const CACHE = 'mozgalica-v133';
+const CACHE = 'mozgalica-v134';
 const CORE = ['./', './index.html', './styles.css', './fonts/cinzel-800-latin.woff2', './fonts/cinzel-800-latin-ext.woff2', './fonts/nunito-latin.woff2', './fonts/nunito-latin-ext.woff2', './runtime-config.js', './cloud-transport.js', './diagnostics.js', './season.js', './app.js', './sw-register.js', './engine.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './vendor/qrcode.js', './vendor/peerjs.min.js', './ui/challenge-medal.webp', './ui/bomb-effect.webp', './ui/bug-effect.webp', './ui/bot-medal.webp', './ui/pw-utjeha.webp'];
 // Pitanja (800 KB) treba samo uređaj koji vodi igru ili demo, pa se ne preuzimaju pri instalaciji ni u pozadini za goste.
 // Kad domaćin prvi put otvori sobu, spremi ih fetch rukovatelj ispod i dalje rade bez mreže. Popis provjerava tests/offline.test.cjs.
@@ -9,7 +9,7 @@ const LAZY = ['./data/questions.js'];
 // da instalirana igra radi i bez mreže. Popis mora sadržavati sve iz chars/, ui/ i audio/ (provjerava tests/offline.test.cjs).
 const EXTRA = [
   './ui/title-plaque.webp',
-  './ui/logo-christmas.webp', './ui/logo-newyear.webp', './ui/logo-valentine.webp', './ui/logo-halloween.webp', './ui/logo-winter.webp',
+  './ui/logo-christmas.webp', './ui/logo-newyear.webp', './ui/logo-valentine.webp', './ui/logo-halloween.webp', './ui/logo-winter.webp', './ui/logo-carnival.webp', './ui/logo-easter.webp', './ui/logo-spring.webp', './ui/logo-summer.webp', './ui/logo-autumn.webp',
   './ui/season/christmas.webp', './ui/season/newyear.webp', './ui/season/valentine.webp', './ui/season/carnival.webp', './ui/season/easter.webp', './ui/season/halloween.webp', './ui/season/spring.webp', './ui/season/summer.webp', './ui/season/autumn.webp', './ui/season/winter.webp',
   './audio/beep.mp3', './audio/boom.mp3', './audio/confirm.mp3', './audio/correct.mp3', './audio/crack.mp3', './audio/fanfare.mp3',
   './audio/freeze.mp3', './audio/music.mp3', './audio/pop.mp3', './audio/score.mp3', './audio/splat.mp3', './audio/squish.mp3', './audio/step.mp3',

@@ -68,7 +68,7 @@ for (const k of KEYS) {
   const a = A[k], key = k;
   rules.push(`html[data-season="${key}"] { --sc-top: ${a.top}; --sc-top-h: ${a.topH}px; --sc-bot: ${a.bot}; --sc-bot-h: ${a.botH}px; --sc-base: ${tr(a.base, 0.76)}; --sc-tint: ${a.tint}; }`);
 }
-const LOGOS = ['christmas', 'newyear', 'valentine', 'halloween', 'winter'];
+const LOGOS = ['christmas', 'newyear', 'valentine', 'halloween', 'winter', 'carnival', 'easter', 'spring', 'summer', 'autumn'];
 const IMGS = ['christmas', 'newyear', 'valentine', 'carnival', 'easter', 'halloween', 'spring', 'summer', 'autumn', 'winter'];
 const css = `  /* season-art:start (generirano: node tools/season-art.cjs) */
   html[data-season] body { background:
