@@ -1139,7 +1139,7 @@
     const modal = document.createElement('div'); modal.id = 'gameMenuModal'; modal.className = 'inv-modal';
     modal.__returnFocus = document.activeElement;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izbornik igre');
-    const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button><button class="btn ghost" id="gmDiag">Pomoć s vezom</button><button class="btn ghost" id="gmClose">Natrag u igru</button></div>';
+    const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button><button class="btn ghost" id="gmDiag">Pomoć s vezom</button>' + (window.MZ_SEASON ? '<button class="btn ghost" id="gmTheme">Izgled igre (tema)</button>' : '') + '<button class="btn ghost" id="gmClose">Natrag u igru</button></div>';
     const confirmHtml = '<div class="inv-card diag-card"><h2>' + (host ? 'Završiti igru za sve?' : 'Izaći iz igre?') + '</h2><p>' + (host ? 'Igra se prekida za sve igrače i ne može se nastaviti.' : 'Napuštaš ovu igru i vraćaš se na početni ekran. Na istu igru možeš se vratiti samo ponovnim pridruživanjem.') + '</p><button class="btn" id="gmYes">' + (host ? 'Završi igru' : 'Izađi') + '</button><button class="btn ghost" id="gmNo">Ostani u igri</button></div>';
     modal.innerHTML = menuHtml;
     document.body.appendChild(modal);
@@ -1147,6 +1147,7 @@
       const q = (id) => modal.querySelector(id);
       if (q('#gmClose')) q('#gmClose').onclick = closeGameMenu;
       if (q('#gmDiag')) q('#gmDiag').onclick = () => { closeGameMenu(); openDiagnostics(); };
+      if (q('#gmTheme')) q('#gmTheme').onclick = () => { closeGameMenu(); openSeasonSettings(); };
       if (q('#gmLeave')) q('#gmLeave').onclick = () => { modal.innerHTML = confirmHtml; wire(); q('#gmNo').focus(); };
       if (q('#gmNo')) q('#gmNo').onclick = () => { modal.innerHTML = menuHtml; wire(); q('#gmLeave').focus(); };
       if (q('#gmYes')) q('#gmYes').onclick = () => { modal.remove(); reset(); };
@@ -1154,6 +1155,45 @@
     wire();
     modal.onkeydown = (e) => { if (e.key === 'Escape') closeGameMenu(); };
     modal.querySelector('#gmLeave').focus();
+  }
+  function closeSeasonSettings(restoreFocus = true) {
+    const modal = document.getElementById('seasonModal');
+    if (!modal) return;
+    const previous = modal.__returnFocus; modal.remove();
+    if (restoreFocus && previous && previous.isConnected) previous.focus();
+  }
+  function openSeasonSettings() {
+    const SE = window.MZ_SEASON;
+    if (!SE || document.getElementById('seasonModal')) return;
+    const modal = document.createElement('div'); modal.id = 'seasonModal'; modal.className = 'inv-modal';
+    modal.__returnFocus = document.activeElement;
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izgled igre');
+    const items = SE.list();
+    const btn = (value, label, extra) => '<button class="btn ghost" type="button" data-season-pref="' + value + '" aria-pressed="false">' + label + (extra || '') + '</button>';
+    const group = (kind) => items.filter((i) => i.kind === kind).map((i) => btn(i.key, i.icon + ' ' + esc(i.label))).join('');
+    modal.innerHTML = '<div class="inv-card diag-card season-card"><h2>Izgled igre</h2><p>Blagdanski i sezonski izgled bira se sam prema datumu. Ovdje ga možeš isključiti ili odabrati ručno. Vrijedi samo na ovom uređaju.</p>' +
+      '<div class="season-grid">' + btn('auto', 'Automatski', '<small id="seasonAutoNow"></small>') + btn('off', 'Običan izgled') + '</div>' +
+      '<h3>Blagdani</h3><div class="season-grid">' + group('holiday') + '</div><h3>Godišnja doba</h3><div class="season-grid">' + group('season') + '</div>' +
+      '<button class="btn" type="button" id="seasonClose">Zatvori</button></div>';
+    document.body.appendChild(modal);
+    const update = () => {
+      const pref = SE.pref();
+      modal.querySelectorAll('[data-season-pref]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.seasonPref === pref)));
+      modal.querySelector('#seasonAutoNow').textContent = 'sada: ' + SE.autoLabel();
+    };
+    modal.querySelectorAll('[data-season-pref]').forEach((b) => { b.onclick = () => { SE.set(b.dataset.seasonPref); update(); }; });
+    const close = () => closeSeasonSettings(true);
+    modal.querySelector('#seasonClose').onclick = close;
+    modal.onclick = (e) => { if (e.target === modal) close(); };
+    modal.onkeydown = (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') {
+        const buttons = [...modal.querySelectorAll('button:not(:disabled)')], first = buttons[0], last = buttons[buttons.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    update(); modal.querySelector('[data-season-pref="' + SE.pref() + '"]').focus({ preventScroll: true });
   }
   function closeHapticSettings(restoreFocus = true, expected = null) {
     const modal = document.getElementById('hapticModal');
@@ -1272,7 +1312,7 @@
   // ---------- navigacija ----------
   function reset() {
     clearInputBindings();
-    closeDiagnostics(); closeGameMenu();
+    closeDiagnostics(); closeGameMenu(); closeSeasonSettings(false);
     closeHapticSettings(false);
     clearCloudRecovery(); closeCloud();
     clearTimeout(characterReactionTimer); characterReactionTimer = null;
@@ -2788,10 +2828,11 @@
           '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button></div>' +
           '<div class="home-try"><span class="home-sep" aria-hidden="true"></span><button class="home-link" id="demo">Igraj sam (protiv računala)</button>' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + install + '</div>' +
         '</div>' +
-        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button></div>' + '<span class="home-ver">v123</span></div>' +
+        '<div class="home-foot">' + status + '<div class="home-tools"><button class="home-link" id="homeDiagnostics">Pomoć s vezom</button><button class="home-link" id="homeHaptics">Vibracija</button>' + (window.MZ_SEASON ? '<button class="home-link" id="homeSeason">Tema</button>' : '') + '</div>' + '<span class="home-ver">v124</span></div>' +
       '</div>';
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
+    bind('homeSeason', openSeasonSettings);
     bind('host', startHost); bind('join', () => { mode = 'join'; render(); }); bind('demo', startDemo);
     bind('hostp', () => { hostErr = ''; mode = 'hostform'; render(); });
     bind('install', async () => {
