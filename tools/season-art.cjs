@@ -60,29 +60,15 @@ A.winter = {
   base: 'linear-gradient(180deg, #1b4a8a 0%, #0f2c58 55%, #091a36 100%)', tint: 'radial-gradient(60% 30% at 50% 0%, rgba(180,220,255,.25), transparent 70%)'
 };
 
-// ---- ukrasi na logotipu (koordinate slike 1280x842) ----
-const L = (inner) => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -220 1280 1062'>${inner}</svg>`) + '")';
-const hat = (x, y, r, body, trim, pom) => `<g transform='translate(${x} ${y}) rotate(${r})'><path d='M0 0C20-110 150-200 270-150 330-120 290-60 280 0Z' fill='${body}'/><path d='M0 0C60-40 200-40 280 0' stroke='rgba(0,0,0,.15)' stroke-width='10' fill='none'/><rect x='-14' y='-6' width='306' height='56' rx='28' fill='${trim}'/><circle cx='280' cy='-150' r='34' fill='${pom}'/></g>`;
-const LG = {};
-LG.christmas = L(hat(70, 150, -16, '#d9262c', '#fff', '#fff') + `<g transform='translate(1070 760)'><path d='M0 0q40-60 90-30-20 40-90 30z M0 0q-30-70-100-50 10 50 100 50z' fill='#1f7a3a' stroke='#0f4a24' stroke-width='5'/><circle cx='10' cy='-4' r='13' fill='#e0383c'/><circle cx='34' cy='4' r='11' fill='#e0383c'/><circle cx='-14' cy='6' r='11' fill='#e0383c'/></g><path d='M170 788q40-30 100-10t110 0' stroke='#fff' stroke-width='0'/>`);
-LG.newyear = L(`<g transform='translate(960 70) rotate(14)'><path d='M0 0L70 -150L140 0Z' fill='#ffd45a'/><path d='M20 -40h100M38 -90h64' stroke='#7a4fd8' stroke-width='14'/><circle cx='70' cy='-156' r='22' fill='#f4f4ff'/></g>${star(130, 80, 40, '#ffd45a')}${star(1220, 400, 30, '#f4f4ff')}${star(60, 600, 26, '#c58bff')}${star(1180, 120, 24, '#c58bff')}${star(230, 800, 30, '#ffd45a')}${star(1090, 800, 34, '#f4f4ff')}`);
-LG.valentine = L(heart(150, 140, 170, '#ff3d6e') + heart(250, 60, 80, '#ff9ec0') + heart(1130, 120, 120, '#ff5d8f') + heart(1190, 290, 70, '#ffd1e0') + heart(120, 740, 100, '#ff5d8f') + heart(1170, 760, 130, '#ff3d6e'));
-LG.carnival = L(`<g transform='translate(70 40) rotate(-12)'><path d='M0 90Q60 30 170 60Q250 20 330 90Q300 190 220 150Q170 120 120 150Q40 190 0 90Z' fill='#7a2cc8' stroke='#ffd45a' stroke-width='8'/><ellipse cx='95' cy='100' rx='34' ry='22' fill='#140826'/><ellipse cx='235' cy='100' rx='34' ry='22' fill='#140826'/><path d='M165 40l10 60-10-14-10 14z' fill='#ffd45a'/></g><path d='M1100 30q-60 100 30 200M1180 60q-30 80 20 160' stroke='#ff4b9d' stroke-width='9' fill='none'/><path d='M60 760q60-60 130 0t130 0' stroke='#34d6ee' stroke-width='9' fill='none'/><path d='M1000 800q50-50 110 0t110 0' stroke='#ffd45a' stroke-width='9' fill='none'/>`);
-LG.easter = L(`<g transform='translate(640 70)'><ellipse cx='-62' cy='-120' rx='44' ry='118' transform='rotate(-14 -62 -120)' fill='#fff' stroke='#ffb3d9' stroke-width='8'/><ellipse cx='-62' cy='-120' rx='20' ry='86' transform='rotate(-14 -62 -120)' fill='#ffb3d9'/><ellipse cx='62' cy='-120' rx='44' ry='118' transform='rotate(14 62 -120)' fill='#fff' stroke='#ffb3d9' stroke-width='8'/><ellipse cx='62' cy='-120' rx='20' ry='86' transform='rotate(14 62 -120)' fill='#ffb3d9'/></g>${egg(130, 790, 60, 78, '#ffb3d9', '#fff')}${egg(1160, 790, 58, 74, '#a8f0c6', '#fff09a')}${egg(230, 810, 44, 56, '#fff09a', '#ff9ec0')}`);
-LG.halloween = L(`<path d='M1140 0V150' stroke='#c8b6ff' stroke-width='5'/><circle cx='1140' cy='190' r='36' fill='#0b0510'/><circle cx='1140' cy='150' r='22' fill='#0b0510'/><path d='M1110 180l-50-30M1110 195l-60 10M1170 180l50-30M1170 195l60 10' stroke='#0b0510' stroke-width='8'/><circle cx='1132' cy='146' r='5' fill='#ff7a1a'/><circle cx='1148' cy='146' r='5' fill='#ff7a1a'/><g transform='translate(60 780)'><circle cx='60' cy='0' r='60' fill='#ff7a1a'/><path d='M30 -10l16-18 16 18zM68 -10l16-18 16 18zM30 20q30 24 62 0' fill='#2b1200' stroke='#2b1200' stroke-width='8'/><rect x='54' y='-70' width='14' height='22' fill='#2d5a1c'/></g><g transform='translate(110 110) rotate(-14)'><path d='M0 0C30-40 120-100 170-210 190-110 280-50 330 0Z' fill='#1a0a2a'/><rect x='-20' y='-6' width='370' height='34' rx='14' fill='#1a0a2a'/><rect x='80' y='-40' width='130' height='24' fill='#ff7a1a'/></g>`);
-LG.spring = L(`${[[110, 790, '#ff5d8f'], [190, 810, '#ffd45a'], [1100, 800, '#fff'], [1180, 780, '#ff9ec0']].map(([x, y, c]) => `<path d='M${x} ${y + 40}V${y}' stroke='#2a7a30' stroke-width='9'/><circle cx='${x}' cy='${y - 8}' r='34' fill='${c}'/><circle cx='${x}' cy='${y - 8}' r='12' fill='#fff09a'/>`).join('')}<g transform='translate(1130 90)'><ellipse cx='-30' cy='0' rx='34' ry='48' fill='#ffb347' transform='rotate(-28)'/><ellipse cx='30' cy='0' rx='34' ry='48' fill='#ff8a47' transform='rotate(28)'/><rect x='-4' y='-30' width='8' height='60' rx='4' fill='#3a2a1a'/></g>`);
-LG.summer = L(`<g transform='translate(1130 110)'>${[...Array(12)].map((_, i) => `<rect x='-6' y='-100' width='12' height='36' rx='6' fill='#ffd45a' transform='rotate(${i * 30})'/>`).join('')}<circle r='54' fill='#ffb52e'/></g><g transform='translate(130 760)'><circle r='56' fill='#fff'/><path d='M0 0L-56 0A56 56 0 0 1 -28 -48Z M0 0L28 -48A56 56 0 0 1 56 0Z M0 0L-28 48A56 56 0 0 1 28 48Z' fill='#e0383c'/><path d='M0 0L-28 -48A56 56 0 0 1 28 -48Z M0 0L56 0A56 56 0 0 1 28 48Z M0 0L-28 48A56 56 0 0 1 -56 0Z' fill='#1f9bff'/></g>`);
-LG.autumn = L([[90, 120, 20], [200, 70, 70], [1130, 100, 110], [1180, 760, 10], [80, 770, 200], [1060, 800, 140]].map(([x, y, r], i) => `<g transform='scale(2.2)' transform-origin='0 0'>${leaf(x / 2.2, y / 2.2, r, ['#e8650f', '#c0392b', '#f0a020'][i % 3])}</g>`).join('') + `<g transform='translate(1190 160)'><ellipse rx='30' ry='38' fill='#a0642a'/><path d='M-32 -14Q0 -50 32 -14Z' fill='#5a3014'/></g>`);
-LG.winter = L(`<path d='M120 100Q170 60 260 78Q360 40 460 78Q560 56 640 80Q760 52 860 80Q970 52 1050 90Q1110 80 1160 110' stroke='#fff' stroke-width='22' fill='none' stroke-linecap='round'/><path d='M200 100l8 50 8-50M420 90l8 70 8-70M820 90l8 60 8-60M1000 100l8 44 8-44' stroke='#bfe3ff' stroke-width='10' fill='none'/>${star(120, 760, 30, '#fff')}${star(1180, 770, 26, '#cfe9ff')}`);
-
 const bulbTile = (pts) => U(120, 52, pts.map(([x, c]) => { const y = 10 + 48 * (x % 60 / 60) * (1 - x % 60 / 60); return `<circle cx='${x}' cy='${y + 3}' r='4.2' fill='${c}'/><rect x='${x - 1.5}' y='${y - 1}' width='3' height='4' fill='#3a2a14'/>`; }).join(''));
 const tr = (g, a) => g.replace(/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/gi, (m, r, g2, b) => `rgba(${parseInt(r, 16)}, ${parseInt(g2, 16)}, ${parseInt(b, 16)}, ${a})`);
 const KEYS = Object.keys(A);
 const rules = [];
 for (const k of KEYS) {
   const a = A[k], key = k;
-  rules.push(`html[data-season="${key}"] { --sc-top: ${a.top}; --sc-top-h: ${a.topH}px; --sc-bot: ${a.bot}; --sc-bot-h: ${a.botH}px; --sc-base: ${tr(a.base, 0.76)}; --sc-tint: ${a.tint}; --sc-logo: ${LG[k]}; }`);
+  rules.push(`html[data-season="${key}"] { --sc-top: ${a.top}; --sc-top-h: ${a.topH}px; --sc-bot: ${a.bot}; --sc-bot-h: ${a.botH}px; --sc-base: ${tr(a.base, 0.76)}; --sc-tint: ${a.tint}; }`);
 }
+const LOGOS = ['christmas', 'newyear', 'valentine', 'halloween', 'winter'];
 const IMGS = ['christmas', 'newyear', 'valentine', 'carnival', 'easter', 'halloween', 'spring', 'summer', 'autumn', 'winter'];
 const css = `  /* season-art:start (generirano: node tools/season-art.cjs) */
   html[data-season] body { background:
@@ -102,7 +88,6 @@ const css = `  /* season-art:start (generirano: node tools/season-art.cjs) */
   @keyframes seasonBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
   @media (prefers-reduced-motion: reduce) { .season-lights::before, .season-lights::after { animation: none; } .season-lights::after { opacity: 0.55; } }
   html[data-season] .h, html[data-season] .p-title, html[data-season] .tv-title { text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9); }
-  html[data-season] .logo:has(.lt)::before { display: block; content: ""; position: absolute; inset: -26.1% 0 0 0; z-index: 2; pointer-events: none; background: var(--sc-logo) center / contain no-repeat; }
 ${rules.map((r) => '  ' + r).join('\n')}
   /* slikovne pozadine (portret) po temi; vodoravno (TV/računalo) ostaje boja + SVG ukrasi */
   @media (orientation: portrait) {
@@ -111,6 +96,7 @@ ${IMGS.map((k) => `    html[data-season="${k}"] body { background: url("ui/seaso
   /* zimska i ljetna slika imaju svijetli zid: zatamnjenje radi čitljivosti bijelog teksta */
   @media (orientation: portrait) { html[data-season="summer"] body { background: linear-gradient(rgba(20, 8, 2, 0.3), rgba(20, 8, 2, 0.3)) fixed, url("ui/season/summer.webp") center / cover fixed no-repeat #0b0b0b; } }
   @media (orientation: portrait) { html[data-season="winter"] body { background: linear-gradient(rgba(6, 14, 30, 0.42), rgba(6, 14, 30, 0.42)) fixed, url("ui/season/winter.webp") center / cover fixed no-repeat #0b0b0b; } }
+${LOGOS.map((k) => `  html[data-season="${k}"] .logo:has(.lt) { background-image: url("ui/logo-${k}.webp"); }\n  html[data-season="${k}"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-${k}.webp"); mask-image: url("ui/logo-${k}.webp"); }`).join('\n')}
   /* season-art:end */`;
 const p = path.join(__dirname, '..', 'styles.css');
 let s = fs.readFileSync(p, 'utf8');
