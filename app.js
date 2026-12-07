@@ -3231,7 +3231,7 @@
         (d.lg ? '<button class="btn ghost lg-open" id="legOpen"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Legende</button>' : '') + '<button class="btn ghost" id="leave">Početna</button></div>';
     const name = '<div class="win-name">' + esc(w.n) + '</div><div class="win-sub">' + sub + '</div>';
     const lgo = d.lg && LEGV.open === d.lg.id ? legHtml(d, tv) : '';
-    const klh = d.lg && d.lg.kl ? '<div class="win-kl"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> ' + esc(d.lg.kl) + '</div>' : '';
+    const klh = tv && d.lg && d.lg.kl ? '<div class="win-kl"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> ' + esc(d.lg.kl) + '</div>' : '';
     if (tv) return '<div class="winscr"><div class="win-t">Pobjednik!</div><div class="win-left">' + hero + name + '</div><div class="win-right">' + klh + board + '</div>' + act + '</div>' + lgo;
     return '<div class="winscr"><div class="win-t">Pobjednik!</div>' + hero + name + klh + board + act + '</div>' + lgo;
   }
@@ -3272,7 +3272,8 @@
     clearTimeout(el.timer); el.timer = setTimeout(() => el.remove(), 4500); });
   // trenutak ispod poretka (ne poseban ekran); el = ms od početka faze
   function tdLine(d) {
-    const m = d.mo; if (!m || moHidden(d) || (phoneShown() && moBadge(d))) return '';
+    // mobitel: komentar je samo značka u retku ploče (dodir pokaže cijelu rečenicu); bez značke se ne prikazuje
+    const m = d.mo; if (!m || moHidden(d) || phoneShown()) return '';
     const el = Math.max(0, d.dur - d.ms), ids = m.a || [], poses = m.pose || [];
     const figs = ids.map((id, i) => { const p = pById(d, id); return p ? '<span class="mini">' + avSvg(p.a, poses[i] || 'idle') + '</span>' : ''; }).join('');
     const lv = m.lv === 3 ? ' lv3' : m.lv === 2 ? ' lv2' : '';

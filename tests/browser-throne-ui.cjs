@@ -29,6 +29,7 @@ if(rival){if(await p.locator('.mob, #app .tdl').count())throw Error('Rivalry bet
 else{if(await p.locator('.mboard .rank-row[data-id="'+mo.a[0]+'"] .mob').count()!==1)throw Error('Commentary badge missing in the row of '+mo.a[0]+' '+JSON.stringify(mo));
 await p.locator('.mob').first().click();await p.waitForTimeout(100);if(!(await p.locator('#moNotice').innerText()).includes(mo.s))throw Error('Tapping the badge does not show the full line');}
 await show('final');const fin=await p.evaluate(()=>{const m=document.querySelector('.winscr .mboard');return{scroll:m.classList.contains('mb-scroll'),rows:m.querySelectorAll('.rank-row').length,sec:document.querySelectorAll('.win-row .btn').length};});
+if(await p.locator('.winscr .win-kl').count())throw Error('Phone winner screen still shows the innkeeper line');
 if(fin.scroll||fin.rows!==5||fin.sec!==2)throw Error('Final ranking is not fully visible '+JSON.stringify(fin));
 if(errors.length)throw Error(errors.join(';'));console.log('Throne UI: intro goal, stake planks, commentary badge, full final ranking, back animation');}
 finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});
