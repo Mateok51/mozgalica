@@ -22,7 +22,7 @@ const AV_COUNT = 8;
 const CFG = {
   // Vrijeme za odluke: faze završavaju čim svi odaberu, pa dulji rok ne usporava igru; dobiva ga samo tko čita prvi put.
   // Mjerilo: igrač mora stići pročitati sve na ekranu (oko 2 riječi u sekundi) i još odlučiti.
-  intro: 3.5, vote: 15, voteShow: 3, roul: 2.6, power: 18, cast: 1.25, fpower: 18, fstart: 11, startCap: 3, fqCrown: 20,
+  intro: 3.5, vote: 15, voteShow: 3, roul: 2.6, power: 18, cast: 1.25, fpower: 18, fstart: 11, fqCrown: 20,
   // piramida: 12 jednakih stepenica, točan +1 (dupli +2); različiti bodovi daju različite početke do 6. stepenice.
   pyrReq: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], pyrMaxStart: 6, pyrFxCap: 2, q: 20, reveal: null,
   sort: 40, link: 40, chReveal: 8, fq: 10, fr: 5,
@@ -33,10 +33,10 @@ const CFG = {
   // štit: nikad dva puta zaredom; u piramidi, kad je štit jedina osobna moć (vodeći i tko je pri vrhu ne dobivaju dupli),
   // nudi se samo s vjerojatnošću pyrShieldTop, inače je ponuda bez osobne moći
   pyrShieldTop: 0.35,
-  // Tavern Director: trajanje trenutaka, dvoboja i tajnih događaja
+  // izazov vođi: trajanje najave i rezultata
   // upute: nema odbrojavanja, kreće kad svi potvrde; howtoMax je samo nevidljiva sigurnosna granica (npr. netko ode od mobitela)
   howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24,
-  chal: null, chalN: 2, varMax: 2,
+  chal: null, varMax: 2,
   // Smart Game Director (raspored, nikad ishod): udio mini-igara u regularnom dijelu, početak bez posebnih bitaka (udio),
   // najviše posebnih u zadnjih fcLast, broj posebnih bitaka, pomak izazova unutar runde, slabije ponavljanje iste skupine/vrste, težine vrsta
   sgd: { on: true, share: 0.3, open: 0.2, finalMax: 1, varMin: 1, varMax: 2, moveChal: 0.5, sameCat: 0.35, sameType: 0.1,
@@ -53,7 +53,7 @@ const CFG = {
   kr: { wait: 45,
     // izazov vođi: od kojeg odigranog pitanja, najmanji zaostatak, vrijeme za odluku (s), ulozi, obrana krune, trajanje konopa (s), prednost za pobjedu prije kraja
     chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40 },
-  moment: 2.4, duelIntro: 2.6, duelRes: 3.5,
+  duelIntro: 2.6, duelRes: 3.5,
 };
 
 // Prekidači za nove sustave (mogu se mijenjati i po igri preko createGame({ flags }))
@@ -116,7 +116,7 @@ const DATA_KEY = { who: 'who', emoji: 'emoji', order: 'order', hilo: 'hilo', bli
 HOWTO.uljez = { n: 'Uljez u krčmi', i: '🎭', r: ['Odaberi dva pojma uz temu. Uljez ne zna temu.', 'Zatim pogodi tko je uljez.'] };
 KIND.uljez = 'social'; DATA_KEY.uljez = 'ulj'; CHALLENGES.push('uljez');
 const MG_ALL = CHALLENGES.concat(['who', 'emoji']);
-const SKIPPABLE = { fstart: 1, tstart: 1, intro: 1, voteResult: 1, reveal: 1, sortReveal: 1, linkReveal: 1, fr: 1, moment: 1, duelIntro: 1, duelResult: 1, howto: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, majReveal: 1, uljezReveal: 1 };
+const SKIPPABLE = { fstart: 1, tstart: 1, intro: 1, voteResult: 1, reveal: 1, sortReveal: 1, linkReveal: 1, fr: 1, duelIntro: 1, duelResult: 1, howto: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, majReveal: 1, uljezReveal: 1 };
 
 // Vrijeme za čitanje: dulji tekst dobiva pola sekunde po riječi iznad osam (najdulja tvrdnja piramide ima 16 riječi → +4 s).
 function readSecs(base, text, allowance = 8) {
@@ -424,7 +424,6 @@ function createGame(o) {
       case 'vote': return resolveVote();
       case 'voteResult': return afterCategory();
       case 'howto': return afterHowto();
-      case 'clip': return setPhase('question', questionSecs(cfg.q)); // stara faza isječka (sobe spremljene prije v103)
       case 'order': return scoreOrder();
       case 'hilo': return scoreHilo();
       case 'blitz': return scoreBlitz();
@@ -434,7 +433,6 @@ function createGame(o) {
       case 'uljezReveal': return afterReveal();
       case 'majReveal': return nextMaj();
       case 'orderReveal': case 'hiloReveal': case 'blitzReveal': return afterReveal();
-      case 'bet': return startPower();   // stara faza kladionice (sobe spremljene prije v112)
       case 'power': return resolvePower();
       case 'cast': return afterPower();
       case 'fstart': return startFinaleQ();
@@ -443,7 +441,6 @@ function createGame(o) {
       case 'sort': return scoreSort();
       case 'link': return scoreLink();
       case 'sortReveal': case 'linkReveal': return afterReveal();
-      case 'moment': return afterMoment();
       case 'duelIntro': return startDuel();
       case 'rope': return scoreRope();
       case 'duelResult': return next();
@@ -451,7 +448,6 @@ function createGame(o) {
       case 'fr': return afterFinaleQ();
       case 'tstart': return throneNext();
       case 'tbet': return throneBegin();
-      case 'trisk': return throneQ(false);   // stara faza rizika (sobe spremljene prije v112)
     }
   }
 
@@ -798,12 +794,6 @@ function createGame(o) {
   const fcTotal = () => plan.filter((it) => it.t === 'battle').length;
   const fcLeft = () => Math.max(0, fcTotal() - (G.bdone || 0));
   const fcOn = () => plan.some((it) => it.t === 'finale') && !G.inFinale && G.ph !== 'lobby' && G.ph !== 'final' && (G.bdone || 0) >= 1 && fcLeft() <= cfg.fcLast && fcLeft() >= 1;   // nakon zadnjeg pitanja nema projekcije: stvarni raspored ostaje iznenađenje piramide
-  // projekcija: trenutni javni (već obračunati) bodovi kroz isti izračun kao stvarni početak; bez skrivenih riznica
-  function fcProj() {
-    const ps = list(), U = pyrUnitsOf(ps.map((p) => p.score)), o = {};
-    ps.forEach((p, i) => { const so = stepOf(U[i]); o[p.pid] = [so.s, so.p, so.r, U[i]]; });
-    return o;
-  }
   // Copy: igrač tajno bira metu i ne odgovara sam (već je 'gotov'); na kraju pitanja preuzima metin odgovor
   function markCopiers() { for (const p of list()) if (p.cp) p.done = true; }
   function applyCopies() {
@@ -1114,7 +1104,7 @@ function createGame(o) {
   function stepOf(u) { let st = 0, acc = 0; while (st < cfg.pyrReq.length && acc + cfg.pyrReq[st] <= u) { acc += cfg.pyrReq[st]; st++; } return { s: st, p: u - acc, r: st < cfg.pyrReq.length ? cfg.pyrReq[st] : 0 }; }
   // Početni položaj koristi poredak i bodovne razlike; izjednačeni dijele isti.
   // Nova pravila ostavljaju barem jednu cijelu stepenicu između različitih rezultata.
-  // bodovi svih igrača → početne jedinice napretka (isti redoslijed); koristi je i projekcija "Posljednjeg poziva"
+  // bodovi svih igrača → početne jedinice napretka (isti redoslijed)
   function pyrUnitsOf(sc) {
     const scores = sc.map(x => Number.isFinite(x) ? Math.max(0, x) : 0);
     const top = Math.max(0, ...scores);
@@ -1200,7 +1190,7 @@ function createGame(o) {
 
   // ===================== LEGENDE OVE KRČME =====================
   // Počasne nagrade iz stvarnih događaja (bez bodova). Domaćin ih sastavi jednom, pri proglašenju pobjednika.
-  const LEG_T = { rc: ['⚔️', 'Pobjednik obračuna'], cb: ['🔥', 'Povratak večeri'], rv: ['⚔️', 'Rivalstvo večeri'], rev: ['🔁', 'Osveta večeri'], tk: ['🍺', 'Krčmarov miljenik'], bet: ['💰', 'Majstor rizika'], fast: ['⚡', 'Munja večeri'], acc: ['🎯', 'Oko sokolovo'], st: ['🏹', 'Najduži niz'] };
+  const LEG_T = { cb: ['🔥', 'Povratak večeri'], rv: ['⚔️', 'Rivalstvo večeri'], rev: ['🔁', 'Osveta večeri'], bet: ['💰', 'Majstor rizika'], fast: ['⚡', 'Munja večeri'], acc: ['🎯', 'Oko sokolovo'], st: ['🏹', 'Najduži niz'] };
   const LEG_ORDER = Object.keys(LEG_T);
   // hrvatska množina: 1 napad, 2 napada, 5 napada
   const plN = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10; return n + ' ' + (b === 1 && a !== 11 ? one : b >= 2 && b <= 4 && (a < 12 || a > 14) ? few : many); };
@@ -1234,7 +1224,7 @@ function createGame(o) {
     }
     // osveta (krčma ju je zapamtila tijekom igre)
     const rv = T.leg.rev;
-    if (rv && rv.av && rv.at && R.get(rv.av) && R.get(rv.at)) add('rev', 62 + Math.min(20, rv.v * 2), [rv.av, rv.at], nmL(rv.av) + ' vraća udarac: ' + nmL(rv.at), rv.bt ? 'Osveta za izdaju' : rv.du ? 'Osveta u dvoboju' : 'Nakon ' + plN(rv.v, 'napada', 'napada', 'napada'), 'pair:' + [rv.av, rv.at].sort().join('|'));
+    if (rv && rv.av && rv.at && R.get(rv.av) && R.get(rv.at)) add('rev', 62 + Math.min(20, rv.v * 2), [rv.av, rv.at], nmL(rv.av) + ' vraća udarac: ' + nmL(rv.at), rv.du ? 'Osveta u dvoboju' : 'Nakon ' + plN(rv.v, 'napada', 'napada', 'napada'), 'pair:' + [rv.av, rv.at].sort().join('|'));
     // kladionica: stvarni neto rezultat (dobici − gubici)
     for (const pid in S.betNet) if (S.betNet[pid] >= 300 && R.get(pid)) add('bet', 45 + S.betNet[pid] / 40, [pid], 'Neto dobitak iz uloga: +' + bodN(S.betNet[pid]));
     // munja: najbrži točan odgovor u običnim pitanjima
@@ -1499,14 +1489,14 @@ function createGame(o) {
         streak: {}, wrongStreak: {}, lowRank: {}, highRank: {}, prevRank: {}, rank: {},
         attacks: {}, attackedBy: {}, powerUse: {}, targeted: {}, bugs: {}, catVotes: {}, fastest: {},
         threat: {}, rival: {}, activeRival: null, lastMajor: -99, lastAny: -99, shown: {}, history: [],
-        // TD 2.0: parovi (zamjene mjesta, osvete), povratci, vladavina, izdaje, ponavljanje rečenica, legende
-        pjPrev: null, fcAnn: 0,
+        // TD 2.0: parovi (zamjene mjesta, osvete), povratci, vladavina, ponavljanje rečenica, legende
+        fcAnn: 0,
         pairs: {}, worst: {}, leadTurns: {}, chase: {}, lineAt: {}, typeAt: {}, feat: {}, moSeq: 0,
         leg: { cb: null, rv: null, rev: null, bet: null, lead: null },
         // za legende: pitanja, točni, najbrži točan (obična pitanja), najdulji niz, neto kladionica, najbolje mjesto nakon dna, dvoboji
         stat: { qn: 0, ans: {}, ok: {}, fast: {}, maxSt: {}, betNet: {}, rise: {}, duels: [] },
       };
-      G.pend = null; G.du = null; G.mo = null;
+      G.pend = null; G.du = null;
     }
     function onVote() {
       if (!T) return;
@@ -1761,13 +1751,11 @@ function createGame(o) {
       }
       finalizePend(pickMoment(cands));
     }
-    // tajni događaji: najviše 2 po partiji, 1 po igraču, nikad dvije bitke zaredom
-    // posljednji poziv: najava pri aktivaciji, zatim samo stvarne promjene projicirane stepenice
+    // posljednji poziv: najava pri aktivaciji, a pred zadnje pitanje kratka napomena
     const numW = (n) => (n === 1 ? 'jedno pitanje' : n === 2 ? 'dva pitanja' : n === 3 ? 'tri pitanja' : n + ' pitanja');
     function fcCands(cands) {
-      if (!fcOn()) { T.pjPrev = null; return; }
-      const pj = fcProj(), prev = T.pjPrev, left = fcLeft();
-      T.pjPrev = pj;
+      if (!fcOn()) return;
+      const left = fcLeft();
       if (!T.fcAnn) {
         // najava se ponavlja dok se stvarno ne prikaže (može je nadjačati samo veći događaj)
         const c = cand('FINAL_CALL', 9.2, 'fc', { K: numW(left) }, list().slice().sort((a, b) => b.score - a.score).slice(0, 2).map((p) => p.pid), ['idle', 'idle'], { snd: 'stingLeader', vs: 0, onShow: () => { T.fcAnn = 1; } });
@@ -1798,11 +1786,6 @@ function createGame(o) {
     if (pd && pd.duel) return startDuelIntro(pd.duel);
     next();
   }
-  function afterMoment() {
-    G.mo = null;
-    if (G.inFinale) return startFinaleQ();
-    next();
-  }
   // izazov vođi: najava, zatim nadvlačenje konopa
   function startDuelIntro(pair) {
     G.du = { a: pair[0], b: pair[1], w: null, rope: 1 };
@@ -1813,7 +1796,6 @@ function createGame(o) {
     G.du = null; return next();
   }
 
-  const FC_PH = { vote: 1, voteResult: 1, power: 1, cast: 1, reveal: 1, bet: 1, intro: 1, howto: 1, sortReveal: 1, linkReveal: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, majReveal: 1, uljezReveal: 1, duelResult: 1, moment: 1 };
   const bsOn = () => !!G.opt.bs;   // testni način s botovima (izričito uključen u predvorju)
   // ----- testni scenariji: samo lokalni domaćin (nije dostupno preko mreže), samo u testnom načinu; postavljaju SLJEDEĆI
   // valjan događaj kroz ista pravila (nikad ne mijenjaju bodove ni ishode izravno) -----
@@ -1909,7 +1891,7 @@ function createGame(o) {
     G.ppv = null; G.ppw = null;
   }
   function note(p, t, k) { if (p) p.note = { id: ++G.noteSeq, t, k: k || '' }; }
-  // jedina ulazna točka za akcije paktova; sve se provjerava
+  // jedina ulazna točka za društvene akcije (danas samo odluka o izazovu vođi); sve se provjerava
   function pactAction(pid, a) {
     const p = R.get(pid);
     if (!p || p.bot || !a || typeof a !== 'object' || typeof a.k !== 'string') return false;
@@ -1920,7 +1902,7 @@ function createGame(o) {
       if (!Number.isSafeInteger(a.id) || !offer || a.id !== offer.id) return false;
     }
     if (a.k === 'krCh') { const r = krChallengeAnswer(p, !!a.yes); if (r) { if (krReady()) endPhase(); else onChange(); } return r; }
-    return false;   // ostalo (stari paktovi, obračun i dogovori koji nisu uključeni) se odbija
+    return false;   // sve ostalo (radnje uklonjenih značajki) se odbija
   }
   // privatno stanje: samo za tog igrača
   function priv(pid) {
@@ -2081,7 +2063,6 @@ function createGame(o) {
     if (ph === 'link' || ph === 'linkReveal') v.li = { t: G.li.t, L: G.li.L, R: G.li.R };
     if (ph === 'linkReveal') v.li.key = G.li.key;
     if (ph === 'final') { v.win = G.win; v.rank = G.finalRank; v.fact = G.fact; if (G.leg) v.lg = G.leg; }
-    if (ph === 'moment' && G.mo) v.mo = G.mo;
     if (!o.noTv && G.opt.tvq) v.tvq = 1;
     if (G.ph === 'lobby') v.opt = { cm: G.opt.cm ? 1 : 0, clips: G.opt.clips ? 1 : 0, bs: G.opt.bs ? 1 : 0, tvq: !o.noTv ? (G.opt.tvq ? 1 : 0) : -1, len: G.opt.len, end: G.opt.end, off: G.opt.off.slice(), all: Object.keys(D.cats), mgOff: G.opt.offMg.slice(), mg: MG_ALL.filter((k) => (D[DATA_KEY[k]] || []).length).map((k) => [k, HOWTO[k].i, HOWTO[k].n, CHALLENGES.indexOf(k) >= 0 ? 1 : 0]) };
     if (ph === 'reveal' && G.lc) v.lc = { id: G.lc.id, a: G.lc.a, b: G.lc.b, st: G.lc.st, sa: G.lc.sa, sb: G.lc.sb, g: G.lc.g };
