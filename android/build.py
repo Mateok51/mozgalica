@@ -47,7 +47,7 @@ def prepare_assets(root, game):
     game.mkdir(parents=True, exist_ok=True)
     files = ['cloud-transport.js', 'diagnostics.js', 'season.js', 'daily.js', 'app.js', 'engine.js', 'index.html', 'styles.css', 'manifest.webmanifest',
              'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon.svg', 'og.jpg',
-             'audio', 'chars', 'data', 'fonts', 'ui', 'vendor']
+             'audio', 'chars', 'fonts', 'ui', 'vendor']   # bez data/: pitanja su samo na serveru
     for name in files:
         src, dst = root / name, game / name
         if src.is_dir():

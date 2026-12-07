@@ -9,7 +9,8 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 for (const name of ['index.html', 'styles.css', 'app.js', 'engine.js', 'diagnostics.js', 'season.js', 'daily.js', 'cloud-transport.js',
   'sw.js', 'sw-register.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
-  'icon.svg', 'og.jpg', 'audio', 'chars', 'data', 'fonts', 'ui', 'vendor']) {
+  // data/ (pitanja s odgovorima) namjerno nije ovdje: igra ih ima samo na serveru (generated/engine.mjs)
+  'icon.svg', 'og.jpg', 'audio', 'chars', 'fonts', 'ui', 'vendor']) {
   await cp(path.join(root, name), path.join(out, name), { recursive: true });
 }
 await writeFile(path.join(out, 'runtime-config.js'),
@@ -25,11 +26,15 @@ await writeFile(path.join(out, '_headers'), `/*
 /sw.js
   Cache-Control: no-cache
 `);
+// u online verziji pitanja nikad ne stižu u preglednik, pa ih service worker ni ne traži
+const swPath = path.join(out, 'sw.js'), sw = await readFile(swPath, 'utf8');
+if (!sw.includes("const LAZY = ['./data/questions.js'];")) throw new Error('sw.js LAZY changed');
+await writeFile(swPath, sw.replace("const LAZY = ['./data/questions.js'];", 'const LAZY = [];'));
 let index = await readFile(path.join(out, 'index.html'), 'utf8');
 index = index.replace('<script src="vendor/peerjs.min.js"></script>', '').replace(/connect-src [^;]+;/, "connect-src 'self' wss://*.workers.dev;");
 await writeFile(path.join(out, 'index.html'), index);
 if (!index.includes('runtime-config.js') || !index.includes('cloud-transport.js')) throw new Error('Cloud transport missing from HTML');
-for (const privatePath of ['server', '.git', '.env', 'android', 'package.json']) {
+for (const privatePath of ['server', '.git', '.env', 'android', 'package.json', 'data']) {
   try { await access(path.join(out, privatePath)); throw new Error('Private source copied: ' + privatePath); }
   catch (e) { if (e.code !== 'ENOENT') throw e; }
 }
