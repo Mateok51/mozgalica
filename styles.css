@@ -3141,19 +3141,19 @@
   .mboard.mboard, .targets.targets, .result.result, .lg-card.lg-card {
     background: none; border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; border-radius: 0;
     box-shadow: none; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45)); }
-  .mboard.mboard { padding: 14px 16px; }
-  .targets.targets { padding: 14px 15px; }
-  .phone .targets.pw-step.pw-step { padding: 14px 14px; gap: 6px; }
+  .mboard.mboard { padding: 20px 22px; }
+  .targets.targets { padding: 20px 20px; }
+  .phone .targets.pw-step.pw-step { padding: 20px 20px; gap: 6px; }
   .phone .targets .target { border-bottom: 0; border-radius: 10px; padding: 6px 8px; background: rgba(255, 222, 160, 0.06); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.35); }
   .phone .targets .target:active { box-shadow: inset 0 0 0 2px rgba(232, 172, 84, 0.95); }
-  .result.result { padding: 16px 16px 14px; }
+  .result.result { padding: 22px 22px 20px; }
   .result.result.ok .pts { color: #ffe08a; }
-  .lg-card.lg-card { padding: 16px 22px 16px; overflow: visible; }
-  .tv .mboard.mboard, .tv .result.result { border-image-width: 44px; padding: 20px 26px; }
+  .lg-card.lg-card { padding: 22px 26px; overflow: visible; }
+  .tv .mboard.mboard, .tv .result.result { border-image-width: 44px; padding: 30px 34px; }
   .lg-crown.lg-card { filter: drop-shadow(0 0 10px rgba(255, 190, 80, 0.45)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45)); }
   .cbadge.b-copy { color: #2a1240; background: linear-gradient(#f1e6ff, #b892e6); box-shadow: 0 0 12px rgba(184, 146, 230, 0.6); }
   /* v140: postavke sobe u oslikanom okviru; unutra jednostavni reci s tankim crtama */
-  .waiting-room .lob-settings { border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; padding: 14px 15px; gap: 6px; }
+  .waiting-room .lob-settings { border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; padding: 20px 20px; gap: 6px; }
   .lob-settings .lob-opt, .lob-settings .lob-bots { min-height: 48px; padding: 6px 4px; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid rgba(214, 160, 76, 0.25); }
   .lob-settings .lob-opt.lob-nav { border-bottom: 1px solid rgba(214, 160, 76, 0.25); }
   .lob-settings .lob-opt.lob-nav.cat-bad { box-shadow: none; border-bottom-color: #e0644a; }
@@ -3164,7 +3164,7 @@
   .home-link:not(.home-foot .home-link):hover, .home-link:not(.home-foot .home-link):focus-visible { box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)) brightness(1.12); }
   .dl-home .hb-t { white-space: nowrap; font-size: min(1em, 5.6vw); }
   /* v140: Dnevna tura, rezultat – okvir kao u igri, jasniji graf po zadatku */
-  .dl-panel.dl-panel { border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; border-radius: 0; background: none; box-shadow: none; padding: 14px 18px; }
+  .dl-panel.dl-panel { border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; border-radius: 0; background: none; box-shadow: none; padding: 20px 22px; }
   .dl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
   .dl-st { display: flex; flex-direction: column; align-items: center; padding: 4px 2px; border-radius: 8px; background: rgba(255, 222, 160, 0.06); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.3); }
   .dl-st b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; color: #ffe2a6; line-height: 1.1; }
@@ -3210,3 +3210,15 @@
   html .who .badge:not(.gain) { min-width: 0; width: 30px; height: 30px; }
   html .lob .av-pick.me::after, html .pw-card.sel::after { width: 24px; height: 24px; }
   html .opt.correct::after, html .rv-opts .rv-ok::after { width: 1.6em; height: 1.6em; }
+  /* ždrijeb: „Ždrijeb bira…” i ime kategorije na istom mjestu, oba centrirana (prije su stajali jedan pored drugoga) */
+  .phone .vote-head .p-title:has(.rl-pre) { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
+  .phone .vote-head .p-title:has(.rl-pre) > .rl-pre, .phone .vote-head .p-title:has(.rl-pre) > .rl-post { grid-area: 1 / 1; justify-self: center; max-width: 100%; }
+  /* na mobitelu vrijeme pokazuje samo traka; broj sekundi uz kategoriju bio je drugo, suvišno odbrojavanje */
+  .phone .p-top #tnum, .phone .p-top #dlnum { visibility: hidden; }
+  /* v142: tipke za povratak i izlaz su crvena ploča, da se razlikuju od ostalih */
+  html #homeBack, html #back, html [data-dl="home"], html [data-dl="back"], html .home-link#leave, html #quit, html #pwback { border-image-source: url("ui/btn-red.webp"); }
+  /* v142: u finalu (otkrivanje) stepenište zauzima slobodnu visinu ekrana */
+  @media (min-height: 700px) and (min-width: 360px) {
+    .phone .rv-b .phone-pyr.big .pyramid.expanded { --H: clamp(26px, calc((100svh - 330px) / 7), 82px); }
+    /* bočne kape stepenica ne rastu s visinom, da staze likova ostanu jednako široke */
+    .phone .rv-b .phone-pyr.big .pyramid.expanded .pstep:not(.base) { border-width: 0 min(calc(var(--H) * 0.72), 28px); border-image-width: 0 min(calc(var(--H) * 0.72), 28px); } }
