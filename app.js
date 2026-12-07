@@ -2897,7 +2897,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v147</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v148</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3785,14 +3785,12 @@
       case 'sortReveal': case 'linkReveal': {
         const tot = d.ph === 'sortReveal' ? d.so.it.length : d.li.L.length;
         let sol = '', personal = false;
-        if (d.ph === 'sortReveal' && lastSort && lastSort.k === d.so.it.join('|')) sol = sortZonesHtml(d, lastSort.p, d.so.key, ' sort-cols');
-        if (sol) personal = true;
-        if (!sol && d.ph === 'sortReveal') sol = '<div class="sort-cols" style="width:100%">' + [0, 1].map((k) => '<div class="sort-col ' + (k ? 'b' : 'a') + '" style="padding:10px"><h3 style="font-size:1.1rem">' + esc(k ? d.so.b : d.so.a) + '</h3><div class="chips">' + d.so.it.filter((_, i) => d.so.key[i] === k).map((x) => '<span class="chip" style="font-size:.9rem">' + esc(x) + '</span>').join('') + '</div></div>').join('') + '</div>';
+        if (d.ph === 'sortReveal') sol = lastSort && lastSort.k === d.so.it.join('|') ? sortMissHtml(d, lastSort.p) : sortKeyHtml(d);
         if (d.ph === 'linkReveal' && lastLink && lastLink.k === d.li.L.join('|') + '#' + d.li.R.join('|')) sol = '<div class="lnk rev pairs">' + lnkHtml(d, lastLink.p, d.li.key, true) + '</div>';
         if (d.ph === 'linkReveal' && sol) personal = true;
         if (!sol && d.ph === 'linkReveal') sol = '<div class="pairs" style="width:100%">' + d.li.L.map((l, i) => '<div class="pair" style="font-size:1rem"><span>' + esc(l) + '</span><span class="arrow">→</span><span>' + esc(d.li.R[d.li.key[i]]) + '</span></div>').join('') + '</div>';
         h = head + '<div class="result ' + (me.k ? 'ok' : 'none') + '"><div class="p-title">Točno ' + (me.k || 0) + ' od ' + tot + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + (me.k || 0) + ' × ' + (d.ph === 'sortReveal' ? 150 : 200) + ' bodova</div></div>' +
-          '<div class="score-detail">' + (personal ? 'Tvoji odabiri: zeleno ✓ točno · crveno ✕ netočno' : 'Točno rješenje') + '</div>' + sol + (d.ntv ? miniBoard(d, true) : rankStat(d, me)) + tdLine(d);
+          (d.ph === 'linkReveal' ? '<div class="score-detail">' + (personal ? 'Tvoji odabiri: zeleno ✓ točno · crveno ✕ netočno' : 'Točno rješenje') + '</div>' : '') + sol + (d.ntv ? miniBoard(d, true) : rankStat(d, me)) + tdLine(d);
         if (!d.ntv) h = center(h);
         break;
       }
@@ -4622,13 +4620,22 @@
     lastSort = { k: d.so.it.join('|'), p: L.sortP.slice() };
     sendPartial({ r: L.sortP.slice(), p: 1 });
   }
-  function srtCard(d, i, key, place) {
-    const fb = key ? (place[i] === key[i] ? ' ok' : ' bad') : '';
-    return '<div class="srt-card' + fb + (!key && L.srtSel === i ? ' sel' : '') + '" data-si="' + i + '"' + (key ? '' : ' role="button" tabindex="0"') + '>' + (key ? (fb === ' ok' ? '✓ ' : '✕ ') : '') + esc(d.so.it[i]) + (fb === ' bad' ? ' → ' + esc(key[i] ? d.so.b : d.so.a) : '') + '</div>';
+  function srtCard(d, i) {
+    return '<div class="srt-card' + (L.srtSel === i ? ' sel' : '') + '" data-si="' + i + '" role="button" tabindex="0">' + esc(d.so.it[i]) + '</div>';
   }
-  function sortZonesHtml(d, place, key, extra) {
-    const z = (k) => '<div class="srt-zone" data-z="' + k + '"><h4>' + esc(k ? d.so.b : d.so.a) + '</h4><div class="srt-in">' + d.so.it.map((_, i) => (place[i] === k ? srtCard(d, i, key, place) : '')).join('') + '</div></div>';
-    return '<div class="srt-zones' + (extra || '') + '">' + z(0) + z(1) + '</div>';
+  function sortZonesHtml(d, place) {
+    const z = (k) => '<div class="srt-zone" data-z="' + k + '"><h4>' + esc(k ? d.so.b : d.so.a) + '</h4><div class="srt-in">' + d.so.it.map((_, i) => (place[i] === k ? srtCard(d, i) : '')).join('') + '</div></div>';
+    return '<div class="srt-zones">' + z(0) + z(1) + '</div>';
+  }
+  // Rezultat razvrstavanja na mobitelu: samo promašaji i njihova točna košara (točne već broji ploča iznad).
+  const srtBin = (d, i) => esc(d.so.key[i] ? d.so.b : d.so.a);
+  function sortMissHtml(d, place) {
+    const miss = d.so.it.map((_, i) => i).filter((i) => place[i] !== d.so.key[i]);
+    if (!miss.length) return '';
+    return '<div class="srt-res"><h4>' + (miss.length === 1 ? 'Promašaj' : 'Promašaji') + '</h4>' + miss.map((i) => '<div class="srt-miss"><b>' + esc(d.so.it[i]) + '</b><span>' + srtBin(d, i) + '</span></div>').join('') + '</div>';
+  }
+  function sortKeyHtml(d) {
+    return '<div class="srt-res"><h4>Točno rješenje</h4>' + [0, 1].map((k) => '<div class="srt-grp"><span>' + esc(k ? d.so.b : d.so.a) + '</span><div>' + d.so.it.map((x, i) => (d.so.key[i] === k ? '<b>' + esc(x) + '</b>' : '')).join('') + '</div></div>').join('') + '</div>';
   }
   // ---- Razvrstavanje: jedna velika kartica, swipe ulijevo/udesno (ista logika slanja: niz 0/1) ----
   const SRT_FLY = 260, SRT_COOL = 380;
@@ -4638,7 +4645,7 @@
     if (!L.sortP || L.sortP.length !== n) { L.sortP = new Array(n).fill(-1); L.srtH = []; L.srtLock = false; L.srtCool = 0; }
     const sent = !!(L.sent || me.ok), cur = srtCur(), got = n - L.sortP.filter((x) => x < 0).length;
     const head = '<div class="srt-head"><div class="p-title">Razvrstaj pojmove</div><div class="p-sub">' + (sent ? 'Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : 'Povuci karticu ili dodirni košaru. Riješeno se sprema.') + '</div></div>';
-    if (sent) return '<div class="srt sent">' + head + sortZonesHtml(d, L.sortP, null) + '</div>';
+    if (sent) return '<div class="srt sent">' + head + sortZonesHtml(d, L.sortP) + '</div>';
     const cnt = (k) => L.sortP.filter((x) => x === k).length;
     const anim = L.srtBack != null ? ' back-' + (L.srtBack ? 'b' : 'a') : (L.srtIn ? ' enter' : '');
     L.srtBack = null; L.srtIn = false;
