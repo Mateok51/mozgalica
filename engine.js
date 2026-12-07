@@ -1120,7 +1120,7 @@ function createGame(o) {
     const ps = list(), U = pyrUnitsOf(ps.map((p) => p.score));
     for (const [i, p] of ps.entries()) {
       p.fu = U[i];
-      p.fstep = stepOf(p.fu).s; p.fst = p.fstep; p.fsc = p.score; p.ug = 0; p.cf = 0;
+      p.fstep = stepOf(p.fu).s; p.fst = p.fstep; p.fsc = p.score; p.ug = 0;
     }
   }
   function startFinale() {
@@ -1163,7 +1163,7 @@ function createGame(o) {
     // Svaka nova stepenica traži jedan točan odgovor; dupli daje još jednu.
     for (const p of list()) {
       p.ch = p.ans; p.mv = 0; p.ug = 0; p.fb = '';
-      if (crown.has(p.pid)) { if (p.ans !== G.q.a) p.cf++; continue; }
+      if (crown.has(p.pid)) continue;
       if (p.ans !== G.q.a) continue;
       const g = 1 + (p.dbl ? 1 : 0);
       p.fb = p.dbl ? 'd' : '';   // samo za prikaz: dupli
@@ -1485,14 +1485,14 @@ function createGame(o) {
     function pairOf(a, b) { const k = pairKey(a, b); return T.pairs[k] || (T.pairs[k] = { sw: 0, last: null, ev: 0, revAt: -99 }); }
     function reset() {
       T = {
-        turn: 0, leader: null, prevLeader: null, leaderChanges: 0, leadHist: [],
+        turn: 0, leader: null, leaderChanges: 0, leadHist: [],
         streak: {}, wrongStreak: {}, lowRank: {}, highRank: {}, prevRank: {}, rank: {},
         attacks: {}, attackedBy: {}, powerUse: {}, targeted: {}, bugs: {}, catVotes: {}, fastest: {},
-        threat: {}, rival: {}, activeRival: null, lastMajor: -99, lastAny: -99, shown: {}, history: [],
+        threat: {}, rival: {}, activeRival: null, lastAny: -99, shown: {},
         // TD 2.0: parovi (zamjene mjesta, osvete), povratci, vladavina, ponavljanje rečenica, legende
         fcAnn: 0,
         pairs: {}, worst: {}, leadTurns: {}, chase: {}, lineAt: {}, typeAt: {}, feat: {}, moSeq: 0,
-        leg: { cb: null, rv: null, rev: null, bet: null, lead: null },
+        leg: { rev: null },
         // za legende: pitanja, točni, najbrži točan (obična pitanja), najdulji niz, neto kladionica, najbolje mjesto nakon dna, dvoboji
         stat: { qn: 0, ans: {}, ok: {}, fast: {}, maxSt: {}, betNet: {}, rise: {}, duels: [] },
       };
@@ -1552,7 +1552,7 @@ function createGame(o) {
       const lead = ps[0].pid;
       if (ps[0].score > 0 && lead !== T.leader) {
         const old = T.leader;
-        T.prevLeader = old; T.leader = lead;
+        T.leader = lead;
         if (old) {
           T.leaderChanges++; T.leadHist.push(T.turn);
           const swap = T.prevRank[lead] === 2 && r[old] === 2;
@@ -1566,7 +1566,6 @@ function createGame(o) {
           else if (recent >= 3) c = cand('LEAD_HABIT', 3, 'lh', { N: nm(lead) }, [lead], ['happy'], { snd: 'stingSmall' });
           else c = cand('NEW_LEADER', 7, 'nl:' + lead + ':' + T.leaderChanges, { N: nm(lead) }, [lead], ['happy'], { snd: 'stingLeader' });
           if (c) cands.push(c);
-          legend('lead', ruled + chased, { pid: lead, from: old });
         }
       }
       if (n >= 2 && ps[0].score > 0) inc(T.leadTurns, lead);
@@ -1579,7 +1578,6 @@ function createGame(o) {
         const P = pairOf(A.pid, B.pid), close = A.score - B.score <= 500;
         P.all = (P.all || 0) + 1; if (close) { P.sw++; P.last = A.pid; }
         const key = pairKey(A.pid, B.pid);
-        legend('rv', P.sw + P.ev, { a: A.pid, b: B.pid });
         const hits = (T.attacks[B.pid] && T.attacks[B.pid][A.pid]) || 0;
         if (hits >= 2 && T.turn - P.revAt > 3) {
           const c = cand('REVENGE', 8.5, 'rg:' + key + ':' + T.turn, { A: nm(B.pid), B: nm(A.pid), K: hits }, [A.pid, B.pid], ['happy', 'shocked'], { vs: 1, snd: 'stingRival', onShow: () => { P.revAt = T.turn; legend('rev', hits, { av: A.pid, at: B.pid }); } });
@@ -1598,7 +1596,7 @@ function createGame(o) {
         if (n >= 3 && T.lowRank[k] === n && (T.stat.rise[k] == null || now < T.stat.rise[k])) T.stat.rise[k] = now;
         const worst = T.worst[k] || 0, big = worst >= Math.max(800, ps[0].score * 0.3);
         if ((T.cbN || 0) >= 3) continue;
-        const done = () => { T.cbN = (T.cbN || 0) + 1; legend('cb', worst, { pid: k, low, now }); };
+        const done = () => { T.cbN = (T.cbN || 0) + 1; };
         if (n >= 3 && low === n && now === 1 && was !== 1 && big && !T.shown['cb2:' + k]) {
           const c = cand('COMEBACK_BIG', 10, 'cb2:' + k, { X: nm(k) }, [k], ['victory'], { snd: 'stingComeback', onShow: done }); if (c) cands.push(c);
         } else if (n >= 3 && big && low === n && now < n && gapNow <= worst * 0.35 && (T.streak[k] >= 2 || (was && was - now >= 2)) && !T.shown['cbr:' + k]) {
@@ -1675,10 +1673,9 @@ function createGame(o) {
       if (F.DEBUG_TAVERN_DIRECTOR) { try { console.log('[TavernDirector] potez ' + turn, cands.map((c) => ({ type: c.type, score: c.score })), '→', ok[0] ? ok[0].type : 'ništa'); } catch (e) {} }
       const c = ok[0];
       if (!c) return null;
-      T.shown[c.key] = turn; T.lastAny = turn; if (c.score >= 7) T.lastMajor = turn;
+      T.shown[c.key] = turn; T.lastAny = turn;
       T.typeAt[c.type] = turn; for (const x of c.a || []) T.feat[x] = turn; if (c.li) T.lineAt[c.li] = turn;
       if (c.onShow) c.onShow();
-      T.history.push({ turn, type: c.type });
       return c;
     }
     function finalizePend(c) {
@@ -1720,7 +1717,7 @@ function createGame(o) {
       }
       // kladionica: veliki uspjeh (srednja važnost)
       for (const p of active()) if (p.betRes >= 500) {
-        const c = cand('BET_WIN', 5, 'bw:' + p.pid + ':' + T.turn, { X: p.name, K: p.betRes }, [p.pid], ['happy'], { snd: 'stingSmall', onShow: () => legend('bet', p.betRes, { pid: p.pid }) }); if (c) cands.push(c);
+        const c = cand('BET_WIN', 5, 'bw:' + p.pid + ':' + T.turn, { X: p.name, K: p.betRes }, [p.pid], ['happy'], { snd: 'stingSmall' }); if (c) cands.push(c);
       }
       powerCands(cands);
       updateRanks(cands);
@@ -2017,7 +2014,7 @@ function createGame(o) {
       if (ph === 'majReveal') { e.mv = p.mjV; e.g = p.gained; }
       if (ph === 'uljezReveal') e.g = p.gained;
       if (G.throne && ph === 'reveal' && p.tst > 0) e.ts = p.tst;
-      if (G.inFinale && !G.throne) { e.st = p.fstep; const so = stepOf(p.fu || 0); e.fu = p.fu || 0; e.fp = so.p; e.fr = so.r; if ((p.fu || 0) >= pyrTop() && p.fstep < cfg.steps) e.top = 1; if (ph === 'fr') { e.ug = p.ug; if (p.fb) e.fb = p.fb; if (p.cf) e.cf = p.cf; } if (ph === 'fstart') e.fsc = p.fsc; }
+      if (G.inFinale && !G.throne) { e.st = p.fstep; const so = stepOf(p.fu || 0); e.fu = p.fu || 0; e.fp = so.p; e.fr = so.r; if ((p.fu || 0) >= pyrTop() && p.fstep < cfg.steps) e.top = 1; if (ph === 'fr') { e.ug = p.ug; if (p.fb) e.fb = p.fb; } if (ph === 'fstart') e.fsc = p.fsc; }
       if (ph === 'reveal' && p.betRes) e.br = p.betRes;
       if (ph === 'fstart') e.fs = p.fst;
       if (ph === 'fr') { e.ch = p.ch; e.mv = p.mv; }

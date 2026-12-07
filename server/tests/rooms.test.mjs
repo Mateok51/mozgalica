@@ -163,6 +163,7 @@ test('canonical game payload rejects padding without removing valid partial answ
  const {gamePayload}=await import('../policy.mjs');
  assert.equal(gamePayload({s:1,r:[0,-1,1,-1],p:1,filler:'x'.repeat(3000)}),null);
  assert.deepEqual(gamePayload({s:1,r:[0,-1,1,-1],p:1}),{s:1,r:[0,-1,1,-1],p:1});
+ assert.equal(gamePayload({s:1,x:'a'}),null);assert.equal(gamePayload({s:1,b:100}),null);assert.equal(gamePayload({s:1,y:2}),null);
  assert.equal(gamePayload({k:'krCh',yes:true,filler:'x'.repeat(3000)},true),null);
  assert.deepEqual(gamePayload({k:'krCh',yes:true},true),{k:'krCh',yes:true});
 });
