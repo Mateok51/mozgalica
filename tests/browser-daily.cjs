@@ -83,13 +83,14 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
           const task = await solve(p, n, i); if (!i) first = task;
           await p.click(i < 4 ? '[data-dl="next"]' : '[data-dl="res"]');
         }
-        await p.waitForSelector('#app[data-v="res"]'); await p.waitForSelector('.dl-board .dl-lb.me'); await fits(p, 'rezultat');
-        const sq = await p.textContent('.dl-sq');
+        await p.waitForSelector('#app[data-v="res"]'); await p.waitForSelector('.dl-km .dl-lb.me'); await fits(p, 'rezultat');
+        const sq = (await p.$$eval('.dl-md', (e) => e.map((x) => x.dataset.g))).map((g) => ['🟥', '🟨', '🟩'][g]).join('');
         // Tko sam ja? iz 4. traga je djelomično (🟨), sve ostalo točno
         assert.equal(sq, (first.k === 'who' ? '🟨' : '🟩') + '🟩🟩🟩🟩', 'rezultat ' + sq);
         // Moja krčma: samo ja (bez prijatelja), titula i napredak
         assert.ok((await p.textContent('.dl-lb.me')).includes('Tester ' + vp.width) && (await p.textContent('.dl-lb.me')).includes('Šegrt'));
         { const tl = await p.textContent('.dl-title'); assert.ok(tl.includes('Šegrt') && /Još \d+ bodova do Perača vrčeva/.test(tl), tl); }
+        assert.equal(await p.locator('#dlcode').count(), 0, 'polje za kod je skriveno dok igrač ne zatraži');
         await p.click('[data-dl="kp"][data-k="week"]'); await p.click('[data-dl="kp"][data-k="all"]'); await fits(p, 'krčma');
         // Svi igrači: samo vlastiti položaj, bez ukupnog broja i tuđih nadimaka
         await p.click('[data-dl="tab"][data-k="all"]'); await p.waitForSelector('.dl-stats');
@@ -165,12 +166,13 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       for (const pl of core.store.players.values()) if (pl.name === 'Stari') pl.pts = 30;
       const t = await open('2026-12-06', { width: 320, height: 553 }, { core, sec }), p = t.page;
       await p.click('#daily'); await p.waitForSelector('#app[data-v="res"]'); await fits(p, 'rezultat 320');
-      { const tl = await p.textContent('.dl-title.up'); assert.ok(tl.includes('Nova titula!') && tl.includes('Perač vrčeva') && tl.includes('Vrčevi nikad nisu bili čišći.'), tl); }
+      { const tl = await p.textContent('.dl-title.up'); assert.ok(tl.includes('Nova titula: Perač vrčeva') && tl.includes('Vrčevi nikad nisu bili čišći.'), tl); }
+      await p.click('[data-dl="set"]'); await p.waitForSelector('#app[data-v="set"]'); await fits(p, 'postavke');
       await p.click('[data-dl="rename"]'); await nameIn(p, 'isti'); await p.waitForSelector('#app[data-v="res"]');
       assert.ok((await p.textContent('.dl-foot')).includes('isti'), 'nadimci ne moraju biti jedinstveni');
-      await p.click('[data-dl="rename"]'); await nameIn(p, 'Novi'); await p.waitForSelector('#app[data-v="res"]');
+      await p.click('[data-dl="set"]'); await p.click('[data-dl="rename"]'); await nameIn(p, 'Novi'); await p.waitForSelector('#app[data-v="res"]');
       assert.ok((await p.textContent('.dl-foot')).includes('Novi'));
-      await p.click('[data-dl="forget"]'); await p.click('[data-dl="forget2"]'); await p.waitForSelector('#daily');
+      await p.click('[data-dl="set"]'); await p.click('[data-dl="forget"]'); await p.click('[data-dl="forget2"]'); await p.waitForSelector('#daily');
       assert.equal(await p.evaluate(() => localStorage.getItem('mz_daily_sec')), null);
       assert.ok(![...core.store.players.values()].some((r) => r.name === 'Novi'), 'igrač je obrisan sa servera');
       assert.equal(t.errors.length, 0, t.errors.join('|'));
@@ -190,17 +192,17 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       await p.waitForSelector('#app[data-v="inv"]'); await fits(p, 'pozivnica');
       assert.ok((await p.textContent('.dl-inv')).includes('Ana'));
       assert.equal(await p.evaluate(() => location.hash), '', 'kod nestaje iz adrese');
-      await p.click('[data-dl="invok"]'); await p.waitForSelector('#app[data-v="krcma"] .dl-board');
-      assert.deepEqual((await p.$$eval('.dl-lb .nm', (e) => e.map((x) => x.firstChild.textContent))).sort(), ['Ana', 'Bruno']);
+      await p.click('[data-dl="invok"]'); await p.waitForSelector('#app[data-v="krcma"] .dl-km');
+      assert.deepEqual((await p.$$eval('.dl-km .nm', (e) => e.map((x) => x.firstChild.textContent))).sort(), ['Ana', 'Bruno']);
       await fits(p, 'krčma prije ture');
       // kod upisan ručno (s razmakom i malim slovima)
-      await p.fill('#dlcode', codeC.slice(0, 4).toLowerCase() + ' ' + codeC.slice(4)); await p.click('#dljoin [type="submit"]');
+      await p.click('[data-dl="join"]'); await p.fill('#dlcode', codeC.slice(0, 4).toLowerCase() + ' ' + codeC.slice(4)); await p.click('#dljoin [type="submit"]');
       await p.waitForSelector('#app[data-v="inv"]'); await p.click('[data-dl="invok"]'); await p.waitForSelector('#app[data-v="krcma"]');
-      await p.waitForFunction(() => document.querySelectorAll('.dl-board .dl-lb').length === 3);
-      // uklanjanje traži potvrdu
-      const cvita = await p.$$eval('.dl-lb', (rows) => rows.find((r) => r.textContent.includes('Cvita')).querySelector('[data-dl="unf"]').dataset.id);
-      await p.click('[data-dl="unf"][data-id="' + cvita + '"]'); await p.click('[data-dl="unf2"]');
-      await p.waitForFunction(() => document.querySelectorAll('.dl-board .dl-lb').length === 2);
+      await p.waitForFunction(() => document.querySelectorAll('.dl-km .dl-lb').length === 3);
+      // uklanjanje: dodir na redak pa potvrda
+      const cvita = await p.$$eval('.dl-km .dl-lb', (rows) => rows.find((r) => r.textContent.includes('Cvita')).dataset.id);
+      await p.click('.dl-lb[data-id="' + cvita + '"]'); await p.click('[data-dl="unf2"]');
+      await p.waitForFunction(() => document.querySelectorAll('.dl-km .dl-lb').length === 2);
       // poziv: kopira se poveznica s kodom
       await p.click('[data-dl="invite"]'); await p.waitForFunction(() => window.__shared.length > 0);
       assert.match(await p.evaluate(() => window.__shared[0]), /http:\/\/game\.test\/#krcma-[A-Z2-9]{8}$/);
