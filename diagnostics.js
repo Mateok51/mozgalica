@@ -6,12 +6,11 @@
     'answer_sent', 'answer_confirmed', 'app_resume', 'app_pause', 'export',
   ]);
   const allowedPhases = new Set([
-    'lobby', 'intro', 'deal', 'vote', 'voteResult', 'bet', 'power', 'cast',
+    'lobby', 'intro', 'vote', 'voteResult', 'power', 'cast',
     'question', 'reveal', 'howto', 'sort', 'sortReveal', 'link', 'linkReveal',
     'order', 'orderReveal', 'hilo', 'hiloReveal', 'blitz', 'blitzReveal',
-    'maj', 'majReveal', 'uljez', 'uljezVote', 'uljezReveal', 'secret', 'secret2',
-    'fstart', 'fq', 'fr', 'tstart', 'tbet', 'rope', 'moment', 'duelIntro',
-    'duel', 'duelResult', 'final',
+    'maj', 'majReveal', 'uljez', 'uljezVote', 'uljezReveal',
+    'fstart', 'fq', 'fr', 'tstart', 'tbet', 'rope', 'duelIntro', 'duelResult', 'final',
   ]);
   function readClock() {
     try {
