@@ -88,6 +88,24 @@ test('kad sadržaja ponestane, uzima se onaj koji je najdavnije bio', () => {
   assert.deepEqual(who.slice(2), who.slice(0, 2), 'zatim redom od najdavnijeg');
 });
 
+test('pripremljena tura iz tajne: vrijedi ako je ispravna i dan još nije složen', () => {
+  const day = JSON.stringify([
+    { k: 'who', src: 'p:1', c: 'Glazba', cl: ['a1', 'a2', 'a3', 'a4'], o: ['A', 'B', 'C', 'D'], a: 2 },
+    { k: 'q', src: 'p:2', c: 'Glazba', t: 'Pitanje?', o: ['A', 'B', 'C', 'D'], a: 1 },
+    { k: 'order', src: 'p:3', t: 'Red', lo: 'prvi', hi: 'zadnji', p: ['1', '2', '3', '4'], v: ['a', 'b', 'c', 'd'] },
+    { k: 'q', src: 'p:4', c: 'Sport', t: 'Pitanje?', o: ['A', 'B', 'C', 'D'], a: 3 },
+    { k: 'q', src: 'p:5', c: 'Znanost', t: 'Kruna?', o: ['A', 'B', 'C', 'D'], a: 0 },
+  ]);
+  const plan = { 5: day, 7: '{"nije": "tura"}' }, store = new M.MemoryStore();
+  const c = new M.DailyCore(store, () => DAY1, DATA, (n) => M.planDay(plan[n]));
+  assert.deepEqual(c.tasksFor(5).map((t) => t.src), ['p:1', 'p:2', 'p:3', 'p:4', 'p:5']);
+  assert.equal(c.tasksFor(5)[4].kr, 1, 'zadnje pitanje je za krunu');
+  assert.ok(!c.tasksFor(7)[0].src.startsWith('p:'), 'neispravna tura: dan se složi iz baze');
+  // već složen dan se ne mijenja ni kad tura stigne kasnije
+  plan[7] = day; assert.ok(!c.tasksFor(7)[0].src.startsWith('p:'));
+  assert.equal(M.planDay('[1,2]'), null); assert.equal(M.planDay(undefined), null);
+});
+
 test('nadimci: duljina, znakovi, vulgarnosti; ne moraju biti jedinstveni', async () => {
   assert.equal(M.cleanName('  Ana   Marija '), 'Ana Marija');
   for (const bad of ['A', 'x'.repeat(17), '<b>Ana</b>', 'K.u.r.a.c', 'jeb3m', 'p1zda', 'Admin', '']) assert.equal(M.cleanName(bad), null, bad);
@@ -176,6 +194,9 @@ test('serija preko dana, zamrzavanje i ljestvica (tjedan, sve vrijeme, danas)', 
   assert.ok(!/players|top|of|avg|dist|Igrac/.test(pub), 'javno nema ukupnog broja igrača ni tuđih nadimaka: ' + pub);
   assert.deepEqual(b.today.pct, [null, null, null, null, null], 'ispod 20 igrača nema postotka');
   assert.deepEqual(b.krcma.map((r) => r.name), ['Igrac 3'], 'bez prijatelja krčma ima samo mene');
+  // pregled pitanja s odgovorima tek nakon završene ture
+  assert.equal(b.rev.length, 5); assert.ok(b.rev.every((r) => typeof r.q === 'string' && r.q && typeof r.a === 'string' && r.a), JSON.stringify(b.rev));
+  assert.equal((await h.call('board', { sec: sec(2) })).rev, undefined, 'tko nije odigrao današnju turu ne vidi odgovore');
   // brisanje: igrač nestaje s ljestvice
   await h.call('forget', { sec: sec(1) });
   assert.equal((await h.call('board', { sec: sec(3) })).all.rank, 2);
