@@ -2793,7 +2793,8 @@
      a natpisi i tipke ostaju punog sjaja. Tipke bez vlastite sjene dobivaju meku sjenu prema dolje, kao predmeti u sceni. */
   @media (orientation: portrait) {
     html body::before, html body::after { display: block; content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; animation: none; }
-    html body::before { background: radial-gradient(ellipse 75% 60% at 50% 46%, transparent 40%, rgba(12, 5, 0, 0.62) 100%); }
-    html body::after { mix-blend-mode: soft-light; background: radial-gradient(ellipse 70% 40% at 12% 98%, rgba(255, 170, 70, 0.9), transparent 70%), radial-gradient(ellipse 70% 40% at 88% 98%, rgba(255, 170, 70, 0.9), transparent 70%), linear-gradient(180deg, rgba(40, 60, 90, 0.35), transparent 40%); }
+    /* vinjeta je blaža i pomaknuta prema gore, pa ukrasi na vrhu (vijenac, kuglice) ostaju vidljivi */
+    html body::before { background: radial-gradient(ellipse 85% 70% at 50% 40%, transparent 50%, rgba(12, 5, 0, 0.5) 100%), linear-gradient(180deg, transparent 70%, rgba(12, 5, 0, 0.35)); }
+    html body::after { mix-blend-mode: soft-light; background: radial-gradient(ellipse 70% 40% at 12% 98%, rgba(255, 170, 70, 0.9), transparent 70%), radial-gradient(ellipse 70% 40% at 88% 98%, rgba(255, 170, 70, 0.9), transparent 70%); }
     :where(#app .btn, #app .home-link, #app .home-cta) { filter: drop-shadow(0 9px 9px rgba(18, 6, 0, 0.55)) drop-shadow(0 2px 2px rgba(18, 6, 0, 0.45)); }
   }
