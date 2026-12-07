@@ -1492,6 +1492,9 @@
   .spot { position: absolute; inset: -4px; z-index: 4; pointer-events: none; border-radius: 14px; opacity: 0;
     background: radial-gradient(ellipse 70% 60% at 50% 35%, rgba(255, 238, 180, 0.55), rgba(255, 200, 90, 0.18) 55%, transparent 75%);
     box-shadow: 0 0 0 3px rgba(255, 226, 150, 0.95), 0 0 28px 8px rgba(255, 196, 90, 0.75), inset 0 0 30px rgba(255, 230, 160, 0.55); mix-blend-mode: screen; }
+  /* ruleta: svjetlo prati oblik vrata (kopija slike vrata iza natpisa, zlatni sjaj po alfi), kao oznaka Power picka */
+  .door > .spot, .door-btn > .spot { inset: 0; z-index: -1; border-radius: 0; background: inherit; box-shadow: none; mix-blend-mode: normal;
+    filter: brightness(1.3) drop-shadow(0 0 2.5px #ffd986) drop-shadow(0 0 2.5px #f0c66e) drop-shadow(0 0 20px rgba(255, 206, 110, 0.95)); }
   .rl-pre { animation: rlHide 0.25s ease-out both; animation-delay: calc(var(--rd) - var(--pel, 0ms)); }
   .rl-post { animation: rlShow 0.4s ease-out both; animation-delay: calc(var(--rd) + 80ms - var(--pel, 0ms)); }
   /* poruke prije i poslije ždrijeba dijele isto mjesto (rešetka), pa naslov koji se prelomi u dva retka gura sadržaj ispod umjesto da ga prekrije */
