@@ -3112,9 +3112,8 @@
       case 'majReveal': {
         const inW = d.mj.win.includes(me.mv), none = !d.mj.win.length;
         h = head + '<div class="mg mg-maj' + (d.mj.last ? ' last' : '') + '"><div class="mg-t">Što misli većina?</div><div class="mg-q">' + esc(d.mj.q.q) + '</div>' + majBars(d, me.mv) +
-          '<div class="mg-fb ' + (inW ? 'ok' : 'bad') + '">' + (none ? 'Nema većine – svatko je za sebe!' : inW ? 'S većinom si! +300 za ovo pitanje' : me.mv >= 0 ? 'Ovaj put nisi s većinom.' : 'Nisi glasao.') + '</div>' +
-          // zadnje pitanje: ukupni zbroj u jednom retku, da i ploča stane na ekran
-          (d.mj.last ? '<div class="mj-sum' + (me.g ? ' ok' : '') + '">Ukupno u igri: <b>+' + (me.g || 0) + '</b></div>' : '') + '</div>' +
+          '<div class="mg-fb ' + (inW ? 'ok' : 'bad') + '">' + (none ? 'Nema većine – svatko je za sebe!' : inW ? 'S većinom si!' : me.mv >= 0 ? 'Ovaj put nisi s većinom.' : 'Nisi glasao.') + '</div>' +
+          '</div>' +
           (d.mj.last ? (d.ntv ? miniBoard(d, true) : rankStat(d, me)) + tdLine(d) : '');
         break;
       }
