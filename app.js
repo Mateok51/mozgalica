@@ -1948,7 +1948,7 @@
       '<div class="p-title" style="font-size:1.5rem">Nova igra</div>' +
       '<div class="p-sub">Otvaraš sobu i igraš s ostalima, svatko na svom mobitelu.</div>' +
       '<div><label for="hname">Tvoje ime</label><input id="hname" maxlength="12" value="' + esc(name) + '" placeholder="npr. Mateo" autocomplete="off"></div>' +
-      '<button class="btn" type="submit">Otvori sobu</button><button class="btn ghost" type="button" id="back">Natrag</button></form>';
+      '<button class="btn" type="submit">Otvori sobu</button><button class="home-link" type="button" id="back">Natrag</button></form>';
     document.getElementById('hform').onsubmit = (e) => {
       e.preventDefault();
       const n = document.getElementById('hname').value.trim();
@@ -2884,7 +2884,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v150</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v151</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -2914,7 +2914,7 @@
       '<form class="form" id="form" autocomplete="off">' + (perr ? '<div class="err">' + esc(perr) + '</div>' : '') +
       '<div><label for="code">Kod sobe</label><input id="code" class="code" maxlength="4" value="' + esc(code) + '" autocapitalize="characters" autocomplete="off"></div>' +
       '<div><label for="name">Tvoje ime</label><input id="name" maxlength="12" value="' + esc(name) + '" placeholder="npr. Mateo" autocomplete="off"></div>' +
-      '<button class="btn" type="submit">Uđi u igru</button><button class="btn ghost" type="button" id="back">Natrag</button></form>';
+      '<button class="btn" type="submit">Uđi u igru</button><button class="home-link" type="button" id="back">Natrag</button></form>';
     document.getElementById('form').onsubmit = (e) => {
       e.preventDefault();
       const c = document.getElementById('code').value.trim().toUpperCase();
@@ -2930,7 +2930,7 @@
     if (cloudRetryV()) return;
     if (hostErr) {
       $app.className = 'screen center';
-      $app.innerHTML = '<div class="err">' + esc(hostErr) + '</div><button class="btn" id="home">Natrag</button>';
+      $app.innerHTML = '<div class="err">' + esc(hostErr) + '</div><button class="home-link" id="home">Natrag</button>';
       return bind('home', reset);
     }
     if (!game) { $app.className = 'screen center'; $app.innerHTML = '<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div><div class="note">Otvaram sobu…</div>'; return; }
@@ -4512,7 +4512,7 @@
       const others = d.P.filter((p) => p.id !== PID && p.c);
       return headH(L.pw === 'oklada' ? 'Na koga se kladiš?' : L.pw === 'copy' ? 'Koga kopiraš?' : 'Odaberi metu', L.pw === 'oklada' ? 'Oboje točno: dobivaš dodatno njegove bodove. On ih ne gubi.' : L.pw === 'copy' ? 'Preuzimaš njegov odgovor. Nitko ne zna čiji. Ako ne odgovori, ne dobivaš ništa.' : 'Na koga bacaš ovu moć?') + '<div class="pw-step">' + card(L.pw, ' sel', 'div') + '</div>' +
         '<div class="targets pw-step" style="--n:' + Math.min(3, others.length) + '">' + others.map((p) => '<button class="target" data-t="' + esc(p.id) + '"><span class="mini">' + avSvg(p.a, 'idle') + '</span><span class="nm">' + esc(p.n) + '</span><span class="sc">' + p.sc + ' b</span></button>').join('') + '</div>' +
-        '<button class="btn ghost" id="pwback">Natrag</button>';
+        '<button class="home-link" id="pwback">Natrag</button>';
     }
     return headH('Odaberi jednu moć', 'Vrijedi za sljedeće pitanje.') + '<div class="pw-cards">' + offers.map((k) => card(k, '', 'button')).join('') + '</div><button class="btn ghost" id="nopw">Preskoči</button>';
   }

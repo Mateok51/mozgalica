@@ -1808,8 +1808,9 @@
   .pp-tag .pp-tx { overflow: hidden; text-overflow: ellipsis; }
   .tv .pp-tag { top: 10px; font-size: clamp(0.9rem, 1.5vw, 1.4rem); padding: 4px 14px 4px 5px; gap: 8px; } .tv .pp-tag .pp-av { width: clamp(26px, 2.6vw, 44px); height: clamp(26px, 2.6vw, 44px); }
   @keyframes ppIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.7); } }
-  .door-btn.pp-on:disabled, .door-btn.pp-on { opacity: 1; filter: none; box-shadow: 0 0 0 3px #f0c66e, 0 0 26px rgba(240, 198, 110, 0.85); }
-  .door.pp-on { box-shadow: 0 0 0 4px #f0c66e, 0 0 34px rgba(240, 198, 110, 0.8); }
+  /* Power pick: zlatni sjaj prati obris vrata (luk), ne pravokutnik elementa */
+  #app .door-btn.pp-on:disabled, #app .door-btn.pp-on { opacity: 1; box-shadow: none; filter: drop-shadow(0 0 1.5px #f0c66e) drop-shadow(0 0 1.5px #f0c66e) drop-shadow(0 0 12px rgba(240, 198, 110, 0.85)); }
+  .door.pp-on { box-shadow: none; filter: drop-shadow(0 0 2px #f0c66e) drop-shadow(0 0 2px #f0c66e) drop-shadow(0 0 18px rgba(240, 198, 110, 0.8)); }
   .door-btn.pp-arm:not(:disabled) { animation: ppArm 0.9s ease-in-out infinite alternate; }
   @keyframes ppArm { from { box-shadow: 0 0 0 2px rgba(240, 198, 110, 0.5), 0 0 8px rgba(240, 198, 110, 0.3); } to { box-shadow: 0 0 0 3px #f0c66e, 0 0 22px rgba(240, 198, 110, 0.8); } }
   .pp-tag .pp-lb { display: none; } .tv .pp-tag .pp-lb { display: inline; }
@@ -1951,11 +1952,13 @@
   .phone .p-opt .otxt { overflow-wrap: anywhere; }
 
   /* POWER PICK kao jasan gumb ispod vrata: medaljon + natpis, pulsira dok je dostupan */
-  .pp-bar { display: flex; align-items: center; gap: 10px; align-self: center; width: min(100%, 330px); margin: 12px auto 0; padding: 5px 16px 5px 6px; border: 2px solid #f0c66e; border-radius: 999px; cursor: pointer; text-align: left;
+  .pp-bar { display: flex; align-items: center; gap: 10px; align-self: center; width: min(100%, 330px); margin: 12px auto 0; padding: 5px 6px; border: 2px solid #f0c66e; border-radius: 999px; cursor: pointer; text-align: center;
     background: linear-gradient(180deg, #6a4216, #2e1a09); color: #fff3d6; font-family: var(--font-body); box-shadow: 0 3px 0 #3a210c, 0 0 0 1px #7a4f17, 0 0 14px rgba(240, 198, 110, 0.45);
     -webkit-tap-highlight-color: transparent; animation: ppPulse 1.5s ease-in-out infinite; flex: none; }
   .pp-bar .pp-med { width: 48px; height: 48px; flex: none; background: url("ui/pp-medal.webp") center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.7)); }
-  .pp-bar .pp-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  /* tekst je uvijek na sredini trake: medalja lijevo, jednako širok prazan prostor desno */
+  .pp-bar .pp-txt { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; line-height: 1.15; }
+  .pp-bar::after { content: ""; width: 48px; flex: none; }
   .pp-bar .pp-txt small { min-height: 2.3em; }
   .pp-bar b { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; letter-spacing: 0.04em; color: #ffe08a; text-shadow: 0 1px 0 #3a210c; }
   .pp-bar small { font-size: 0.78rem; font-weight: 800; color: #f3e3c4; }
@@ -1966,7 +1969,7 @@
     50% { transform: scale(1.04); box-shadow: 0 3px 0 #3a210c, 0 0 0 2px #f0c66e, 0 0 24px rgba(255, 214, 120, 0.85); } }
   @keyframes ppSpin { from { transform: rotate(-8deg) scale(1); } to { transform: rotate(8deg) scale(1.08); } }
   .tv .pp-bar { display: none; }
-  @media (max-height: 700px) { .pp-bar { margin-top: 6px; padding-top: 3px; padding-bottom: 3px; } .pp-bar .pp-med { width: 38px; height: 38px; } .pp-bar b { font-size: 0.98rem; } }
+  @media (max-height: 700px) { .pp-bar { margin-top: 6px; padding-top: 3px; padding-bottom: 3px; } .pp-bar .pp-med, .pp-bar::after { width: 38px; height: 38px; } .pp-bar b { font-size: 0.98rem; } }
   @media (prefers-reduced-motion: reduce) { .pp-bar, .pp-bar.on .pp-med { animation: none; } }
   .bar-row.rv-hold { visibility: hidden; }
   .pp-bar.off { animation: none; cursor: default; filter: grayscale(0.9) brightness(0.7); box-shadow: 0 3px 0 #2a1608; border-color: rgba(196, 146, 66, 0.4); }
@@ -2564,7 +2567,7 @@
   html .phone .btn.kr-go, html .phone .btn.ht-ok { min-height: max(54px, calc(46px / var(--fitz, 1))); }
 
   /* v121: gumb "Natrag" u obrascima (niski zaslon s tipkovnicom) bar 44 px */
-  html .phone .btn.ghost#back { min-height: max(44px, calc(46px / var(--fitz, 1))); }
+  html .phone .home-link#back { min-height: max(44px, calc(46px / var(--fitz, 1))); }
 
   /* v122: odgovori ostaju bar 44 px na zaslonu i kad je zaslon jako smanjen */
   html .phone :is(.p-opts, .rv-opts):not(.two) .p-opt { min-height: max(44px, calc(44px / var(--fitz, 1))); }
@@ -2744,7 +2747,8 @@
   .lg-crown.lg-card { filter: drop-shadow(0 0 10px rgba(255, 190, 80, 0.45)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45)); }
   .cbadge.b-copy { color: #2a1240; background: linear-gradient(#f1e6ff, #b892e6); box-shadow: 0 0 12px rgba(184, 146, 230, 0.6); }
   /* v140: postavke sobe u oslikanom okviru; unutra jednostavni reci s tankim crtama */
-  .waiting-room .lob-settings { border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; padding: 20px 20px; gap: 6px; }
+  /* stvarni rub jednak okviru: pomicanje sadržaja ostaje unutar drvenog okvira, ne klizi preko njega */
+  .waiting-room .lob-settings { border: 26px solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px / 4px stretch; padding: 0 2px; gap: 6px; }
   .lob-settings .lob-opt, .lob-settings .lob-bots { min-height: 48px; padding: 6px 4px; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid rgba(214, 160, 76, 0.25); }
   .lob-settings .lob-opt.lob-nav { border-bottom: 1px solid rgba(214, 160, 76, 0.25); }
   .lob-settings .lob-opt.lob-nav.cat-bad { box-shadow: none; border-bottom-color: #e0644a; }
@@ -2804,7 +2808,9 @@
   /* na mobitelu vrijeme pokazuje samo traka; broj sekundi uz kategoriju bio je drugo, suvišno odbrojavanje */
   .phone .p-top #tnum, .phone .p-top #dlnum { visibility: hidden; }
   /* v142: tipke za povratak i izlaz su crvena ploča, da se razlikuju od ostalih */
-  html #homeBack, html #back, html [data-dl="home"], html [data-dl="back"], html .home-link#leave, html #quit, html #pwback { border-image-source: url("ui/btn-red.webp"); }
+  html #homeBack, html #back, html [data-dl="home"], html [data-dl="back"], html .home-link#leave, html #quit, html #pwback, html .home-link#home { border-image-source: url("ui/btn-red.webp"); }
+  /* povratak je svugdje ista mala crvena tipka na sredini (kao u Postavkama i predvorju), nikad razvučena preko cijele širine */
+  html .home-link#back, html .home-link#pwback, html .home-link#home, html .home-link[data-dl] { align-self: center; width: auto; flex: none; }
   /* v142: u finalu (otkrivanje) stepenište zauzima slobodnu visinu ekrana */
   @media (min-height: 700px) and (min-width: 360px) {
     .phone .rv-b .phone-pyr.big .pyramid.expanded { --H: clamp(26px, calc((100svh - 330px) / 7), 82px); }
