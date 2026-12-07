@@ -287,10 +287,14 @@
       const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = VOL[n] != null ? VOL[n] : 0.8;
       src.connect(g); g.connect(c.destination); src.start(); return true;
     }
+    let serial = 0; const lastAt = {};
     return {
+      get serial() { return serial; },
       play(n, a) {
         try {
           if (muted) return;
+          // isti zvuk dvaput u istom trenutku (npr. opći klik i klik same tipke) zvuči kao dvoklik
+          const now = performance.now(); if (now - (lastAt[n] || -1e9) < 60) return; lastAt[n] = now; serial++;
           const f = fileOf(n);
           if (f && bufs[f] && playBuf(f)) return;
           if (f) load(f);
@@ -469,7 +473,6 @@
   document.addEventListener('pointerdown', (e) => {
     keyNav = false;
     SFX.unlock();
-    if (e.target && e.target.closest && e.target.closest('button') && !e.target.closest('#fx')) SFX.play('tap');
   }, true);
   // slika uz pitanje koja se ne učita: umjesto prazne crne kutije kratka poruka
   document.addEventListener('error', (e) => {
@@ -484,8 +487,9 @@
   document.addEventListener('click', (event) => {
     const button = event.target && event.target.closest && event.target.closest('button');
     if (!event.isTrusted || !button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
-    const serial = HAPTIC.serial;
-    setTimeout(() => { if (HAPTIC.serial === serial) HAPTIC.tap(); }, 0);
+    const serial = HAPTIC.serial, ss = SFX.serial;
+    // opći zvuk klika samo ako tipka nije pustila svoj (inače se čuju dva klika)
+    setTimeout(() => { if (HAPTIC.serial === serial) HAPTIC.tap(); if (SFX.serial === ss && !button.closest('#fx')) SFX.play('tap'); }, 0);
   }, true);
 
   // ---------- konfete ----------
@@ -2894,7 +2898,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v141</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v142</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -4947,7 +4951,7 @@
     const b = revBoard(d, el);
     const sum = (none ? 'Vrijeme je isteklo · <b>+0</b>' : ok ? 'Točno! <b>+' + me.g + '</b>' + (me.d ? ' (×2)' : '') : me.ub ? 'Netočno · <b>+' + me.ub + '</b> (Novčić utjehe)' : 'Netočno · <b>+0</b>') + (me.br ? ' · ulog <b>' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</b>' : '');
     const wh = wheel(d);
-    return '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill">' + esc(d.q.c) + '</span><span aria-hidden="true">0</span></div><style>' + wh.css + '</style><div class="rv wheel" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms;--rvw:' + whT(d).walk + 'ms">' +
+    return '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill">' + esc(d.q.c) + '</span><span aria-hidden="true"></span></div><style>' + wh.css + '</style><div class="rv wheel" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms;--rvw:' + whT(d).walk + 'ms">' +
       '<div class="rv-a">' + qTextHtml(d, false) + revOpts(d, me.ch, false) + pts + (me.br ? '<div class="rv-bet' + (me.br < 0 ? ' neg' : '') + '">Ulog: ' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</div>' : '') + secretRevealLine(d, me) + (me.cp ? '<div class="rv-bet">🕵️ Kopirao si odgovor: <b>' + (PV && PV.cpt ? esc(nameOf(d, PV.cpt)) : 'meta nije odgovorila, bez bodova') + '</b></div>' : '') + '</div>' +
       '<div class="rv-b">' + (d.th ? throneHtml(d, { mini: 1 }) : '') + '<div class="rv-sum">' + sum + '</div>' + secretPublicLine(d, me) + b.html + rcCard(d) + tkCard(d) + (d.mo ? tdLine(d) : !d.rcr && !d.tkr && b.lead ? '<div class="rv-lead">Novo vodstvo: ' + esc(b.lead.id === PID ? 'ti' : b.lead.n) + '!</div>' : '') + krBox(d, me) + '</div></div>';
   }
