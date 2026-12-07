@@ -2996,3 +2996,18 @@
 .daily-screen .dl-inv-box:has(.dl-join) { flex-direction: column; align-items: stretch; }
 .daily-screen .dl-inv-box .btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .daily-screen .dl-inv-box .btn { overflow: visible; }
+/* domaćin: „Igraj ponovno” u svom retku, Legende i Početna ispod; tekst uvijek stane (v161) */
+.win-act.win-row { flex-wrap: wrap; }
+.win-act.win-row .btn.win-cta { flex: 1 1 100%; min-height: 54px !important; font-size: 1.15rem !important; }
+.win-act.win-row .btn:not(.win-cta) { flex: 1 1 0; min-height: 46px !important; font-size: 0.95rem !important; }
+/* obavijest uz značku: ispod gornje trake, da ne prekrije „Nastavi” (v161) */
+#moNotice { bottom: auto; top: max(64px, calc(env(safe-area-inset-top, 0px) + 58px)); }
+.mboard .rank-row .betb.mob .fire { font-size: 1.1em; line-height: 1; vertical-align: -1px; margin-right: 1px; }
+/* tema pitanja na ekranu uloga: istaknuta vrpca, ne običan naslov (v161) */
+.risk-theme { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 2px 0 4px; }
+.risk-theme small { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #f3d48a; font-weight: 800; text-shadow: 0 1px 2px #000; }
+.risk-cat { max-width: 100%; padding: 8px 42px 13px; background: url(ui/banner.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); animation: dlUp 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.risk-cat span { display: block; font-family: var(--font-display); font-size: clamp(1.25rem, 6vw, 1.7rem); line-height: 1.1; color: #fff3d6; text-align: center; text-shadow: 0 2px 0 rgba(80, 10, 10, 0.9); }
+#moNotice .fire { font-family: system-ui, 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; margin-right: 2px; }
+.mboard .rank-row .betb.mob .ic { width: 1.35em; height: 1.35em; }
+@media (max-height: 640px) { .risk-theme { margin: 0; gap: 0; } .risk-theme small { display: none; } .risk-cat { padding: 4px 34px 8px; } .risk-cat span { font-size: 1.15rem; } }

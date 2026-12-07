@@ -1508,7 +1508,7 @@
     const mob = phoneShown() ? moBadge(d) : null;
     const r = d.P.slice().sort((a, b) => b.sc - a.sc);
     const before = gain ? d.P.slice().sort((a, b) => (b.sc - (b.g || 0) - (b.ub || 0) - (b.br || 0) - (b.rx || 0) - (b.tb || 0) - (b.ob || 0)) - (a.sc - (a.g || 0) - (a.ub || 0) - (a.br || 0) - (a.rx || 0) - (a.tb || 0) - (a.ob || 0))).map((p) => p.id) : [];
-    return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => '<div class="rank-row' + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + (i + 1) + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '') + (gain && p.ub ? '<span class="betb">Utjeha +' + p.ub + '</span>' : '') + (gain && p.ob ? '<span class="betb krb">🎲 +' + p.ob + '</span>' : '') + (gain && p.oq < 0 ? '<span class="betb krb neg">🎲 promašaj</span>' : '') + (gain && p.br ? '<span class="betb' + (p.br < 0 ? ' neg' : '') + '">ulog ' + (p.br > 0 ? '+' : '−') + Math.abs(p.br) + '</span>' : '') + '</span>' +
+    return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => '<div class="rank-row' + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + (i + 1) + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '') + (gain && p.ub ? '<span class="betb">Utjeha +' + p.ub + '</span>' : '') + (gain && p.ob ? '<span class="betb krb">🎲 +' + p.ob + '</span>' : '') + (gain && p.oq < 0 ? '<span class="betb krb neg">🎲 promašaj</span>' : '') + (gain && p.br ? '<span class="betb' + (p.br < 0 ? ' neg' : '') + '">ulog ' + (p.br > 0 ? '+' : '−') + Math.abs(p.br) + '</span>' : '') + '</span>' +
       (gain ? '<span class="gain' + ((p.g || p.ub) ? '' : ' zero') + '">+' + ((p.g || 0) + (p.ub || 0)) + '</span>' : '') + '<span class="sc"' + (gain ? ' data-ck="mb' + esc(p.id) + '" data-cu="' + (p.sc - (p.g || 0) - (p.ub || 0) - (p.br || 0) - (p.rx || 0) - (p.tb || 0) - (p.kb || 0) - (p.ob || 0)) + '" data-to="' + p.sc + '" data-cud="' + (gain === true ? 450 : gain) + '" data-cdur="900"' : '') + '>' + p.sc + '</span></div>').join('') + '</div>';
   }
 
@@ -3138,8 +3138,7 @@
         if (!d.ntv) h = center(h);
         break;
       }
-      case 'tstart': h = head + '<div class="th-intro"><div class="p-title">Krčmarovo prijestolje</div><div class="th-rules"><div class="p-sub th-goal">Cilj: nakon ' + ((d.th && d.th.n) || 5) + ' pitanja imati najviše bodova. Tko je tada prvi, sjeda na prijestolje i pobjeđuje.</div>' +
-        '<ol class="th-steps"><li>Vidiš samo temu pitanja.</li><li>Tajno odabereš koliko bodova ulažeš.</li><li>Točno: ulog dobivaš. Netočno: ulog gubiš.</li></ol></div>' + throneHtml(d) + (d.readyIntro ? howtoReady(d) : '') + '</div>'; break;
+      case 'tstart': h = head + '<div class="th-intro"><div class="p-title">Krčmarovo prijestolje</div><div class="th-rules"><ol class="th-steps"><li>' + ((d.th && d.th.n) || 5) + ' pitanja. Prije svakog vidiš samo temu.</li><li>Tajno odabereš koliko bodova ulažeš.</li><li>Točno: ulog dobivaš. Netočno: ulog gubiš.</li><li>Tko je na kraju prvi, sjeda na prijestolje.</li></ol></div>' + throneHtml(d) + (d.readyIntro ? howtoReady(d) : '') + '</div>'; break;
       case 'tbet': h = head + stakePhone(d, me); break;
       case 'fstart': {
         const el = Math.max(0, d.dur - d.ms);
@@ -3257,19 +3256,42 @@
   // rivalstvo vide samo dvoje rivala (na svom mobitelu); ostali igrači i TV ga ne vide na mobitelu
   const MO_RIVAL = new Set(['RIVAL_LEAD', 'RIVAL_SWAP', 'RIVALRY', 'RIVAL_AGAIN', 'RIVAL_FIRST']);
   const moHidden = (d) => !!(d && d.mo && MO_RIVAL.has(d.mo.k) && phoneShown() && !(d.mo.a || []).includes(PID));
+  const MO_SKIP = new Set(['THRONE_TAKE', 'THRONE_TIE']);
   function moBadge(d) {
-    const m = d && d.mo; if (!m || moHidden(d) || !Array.isArray(m.a) || !m.a.length || !d.P.some((p) => p.id === m.a[0])) return null;
+    // tko je na prijestolju vidi se na samom prijestolju iznad ploče: bez ponovljene značke
+    const m = d && d.mo; if (!m || moHidden(d) || MO_SKIP.has(m.k) || !Array.isArray(m.a) || !m.a.length || !d.P.some((p) => p.id === m.a[0])) return null;
     const ic = (String(m.t || '').match(/^\S+/) || [''])[0], label = MO_BADGE[m.k] || (m.k ? String(m.t || '').replace(/^\S+\s+/, '').replace(/!$/, '').slice(0, 20) : 'Na vrhu');
     if (!label) return null;
     // trenuci između dvoje (rivali, izjednačeno, tijesno): značka u retku oba igrača, da se vidi na koga se odnosi
     const pids = MO_PAIR.has(m.k) ? m.a.filter((id) => d.P.some((p) => p.id === id)) : [m.a[0]];
+    // rival: samo mačevi, i to samo kod drugog igrača (tko ti je rival); dodir kaže zašto
+    if (MO_RIVAL.has(m.k) && m.a.includes(PID)) { const o = m.a.find((id) => id !== PID && d.P.some((p) => p.id === id)); return o ? { pid: o, pids: [o], html: icx('⚔️') } : null; }
+    // niz točnih: kratka vatrica (🔥×3); dodir pokaže cijelu rečenicu
+    const streak = { STREAK3: 3, STREAK5: 5 }[m.k];
+    if (streak) return { pid: m.a[0], pids, html: '<span class="fire" aria-hidden="true">🔥</span>×' + streak };
     return { pid: m.a[0], pids, html: (/[A-Za-zČĆĐŠŽčćđšž0-9]/.test(ic) ? '' : icx(esc(ic)) + ' ') + esc(label) };
+  }
+  // rivalstvo iz moje perspektive: tko mi je rival i zašto
+  function rivalWhy(d) {
+    const m = d.mo; if (!m || !MO_RIVAL.has(m.k) || !(m.a || []).includes(PID)) return null;
+    const oid = m.a.find((id) => id !== PID), o = d.P.find((p) => p.id === oid); if (!o) return null;
+    const me1 = m.a[0] === PID, n = o.n;
+    const why = {
+      RIVAL_LEAD: 'Ti i ' + n + ' izmjenjujete se u vodstvu.',
+      RIVAL_SWAP: 'Ti i ' + n + ' stalno mijenjate mjesta na ljestvici.',
+      RIVALRY: 'Ti i ' + n + ' cijelu ste večer blizu i ciljate jedno drugo.',
+      RIVAL_FIRST: me1 ? 'Prvi put ciljaš: ' + n + '.' : n + ' te prvi put cilja.',
+      RIVAL_AGAIN: me1 ? 'Opet ciljaš: ' + n + '.' : n + ' te opet cilja.'
+    }[m.k];
+    return [n + ' ti je rival', why || ''];
   }
   document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('.mob'); if (!b || !S || !S.mo) return; AUDIO.play('tap');
     let el = document.getElementById('moNotice');
     if (!el) { el = document.createElement('div'); el.id = 'moNotice'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.innerHTML = '<b>' + icx(esc(S.mo.t)) + '</b><span>' + esc(S.mo.s || '') + '</span>'; feedbackPulse(el, true);
-    clearTimeout(el.timer); el.timer = setTimeout(() => el.remove(), 4500); });
+    const rv = rivalWhy(S);
+    const sk = { STREAK3: 3, STREAK5: 5 }[S.mo.k], who = sk && S.P.find((p) => p.id === (S.mo.a || [])[0]);
+    el.innerHTML = rv ? '<b>' + icx('⚔️') + ' ' + esc(rv[0]) + '</b><span>' + esc(rv[1]) + '</span>' : sk ? '<b><span class="fire" aria-hidden="true">🔥</span>×' + sk + '</b><span>' + esc(who ? who.n : 'Igrač') + ': ' + sk + ' točna odgovora zaredom</span>' : '<b>' + icx(esc(S.mo.t)) + '</b><span>' + esc(S.mo.s || '') + '</span>'; feedbackPulse(el, true);
+    el.onclick = () => el.remove(); clearTimeout(el.timer); el.timer = setTimeout(() => el.remove(), 4500); });
   // trenutak ispod poretka (ne poseban ekran); el = ms od početka faze
   function tdLine(d) {
     // mobitel: komentar je samo značka u retku ploče (dodir pokaže cijelu rečenicu); bez značke se ne prikazuje
@@ -3487,7 +3509,7 @@
     const cards = R.map((pct, i) => { const u = STAKE_UI[i] || STAKE_UI[0], amt = stakeAmt(me.sc, pct), broke = i > 0 && amt <= 0, locked = pct > cap || broke;
       return '<button class="risk-c r' + i + (mine === i ? ' on' : '') + (done && mine !== i ? ' dim' : '') + '" data-trk="' + i + '"' + (done || locked ? ' disabled' : '') + '><span class="risk-i" aria-hidden="true">' + u[0] + '</span><span class="risk-t"><b>' + u[1] + '</b><small>' +
         (i === 0 ? 'Bez uloga' : broke ? 'Nemaš bodova za ulog' : locked ? 'Dostupno u kasnijim pitanjima' : 'Ulog ' + fmtN(amt) + ' · ' + Math.round(pct * 100) + ' % bodova') + '</small></span></button>'; }).join('');
-    return '<div class="risk"><div class="p-title">Tema: ' + esc(th.cat || '') + '</div><div class="p-sub">Odaberi tajni ulog: točno ga dobivaš, netočno ga gubiš.</div>' + timerHtml() +
+    return '<div class="risk"><div class="risk-theme"><small>Tema ' + (th.q || 1) + '. pitanja od ' + (th.n || 5) + '</small><div class="risk-cat"><span>' + esc(th.cat || '') + '</span></div></div><div class="p-sub">Odaberi tajni ulog: točno ga dobivaš, netočno ga gubiš.</div>' + timerHtml() +
       '<div class="risk-list">' + cards + '</div><div class="waiting">' + (done ? 'Odluka zaključana <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : 'Bez odabira = Sigurno') + '</div></div>';
   }
   function stakeTv(d) {
