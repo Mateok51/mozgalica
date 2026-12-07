@@ -80,16 +80,18 @@
     else view = 'intro';
   }
   async function act(action, body, after) {
-    if (busy) return; busy = true; msg = ''; draw();
+    if (busy) return; busy = true; msg = ''; const v0 = view; redraw(v0);
     try { const v = await call(action, body); if (after) after(v); else apply(v); }
     catch (e) {
       if (e.view && view === 'name') V = e.view; else if (e.view) { last = null; apply(e.view); }
       msg = e.net ? 'Nema veze sa serverom. Provjeri internet i pokušaj ponovno.' : e.message;
       if (!V) view = 'err';
-    } finally { busy = false; draw(); }
+    } finally { busy = false; redraw(v0); }
   }
+  // isti ekran s pločom krčme: osvježi samo ploču (vrh se ne animira ponovno)
+  function redraw(v0) { if (view === v0 && (view === 'res' || view === 'krcma')) refreshBoard(); else draw(); }
   let boardBusy = false;
-  async function loadBoard() { if (boardBusy) return; boardBusy = true; try { B = await call('board'); } catch (e) { B = { err: 1 }; } boardBusy = false; if (view === 'res' || view === 'krcma' || view === 'set') draw(); }
+  async function loadBoard() { if (boardBusy) return; boardBusy = true; try { B = await call('board'); } catch (e) { B = { err: 1 }; } boardBusy = false; if (view === 'res' || view === 'krcma') refreshBoard(); else if (view === 'set') draw(); }
   function open() { view = 'load'; V = null; B = null; T = null; last = null; msg = ''; confirmForget = false; unf = ''; draw(); act('state', {}, (v) => { apply(v); if (pend && v.me) setTimeout(peek, 0); }); }
   // Pozivnica u krčmu: prvo pokaži čija je, prihvaća se tek na potvrdu
   function peek(code) {
@@ -234,20 +236,22 @@
   function titleHtml(levelUp) {
     const pts = V.me.pts, i = titleOf(pts), nx = TITLES[i + 1];
     const fr = nx ? (pts - TITLES[i][0]) / (nx[0] - TITLES[i][0]) : 1, left = nx ? nx[0] - pts : 0;
-    return '<div class="dl-title' + (levelUp ? ' up' : '') + '" data-bk="dltitle"' + (levelUp ? ' data-ba="pop"' : '') + '>' +
-      '<div class="dl-ribbon"><span>' + (levelUp ? 'Nova titula: ' : '') + esc(TITLES[i][1]) + '</span></div>' +
-      '<div class="dl-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(fr * 100) + '"><i style="width:' + (fr * 100).toFixed(1) + '%"></i></div>' +
-      '<div class="dl-tl">' + (levelUp ? '„' + esc(TITLES[i][2]) + '”' : nx ? 'Još ' + left + ' ' + bodova(left) + ' do ' + GEN[i + 1] : 'Najviša titula u krčmi') + '</div></div>';
+    // bez teksta ispod trake: dodir na titulu kaže što traka znači
+    const why = 'Titula raste s bodovima iz dnevnih tura. Imaš ' + pts + ' ' + bodova(pts) + (nx ? '; još ' + left + ' do ' + GEN[i + 1] + '.' : '. Ovo je najviša titula u krčmi.');
+    return '<button type="button" class="dl-title' + (levelUp ? ' up' : '') + '" data-dl="tip" data-tip="' + esc((levelUp ? '„' + TITLES[i][2] + '” ' : '') + why) + '" aria-label="' + esc(TITLES[i][1] + '. ' + why) + '">' +
+      '<span class="dl-ribbon"><span>' + (levelUp ? 'Nova titula: ' : '') + esc(TITLES[i][1]) + '</span></span>' +
+      '<span class="dl-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(fr * 100) + '"><i style="width:' + (fr * 100).toFixed(1) + '%"></i></span></button>';
   }
   const MIC = { who: 'ic-mask', link: 'ic-rope', order: 'ic-ladder', ulj: 'ic-scales', kr: 'ic-crown' };
   // Rezultat ture: pet drvenih medaljona (ikona zadatka, oznaka uspjeha)
   function medals(res) {
     const w = res.filter((x) => x === 2).length;
-    return '<div class="dl-md-row" aria-label="' + w + ' od 5 točno">' + res.map((g, i) => { const t = V.plan[i] || {};
+    const pts = V.run && V.run.pts || 0;
+    return '<div class="dl-md-row" role="button" tabindex="0" data-dl="tip" data-tip="' + w + ' od 5 točno · danas ' + pts + ' ' + bodova(pts) + '" aria-label="' + w + ' od 5 točno">' + res.map((g, i) => { const t = V.plan[i] || {};
       return '<span class="dl-md g' + g + '" data-g="' + g + '" style="--d:' + i * 90 + 'ms">' + (MIC[t.kr ? 'kr' : t.k] ? '<i><img class="ic" src="ui/' + MIC[t.kr ? 'kr' : t.k] + '.webp" alt="" draggable="false"></i>' : t.k === 'q' ? '<i class="q">?</i>' : '<i>' + (ICON[t.k] || '?') + '</i>') + '<b>' + (g === 2 ? '✓' : g === 1 ? '½' : '✗') + '</b></span>'; }).join('') + '</div>';
   }
   const PERIODS = [['today', 'Danas'], ['week', 'Tjedan'], ['all', 'Ukupno']];
-  let showJoin = false;
+  let showJoin = false, invMenu = false;
   // Moja krčma: isti poredak kao ploča bodova u igri
   function krcmaPanel() {
     if (!B) return '<div class="dl-empty">Učitavam krčmu…</div>';
@@ -263,10 +267,10 @@
         '<span class="nm">' + esc(r.name) + (r.me ? '<span class="you">Ti</span>' : '') + '<small>' + esc(TITLES[r.title] ? TITLES[r.title][1] : '') + (r.streak ? ' · 🔥' + r.streak : '') + '</small>' + rm + '</span>' +
         '<span class="sc">' + (v == null ? '—' : v) + '</span></div>';
     }).join('') + '</div>';
-    if (all.length < 2) h += '<div class="dl-empty">Pozovi prijatelje i uspoređujte se svaki dan. Nadimke vidite samo vi.</div>';
-    h += '<div class="dl-inv-box"><button class="btn ghost dl-invite" data-dl="invite"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Pozovi</button>' +
-      (showJoin ? '<form class="dl-join" id="dljoin" autocomplete="off"><input id="dlcode" maxlength="9" placeholder="KOD" autocapitalize="characters" spellcheck="false" aria-label="Kod prijatelja"><button class="btn ghost" type="submit">Dodaj</button></form>'
-        : '<button class="btn ghost dl-havecode" data-dl="join">Imam kod</button>') + '</div>';
+    if (all.length < 2) h += '<div class="dl-empty">Uspoređuj se s prijateljima. Nadimke vidite samo vi.</div>';
+    h += '<div class="dl-inv-box">' + (showJoin ? '<form class="dl-join" id="dljoin" autocomplete="off"><input id="dlcode" maxlength="9" placeholder="KOD" autocapitalize="characters" spellcheck="false" aria-label="Kod prijatelja"><button class="btn ghost" type="submit">Dodaj</button><button class="dl-x" type="button" data-dl="invmenu" aria-label="Zatvori">✕</button></form>'
+      : invMenu ? '<div class="dl-inv-pick"><button class="btn ghost" data-dl="invite"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Pozivnica</button><button class="btn ghost" data-dl="join">Upiši kod</button><button class="dl-x" type="button" data-dl="invmenu" aria-label="Zatvori">✕</button></div>'
+      : '<button class="btn ghost dl-invite" data-dl="invmenu" aria-expanded="false"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Pozovi prijatelje</button>') + '</div>';
     return h;
   }
   // Svi igrači: samo moj položaj (medaljoni) i koliko je igrača riješilo svaki zadatak
@@ -275,25 +279,51 @@
     if (B.err) return '<div class="dl-empty">Poredak se nije učitao. <button class="dl-link-btn" data-dl="board">Pokušaj ponovno</button></div>';
     const d = B.today, res = (V.run && V.run.res) || [];
     const stat = (v, l) => '<div class="dl-st"><b>' + (v ? v + '.' : '—') + '</b><span>' + l + '</span></div>';
-    return '<div class="dl-stats">' + stat(d.rank, 'danas') + stat(B.week.rank, 'ovaj tjedan') + stat(B.all.rank, 'ukupno') + '</div>' +
+    return '<div class="dl-h">Tvoje mjesto među svim igračima</div><div class="dl-stats">' + stat(d.rank, 'danas') + stat(B.week.rank, 'ovaj tjedan') + stat(B.all.rank, 'ukupno') + '</div>' +
+      '<div class="dl-h">Koliko je igrača znalo</div>' +
       '<div class="mboard wide dl-pcts">' + V.plan.map((t, i) => '<div class="rank-row"><span class="pos ' + (res[i] === 2 ? 'ok' : 'no') + '">' + (res[i] === 2 ? '✓' : '✗') + '</span><span class="mini dl-em">' + (t.kr ? '👑' : ICON[t.k]) + '</span>' +
         '<span class="nm">' + esc(t.kr ? 'Pitanje za krunu' : t.k === 'q' && t.c ? t.c : NAME[t.k]) + '<i class="dl-pb"><i style="width:' + (d.pct[i] || 0) + '%"></i></i></span><span class="sc">' + (d.pct[i] == null ? '—' : d.pct[i] + ' %') + '</span></div>').join('') + '</div>' +
-      '<div class="dl-leg">Koliko je igrača točno riješilo zadatak' + (d.pct.some((x) => x == null) ? ' (pokaže se kad zaigra dovoljno igrača)' : '') + '</div>';
+      (d.pct.some((x) => x == null) ? '<div class="dl-leg">Postotak se pokaže kad zaigra dovoljno igrača.</div>' : '');
   }
   function resV(n) {
     const r = V.run;
     if (!r || !r.done) return introV(n);
-    const w = r.res.filter((x) => x === 2).length, me = V.me;
-    const tabs = [['krcma', 'Moja krčma'], ['all', 'Svi igrači']];
-    return head(n) + medals(r.res) +
-      '<div class="dl-score"><b>' + w + '/5</b> · ' + r.pts + ' ' + bodova(r.pts) + (me.streak ? ' · 🔥 ' + me.streak + ' ' + dani(me.streak) : '') + (me.frz ? ' · 🛡️' : '') + '</div>' +
-      titleHtml(titleOf(me.pts - r.pts) < titleOf(me.pts)) +
-      '<div class="dl-tabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" class="' + (tab === k ? 'on' : '') + '" data-dl="tab" data-k="' + k + '">' + l + '</button>').join('') + '</div>' +
-      '<div class="dl-panel" role="tabpanel">' + (tab === 'krcma' ? krcmaPanel() : allPanel()) + '</div>' +
-      (note ? '<div class="dl-note" role="status">' + esc(note) + '</div>' : '') + msgV() +
-      '<div class="dl-act two"><button class="btn home-cta dl-go" data-dl="share"><span class="hb-t">Podijeli</span></button><button class="btn ghost" data-dl="home">Početna</button></div>' +
-      '<div class="dl-foot"><span>Nova tura za <b id="dlnext">' + untilText(msToNext()) + '</b></span> · <button class="dl-link-btn" data-dl="set">' + esc(me.name) + ' ⚙︎</button></div>';
+    const me = V.me;
+    const fire = me.streak ? '<button type="button" class="dl-fire" data-dl="tip" data-tip="Dnevnu turu igraš ' + me.streak + ' ' + dani(me.streak) + ' zaredom' + (me.frz ? '. 🛡️ Štit čuva niz ako jedan dan propustiš.' : '.') + '"><span aria-hidden="true">🔥</span>' + me.streak + (me.frz ? '<small aria-hidden="true">🛡️</small>' : '') + '</button>' : '';
+    return '<div class="dl-head dl-hrow"><div class="dl-t">Dnevna tura <b>#' + n + '</b></div>' + fire + '</div>' + medals(r.res) +
+      titleHtml(titleOf(me.pts - r.pts) < titleOf(me.pts)) + boardHtml() +
+      '<div class="dl-foot"><span>Nova tura za <b id="dlnext">' + untilText(msToNext()) + '</b></span> · <button class="dl-link-btn" data-dl="set">' + esc(me.name) + ' ⚙︎</button></div>' +
+      '<div class="home-try dl-back"><button class="home-link" data-dl="home">Natrag</button></div>';
   }
+  // Ploča s karticama (Moja krčma / Svi igrači): jedna pozadina; promjena kartice osvježi samo ploču, bez ponovne animacije vrha
+  function boardHtml() {
+    const tabs = [['krcma', 'Moja krčma'], ['all', 'Svi igrači']], res = view === 'res';
+    return '<div class="dl-board">' + (res ? '<div class="dl-tabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" class="' + (tab === k ? 'on' : '') + '" data-dl="tab" data-k="' + k + '">' + l + '</button>').join('') + '</div>' : '') +
+      '<div class="dl-panel" role="tabpanel">' + (!res || tab === 'krcma' ? krcmaPanel() : allPanel()) + '</div>' +
+      (note ? '<div class="dl-note" role="status">' + esc(note) + '</div>' : '') + msgV() + '</div>';
+  }
+  function refreshBoard() {
+    const el = root && root.querySelector('.dl-board');
+    if (!el || (view !== 'res' && view !== 'krcma')) return draw();
+    const f = document.activeElement && document.activeElement.id === 'dlcode' ? document.activeElement.value : null;
+    const tmp = document.createElement('div'); tmp.innerHTML = boardHtml(); el.replaceWith(tmp.firstChild);
+    if (f !== null) { const c = document.getElementById('dlcode'); if (c) { c.value = f; c.focus(); } }
+    if (window.MZ_UI && MZ_UI.fit) MZ_UI.fit();
+  }
+  // Mali oblačić s objašnjenjem (vatrica, medaljoni, titula); ne zauzima mjesto na ekranu
+  function tip(el, text) {
+    hideTip(); if (!text) return;
+    const t = document.createElement('div'); t.id = 'dlTip'; t.className = 'dl-tip'; t.setAttribute('role', 'status'); t.textContent = text;
+    document.body.appendChild(t);
+    const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    const x = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2));
+    const below = r.bottom + 10 + h < innerHeight;
+    t.style.left = x + 'px'; t.style.top = (below ? r.bottom + 8 : r.top - h - 8) + 'px';
+    t.style.setProperty('--ax', (r.left + r.width / 2 - x) + 'px'); t.classList.add(below ? 'dn' : 'up');
+    tipT = setTimeout(hideTip, 4000);
+  }
+  function hideTip() { clearTimeout(tipT); const t = document.getElementById('dlTip'); if (t) t.remove(); }
+  let tipT = 0;
   // Nadimak i podaci (prije u podnožju rezultata)
   function setV(n) {
     return head(n, '<div class="dl-streak">' + esc(V.me.name) + ' · ' + esc(TITLES[titleOf(V.me.pts)][1]) + '</div>') +
@@ -309,8 +339,7 @@
   // Krčma prije današnje ture (s uvodnog ekrana ili nakon prihvaćene pozivnice)
   function krcmaV(n) {
     if (!B) loadBoard();
-    return head(n, '<div class="dl-streak">Moja krčma</div>') + titleHtml(false) + '<div class="dl-panel" role="tabpanel">' + krcmaPanel() + '</div>' +
-      (note ? '<div class="dl-note" role="status">' + esc(note) + '</div>' : '') + msgV() +
+    return head(n, '<div class="dl-streak">Moja krčma</div>') + titleHtml(false) + boardHtml() +
       '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="back"><span class="hb-t">' + (V.run && V.run.i > 0 ? 'Nastavi turu' : 'Natrag na turu') + '</span></button></div>';
   }
   function invV(n) {
@@ -321,11 +350,7 @@
       '<div class="dl-act">' + (inv.already ? '<button class="btn home-cta dl-go" data-dl="invno"><span class="hb-t">U redu</span></button>' :
         '<button class="btn home-cta dl-go" data-dl="invok"' + (busy ? ' disabled' : '') + '><span class="hb-t">Prihvati</span></button><button class="btn ghost" data-dl="invno">Ne sada</button>') + '</div>';
   }
-  function shareText() {
-    const r = V.run, w = r.res.filter((x) => x === 2).length, s = V.me.streak, rank = B && B.today && B.today.rank;
-    const extra = [V.plan[0].k === 'who' && r.w ? '🕵️ ' + r.w + '. trag' : '', s ? '🔥 ' + s : '', rank ? '🏆 ' + rank + '. mjesto' : ''].filter(Boolean).join(' · ');
-    return 'Trivia Tavern · Dnevna tura #' + V.n + '\n' + r.res.map((g) => SQ[g]).join('') + ' ' + w + '/5' + (extra ? '\n' + extra : '') + '\n' + (API.url ? API.url() : location.origin + location.pathname);
-  }
+
 
   // ---------- sat ----------
   function startClock() { if (!clock) clock = setInterval(tickClock, 200); }
@@ -357,39 +382,35 @@
       if (window.MZ_UI) MZ_UI.haptic(last.g ? 'confirm' : 'error');
     });
   }
-  async function share() {
-    const text = shareText();
-    try {
-      if (navigator.share) { await navigator.share({ text }); return; }
-      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); flash('Rezultat je kopiran. Zalijepi ga u razgovor.'); return; }
-      flash(text);
-    } catch (e) { if (!(e && e.name === 'AbortError')) flash('Dijeljenje nije uspjelo. Pokušaj ponovno.'); }
-  }
+
   async function invite(fresh) {
     if (busy) return;
     if (fresh || !B || !B.code) {
-      busy = true; draw();
+      busy = true; redraw(view);
       try { const v = await call('invite', fresh ? { fresh: true } : {}); if (B && !B.err) B.code = v.code; else { B = null; await loadBoard(); } }
       catch (e) { msg = e.net ? 'Nema veze sa serverom.' : e.message; }
-      finally { busy = false; draw(); }
+      finally { busy = false; redraw(view); }
       if (fresh || !B || !B.code) return;
     }
     const link = (API.url ? API.url() : location.origin + location.pathname) + '#krcma-' + B.code;
-    const text = 'Dođi u moju krčmu u Trivia Taverni i uspoređujmo dnevnu turu: ' + link;
+    // nakon ture pozivnica nosi i današnji rezultat (bez odgovora), da prijatelj ima s čime se usporediti
+    const r = V.run, done = r && r.done;
+    const text = (done ? 'Trivia Tavern · Dnevna tura #' + V.n + '\n' + r.res.map((g) => SQ[g]).join('') + ' ' + r.res.filter((x) => x === 2).length + '/5' + (V.me.streak ? ' · 🔥 ' + V.me.streak : '') + '\n' : '') + 'Dođi u moju krčmu u Trivia Taverni i uspoređujmo dnevnu turu: ' + link;
     try {
       if (navigator.share) { await navigator.share({ text }); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); flash('Pozivnica je kopirana. Pošalji je prijatelju.'); return; }
       flash(link);
     } catch (e) { if (!(e && e.name === 'AbortError')) flash('Dijeljenje nije uspjelo. Kod: ' + B.code); }
   }
-  function flash(t) { note = t; clearTimeout(noteT); noteT = setTimeout(() => { note = ''; if (view === 'res' || view === 'krcma' || view === 'set') draw(); }, 4000); draw(); }
+  function flash(t) { note = t; clearTimeout(noteT); noteT = setTimeout(() => { note = ''; if (view === 'res' || view === 'krcma') refreshBoard(); else if (view === 'set') draw(); }, 4000); if (view === 'res' || view === 'krcma') refreshBoard(); else draw(); }
   function onSubmit(e) {
     if (!active() || !e.target) return;
     if (e.target.id === 'dljoin') {
       e.preventDefault();
       const el = document.getElementById('dlcode'), code = el ? el.value.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
       if (el) el.blur();
-      if (!INV_RE.test(code)) { msg = 'Kod ima 8 znakova, npr. ABCD 2345.'; return draw(); }
+      if (!INV_RE.test(code)) { msg = 'Kod ima 8 znakova, npr. ABCD 2345.'; return refreshBoard(); }
+      showJoin = false; invMenu = false;
       return peek(code);
     }
     if (e.target.id !== 'dlform') return;
@@ -411,6 +432,7 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.lnk-card[tabindex], .dl-lb.fr')) { e.preventDefault(); onClick(e); }
   }
   function onClick(e) {
+    if (!(e.target.closest && e.target.closest('[data-dl="tip"]'))) hideTip();
     const card = e.target.closest && e.target.closest('.lnk-card');
     if (card && active() && view === 'task' && T && T.k === 'link' && !busy) return linkTap(card.dataset.ll !== undefined, +(card.dataset.ll !== undefined ? card.dataset.ll : card.dataset.lr));
     const b = e.target.closest('[data-dl]');
@@ -420,15 +442,16 @@
     if (a === 'retry') return open();
     if (a === 'go' || a === 'next') { sfx('tap'); last = null; return act('start'); }
     if (a === 'res') { view = 'res'; sfx('fanfare'); return draw(); }
-    if (a === 'share') return share();
-    if (a === 'tab') { tab = b.dataset.k; unf = ''; return draw(); }
-    if (a === 'kp') { kp = b.dataset.k; unf = ''; return draw(); }
+    if (a === 'tip') { sfx('tap'); return tip(b, b.dataset.tip); }
+    if (a === 'tab') { if (tab !== b.dataset.k) sfx('tap'); tab = b.dataset.k; unf = ''; return refreshBoard(); }
+    if (a === 'kp') { kp = b.dataset.k; unf = ''; return refreshBoard(); }
+    if (a === 'invmenu') { sfx('tap'); invMenu = !invMenu && !showJoin; showJoin = false; msg = ''; return refreshBoard(); }
     if (a === 'krcma') { view = 'krcma'; msg = ''; return draw(); }
     if (a === 'set') { view = 'set'; msg = ''; confirmForget = false; if (!B) loadBoard(); return draw(); }
-    if (a === 'join') { showJoin = true; draw(); const el = document.getElementById('dlcode'); if (el) el.focus(); return; }
+    if (a === 'join') { showJoin = true; invMenu = false; refreshBoard(); const el = document.getElementById('dlcode'); if (el) el.focus(); return; }
     if (a === 'invite') return invite(false);
     if (a === 'fresh') return invite(true);
-    if (a === 'unf') { unf = unf === b.dataset.id ? '' : b.dataset.id; return draw(); }
+    if (a === 'unf') { unf = unf === b.dataset.id ? '' : b.dataset.id; return refreshBoard(); }
     if (a === 'unf2') return act('unfriend', { id: b.dataset.id }, (v) => { B = v; unf = ''; });
     if (a === 'invok') return act('join', { code: inv.code }, (v) => { const nm = inv.name; B = v; tab = 'krcma'; afterInvite(); flash(nm + ' je sada u tvojoj krčmi.'); });
     if (a === 'invno') { afterInvite(); if (view === 'krcma' && !(V.run && V.run.done)) apply(V); return draw(); }
@@ -461,7 +484,7 @@
     },
     // Poveznica #krcma-KOD (app.js): pozivnica čeka dok igrač nema nadimak, zatim se pokaže na potvrdu
     invite(code) { code = String(code || '').toUpperCase(); if (INV_RE.test(code)) pend = code; },
-    leave() { stopClock(); pend = null; inv = null; lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
+    leave() { hideTip(); stopClock(); pend = null; inv = null; lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
     // Za gumb na početnom ekranu (bez mreže; iz lokalne kopije zadnjeg odgovora servera)
     homeInfo() {
       const s = load(), n = dayNo(), h = s.h[n];
