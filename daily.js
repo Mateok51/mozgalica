@@ -125,14 +125,14 @@
     return head(n) + '<form class="dl-name" id="dlform" autocomplete="off"><label for="dlname">' + (rename ? 'Novi nadimak' : 'Tvoj nadimak na ljestvici') + '</label>' +
       '<input id="dlname" maxlength="16" value="' + esc(pre) + '" placeholder="npr. Mateo" autocomplete="off" autocapitalize="words" spellcheck="false">' +
       '<div class="dl-rules"><p>Nadimak je javan na ljestvici dnevne ture.</p><p>Računa nema: igra te prepoznaje po ovom uređaju.</p></div>' + msgV() +
-      '<div class="dl-act"><button class="btn home-cta dl-go" type="submit"' + (busy ? ' disabled' : '') + '><span class="hb-t">' + (rename ? 'Spremi' : 'Dalje') + '</span></button><button class="btn ghost" type="button" data-dl="' + (rename ? 'back' : 'home') + '">Natrag</button></div></form>';
+      '<div class="dl-act"><button class="btn home-cta dl-go" type="submit"' + (busy ? ' disabled' : '') + '><span class="hb-t">' + (rename ? 'Spremi' : 'Dalje') + '</span></button><button class="home-link" type="button" data-dl="' + (rename ? 'back' : 'home') + '">Natrag</button></div></form>';
   }
   function introV(n) {
     const s = V.me.streak;
     return head(n, '<div class="dl-streak">' + esc(V.me.name) + (s ? ' · 🔥 ' + s + ' ' + dani(s) + ' zaredom' : '') + '</div>') +
       '<ol class="dl-plan">' + V.plan.map((t) => '<li><span class="dl-ic">' + (t.kr ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : ICON[t.k]) + '</span><span>' + esc(t.kr ? 'Pitanje za krunu' : NAME[t.k]) + (t.c ? '<small>' + esc(t.c) + '</small>' : '') + '</span><em>' + t.s + ' s</em></li>').join('') + '</ol>' +
       '<div class="dl-rules"><p>Jedan pokušaj dnevno, zadaci su isti za sve.</p><p>Bodovi za ljestvicu: 🟩 2, 🟨 1.</p></div>' + msgV() +
-      '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="go"' + (busy ? ' disabled' : '') + '><span class="hb-t">Kreni</span></button><button class="btn ghost" data-dl="home">Natrag</button></div>';
+      '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="go"' + (busy ? ' disabled' : '') + '><span class="hb-t">Kreni</span></button><button class="home-link" data-dl="home">Natrag</button></div>';
   }
   function readyV(n) {
     const r = V.run, t = V.plan[r.i];
