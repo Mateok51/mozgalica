@@ -149,8 +149,6 @@
   .bob { animation: none; }
   @keyframes pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-  .qr { width: min(100%, 300px, 38vh); aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: #fff; padding: 8px; box-shadow: 0 0 0 6px rgba(255, 207, 74, 0.9), 0 0 50px rgba(255, 207, 74, 0.45); }
-  .qr svg { display: block; width: 100%; height: 100%; }
   .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; }
 
   @keyframes zoom { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -612,7 +610,6 @@
   .step-meter i.on { background: linear-gradient(180deg, #fff1b8, var(--gold) 50%, #c98a2a); }
 
   /* predvorje */
-  .qr { box-shadow: 0 0 0 5px var(--wood), 0 0 0 9px var(--gold), 0 0 44px rgba(255, 196, 90, 0.45); }
   .form input { background: var(--grain), linear-gradient(180deg, rgba(20, 14, 44, 0.9), rgba(32, 24, 66, 0.9)); border: 0; box-shadow: inset 0 0 0 1.5px rgba(242, 195, 91, 0.55), inset 0 3px 8px rgba(0, 0, 0, 0.5); color: var(--ink); }
   .form input:focus { box-shadow: inset 0 0 0 2px var(--gold-hi), inset 0 3px 8px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 200, 100, 0.35); }
   .form label { color: var(--gold-hi); font-family: var(--font-display); font-weight: 400; letter-spacing: 0.04em; }
@@ -1074,7 +1071,6 @@
   .srt-zone h4 { margin: 0 0 2px; text-align: center; font-family: var(--font-display); font-weight: 400; font-size: 1.02rem; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.1;
     color: #f3e3c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); overflow-wrap: break-word; }
   .srt-zone .srt-in { display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  .srt-zone.over { box-shadow: inset 0 0 0 2px rgba(222, 164, 74, 0.9), inset 0 0 16px rgba(222, 164, 74, 0.22); }
   .srt-card { position: relative; padding: 9px 8px; border-radius: 6px; border: 1px solid #6b4422; text-align: center; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
     background: linear-gradient(180deg, #f8ebcc, #ecd6a8); color: #3a2410; font-family: var(--font-body); font-weight: 900; font-size: 1.02rem; line-height: 1.15; overflow-wrap: anywhere;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); transition: box-shadow 0.12s, transform 0.12s; }
@@ -1549,7 +1545,7 @@
   .srt-card { min-height: 44px; }
   .demo-bar .btn { min-height: 44px; }
   .bomb-layer { container-type: size; }
-  /* ---------- Tavern Director: kratki filmski trenutak, dvoboj, tajni događaji ---------- */
+  /* ---------- Tavern Director: kratki filmski trenutak i najava izazova vođi ---------- */
   .tm { --dur: 2400ms; --el: 0ms; position: relative; flex: 1; min-height: 62dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.6vh, 18px); text-align: center; padding: 0 4vw; }
   .tm::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: rgba(12, 6, 2, 0.6); animation: tmVeil var(--dur) linear both; animation-delay: calc(-1 * var(--el)); }
   .tm-figs { display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 3vw, 28px); animation: tmFade var(--dur) ease both; animation-delay: calc(-1 * var(--el)); }
@@ -1581,8 +1577,6 @@
   .du-res { text-align: center; font-family: var(--font-body); font-weight: 900; font-size: 1.15rem; color: var(--text-main); }
   .du-res b { color: var(--amber-hi); }
   .du-ms { text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); } .du-ms b { color: var(--amber-hi); }
-  /* tajni događaj: osoban, tih ekran */
-  .se { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; text-align: center; }
   @media (prefers-reduced-motion: reduce) { .tm-t, .tm-figs { animation-name: tmSub; } }
   /* trenutak iz krčme na ekranu s poretkom: kratka kartica ispod liste, pojavi se nakon što se poredak složi */
   .tdl { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; margin: 10px auto 0; padding: 8px 12px; border-radius: var(--radius-medium); text-align: left;
@@ -1801,13 +1795,10 @@
     .whoq { gap: 6px; } .whoq ol { gap: 4px; } .whoq li { padding: 5px 10px; line-height: 1.25; }
     .phone .waiting { margin: 0; }
   }
-  /* ----- tajni paktovi ----- */
-  .pk-inv.mini { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 6px 4px 6px; border-radius: 10px; position: relative; overflow: hidden;
-    background: linear-gradient(180deg, rgba(64, 22, 30, 0.92), rgba(34, 12, 16, 0.94)); box-shadow: inset 0 0 0 1px rgba(214, 150, 90, 0.55), 0 4px 10px rgba(0, 0, 0, 0.35); font-family: var(--font-body); }
+  /* ----- kartice odluka (izazov vođi) ----- */
   .pk-inv .mini, .pk-cand .mini { flex: none; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(214, 150, 90, 0.7); background: rgba(255, 230, 190, 0.08); }
   .pk-inv .mini > *, .pk-cand .mini > * { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform: scale(1.2) translateY(6%); animation: none; }
   .pk-b { flex: none; min-height: 34px; padding: 0 10px; border-radius: 8px; font-weight: 900; font-size: 0.86rem; color: #2a1606; background: linear-gradient(180deg, #f0c66e, #c4892f); box-shadow: 0 2px 0 #7a4f17; }
-  .pk-b.no { background: rgba(255, 255, 255, 0.12); color: #f3e3c4; box-shadow: inset 0 0 0 1px rgba(243, 227, 196, 0.4); }
   .pk-inv:not(.mini) { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; font-family: var(--font-body);
     background: linear-gradient(180deg, rgba(70, 24, 32, 0.96), rgba(36, 12, 16, 0.97)); box-shadow: inset 0 0 0 1px rgba(224, 160, 96, 0.75), 0 8px 20px rgba(0, 0, 0, 0.45); animation: subIn 0.3s ease-out both; }
   .pk-inv-h { display: flex; align-items: center; gap: 10px; color: #fff4dc; font-size: 1.02rem; }
@@ -1985,7 +1976,7 @@
   .kr-okr { margin: 6px 0; padding: 8px 10px; border-radius: 10px; text-align: center; background: rgba(30, 15, 6, 0.55); box-shadow: inset 0 0 0 1px rgba(196, 146, 66, 0.45); color: #f3e3c4; font-weight: 800; }
   .kr-okr.win { box-shadow: inset 0 0 0 1px rgba(222, 164, 74, 0.9); color: #ffe2a0; }
   .mboard .rank-row .betb.krb.neg { color: #d9a08e; }
-  /* bedževi (Oklada, pakt, zadatak, ulog) više se ne skraćuju: prelaze u novi red ispod imena */
+  /* bedževi (Oklada, ulog) više se ne skraćuju: prelaze u novi red ispod imena */
   .mboard .rank-row .nm:has(.betb) { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
   .mboard .rank-row .nm .betb { display: inline-block; margin: 2px 6px 0 0; white-space: nowrap; }
   .mboard .rank-row .nm .you + .betb, .mboard .rank-row .nm > .betb:first-of-type { margin-left: 0; }

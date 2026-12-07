@@ -783,7 +783,7 @@
   // ---------- zvuk faza ----------
   let tvStep = -1, phoneStep = -1, lastTickSec = -1;
   function tvSound(d) {
-    if (d.mo && d.ph !== 'moment') tdSting(d);
+    if (d.mo) tdSting(d);
     switch (d.ph) {
       case 'intro': return SFX.play('whoosh');
       case 'fstart': return fstartSound(d);
@@ -792,7 +792,6 @@
       case 'fr': return SFX.play('step');
       case 'power': return SFX.play('zap');
       case 'tbet': return SFX.play('whoosh');
-      case 'moment': return AUDIO.play((d.mo && d.mo.snd) || 'stingSmall');
       case 'howto': return AUDIO.play('whoosh');
       case 'order': case 'hilo': case 'blitz': case 'maj': case 'uljez': case 'uljezVote': return AUDIO.play('pop');
       case 'orderReveal': case 'hiloReveal': case 'blitzReveal': case 'majReveal': case 'uljezReveal': return AUDIO.play('correct');
@@ -807,13 +806,12 @@
   const FX_SOUND = { led: 'powerIce', sluz: 'powerSlime', grick: 'powerBug', bomba: 'powerZap' };
   function phoneSound(d, me) {
     if (!me) return;
-    if (d.mo && d.ph !== 'moment') tdSting(d);
+    if (d.mo) tdSting(d);
     switch (d.ph) {
       case 'intro': return SFX.play('whoosh');
       case 'tbet': return SFX.play('pop');
       case 'fstart': if (d.ntv) fstartSound(d); return;
       case 'voteResult': if (d.ntv && d.tb) rouletteSound(d); return;
-      case 'moment': return AUDIO.play((d.mo && d.mo.snd) || 'stingSmall');
       case 'howto': return AUDIO.play('whoosh');
       case 'order': case 'hilo': case 'blitz': case 'maj': case 'uljez': case 'uljezVote': return AUDIO.play('pop');
       case 'orderReveal': case 'hiloReveal': case 'blitzReveal': return AUDIO.play(me.g ? 'correct' : 'wrong');
@@ -1710,7 +1708,7 @@
     if (!game) return;
     if (game.refresh) game.refresh();
     const v = game.view(), rel = new Set();
-    // javno stanje je isto za sve; privatno (paktovi) ide samo vlasniku, nikad svima
+    // javno stanje je isto za sve; privatno (oklada, copy, napredak odgovora) ide samo vlasniku, nikad svima
     for (const [c, x] of hostConns) {
       if (!c.open || !x.pid) continue;
       if (c.relay) { rel.add(c.client); if (x.pid) { try { c.send({ t: 'pv', code: v.code, s: v.s, pv: game.priv(x.pid) }); } catch (e) {} } continue; }
@@ -2899,7 +2897,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v146</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v147</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3000,10 +2998,8 @@
     return { after };
   })();
   let PV = null;
-  // ===================== TAJNI PAKTOVI: sučelje =====================
-  // PV = privatno stanje ovog igrača (šalje ga samo domaćin, samo njemu). Javno stanje (d) nikad ne sadrži tuđe paktove.
+  // PV = privatno stanje ovog igrača (šalje ga samo domaćin, samo njemu). Javno stanje (d) nikad ne sadrži tuđe privatne podatke.
   const fmtN = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const LET = ['A', 'B', 'C', 'D'];
   // ===================== TESTNI NAČIN S BOTOVIMA: skriveni razvojni izbornik =====================
   const SF = { scn: false };
   const SCN = [['challenge', 'Krčmar me pita da izazovem vođu']];
@@ -3330,7 +3326,7 @@
   // (bez ovoga svako osvježavanje unutar iste faze ponovno pokrene ulazne animacije pa elementi "zatitraju")
   const KEEP = (() => {
     let saved = null, t0 = 0;
-    const IDS = ['bk', 'v', 'c', 't', 'p', 'av', 'pk', 'bet', 'k'];
+    const IDS = ['bk', 'v', 'c', 't', 'p', 'av'];
     function idOf(e) {
       let s = e.id ? '#' + e.id : '';
       if (e.getAttribute && e.getAttribute('title')) s += '[t=' + e.getAttribute('title') + ']';
@@ -3460,7 +3456,6 @@
           '</div>' + lineup(d, { check: d.ph === 'vote' });
         break;
       }
-      case 'moment': h = tvTop(d, 'Krčma pamti') + momentHtml(d, d.mo); break;
       case 'howto': h = tvTop(d, 'Kako se igra') + howtoHtml(d) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'order': h = tvTop(d, 'Poredajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div><div class="mg-s">od <b>' + esc(d.or.lo) + '</b> do <b>' + esc(d.or.hi) + '</b></div><div class="chips">' + d.or.it.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'orderReveal': h = tvTop(d, 'Točan poredak') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div>' + orderSolution(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
@@ -3757,7 +3752,6 @@
           (hits.length ? '<div class="p-sub">' + hits.map((e) => esc(nameOf(d, e.f)) + ' ti šalje: ' + POWERS[e.p].n + (e.cap ? ' (dosegnut limit napada)' : e.b ? ' (štit ga odbija)' : '')).join('<br>') + '</div>' : '<div class="p-sub">' + (d.ev && d.ev.length ? 'Moći lete po pozornici…' : 'Svi su odabrali!') + '</div>'));
         break;
       }
-      case 'moment': h = center(head + momentHtml(d, d.mo)); break;
       case 'howto': h = center(head + howtoHtml(d)); break;
       case 'order': h = head + timerHtml() + orderPhone(d, me); break;
       case 'hilo': h = head + timerHtml() + hiloPhone(d, me); break;
