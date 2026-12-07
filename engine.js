@@ -53,7 +53,7 @@ const CFG = {
   kr: { wait: 45,
     // izazov vođi: od kojeg odigranog pitanja, najmanji zaostatak, vrijeme za odluku (s), ulozi, obrana krune, trajanje konopa (s), prednost za pobjedu prije kraja
     chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40 },
-  moment: 2.4, duelIntro: 2.6, duel: 10, duelRes: 3.5, duelBonus: 300,
+  moment: 2.4, duelIntro: 2.6, duelRes: 3.5,
 };
 
 // Prekidači za nove sustave (mogu se mijenjati i po igri preko createGame({ flags }))
@@ -96,7 +96,7 @@ function makePlan(k) {
   return out;
 }
 
-const INPUT_PHASES = { tbet: 1, rope: 1, vote: 1, power: 1, question: 1, sort: 1, link: 1, fq: 1, duel: 1, order: 1, hilo: 1, blitz: 1, maj: 1, uljez: 1, uljezVote: 1 };
+const INPUT_PHASES = { tbet: 1, rope: 1, vote: 1, power: 1, question: 1, sort: 1, link: 1, fq: 1, order: 1, hilo: 1, blitz: 1, maj: 1, uljez: 1, uljezVote: 1 };
 // Mini-igre: objašnjenje prije prve igre (kratak podsjetnik kad se ponovi)
 const HOWTO = {
   // Upute su kratke namjerno: jedan redak što radiš, jedan što donosi bodove. Treći redak samo kad bez njega igra nije jasna.
@@ -299,13 +299,6 @@ function createGame(o) {
         p.ans = c; p.ansMs = ansTime(inp);
         break;
       }
-      case 'duel': {
-        if (!G.du || (p.pid !== G.du.a && p.pid !== G.du.b)) return false;
-        const c = inp.c;
-        if (!isInt(c) || c < 0 || c >= G.q.o.length) return false;
-        p.ans = c; p.ansMs = ansTime(inp);
-        break;
-      }
       case 'order': {
         const a = inp.r;
         if (!Array.isArray(a) || a.length !== 4 || !a.every((x) => isInt(x) && x >= -1 && x < 4)) return false;
@@ -456,7 +449,6 @@ function createGame(o) {
       case 'sortReveal': case 'linkReveal': return afterReveal();
       case 'moment': return afterMoment();
       case 'duelIntro': return startDuel();
-      case 'duel': return scoreDuel();
       case 'rope': return scoreRope();
       case 'duelResult': return next();
       case 'fq': return scoreFinale();
@@ -1804,14 +1796,7 @@ function createGame(o) {
       // bez komentara o projiciranim stepenicama (početne pozicije su iznenađenje piramide)
       if (left === 1) { const c = cand('PJ_LAST', 4.5, 'pjlast', {}, [], [], { snd: 'stingSmall' }); if (c && G.opt && G.opt.end === 'throne') c.s = 'Još jedno pitanje prije borbe za prijestolje!'; if (c) cands.push(c); }
     }
-    // dvoboj: kratka napomena iz povijesti para (bez utjecaja na pravila)
-    function duelNote(a, b) {
-      if (!T) return '';
-      const key = pairKey(a, b), ab = (T.attacks[a] || {})[b] || 0, ba = (T.attacks[b] || {})[a] || 0;
-      if (T.activeRival === key || (T.rival[key] || 0) >= 8) return 'Rivali se napokon sukobljavaju licem u lice!';
-      if (ab + ba >= 3) return 'Ovo dvoje imaju neraščišćenih računa.';
-      return '';
-    }
+    // ishod izazova vođi: statistika za legende i kratki komentar krčme (bez utjecaja na pravila)
     function duelOut(w, a, b) {
       if (T && T.stat.duels.length < 4) T.stat.duels.push({ a, b, w: w || null });
       if (!T || !w) return '';
@@ -1820,7 +1805,7 @@ function createGame(o) {
       if (T.activeRival === pairKey(a, b)) return 'Rivalstvo dobiva novo poglavlje.';
       return T.turn % 2 ? '🪢 Konop je pao, ponos nije: ' + nm(l) + ' traži alibi u nogama.' : '';
     }
-    return { reset, onVote, onPower, afterQuestion, afterScores, afterFinale, duelNote, duelOut, get state() { return T; } };
+    return { reset, onVote, onPower, afterQuestion, afterScores, afterFinale, duelOut, get state() { return T; } };
   })();
 
   // trenutci se prikazuju na ekranu s poretkom (v.mo); poseban ekran ima samo dvoboj
@@ -1828,7 +1813,7 @@ function createGame(o) {
     const pd = G.pend;
     G.pend = null;
     if (G.throne) return throneNext();
-    if (pd && pd.duel) return startDuelIntro(pd.duel, pd.rope);
+    if (pd && pd.duel) return startDuelIntro(pd.duel);
     next();
   }
   function afterMoment() {
@@ -1836,36 +1821,14 @@ function createGame(o) {
     if (G.inFinale) return startFinaleQ();
     next();
   }
-  // ----- dvoboj: samo dva igrača odgovaraju, brži točan dobiva bonus, nitko ne gubi bodove -----
-  function startDuelIntro(pair, rope) {
-    G.du = { a: pair[0], b: pair[1], w: null, n: TD.duelNote(pair[0], pair[1]), rope: rope ? 1 : 0 };
+  // izazov vođi: najava, zatim nadvlačenje konopa
+  function startDuelIntro(pair) {
+    G.du = { a: pair[0], b: pair[1], w: null, rope: 1 };
     setPhase('duelIntro', cfg.duelIntro);
   }
   function startDuel() {
     if (G.du && G.du.rope) return startRope();
-    const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => plain(c, i)));
-    if (!cats.length) { G.du = null; return next(); }
-    const cat = pickCat(cats);
-    const pool = D.cats[cat].map((q, i) => i).filter((i) => plain(cat, i));
-    const qi = pick(pool);
-    G.used.q.add(cat + '|' + qi);
-    const q = D.cats[cat][qi], order = shuffle([0, 1, 2, 3]);
-    G.q = { c: cat, t: q.q, o: order.map((i) => q.o[i]), a: order.indexOf(q.a) };
-    for (const p of list()) { p.ans = -1; p.ansMs = 0; p.ch = -1; p.hide = null; p.fx = []; p.dbl = false; p.sh = false; }
-    setPhase('duel', cfg.duel);
-    for (const p of list()) if (p.pid !== G.du.a && p.pid !== G.du.b) p.done = true;
-    if (allDone()) endPhase();
-  }
-  function scoreDuel() {
-    const A = R.get(G.du.a), B = R.get(G.du.b);
-    const right = [A, B].filter((p) => p && p.ans === G.q.a).sort((x, y) => x.ansMs - y.ansMs);
-    for (const p of [A, B]) if (p) p.ch = p.ans;
-    G.du.w = right.length ? right[0].pid : null;
-    G.du.bonus = right.length ? cfg.duelBonus : 0;
-    if (right.length) right[0].score += cfg.duelBonus;
-    G.du.ms = [A, B].map((p) => (p && p.ans >= 0 ? p.ansMs : -1));
-    G.du.o = TD.duelOut(G.du.w, G.du.a, G.du.b);
-    setPhase('duelResult', cfg.duelRes);
+    G.du = null; return next();
   }
 
   const FC_PH = { vote: 1, voteResult: 1, power: 1, cast: 1, reveal: 1, bet: 1, intro: 1, howto: 1, sortReveal: 1, linkReveal: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, majReveal: 1, uljezReveal: 1, duelResult: 1, moment: 1 };
@@ -1926,7 +1889,7 @@ function createGame(o) {
   function krChallengeEnd() {
     const o = G.lc; if (!o) return;
     if (o.st === 'o') o.st = 'n';
-    if (o.st === 'y') G.pend = Object.assign(G.pend || {}, { duel: [o.a, o.b], rope: 1 });
+    if (o.st === 'y') G.pend = Object.assign(G.pend || {}, { duel: [o.a, o.b] });
   }
   function startRope() {
     const set = G.used.tf, list0 = [];
@@ -2016,7 +1979,6 @@ function createGame(o) {
       case 'uljez': return 2500 + rnd(cfg.ulj * 500);
       case 'uljezVote': return 1500 + rnd(cfg.uljVote * 500);
       case 'fq': return 900 + rnd(cfg.fq * 450);
-      case 'duel': return 1500 + rnd(cfg.duel * 500);
     }
     return 2000;
   }
@@ -2034,12 +1996,10 @@ function createGame(o) {
         return { s, p: k, t: (Math.random() < 0.6 ? leader : pick(others)).pid };
       }
       case 'tbet': return { s, r: throneBotStake(b) };
-      case 'duel':
       case 'question': case 'fq': {
         const opts = G.q.o.map((_, i) => i).filter((i) => !(b.hide && b.hide.includes(i)));
         const wrong = opts.filter((i) => i !== G.q.a);
-        const right = Math.random() < (G.ph === 'fq' ? 0.7 : G.ph === 'duel' ? 0.66 : 0.62) || !wrong.length;
-        // primljeni šapat saveznika (stigao prije bototovog odgovora) bot ponekad posluša — kao čovjek; ne zna je li točan
+        const right = Math.random() < (G.ph === 'fq' ? 0.7 : 0.62) || !wrong.length;
         return { s, c: right ? G.q.a : pick(wrong), t: now() - G.startedAt };
       }
       case 'order': return { s, r: Math.random() < 0.45 ? G.or.key.slice() : shuffle(G.or.key.slice()) };
@@ -2101,7 +2061,6 @@ function createGame(o) {
       if (ph === 'reveal' && p.oq) e.oq = p.oq;
       e.pa = p.pp === 0 ? 0 : 1;
       if ((ph === 'vote' || ph === 'voteResult') && p.ppc >= 0) e.pk = 1;
-      if (ph === 'duelResult' && G.du && (p.pid === G.du.a || p.pid === G.du.b)) e.ch = p.ch;
       return e;
     });
     if (ph === 'intro') v.it = G.intro;
@@ -2146,13 +2105,11 @@ function createGame(o) {
     if (ph === 'rope' && G.rp) v.rp = { pa: G.rp.pa, pb: G.rp.pb, m: cfg.kr.ropeWin, list: G.rp.list };
     if (ph === 'reveal' && G.revMin) { v.rw = 1; v.rmin = Math.max(0, G.revMin - now()); }
     if ((ph === 'reveal' || ph === 'sortReveal' || ph === 'linkReveal' || ph === 'fr') && G.pend && G.pend.mo) v.mo = G.pend.mo;
-    if ((ph === 'duelIntro' || ph === 'duel' || ph === 'rope' || ph === 'duelResult') && G.du) {
-      v.du = { a: G.du.a, b: G.du.b, bonus: cfg.duelBonus };
+    if ((ph === 'duelIntro' || ph === 'rope' || ph === 'duelResult') && G.du) {
+      v.du = { a: G.du.a, b: G.du.b };
       if (G.du.rope) { v.du.rope = 1; v.du.sa = cfg.kr.chStakeA; v.du.sb = cfg.kr.chStakeB; v.du.g = cfg.kr.chGuard; if (G.du.rr) v.du.rr = G.du.rr; }
-      if (G.du.n) v.du.n = G.du.n;
       if (ph === 'duelResult') { v.du.w = G.du.w; v.du.ms = G.du.ms; if (G.du.o) v.du.o = G.du.o; }
     }
-    if (ph === 'duel' || ph === 'duelResult') { v.q = { c: G.q.c, t: G.q.t, o: G.q.o, n: 0 }; if (ph === 'duelResult') v.cor = G.q.a; }
     return v;
   }
 

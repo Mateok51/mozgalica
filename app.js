@@ -1274,7 +1274,7 @@
     return Date.now() - (L.sentAt || Date.now()) >= 3000 ? 'Odgovor još nije potvrđen.' : 'Šaljem odgovor…';
   }
   function receiptTick() {
-    if (!S || !L.sent || !Number.isInteger(L.sent.c) || S.s !== L.s || !['question', 'fq', 'duel'].includes(S.ph)) return;
+    if (!S || !L.sent || !Number.isInteger(L.sent.c) || S.s !== L.s || !['question', 'fq'].includes(S.ph)) return;
     const me = meOf(S), el = document.getElementById('answerReceipt');
     const text = answerReceipt(me);
     if (el && el.textContent !== text) el.textContent = text;
@@ -2233,7 +2233,7 @@
   function phoneSig(d) {
     const me = meOf(d) || null;
     const roster = (d.ph === 'lobby' || d.ph === 'power' || d.ph === 'final') ? d.P.map((p) => [p.id, p.n, p.a, p.c])
-      : (d.ph === 'vote' || d.ph === 'voteResult') ? d.P.map((p) => [p.id, p.a, p.vt]) : ['duel', 'question', 'fq', 'howto', 'fstart', 'tstart'].includes(d.ph) ? d.P.map((p) => [p.id, p.a, p.ok, p.c]) : null;
+      : (d.ph === 'vote' || d.ph === 'voteResult') ? d.P.map((p) => [p.id, p.a, p.vt]) : ['question', 'fq', 'howto', 'fstart', 'tstart'].includes(d.ph) ? d.P.map((p) => [p.id, p.a, p.ok, p.c]) : null;
     return JSON.stringify([PV ? privateViewSig(PV) : 0, d.bt ? d.bt.id : 0, d.ph, d.s, me, d.cats, d.cw, d.q, d.so, d.li, d.cor, d.win, d.it, d.ev, roster, d.mo, d.du, d.ht, d.or, d.hl ? 1 : 0, d.bz ? 1 : 0, d.mj, d.ul, d.rw || 0, d.lc || 0, d.rp ? [d.rp.pa, d.rp.pb] : 0, d.readyIntro || false, d.opt || 0]);
   }
 
@@ -2261,7 +2261,7 @@
     if (cleanup) cleanup();
   }
   function questionExpired() {
-    return S && ['question', 'fq', 'duel'].includes(S.ph) && clockDur > 0 && Date.now() >= clockEnds;
+    return S && ['question', 'fq'].includes(S.ph) && clockDur > 0 && Date.now() >= clockEnds;
   }
   function fxDone(expected = L.fx, local = L) {
     // Queued pointer events can outlive a replaced surface or even this round.
@@ -2899,7 +2899,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v144</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v145</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3122,7 +3122,7 @@
   function pactToasts(d) {
     const out = [];
     // tijekom pitanja ništa ne smije prekriti odgovore: obavijesti čekaju kraj pitanja
-    const busy = d.ph === 'question' || d.ph === 'fq' || d.ph === 'duel' || d.ph === 'rope' || d.ph === 'order' || d.ph === 'hilo' || d.ph === 'blitz' || d.ph === 'sort' || d.ph === 'link' || d.ph === 'maj' || d.ph === 'uljez' || d.ph === 'uljezVote';
+    const busy = d.ph === 'question' || d.ph === 'fq' || d.ph === 'rope' || d.ph === 'order' || d.ph === 'hilo' || d.ph === 'blitz' || d.ph === 'sort' || d.ph === 'link' || d.ph === 'maj' || d.ph === 'uljez' || d.ph === 'uljezVote';
     if (PV && PV.note && !toastSeen.has('p' + PV.note.id)) { toastSeen.add('p' + PV.note.id); out.push([PV.note.t, PV.note.k || '']); }
     if (busy) { toastHold.push(...out); return; }
     out.unshift(...toastHold.splice(0));
@@ -3479,13 +3479,9 @@
       case 'uljez': h = tvTop(d, 'Birajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Uljez u krčmi</div><div class="mg-s">Jedna osoba ne zna temu. Svi biraju dva pojma koji najbolje pašu uz temu.</div><div class="ul-grid">' + d.ul.t.map((w) => '<div class="ul-t">' + esc(w) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'uljezVote': h = tvTop(d, 'Glasajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Tko je uljez?</div>' + ulRows(d, false) + '</div></div>' + lineup(d, { check: true }); break;
       case 'uljezReveal': h = tvTop(d, 'Uljez u krčmi') + '<div class="tv-mid"><div class="mg">' + ulReveal(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
-      case 'duelIntro': h = tvTop(d, 'Dvoboj') + momentHtml(d, duelIntroMo(d)); break;
-      case 'duel':
-        h = tvTop(d, 'Dvoboj') + timerHtml() + '<div class="tv-mid">' + duelVs(d) + '<div class="q-text">' + esc(d.q.t) + '</div><div class="opts">' +
-          d.q.o.map((o, i) => '<div class="opt o' + i + '"><span class="shape">' + SHAPES[i] + '</span><span class="txt">' + esc(o) + '</span></div>').join('') + '</div></div>';
-        break;
+      case 'duelIntro': h = tvTop(d, 'Izazov vođi') + momentHtml(d, duelIntroMo(d)); break;
       case 'rope': h = tvTop(d, 'Izazov vođi') + timerHtml() + ropeTv(d); break;
-      case 'duelResult': h = tvTop(d, 'Dvoboj') + '<div class="tv-mid">' + (d.du && d.du.rope ? ropeResult(d) : duelResultHtml(d, true)) + '</div>'; break;
+      case 'duelResult': h = tvTop(d, 'Izazov vođi') + '<div class="tv-mid">' + ropeResult(d) + '</div>'; break;
       case 'cast':
         h = tvTop(d, 'Bacanje moći!') + '<div class="tv-mid cast-mid">' + castHtml(d) + '</div>';
         break;
@@ -3803,9 +3799,8 @@
         h = head + chalReveal(d, me, 'Uljez u krčmi', ulReveal(d), res, iAm ? (u.caught ? 'Razotkriven: 0' : 'Neotkriven: 400') : voted === u.imp ? 'Ispravan glas: 250' : '0'); break;
       }
       case 'duelIntro': h = center(head + momentHtml(d, duelIntroMo(d))); break;
-      case 'duel': h = head + duelPhone(d, me); break;
       case 'rope': h = head + ropePhone(d, me); break;
-      case 'duelResult': h = head + (d.du && d.du.rope ? ropeResult(d) : duelResultHtml(d, false)); break;
+      case 'duelResult': h = head + ropeResult(d); break;
       case 'power': h = head + timerHtml() + powerPhone(d, me); break;
       case 'question': h = head + questionPhone(d, me); break;
       case 'reveal': h = head + revealPhone(d, me); break;
@@ -3942,30 +3937,10 @@
     return '<div class="tdl' + (m.t === 'Krčma pamti' ? ' mem' : '') + lv + '" data-mo="' + (+m.id || 0) + '" style="--el:' + el + 'ms"><span class="figs">' + figs + '</span><span class="tx"><b>' + icx(esc(m.t)) + '</b><span>' + esc(m.s || '') + '</span></span></div>';
   }
   function tdSting(d) { if (!d.mo) return; const at = 2700 + (d.ph === 'reveal' ? whT(d).end : 0), el0 = Math.max(0, d.dur - d.ms); if (el0 > at + 800) return; const s0 = d.s, wait = Math.max(0, at - el0); setTimeout(() => { if (s0 === d.s) AUDIO.play(d.mo.snd || 'stingSmall'); }, wait); }
-  function duelIntroMo(d) { if (d.du.rope) return { t: '⚔️ Izazov vođi!', s: 'Nadvlačenje konopa: točno vuče, netočno vraća · ulog ' + d.du.sa + ' protiv ' + d.du.sb, a: [d.du.a, d.du.b], pose: ['attack', 'attack'], vs: 1 };
-    return { t: 'Dvoboj!', s: (d.du.n ? d.du.n + ' ' : '') + 'Brži točan odgovor osvaja +' + d.du.bonus, a: [d.du.a, d.du.b], pose: ['attack', 'attack'], vs: 1 }; }
+  function duelIntroMo(d) { return { t: '⚔️ Izazov vođi!', s: 'Nadvlačenje konopa: točno vuče, netočno vraća · ulog ' + d.du.sa + ' protiv ' + d.du.sb, a: [d.du.a, d.du.b], pose: ['attack', 'attack'], vs: 1 }; }
   function duelVs(d, pose) {
-    const du = d.du, st = (id) => (pById(d, id) || {}).ok ? ' ok' : '';
-    return '<div class="du-vs">' + tmFig(d, du.a, pose ? pose(du.a) : 'idle', d.ph === 'duel' ? st(du.a) : '') + '<span class="tm-vs">VS</span>' + tmFig(d, du.b, pose ? pose(du.b) : 'idle', d.ph === 'duel' ? st(du.b) : '') + '</div>';
-  }
-  function duelPhone(d, me) {
-    const du = d.du, mine = me && (me.id === du.a || me.id === du.b);
-    if (!mine) return timerHtml() + '<div class="du-k">Dvoboj u tijeku</div>' + duelVs(d) + phoneQ(d, '<div class="p-q">' + esc(d.q.t) + '</div>') + '<div class="waiting">Gledaš dvoboj. Brži točan odgovor osvaja +' + du.bonus + '.</div>';
-    const answered = L.sent || me.ok, pick = L.sent ? L.sent.c : -1, expired = d.ms <= 0;
-    L.expiredPresentation = expired;
-    const opts = d.q.o.map((o, i) => '<button class="p-opt o' + i + (answered ? (pick === i ? ' picked' : ' dim') : '') + '" data-c="' + i + '"' + (answered || expired ? ' disabled' : '') + '><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + esc(o) + '</span></button>').join('');
-    return timerHtml() + '<div class="du-k">Dvoboj!</div>' + duelVs(d) + phoneQ(d, '<div class="p-q">' + esc(d.q.t) + '</div>') + '<div class="q-area"><div class="p-opts">' + opts + '</div></div>' +
-      '<div class="waiting"' + (answered ? ' id="answerReceipt" role="status"' : '') + ' data-bk="qwait" data-ba="subIn">' + (answered ? answerReceipt(me) : expired ? 'Vrijeme je isteklo. Čekamo rezultat…' : 'Brži točan odgovor pobjeđuje!') + '</div>';
-  }
-  function duelResultHtml(d, tv) {
-    const du = d.du, w = du.w ? pById(d, du.w) : null;
-    const pose = (id) => (!du.w ? 'sad' : id === du.w ? 'happy' : 'sad');
-    const me = pById(d, PID), mine = me && (me.id === du.a || me.id === du.b) ? me.ch : -1;
-    const sec = (ms) => (ms >= 0 ? (ms / 1000).toFixed(1).replace('.', ',') + ' s' : '—');
-    return '<div class="du-k">Dvoboj</div>' + duelVs(d, pose) +
-      '<div class="du-res">' + (w ? 'Pobjeđuje <b>' + esc(w.n) + '</b> · +' + du.bonus : 'Nema pobjednika. Nitko ne gubi bodove.') + '</div>' + (du.o ? '<div class="du-note">' + esc(du.o) + '</div>' : '') +
-      (du.ms ? '<div class="du-ms">' + esc((pById(d, du.a) || {}).n || '') + ' ' + sec(du.ms[0]) + ' · ' + esc((pById(d, du.b) || {}).n || '') + ' ' + sec(du.ms[1]) + '</div>' : '') +
-      (tv ? '' : phoneQ(d, '<div class="p-q">' + esc(d.q.t) + '</div>')) + revOpts(d, mine, tv);
+    const du = d.du;
+    return '<div class="du-vs">' + tmFig(d, du.a, pose ? pose(du.a) : 'idle', '') + '<span class="tm-vs">VS</span>' + tmFig(d, du.b, pose ? pose(du.b) : 'idle', '') + '</div>';
   }
   // ---------- mini-igre ----------
   // Pitanje samo na TV-u (odluka domaćina na TV-u): mobitel umjesto teksta pitanja pokazuje kratku uputu, a odgovori ostaju.

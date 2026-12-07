@@ -185,12 +185,12 @@ test('throne: leftover bonus chips from the last normal question are not shown i
   const g = mk(['a', 'b', 'c']);
   try {
     g._p('a').score = 9000; g._p('b').score = 8000; g._p('c').score = 4000;
-    // ostaci s običnog pitanja: tajni bonus, rivalski prijenos, bonus dogovora i oklada
-    Object.assign(g._p('a'), { xb: 300, rx: -200, tb: 150, betRes: 100 });
+    // ostaci s običnog pitanja: ulog i oklada
+    Object.assign(g._p('a'), { betRes: 100, ob: 250, oq: 1 });
     g._G.inFinale = false;
     g._throneStart();
     toPhase(g, 'reveal');
     const a = g.view().P.find((p) => p.id === 'a');
-    assert.ok(!a.xb && !a.rx && !a.tb && !a.br, 'No stale bonus chips in the throne reveal: ' + JSON.stringify({ xb: a.xb, rx: a.rx, tb: a.tb, br: a.br }));
+    assert.ok(!a.br && !a.ob && !a.oq, 'No stale bonus chips in the throne reveal: ' + JSON.stringify({ br: a.br, ob: a.ob, oq: a.oq }));
   } finally { g.stop(); }
 });
