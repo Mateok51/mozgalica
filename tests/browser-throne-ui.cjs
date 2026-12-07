@@ -24,9 +24,12 @@ await show('tstart');if(await p.locator('.th-steps li').count()!==3||!(await p.l
 await show('tbet');const planks=await p.locator('.risk-c').evaluateAll(a=>a.map(e=>getComputedStyle(e).borderImageSource));if(planks.length!==4||!planks.every(s=>/ans2-/.test(s)))throw Error('Stake choices are not answer planks '+planks);
 await show('reveal+mo',300);const mo=S['reveal+mo'].mo;
 if(await p.locator('#app .tdl').count())throw Error('Phone still shows the large commentary card');
-if(await p.locator('.mboard .rank-row[data-id="'+mo.a[0]+'"] .mob').count()!==1)throw Error('Commentary badge missing in the row of '+mo.a[0]);
-await p.locator('.mob').click();await p.waitForTimeout(100);if(!(await p.locator('#moNotice').innerText()).includes(mo.s))throw Error('Tapping the badge does not show the full line');
-await show('final');const fin=await p.evaluate(()=>{const m=document.querySelector('.winscr .mboard');return{scroll:m.classList.contains('mb-scroll'),rows:m.querySelectorAll('.rank-row').length,sec:document.querySelectorAll('.win-sec .btn').length};});
+const rival=/^RIVAL/.test(mo.k)&&!mo.a.includes('one');
+if(rival){if(await p.locator('.mob, #app .tdl').count())throw Error('Rivalry between other players is shown to this player');}
+else{if(await p.locator('.mboard .rank-row[data-id="'+mo.a[0]+'"] .mob').count()!==1)throw Error('Commentary badge missing in the row of '+mo.a[0]+' '+JSON.stringify(mo));
+await p.locator('.mob').first().click();await p.waitForTimeout(100);if(!(await p.locator('#moNotice').innerText()).includes(mo.s))throw Error('Tapping the badge does not show the full line');}
+await show('final');const fin=await p.evaluate(()=>{const m=document.querySelector('.winscr .mboard');return{scroll:m.classList.contains('mb-scroll'),rows:m.querySelectorAll('.rank-row').length,sec:document.querySelectorAll('.win-row .btn').length};});
+if(await p.locator('.winscr .win-kl').count())throw Error('Phone winner screen still shows the innkeeper line');
 if(fin.scroll||fin.rows!==5||fin.sec!==2)throw Error('Final ranking is not fully visible '+JSON.stringify(fin));
-if(errors.length)throw Error(errors.join(';'));console.log('Throne UI: intro goal, stake planks, commentary badge, full final ranking, back animation');}
+if(errors.length)throw Error(errors.join(';'));console.log('Throne UI: intro goal, stake planks, commentary badge (rivalry only for rivals), full final ranking without innkeeper line, back animation');}
 finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});

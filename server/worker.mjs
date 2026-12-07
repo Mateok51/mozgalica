@@ -47,7 +47,7 @@ export default {
         return cors(await directory.fetch('https://directory/create',{method:'POST',body:JSON.stringify(value)}),request);
       }
       // Dnevna tura: sve radnje idu jednom objektu (ljestvica je zajednička); tijelo je ograničeno kao i za sobe
-      const daily=url.pathname.match(/^\/api\/daily\/(state|name|start|clue|answer|board|forget)$/);
+      const daily=url.pathname.match(/^\/api\/daily\/(state|name|start|clue|answer|board|forget|invite|peek|join|unfriend)$/);
       if (daily && request.method==='POST') {
         const body=await bodyJson(request);
         if (!body) return cors(failure('invalid','Neispravan zahtjev.'),request);
