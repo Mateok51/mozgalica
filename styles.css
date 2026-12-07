@@ -2914,3 +2914,11 @@
 .lnk-card.lnk-card.ok { box-shadow: none; filter: drop-shadow(0 0 6px rgba(110, 210, 110, 0.95)); }
 .lnk-card.lnk-card.bad { box-shadow: none; filter: drop-shadow(0 0 6px rgba(224, 90, 68, 0.95)) saturate(0.8); }
 .lnk-l.lnk-card::before { right: -22px; } .lnk-r.lnk-card::before { left: -22px; }
+
+/* Ekran pobjednika na mobitelu: tipke u jednom redu (v160) */
+.win-act.win-row { flex-direction: row; align-items: stretch; gap: 6px; }
+.win-act.win-row .btn { flex: 1 1 0; min-width: 0; min-height: 50px !important; padding-inline: 4px; font-size: 0.9rem !important; white-space: nowrap; }
+.win-act.win-row .btn.win-cta { flex-grow: 1.6; font-size: 1rem !important; }
+.win-act.win-row .btn .ic { width: 1.1em; height: 1.1em; }
+
+.phone .winscr { padding-bottom: 0; }
