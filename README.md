@@ -155,8 +155,8 @@ udio bodova prema vodećem daje dodatnu prednost unutar početnog raspona.
 Točan odgovor penje jednu stepenicu, dupli dvije, a netočan ili neodgovoren ne
 pomiče igrača. Nema dodatnih pomaka za brzinu ili niz točnih odgovora. Dolazak na
 vrh ne preskače pitanje za krunu; pri više točnih na vrhu ostaje postojeća prednost
-bržeg odgovora. Obnovljene stare sobe zadržavaju stara pravila; nova pravila vrijede
-kad se otvori nova soba.
+bržeg odgovora. Zapis partije sa starim pravilima piramide (prije v84) više se ne
+obnavlja; takva soba počinje ispočetka.
 
 ## Instalacija na mobitel
 Chrome → izbornik ⋮ → **Dodaj na početni zaslon** (ili gumb *Instaliraj kao aplikaciju* u Postavkama na početnom ekranu igre).

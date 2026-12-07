@@ -54,7 +54,8 @@ export function controlAllowed(method,args) {
 // Canonicalize only documented game fields; arbitrary padding never enters the journal.
 export function gamePayload(value, social=false) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || !bounded(value)) return null;
-  const allowed = social ? ['k','id','yes'] : ['s','c','t','p','r','b','v','x','y','ok','f','pp'];
+  // b (stara kladionica), x i y (tajni zadaci) više ne postoje; stari klijenti ih slali zasebno, pa odbijanje ne dira odgovore.
+  const allowed = social ? ['k','id','yes'] : ['s','c','t','p','r','v','ok','f','pp'];
   if (Object.keys(value).some(key => !allowed.includes(key))) return null;
   const clean = {};
   for (const [key,v] of Object.entries(value)) {
@@ -62,7 +63,7 @@ export function gamePayload(value, social=false) {
       if (!['r','v'].includes(key) || v.length > 64 || !v.every(Number.isInteger)) return null;
       clean[key] = v.slice();
     } else if (typeof v === 'string') {
-      if (!['k','t','p','v','x'].includes(key) || v.length > (['k','p'].includes(key) ? 16 : 40)) return null;
+      if (!['k','t','p','v'].includes(key) || v.length > (['k','p'].includes(key) ? 16 : 40)) return null;
       clean[key] = v;
     } else if (typeof v === 'number') {
       if (!Number.isFinite(v) || Math.abs(v) > 1000000000000000) return null;

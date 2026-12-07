@@ -12,6 +12,8 @@ const service='https://trivia-tavern.chaos-ballad.workers.dev',local='http://127
  let browser;const upstreams=new Set();
  try {
   execFileSync('python3',['-c',"import importlib.util, pathlib, sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('apk_build',root/'android/build.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.prepare_assets(root,pathlib.Path(sys.argv[2]))",root,assets]);
+  // Svaka skripta koju APK-ov index.html učitava mora biti među pripremljenim datotekama (sw-register.js build.py piše sam).
+  for(const [,src] of (await fs.readFile(path.join(assets,'index.html'),'utf8')).matchAll(/<script src="([^"]+)"/g))await fs.access(path.join(assets,src)).catch(()=>{throw Error('APK assets lack '+src);});
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
   const errors=[],hellos=[],apiOrigins=[];
   async function apk(){
