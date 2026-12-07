@@ -3180,7 +3180,8 @@
   .dl-leg { margin-top: 2px; font-size: 0.68rem; font-weight: 800; color: rgba(243, 227, 196, 0.6); text-align: right; }
   .dl-leg .mk { width: 13px; height: 13px; font-size: 0.6rem; vertical-align: -2px; }
   /* v140: kategorija na zlatnim vratima tamnim slovima (bijela se gubila na svijetlom drvu) */
-  .door-btn.o2, .door.o2 .dn, .door-btn.o2 .dname { color: #2a1406; text-shadow: 0 1px 0 rgba(255, 236, 190, 0.75), 0 0 8px rgba(255, 226, 160, 0.85), 0 0 2px rgba(255, 240, 200, 0.9); }
+  /* v143: sva vrata imaju isti svijetli natpis s tamnim obrubom (čita se i na žutim vratima) */
+  .door .dn, .door-btn .dname, .door-btn.o2, .door.o2 .dn, .door-btn.o2 .dname { color: #fff6e2; text-shadow: 2px 2px 0 #2a1406, -2px 2px 0 #2a1406, 2px -2px 0 #2a1406, -2px -2px 0 #2a1406, 0 2px 0 #2a1406, 2px 0 0 #2a1406, -2px 0 0 #2a1406, 0 -2px 0 #2a1406, 0 0 10px rgba(20, 8, 0, 0.9); }
   /* rezultat glasanja na mobitelu: samo ime kategorije, u jednom redu, centrirano */
   .phone .vote-head .p-title .vk { display: none; }
   .phone .vote-head .p-title .vc { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; }
@@ -3222,3 +3223,6 @@
     .phone .rv-b .phone-pyr.big .pyramid.expanded { --H: clamp(26px, calc((100svh - 330px) / 7), 82px); }
     /* bočne kape stepenica ne rastu s visinom, da staze likova ostanu jednako široke */
     .phone .rv-b .phone-pyr.big .pyramid.expanded .pstep:not(.base) { border-width: 0 min(calc(var(--H) * 0.72), 28px); border-image-width: 0 min(calc(var(--H) * 0.72), 28px); } }
+  /* v143: vrh stepeništa bez pravokutne zlatne podloge (rubovi prate oblik stepenice); sjaji samo kruna */
+  .pyramid .pstep.crown, .pyramid .pstep.top { background: none; box-shadow: none; }
+  .pyramid .pstep.crown .lv img { filter: drop-shadow(0 0 4px rgba(255, 207, 74, 0.95)) drop-shadow(0 0 10px rgba(255, 190, 70, 0.6)); }
