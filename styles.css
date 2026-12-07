@@ -2826,9 +2826,9 @@
 .th-steps li::before { content: counter(ths); flex: none; display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; font-size: 0.85em; color: #2e1c0c; background: radial-gradient(circle at 35% 30%, #ffe7a8, #e0a84c 70%, #9c6a22); }
 .th-goal { font-weight: 800; color: #ffe2a6; }
 @media (max-height: 700px) and (orientation: portrait) {
-  .th-intro .throne-hall { --TH: 92px; gap: 2px; }
-  .th-intro .th-steps { font-size: 0.82rem; gap: 2px; }
-  .th-intro .th-goal { font-size: 0.85rem; }
+  .th-intro .throne-hall { --TH: 84px; gap: 0; }
+  .th-intro .th-steps { font-size: 0.78rem; gap: 1px; margin-block: 2px 0; }
+  .th-intro .th-goal { font-size: 0.8rem; line-height: 1.25; }
 }
 @media (max-height: 700px) and (orientation: portrait) {
   .risk-c, .risk-c.r1, .risk-c.r2, .risk-c.r3 { min-height: 56px; border-width: 11px 15px; border-image-width: 11px 15px; }
