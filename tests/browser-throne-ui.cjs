@@ -31,5 +31,5 @@ await p.locator('.mob').first().click();await p.waitForTimeout(100);if(!(await p
 await show('final');const fin=await p.evaluate(()=>{const m=document.querySelector('.winscr .mboard');return{scroll:m.classList.contains('mb-scroll'),rows:m.querySelectorAll('.rank-row').length,sec:document.querySelectorAll('.win-row .btn').length};});
 if(await p.locator('.winscr .win-kl').count())throw Error('Phone winner screen still shows the innkeeper line');
 if(fin.scroll||fin.rows!==5||fin.sec!==2)throw Error('Final ranking is not fully visible '+JSON.stringify(fin));
-if(errors.length)throw Error(errors.join(';'));console.log('Throne UI: intro goal, stake planks, commentary badge, full final ranking, back animation');}
+if(errors.length)throw Error(errors.join(';'));console.log('Throne UI: intro goal, stake planks, commentary badge (rivalry only for rivals), full final ranking without innkeeper line, back animation');}
 finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});
