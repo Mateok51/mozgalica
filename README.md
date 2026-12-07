@@ -66,7 +66,7 @@ lifecycle događaji te audio sat/stanje kontrolirano su simulirani. Na fizičkom
 iPhoneu još treba provjeriti povlačenje s dva prsta, zaključavanje usred geste,
 povratak iz druge aplikacije i zvuk nakon prekida ili poziva.
 
-Od v90 i dvoboj zatvara odgovore nakon lokalnog isteka vremena, uz čekanje
+Pitanje zatvara odgovore nakon lokalnog isteka vremena, uz čekanje
 serverskog rezultata i mogućnost nastavka nakon autoritativne obnove iste faze.
 Handleri odlazećih scena ne mogu odgovoriti na novu tvrdnju ili zaključati novo
 pitanje; namjerni brzi dodiri novih kontrola i dalje rade bez dodatnog čekanja.

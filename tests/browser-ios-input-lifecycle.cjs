@@ -17,7 +17,7 @@ function state(ph){
   hl:{list:[{q:'Prvo pitanje',a:['Točno','Netočno'],w:0},{q:'Drugo pitanje',a:['Točno','Netočno'],w:0},{q:'Treće pitanje',a:['Točno','Netočno'],w:0}]},
   bz:{list:[['Prva tvrdnja',1],['Druga tvrdnja',0],['Treća tvrdnja',1]]},
   rp:{list:[['Prvi konop',1],['Drugi konop',0],['Treći konop',1]],pa:0,pb:0,m:7},
-  du:{a:'one',b:'two',bonus:200,sa:100,sb:100},
+  du:{a:'one',b:'two',rope:1,sa:100,sb:100},
   ul:{th:'Brojevi',terms:[{w:'Jedan',ok:1},{w:'Dva',ok:1},{w:'Crveno',ok:0},{w:'Zeleno',ok:0}],imp:'two',cnt:{},caught:false}});
  const d=JSON.parse(JSON.stringify(box.game.view()));d.ms=d.dur=120000;d.P.forEach(p=>{p.ok=false;p.c=true;});return d;
 }
@@ -41,7 +41,7 @@ function state(ph){
      const r=await page.evaluate(()=>inputUI.local());assert.equal(r[field].i,2);assert.equal(r[field].r.length,2);assert.equal(r.partial.r.length,2);
     });
    }
-   for(const [ph,selector]of [['order','[data-or="1"]'],['uljez','[data-ul="1"]'],['power','#nopw'],['duel','[data-c="0"]']]){
+   for(const [ph,selector]of [['order','[data-or="1"]'],['uljez','[data-ul="1"]'],['power','#nopw'],['fq','[data-c="0"]']]){
     await check(ph+' previous binding cannot answer a new phase',async()=>{
      await show(ph);await page.evaluate(selector=>{const b=document.querySelector(selector);b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:7,pointerType:'touch',bubbles:true}));window.oldInput={b,click:b.onclick};},selector);
      await show(ph==='order'||ph==='uljez'?ph:'question');
@@ -49,8 +49,8 @@ function state(ph){
      assert.deepEqual(r.after,r.before,'A callback from an old phase must not mutate or submit the new phase answer, including an outgoing scene ghost');
     });
    }
-   await check('duel scene ghost cannot deliver a queued click to the next question',async()=>{
-    await show('duel');await page.evaluate(()=>{const b=document.querySelector('[data-c="0"]');b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:8,pointerType:'touch',bubbles:true}));window.downBeforePhase=b;});
+   await check('finale question scene ghost cannot deliver a queued click to the next question',async()=>{
+    await show('fq');await page.evaluate(()=>{const b=document.querySelector('[data-c="0"]');b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:8,pointerType:'touch',bubbles:true}));window.downBeforePhase=b;});
     const r=await page.evaluate(d=>{inputUI.apply(d);const before=inputUI.local(),same=document.querySelector('[data-c="0"]')===downBeforePhase,ghost=downBeforePhase.closest('.scene-ghost')!==null;downBeforePhase.dispatchEvent(new MouseEvent('click',{detail:1,bubbles:true,cancelable:true}));return {same,ghost,before,after:inputUI.local()};},state('question'));
     assert.equal(r.same,false,'Phase replacement creates a new answer button');assert.equal(r.ghost,true,'The outgoing scene remains connected briefly');
     assert.deepEqual(r.after,r.before,'A click whose pointerdown happened in the previous phase cannot answer a new question through its outgoing scene');
