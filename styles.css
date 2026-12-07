@@ -16,8 +16,6 @@
      Raspored TV-a: naslovna traka gore, sadržaj u sredini, likovi na podiju dolje. */
   :root {
     --abyss: #060818;
-    --velvet: #1a0b3a;
-    --plum: #34126b;
     --gold: #ffcf4a;
     --gold-hi: #fff3c2;
     --gold-deep: #b7760d;
@@ -25,10 +23,7 @@
     --cyan: #5ee7ff;
     --ink: #ffffff;
     --ink-2: #cfc7f2;
-    --ink-3: #9a90c9;
     --good: #5dffa8;
-    --glass-top: rgba(74, 52, 150, 0.55);
-    --glass-bot: rgba(16, 11, 42, 0.78);
     --edge: rgba(255, 255, 255, 0.14);
     --font-display: "Fredoka", "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif;
     --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -156,7 +151,6 @@
   .shape { place-items: center; }
   .opt .txt { flex: 1; min-width: 0; position: relative; }
   .opt .cnt { position: relative; color: #fff; border-radius: 999px; min-width: 1.8em; text-align: center; padding: 0.1em 0.55em; font-size: 0.75em; text-shadow: none; }
-  @keyframes glowPulse { to { box-shadow: 0 0 0 5px #fff, 0 0 100px rgba(255, 255, 255, 0.95), inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 7px 0 var(--c3); } }
   .events { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .ev { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; font-weight: 800; font-size: clamp(0.9rem, 1.3vw, 1.2rem); animation: rise 0.4s both; }
   .ev.buff { border-color: rgba(93, 255, 168, 0.55); }
@@ -345,7 +339,6 @@
   .otxt { position: relative; }
   .bite { position: relative; }
   .bite::after { content: ''; position: absolute; left: 8%; right: 8%; top: 30%; bottom: 20%; border-radius: 45%; background: radial-gradient(circle at 50% 40%, rgba(0,0,0,.35), rgba(0,0,0,.12) 60%, transparent 70%); }
-  @keyframes biteIn { from { color: inherit; transform: scale(1.3); } }
   .eater { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: middle; margin-left: 0.3em; }
   .eater svg { width: 100%; height: 100%; }
   /* bombe koje lete preko odgovora */
@@ -354,23 +347,21 @@
   .fly-bomb svg { width: 100%; height: 100%; }
   .fly-bomb img, .eater img, .bug img, .bomb-btn img, .cbomb img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   .boom-cover { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: auto; }
-  @keyframes boomIn { 0% { opacity: 0; transform: scale(0.6); } 8% { opacity: 1; transform: scale(1.05); } 15% { transform: none; } 80% { opacity: 1; } 100% { opacity: 0.2; } }
   #music { position: fixed; z-index: 60; right: calc(max(14px, env(safe-area-inset-right, 0px)) + 56px); bottom: max(14px, env(safe-area-inset-bottom, 0px)); display: grid; place-items: center; }
   /* ===================== BAJKA =====================
      Smjer: topla noćna bajka i društvena igra. Noćno nebo (tamnoplavo, ljubičasto), lampice, mjesec, loze.
      Materijali: tkanina (trake, gumbi), obojeni kamen sa zlatnim rubom (odgovori), drvo (pločice s imenima),
      pergament (kartice za čitanje), baršun sa zlatnim rubom (paneli). Odabrano svijetli toplim zlatom. */
   :root {
-    --abyss: #0e1230; --velvet: #1b1844; --plum: #2c2160;
+    --abyss: #0e1230;
     --gold: #f2c35b; --gold-hi: #ffe7a3; --gold-deep: #a8741f;
     --magenta: #e2553c; --cyan: #ffd27a; --good: #9be36a;
-    --ink: #fbf1dc; --ink-2: #d8cdea; --ink-3: #a99cc9;
+    --ink: #fbf1dc; --ink-2: #d8cdea;
     --edge: rgba(242, 195, 91, 0.32);
     --wood: #7a4b2a; --wood-hi: #a8703f; --wood-lo: #4a2a14;
-    --fab: #5b4a8b; --fab-hi: #7a69b3; --fab-lo: #3b2d63;
     --velv-top: rgba(52, 40, 104, 0.92); --velv-bot: rgba(26, 20, 60, 0.94);
-    --parch: #f6e7c4; --parch-lo: #e2c891; --parch-ink: #3b2610;
-    --leaf: #6fae3d; --leaf-lo: #2f6a1f;
+    --parch-ink: #3b2610;
+    --leaf: #6fae3d;
     --font-display: "Titan One", "Fredoka", "Trebuchet MS", system-ui, sans-serif;
     --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.33'/></svg>");
@@ -444,7 +435,6 @@
   .opt::before, .p-opt::before { height: auto; border-radius: 0; background: var(--sym) center / auto 70% no-repeat; }
   .shape { font-family: var(--font-display); font-weight: 400; }
   .opt .txt, .p-opt .otxt, .p-opt > span:last-child { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.03em; }
-  @keyframes warmGlow { to { filter: brightness(1.12); box-shadow: inset 0 0 0 3px var(--gold-hi), inset 0 0 0 6px var(--gold), 0 6px 0 var(--c3), 0 0 0 4px rgba(255, 220, 140, 0.5), 0 0 70px 14px rgba(255, 196, 90, 0.7); } }
   .opt .cnt { background: rgba(30, 14, 4, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 220, 150, 0.4); }
 
   /* vrata kategorija: oslikano drvo sa zlatnim okovom */
@@ -488,10 +478,9 @@
      Sloj preko bajke: bez stakla i hladnog sjaja. Tamno drvo s rezbarenim rubom za panele, obojene drvene ploče za odgovore,
      stari papir za tekst koji se čita, koža sa šavom za oznake. Odabrano svijetli iznutra jantarno, kao svijeća. */
   :root {
-    --wd: #4a2e1a; --wd-hi: #6e4628; --wd-lo: #2a170b; --wd-rim: rgba(222, 170, 90, 0.6);
-    --leather: #6b3f2a; --leather-lo: #4a2a1a;
+    --wd: #4a2e1a; --wd-lo: #2a170b; --wd-rim: rgba(222, 170, 90, 0.6);
     --amber: #ffb648;
-    --ink: #f6ead0; --ink-2: #e2cfaa; --ink-3: #b89c74;
+    --ink: #f6ead0; --ink-2: #e2cfaa;
     --edge: rgba(222, 170, 90, 0.45);
     --panel: var(--woodgrain), var(--grain), linear-gradient(180deg, #5b3a22 0%, #47301c 50%, #3a2414 100%);
     --rim: inset 0 0 0 2px var(--wd-lo), inset 0 0 0 4px var(--wd-rim), inset 0 0 0 6px var(--wd-lo), inset 0 3px 10px rgba(255, 210, 150, 0.12), inset 0 -6px 14px rgba(0, 0, 0, 0.35);
@@ -524,7 +513,6 @@
   .o3 { --c1: #6c8a40; --c2: #546f30; --c3: #2a170b; }
   .opt, .p-opt {
     background: var(--woodgrain), var(--grain), linear-gradient(180deg, var(--c1) 0%, var(--c2) 60%, color-mix(in srgb, var(--c2) 78%, black) 100%); }
-  @keyframes candle { 0%, 100% { filter: brightness(1.08); } 30% { filter: brightness(1.18); } 55% { filter: brightness(1.05); } 80% { filter: brightness(1.15); } }
 
   /* gumbi: drvene pločice */
   .btn::after { display: none; }
@@ -581,17 +569,6 @@
   #mute .ic, #music .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 #3a2008); }
   #music { right: calc(max(14px, env(safe-area-inset-right, 0px)) + 62px); }
 
-  /* početni ekran: gumbi s ikonom, podnaslovom i strelicom */
-  .hb { display: grid; grid-template-columns: 2.4em 1fr 1em; grid-template-rows: auto auto; align-items: center; column-gap: 0.6em; text-align: left; }
-  .hb::before { content: ""; grid-row: 1 / span 2; width: 2.2em; height: 2.2em; background: var(--hb-ic) center / contain no-repeat; filter: drop-shadow(0 2px 0 rgba(40, 18, 4, 0.7)); }
-  .hb::after { content: ""; display: block !important; position: static !important; grid-column: 3; grid-row: 1 / span 2; width: 0.7em; height: 1.2em; transform: none !important; animation: none !important;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'><path d='M2 2l8 8-8 8' fill='none' stroke='%23ffd88a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; }
-  .hb .hb-t { font-family: var(--font-display); line-height: 1.1; }
-  .hb .hb-s { grid-column: 2; font-family: var(--font-body); font-weight: 800; font-size: 0.68em; letter-spacing: 0; color: #f5dfb4; }
-  #host { --hb-ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23ffd27a' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'><rect x='4' y='12' width='40' height='28' rx='4'/><path d='M17 4l7 8 7-8M18 44h12'/></svg>"); }
-  #join { --hb-ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='%23ffd27a'><circle cx='24' cy='15' r='7'/><path d='M11 40c0-8 6-13 13-13s13 5 13 13z'/><circle cx='10' cy='19' r='5'/><path d='M1 38c0-6 4-10 9-10 2 0 3 .4 4 1-2 2-4 6-4 9z'/><circle cx='38' cy='19' r='5'/><path d='M47 38c0-6-4-10-9-10-2 0-3 .4-4 1 2 2 4 6 4 9z'/></svg>"); }
-  #demo { --hb-ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='%23ffd27a'><circle cx='24' cy='15' r='9'/><path d='M8 44c0-10 7-16 16-16s16 6 16 16z'/></svg>"); }
-  #hostp { --hb-ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23ffd27a' stroke-width='3.4'><rect x='13' y='3' width='22' height='42' rx='4'/><path d='M21 39h6' stroke-linecap='round'/></svg>"); }
 
   /* odgovori: obojene drvene ploče, slovo na zlatnom žetonu */
   .p-opts.two .p-opt { min-height: 120px; }
@@ -599,7 +576,6 @@
   .opt::after, .p-opt::after { position: absolute; inset: -6px -10px; pointer-events: none; opacity: 0; transition: opacity 0.3s;
     background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(255, 200, 90, 0.55), rgba(255, 150, 40, 0.2) 55%, transparent 75%); mix-blend-mode: screen; }
   .opt.correct::after, .p-opt.picked::after { opacity: 1; }
-  @keyframes candle { 0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 170, 60, 0.7)) drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5)) brightness(1.06); } 40% { filter: drop-shadow(0 0 16px rgba(255, 180, 70, 0.9)) drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5)) brightness(1.16); } 70% { filter: drop-shadow(0 0 12px rgba(255, 170, 60, 0.8)) drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5)) brightness(1.1); } }
 
   /* pitanje i papiri za čitanje: pergament u drvenom okviru */
   .p-q, .q-text { box-shadow: none; }
@@ -634,8 +610,6 @@
   .tv-title, .p-title { text-shadow: 0 3px 0 rgba(20, 8, 2, 0.85), 0 0 14px rgba(0, 0, 0, 0.6); }
   .p-sub, .note, .waiting, .p-top { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
   .center .logo:has(.lt) { width: min(74vw, 46svh, 460px); margin-bottom: 0.4em; }
-  .hb { min-height: 3.5em; padding: 0.2em 0.4em; }
-  .hb .hb-t { font-size: 1.02em; }
   /* pitanje: okvir s rombovima (rasteže se cijeli, da ukrasi na sredini ruba ostanu cijeli) */
   .p-q, .q-text { border: 0; }
   /* vrata kategorija: naslikana vrata, ime kategorije na drvenoj pločici */
@@ -647,7 +621,7 @@
   /* vremenska traka u drvenom žlijebu s lozom */
   .timer::before, .timer::after { display: none; }
   .timer.urgent > div { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 45%), linear-gradient(90deg, #a81a10, #e0401a); }
-  /* nova mobilna pozadina (stara ostaje kao ui/bg-p-old.webp): bez dodatnih slojeva preko slike */
+  /* nova mobilna pozadina: bez dodatnih slojeva preko slike */
   @media (orientation: portrait) {
     body { background: #120a06 url("ui/bg-mobile.webp") center center / cover fixed no-repeat; }
     body::before, body::after { display: none; }
@@ -662,7 +636,7 @@
   .btn.ghost:hover, .btn.ghost:focus-visible, .btn:not(.hb):hover, .btn:not(.hb):focus-visible { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3)) brightness(1.07); }
   .btn.ghost:active, .btn:not(.hb):active { transform: scale(0.98); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)) brightness(0.9); box-shadow: none; }
   .btn.ghost:disabled, .btn:not(.hb):disabled { filter: saturate(0.35) brightness(0.8); opacity: 0.6; transform: none; }
-  /* panel za pitanje i tvrdnju: jednostavan pergament u drvenom okviru (stari ui/parch-q.webp ostaje, ne koristi se).
+  /* panel za pitanje i tvrdnju: jednostavan pergament u drvenom okviru.
      9-slice: kutovi s okovom ostaju u izvornom omjeru, rasteže se samo pergament u sredini. */
   .p-q, .q-text { display: grid; place-items: center; text-align: center; background: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
     border-style: solid; border-radius: 0; border-width: 15px 16px; border-image: url("ui/q-panel.webp") 150 165 fill / 15px 16px / 0 stretch;
@@ -701,7 +675,7 @@
   .p-opts.two .p-opt { font-size: clamp(1.15rem, 6vw, 1.5rem); }
   .opt.correct::after { inset: auto; transform: none; z-index: 2; }
   .opt.correct::after { right: auto; left: -8px; top: -10px; }
-  /* vremenska traka: jednostavan drveni žlijeb (stari okvir s lozom ui/timerbar.webp se više ne koristi).
+  /* vremenska traka: jednostavan drveni žlijeb.
      Krajnji okovi su 9-slice u izvornom omjeru; sadržaj (punjenje) počinje unutar žlijeba, uz mali razmak od zlata. */
   .timer { --h: 26px; position: relative; height: var(--h); margin: 4px 0; padding: 0; background: none; box-shadow: none; border-radius: 0; filter: none; overflow: visible;
     border-style: solid; border-width: 0 calc(var(--h) * 0.6); border-image: url("ui/timer2.webp") 0 160 fill / 0 calc(var(--h) * 0.812) / 0 stretch; }
@@ -711,7 +685,7 @@
   .timer > div[data-lv="a"] { background-color: #b07a2c; }
   .timer > div[data-lv="r"] { background-color: #8e3426; }
   .timer.urgent > div { animation: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 2px rgba(0, 0, 0, 0.35); background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.12)); }
-  /* vrata kategorija v2: čista vrata bez ukrasa (stara ui/door-*.webp ostaju, ne koriste se) */
+  /* vrata kategorija v2: čista vrata bez ukrasa */
   .door, .door-btn { aspect-ratio: 1001 / 1495; min-height: 0; height: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
     background: url("ui/door2-red.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); transform: none;
     display: block; }
@@ -1209,11 +1183,6 @@
   /* ---------- dizajn tokeni (polish B): jedan izvor boja za cijelu igru ---------- */
   :root {
     --bg: #1d120c;
-    --surface: #2a1a10;
-    --surface-raised: #3a2414;
-    --wood-dark: #2a170b;
-    --wood-mid: #5b3a22;
-    --parchment: #f6e7c4;
     --parchment-ink: #3b2610;
     --bronze: #b07a3a;
     --amber: #e8aa50;
@@ -1227,12 +1196,10 @@
     --radius-small: 6px;
     --radius-medium: 12px;
     /* stari nazivi iz neon/glass verzije: preusmjereni na novu paletu da nijedan zaostali stil ne vrati cyan/magentu/ljubičastu */
-    --abyss: var(--bg); --velvet: var(--surface); --plum: var(--surface-raised);
+    --abyss: var(--bg);
     --magenta: var(--danger); --cyan: var(--amber); --good: var(--success);
-    --ink: var(--text-main); --ink-2: #e2cfaa; --ink-3: #b89c74;
-    --glass-top: rgba(74, 46, 26, 0.92); --glass-bot: rgba(42, 23, 11, 0.94);
+    --ink: var(--text-main); --ink-2: #e2cfaa;
     --velv-top: rgba(74, 46, 26, 0.92); --velv-bot: rgba(42, 23, 11, 0.94);
-    --fab: var(--wood-mid); --fab-hi: #6e4628; --fab-lo: var(--wood-dark);
   }
   body { background-color: var(--bg); color: var(--text-main); }
   /* fokus: topli amber prsten, jasno vidljiv na tamnom drvu */
