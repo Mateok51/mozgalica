@@ -119,15 +119,39 @@ export function closeDay(p, n) {
   return p;
 }
 
+// ---------- pripremljene ture (Worker secret DAILY_DAY_<n>: JSON s 5 zadataka; odgovori nisu u repozitoriju) ----------
+const str = (x, max = 200) => typeof x === 'string' && x.trim().length > 0 && x.length <= max;
+const strs = (a, len, max) => Array.isArray(a) && a.length === len && a.every((x) => str(x, max));
+function validTask(t) {
+  if (!t || typeof t !== 'object' || !str(t.src, 80)) return false;
+  const opts = (k) => Array.isArray(t.o) && t.o.length === k && t.o.every((x) => str(x, 80)) && Number.isInteger(t.a) && t.a >= 0 && t.a < k;
+  if (t.k === 'who') return str(t.c, 40) && strs(t.cl, 4, 90) && opts(4);
+  if (t.k === 'emoji') return str(t.c, 40) && str(t.e, 40) && opts(4);
+  if (t.k === 'q') return str(t.c, 40) && str(t.t, 160) && opts(4);
+  if (t.k === 'ulj') return str(t.t, 60) && opts(5);
+  if (t.k === 'link') return str(t.t, 60) && Array.isArray(t.p) && t.p.length === 4 && t.p.every((x) => strs(x, 2, 40));
+  if (t.k === 'order') return str(t.t, 60) && str(t.lo, 20) && str(t.hi, 20) && strs(t.p, 4, 40) && (t.v == null || strs(t.v, 4, 30));
+  return false;
+}
+export function planDay(raw) {
+  if (typeof raw !== 'string' || !raw) return null;
+  let ts; try { ts = JSON.parse(raw); } catch { return null; }
+  return Array.isArray(ts) && ts.length === 5 && ts.every(validTask) && ts[4].k === 'q' && ts.filter((t) => t.kr).length <= 1 ? ts.map((t, i) => (i === 4 ? { ...t, kr: 1 } : t)) : null;
+}
+
 // ---------- jezgra (spremište se predaje: SQLite u Durable Objectu, memorija u testovima) ----------
 export class DailyCore {
   // data: pitanja (DATA iz data/questions.js); Worker ih predaje iz generated/engine.mjs
-  constructor(store, now = () => Date.now(), data = null) { this.store = store; this.now = now; this.data = data; }
+  // plan(n): pripremljena tura za dan n ili null (u Workeru iz tajne DAILY_DAY_<n>)
+  constructor(store, now = () => Date.now(), data = null, plan = null) { this.store = store; this.now = now; this.data = data; this.plan = plan; }
   // Zadaci ture n: objavljeni dan ostaje isti zauvijek; novi se složi jednom i spremi prije nego što ga itko vidi.
   tasksFor(n) {
     if (n >= 1 && n <= FIXED.days.length) return FIXED.days[n - 1];
     const saved = this.store.day(n);
     if (saved) return saved;
+    // pripremljena tura vrijedi samo ako dan još nije složen (složeni dan se nikad ne mijenja)
+    const planned = this.plan ? this.plan(n) : null;
+    if (planned) { this.store.saveDay(n, planned); return planned; }
     const last = new Map();
     FIXED.days.forEach((d, i) => d.forEach((t) => last.set(t.src, i + 1)));
     for (const [m, ts] of this.store.days()) for (const t of ts) if ((last.get(t.src) || 0) < m) last.set(t.src, m);
@@ -359,7 +383,7 @@ export class MemoryStore {
 
 // ---------- Durable Object ----------
 export class DailyBoard {
-  constructor(ctx, env, data) { this.core = new DailyCore(new SqlStore(ctx.storage.sql), undefined, data); }
+  constructor(ctx, env, data) { this.core = new DailyCore(new SqlStore(ctx.storage.sql), undefined, data, (n) => planDay(env && env['DAILY_DAY_' + n])); }
   async fetch(request) {
     let msg; try { msg = await request.json(); } catch { return Response.json({ t: 'error', reason: 'invalid', message: 'Neispravan zahtjev.' }, { status: 400 }); }
     const r = await this.core.handle(msg && msg.action, msg && msg.body);
