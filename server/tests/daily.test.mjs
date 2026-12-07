@@ -176,6 +176,9 @@ test('serija preko dana, zamrzavanje i ljestvica (tjedan, sve vrijeme, danas)', 
   assert.ok(!/players|top|of|avg|dist|Igrac/.test(pub), 'javno nema ukupnog broja igrača ni tuđih nadimaka: ' + pub);
   assert.deepEqual(b.today.pct, [null, null, null, null, null], 'ispod 20 igrača nema postotka');
   assert.deepEqual(b.krcma.map((r) => r.name), ['Igrac 3'], 'bez prijatelja krčma ima samo mene');
+  // pregled pitanja s odgovorima tek nakon završene ture
+  assert.equal(b.rev.length, 5); assert.ok(b.rev.every((r) => typeof r.q === 'string' && r.q && typeof r.a === 'string' && r.a), JSON.stringify(b.rev));
+  assert.equal((await h.call('board', { sec: sec(2) })).rev, undefined, 'tko nije odigrao današnju turu ne vidi odgovore');
   // brisanje: igrač nestaje s ljestvice
   await h.call('forget', { sec: sec(1) });
   assert.equal((await h.call('board', { sec: sec(3) })).all.rank, 2);

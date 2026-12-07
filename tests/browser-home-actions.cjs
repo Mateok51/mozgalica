@@ -22,17 +22,17 @@ const html = require('./page-source.cjs').replace(/<meta http-equiv="Content-Sec
       });
       await p.goto('http://game.test/'); await p.locator('#play').waitFor();
       // glavni ekran: samo tri izbora (Igraj, Dnevna tura, Postavke); ostalo je u podizbornicima
-      assert.deepEqual(await p.locator('.home-actions button').evaluateAll((bs) => bs.map((b) => b.id)), ['play', 'daily', 'settings'], name + ': tri izbora');
-      await p.locator('#settings').click();
-      assert.deepEqual(await p.locator('.home-sec button').evaluateAll((bs) => bs.map((b) => b.id)), ['homeSeason', 'homeHaptics', 'homeDiagnostics'], name + ': postavke');
-      // iPhone nema sistemsku ponudu instalacije: tipka otvara upute za Safari; drugdje je nema bez ponude preglednika
+      // iPhone nema sistemsku ponudu instalacije: tipka (na početnom ekranu) otvara upute za Safari; drugdje je nema bez ponude preglednika
       const ios = /iPhone/.test(opts.userAgent || '');
+      assert.deepEqual(await p.locator('.home-actions button').evaluateAll((bs) => bs.map((b) => b.id)), ios ? ['play', 'daily', 'install', 'settings'] : ['play', 'daily', 'settings'], name + ': načini igre, instalacija i postavke');
       assert.equal(await p.locator('#install').count(), ios ? 1 : 0, name + ': instalacija');
       if (ios) {
         await p.locator('#install').click(); await p.locator('#iosInstall').waitFor();
         assert.ok((await p.locator('#iosInstall').innerText()).includes('Dodaj na početni zaslon'), name + ': upute za iPhone');
         await p.keyboard.press('Escape'); assert.equal(await p.locator('#iosInstall').count(), 0, name + ': zatvaranje uputa');
       }
+      await p.locator('#settings').click();
+      assert.deepEqual(await p.locator('.home-sec button').evaluateAll((bs) => bs.map((b) => b.id)), ['homeSeason', 'homeHaptics', 'homeDiagnostics'], name + ': postavke');
       await p.locator('#homeBack').click(); await p.locator('#play').click(); await p.locator('#demo').waitFor();
       assert.equal(await p.locator('#hostp').count(), 1, name + ': otvori sobu');
       assert.equal(await p.locator('#join').count(), 1, name + ': pridruži se');

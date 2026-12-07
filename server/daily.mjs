@@ -60,6 +60,16 @@ export function reveal(t, n, i) {
   if (t.k === 'order') { const op = operm(n, i); return { seq: [0, 1, 2, 3].map((r) => op.indexOf(r)), v: t.v || null }; }   // točan redoslijed kao mjesta na ekranu
   return { a: t.a };
 }
+// Pregled nakon završene ture: pitanje i točan odgovor kao tekst (šalje se tek kad je igrač završio sve zadatke)
+export function review(t) {
+  const o = () => (t.o && t.o[t.a]) || '';
+  if (t.k === 'who') return { q: 'Tko sam ja? (' + t.c + ')', a: o(), x: t.cl.join(' · ') };
+  if (t.k === 'emoji') return { q: t.e + ' (' + t.c + ')', a: o() };
+  if (t.k === 'ulj') return { q: 'Uljez: tema „' + t.t + '”', a: o(), x: t.o.filter((_, i) => i !== t.a).join(', ') };
+  if (t.k === 'link') return { q: t.t, a: t.p.map((x) => x[0] + ' – ' + x[1]).join(' · ') };
+  if (t.k === 'order') return { q: t.t, a: t.p.map((x, i) => x + (t.v && t.v[i] != null ? ' (' + t.v[i] + ')' : '')).join(' → ') };
+  return { q: t.t, a: o() };
+}
 const isIdx = (x, len) => Number.isInteger(x) && x >= 0 && x < len;
 // 2 = točno, 1 = djelomično, 0 = netočno ili isteklo. Za Poveži i Poredaj priznaje se djelomični napredak.
 export function grade(t, n, i, cl, ans) {
@@ -250,6 +260,7 @@ export class DailyCore {
         out.krcma.push({ id: handle(id), me: id === p.id ? 1 : 0, name: f.name, title: titleOf(f.pts), streak: streakNow(f, n), today: r ? r.pts : null, res: r ? r.res : null, week: wk.get(id) || 0, all: f.pts });
       }
       out.code = S.inviteOf(p.id) || null;
+      if (mine && mine.res && mine.res.length >= 5) out.rev = this.tasksFor(n).map(review);
     }
     return out;
   }

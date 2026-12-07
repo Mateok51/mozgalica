@@ -2215,7 +2215,8 @@
     const days = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? ' dan' : ' dana');
     const sub = i.played ? 'Danas ' + i.won + '/5 točno · nova za ' + i.next
       : i.inProgress ? 'Nastavi današnju turu' : i.streak ? 'Niz: ' + days(i.streak) + ' · današnji zadaci te čekaju' : '5 dnevnih zadataka, isti za sve';
-    return '<div class="home-daily"><button class="btn ghost dl-home' + (i.played ? ' done' : '') + '" id="daily"><span class="hb-t"><img class="ic" src="ui/ic-calendar.webp" alt="" draggable="false"> Dnevna tura #' + i.n + '</span><span class="hb-s">' + esc(sub) + '</span></button></div>';
+    // jednako velika kao „Igraj s društvom”: dnevna tura je ravnopravan način igre
+    return '<div class="home-daily"><button class="btn home-cta dl-home' + (i.played ? ' done' : '') + '" id="daily"><span class="hb-t"><img class="ic" src="ui/ic-calendar.webp" alt="" draggable="false"> Dnevna tura #' + i.n + '</span><span class="hb-s">' + esc(sub) + '</span></button></div>';
   }
   let homeSeen = false, homeMenu = '', lobSetSc = 0, homeAnimNext = false;
   function homeV() {
@@ -2242,15 +2243,15 @@
     else if (homeMenu === 'set') menu =
       '<div class="home-sub" role="group" aria-labelledby="homeSubT"><div class="home-sub-t" id="homeSubT">Postavke</div>' +
         '<div class="home-sec">' + (window.MZ_SEASON ? '<button class="btn ghost" id="homeSeason">Tema</button>' : '') + '<button class="btn ghost" id="homeHaptics">Vibracija</button><button class="btn ghost" id="homeDiagnostics">Pomoć s vezom</button></div>' +
-        '<div class="home-try">' + install + '<button class="home-link" id="homeBack">Natrag</button></div></div>';
+        '<div class="home-try"><button class="home-link" id="homeBack">Natrag</button></div></div>';
     else menu =
-      '<button class="btn home-cta" id="play"><span class="hb-t">Igraj</span></button>' +
-      dailyBtn() + '<div class="home-sec"><button class="btn ghost" id="settings">Postavke</button></div>';
+      '<button class="btn home-cta" id="play"><span class="hb-t">Igraj s društvom</span></button>' +
+      dailyBtn() + '<div class="home-try home-low">' + install + '<button class="home-link" id="settings">Postavke</button></div>';
     $app.innerHTML =
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v162</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v163</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
