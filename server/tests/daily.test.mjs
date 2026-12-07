@@ -8,10 +8,12 @@ import { build as buildEngine } from '../build.mjs';
 
 const bundleDaily = await build({ entryPoints: [new URL('../daily.mjs', import.meta.url).pathname], bundle: true, write: false, format: 'esm', platform: 'neutral', loader: { '.json': 'json' } });
 const M = await import('data:text/javascript;base64,' + Buffer.from(bundleDaily.outputFiles[0].text).toString('base64'));
-const SCHED = JSON.parse(await readFile(new URL('../daily-schedule.json', import.meta.url), 'utf8'));
+const DATA = new Function(await readFile(new URL('../../data/questions.js', import.meta.url), 'utf8') + ';return DATA')();
+const FIXED = JSON.parse(await readFile(new URL('../daily-fixed.json', import.meta.url), 'utf8'));
+const DAY = (n) => FIXED.days[n - 1];
 const DAY1 = Date.parse('2026-12-06T10:00:00+01:00');
 
-function core(t0 = DAY1) { const clock = { t: t0 }; const c = new M.DailyCore(new M.MemoryStore(), () => clock.t); return { c, clock, call: async (a, b) => (await c.handle(a, b)).value, status: async (a, b) => (await c.handle(a, b)).status }; }
+function core(t0 = DAY1) { const clock = { t: t0 }; const c = new M.DailyCore(new M.MemoryStore(), () => clock.t, DATA); return { c, clock, call: async (a, b) => (await c.handle(a, b)).value, status: async (a, b) => (await c.handle(a, b)).status }; }
 const sec = (k) => ('s' + k).padEnd(22, 'x');
 // Točan odgovor u obliku koji šalje preglednik (za Poveži i Poredaj: mjesta na ekranu)
 function correct(t, n, i) {
@@ -22,7 +24,7 @@ function correct(t, n, i) {
 async function playDay(h, s, n, wrong = []) {
   let v = await h.call('start', { sec: s });
   for (let i = 0; i < 5; i++) {
-    const t = SCHED.days[n - 1][i];
+    const t = h.c.tasksFor(n)[i];
     if (i > 0) v = await h.call('start', { sec: s });
     assert.equal(v.run.i, i);
     v = await h.call('answer', { sec: s, i, ans: wrong.includes(i) ? (t.k === 'link' || t.k === 'order' ? [] : (t.a + 1) % t.o.length) : correct(t, n, i) });
@@ -41,13 +43,49 @@ test('vrijeme: tura se mijenja u ponoć po Zagrebu, i ljeti', () => {
 });
 
 test('zadatak koji dobije preglednik ne otkriva odgovor', () => {
-  for (let n = 1; n <= 30; n++) SCHED.days[n - 1].forEach((t, i) => {
+  const g = core().c;
+  for (let n = 1; n <= 30; n++) g.tasksFor(n).forEach((t, i) => {
     const s = JSON.stringify(M.stripTask(t, n, i, 1));
     assert.ok(!/"a":/.test(s) && !s.includes('"src"'), 'nema odgovora ni oznake izvora: ' + s);
     if (t.k === 'who') assert.equal(M.stripTask(t, n, i, 1).cl.length, 1);
     if (t.k === 'ulj') assert.ok(!s.includes(t.t), 'tema uljeza se ne otkriva unaprijed');
     if (t.k === 'link') assert.notDeepEqual(M.stripTask(t, n, i).R, t.p.map((p) => p[1]).slice(), 'parovi desno su promiješani (osim ako je slučajno isto)');
   });
+});
+
+test('dani: objavljeni ostaju isti, novi se slože jednom i spreme, sadržaj se ne ponavlja dok ga ima', () => {
+  const store = new M.MemoryStore(), c = new M.DailyCore(store, () => DAY1, DATA);
+  assert.deepEqual(c.tasksFor(1), DAY(1)); assert.deepEqual(c.tasksFor(2), DAY(2));
+  const d5 = c.tasksFor(5);
+  assert.deepEqual(c.tasksFor(5), d5, 'isti dan se ne slaže ponovno');
+  assert.deepEqual(new M.DailyCore(store, () => DAY1, DATA).tasksFor(5), d5, 'spremljeni dan vrijedi i nakon ponovnog pokretanja');
+  assert.ok(!store.day(1) && store.day(5), 'objavljeni dani se ne spremaju, novi da');
+  assert.throws(() => new M.DailyCore(new M.MemoryStore(), () => DAY1).tasksFor(9), /nema pitanja/, 'bez pitanja se dan ne slaže');
+  const seen = new Map();
+  for (let n = 1; n <= 200; n++) {
+    const day = c.tasksFor(n);
+    assert.equal(day.length, 5, 'dan ' + n);
+    assert.ok(['who', 'emoji'].includes(day[0].k) && day[1].k === 'q' && ['link', 'ulj', 'order'].includes(day[2].k) && day[3].k === 'q' && day[4].k === 'q' && day[4].kr === 1, 'struktura dana ' + n);
+    assert.equal(day[0].k, n % 2 ? 'who' : 'emoji'); assert.equal(day[2].k, ['link', 'ulj', 'order'][(n - 1) % 3]);
+    assert.equal(new Set([day[1].c, day[3].c, day[4].c]).size, 3, 'tri različite kategorije, dan ' + n);
+    for (const t of day) {
+      if (n <= 100) assert.ok(!seen.has(t.src), 'sadržaj se ponavlja: ' + t.src + ' (dan ' + n + ', prije ' + seen.get(t.src) + ')');
+      seen.set(t.src, n);
+      if (t.o) { assert.ok(Number.isInteger(t.a) && t.a >= 0 && t.a < t.o.length, 'točan odgovor ' + t.src); assert.equal(new Set(t.o).size, t.o.length, 'jednaki odgovori ' + t.src); }
+      if (t.k === 'who') assert.equal(t.cl.length, 4);
+      if (t.k === 'link') { assert.equal(t.p.length, 4); assert.equal(new Set(t.p.map((x) => x[1])).size, 4); }
+      if (t.k === 'order') assert.equal(t.p.length, 4);
+      if (t.k === 'ulj') assert.equal(t.o.length, 5);
+      if (t.k === 'q') { assert.ok(t.t.length <= 120); assert.ok(t.o.every((x) => x.length <= 34)); }
+    }
+  }
+});
+
+test('kad sadržaja ponestane, uzima se onaj koji je najdavnije bio', () => {
+  const tiny = { ...DATA, who: DATA.who.slice(0, 2) }, c = new M.DailyCore(new M.MemoryStore(), () => DAY1, tiny);
+  const who = [3, 5, 7, 9].map((n) => c.tasksFor(n)[0].src);
+  assert.equal(new Set(who.slice(0, 2)).size, 2, 'prvo oba neiskorištena');
+  assert.deepEqual(who.slice(2), who.slice(0, 2), 'zatim redom od najdavnijeg');
 });
 
 test('nadimci: duljina, znakovi, vulgarnosti i zauzetost', async () => {
@@ -68,7 +106,7 @@ test('cijela tura: ocjena na serveru, jedan pokušaj, serija i bodovi', async ()
   await h.call('name', { sec: sec(1), name: 'Ana' });
   const v = await playDay(h, sec(1), 1, [1]);
   assert.equal(v.run.done, 1);
-  const t0 = SCHED.days[0][0];
+  const t0 = DAY(1)[0];
   // Tko sam ja? iz prvog traga je točno (2); drugi zadatak namjerno netočan
   assert.deepEqual(v.run.res, [2, 0, 2, 2, 2]);
   assert.equal(v.run.pts, 8); assert.equal(v.me.streak, 1); assert.equal(v.me.played, 1);
@@ -83,7 +121,7 @@ test('tragovi i vrijeme mjeri server', async () => {
   const h = core();
   await h.call('name', { sec: sec(1), name: 'Ana' });
   let v = await h.call('start', { sec: sec(1) });
-  const t = SCHED.days[0][0]; assert.equal(t.k, 'who');
+  const t = DAY(1)[0]; assert.equal(t.k, 'who');
   assert.equal(v.run.task.cl.length, 1);
   v = await h.call('clue', { sec: sec(1) }); v = await h.call('clue', { sec: sec(1) });
   assert.equal(v.run.task.cl.length, 3);
@@ -97,25 +135,25 @@ test('tragovi i vrijeme mjeri server', async () => {
   // drugi zadatak: odgovor nakon isteka vremena (i dopuštenog kašnjenja) ne vrijedi
   v = await h.call('start', { sec: sec(1) });
   h.clock.t += M.TIME.q * 1000 + M.GRACE + 10;
-  const late = await h.c.handle('answer', { sec: sec(1), i: 1, ans: SCHED.days[0][1].a });
+  const late = await h.c.handle('answer', { sec: sec(1), i: 1, ans: DAY(1)[1].a });
   assert.equal(late.status, 409, 'zadatak je već zaključen s 0 bodova');
   v = await h.call('state', { sec: sec(1) });
   assert.deepEqual(v.run.res, [1, 0]);
   // odgovor u zadnjoj sekundi (mrežno kašnjenje) se priznaje
   v = await h.call('start', { sec: sec(1) });
-  h.clock.t += M.TIME[SCHED.days[0][2].k] * 1000 + 1500;
-  v = await h.call('answer', { sec: sec(1), i: 2, ans: correct(SCHED.days[0][2], 1, 2) });
+  h.clock.t += M.TIME[DAY(1)[2].k] * 1000 + 1500;
+  v = await h.call('answer', { sec: sec(1), i: 2, ans: correct(DAY(1)[2], 1, 2) });
   assert.equal(v.last.g, 2);
 });
 
 test('djelomični napredak u Poveži i Poredaj, neispravni odgovori', () => {
-  const link = SCHED.days[0][2]; assert.equal(link.k, 'link');
+  const link = DAY(1)[2]; assert.equal(link.k, 'link');
   const ok = correct(link, 1, 2);
   assert.equal(M.grade(link, 1, 2, 1, ok), 2);
   assert.equal(M.grade(link, 1, 2, 1, [ok[0], ok[1], -1, -1]), 1);
   assert.equal(M.grade(link, 1, 2, 1, [ok[0], ok[0], ok[2], ok[3]]), 0, 'isti par dvaput');
   assert.equal(M.grade(link, 1, 2, 1, 'x'), 0);
-  const ord = SCHED.days[2][2]; assert.equal(ord.k, 'order');
+  const ord = core().c.tasksFor(3)[2]; assert.equal(ord.k, 'order');
   const seq = correct(ord, 3, 2);
   assert.equal(M.grade(ord, 3, 2, 1, seq), 2);
   assert.equal(M.grade(ord, 3, 2, 1, seq.slice(0, 2)), 1);

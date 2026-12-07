@@ -5,7 +5,7 @@ const root = new URL('../', import.meta.url);
 const data = await readFile(new URL('data/questions.js', root), 'utf8');
 const engine = await readFile(new URL('engine.js', root), 'utf8');
 await mkdir(new URL('generated/', import.meta.url), { recursive: true });
-await writeFile(new URL('generated/engine.mjs', import.meta.url), `${data}\n${engine}\nexport { createRecoverableGame };\n`);
+await writeFile(new URL('generated/engine.mjs', import.meta.url), `${data}\n${engine}\nexport { createRecoverableGame, DATA };\n`);
 console.log('Built server engine from shared engine.js and questions.js');
 
 }

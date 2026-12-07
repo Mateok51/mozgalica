@@ -1,6 +1,8 @@
-import { createRecoverableGame } from './generated/engine.mjs';
-export { DailyBoard } from './daily.mjs';
+import { createRecoverableGame, DATA } from './generated/engine.mjs';
+import { DailyBoard as DailyBoardCore } from './daily.mjs';
 import { ROOM_TTL, IDLE_TTL, MAX_PACKET, MAX_JOURNAL, validCode, validIdentity, validSecret, validAvatar, validHistory, historyList, MAX_HISTORY_KEYS, bounded, randomSecret, randomCode, controlAllowed, gamePayload } from './policy.mjs';
+// Dnevna tura slaže nove dane iz istih pitanja koja ima igra
+export class DailyBoard extends DailyBoardCore { constructor(ctx, env) { super(ctx, env, DATA); } }
 
 const json = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 const failure = (reason,message,status=400) => json({t:'error',reason,message},status);
