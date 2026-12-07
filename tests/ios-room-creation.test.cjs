@@ -45,7 +45,7 @@ function fixture(storage = new Map(), options = {}) {
     failJoin() { context.mode = 'join'; }, applyState(d) { context.S = d; context.L.s = d.s; }, meOf: d => d.P.find(p => p.id === 'ana'),
   });
   const cloud = app.slice(app.indexOf('  function clearCloudRecovery('), app.indexOf('  function diagnostic('));
-  const resume = app.slice(app.indexOf('  function resumeConnection()'), app.indexOf('  let recoveryTimer ='));
+  const resume = app.slice(app.indexOf('  function resumeConnection()'), app.indexOf("  document.addEventListener('visibilitychange'", app.indexOf('  function resumeConnection()')));
   const hostStart = app.slice(app.indexOf('  function startHost()'), app.indexOf('  // Pitanja (data/questions.js)'));
   const phoneForm = app.slice(app.indexOf('  function hostFormV()'), app.indexOf('  // ---------- demo:'));
   const tvForm = app.slice(app.indexOf('  function hostV()'), app.indexOf('  // ---------- prijelazi scena'));

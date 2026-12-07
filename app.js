@@ -317,9 +317,6 @@
         else if (message.data === 'pause') {
           diagnostic('app_pause');
           if (typeof nativeRecoveryPause === 'function') nativeRecoveryPause();
-          if ((mode === 'host' || mode === 'hostp') && game && game.checkpoint) {
-          saveRecovery(game.checkpoint()); flushRecovery();
-          }
         } else if (message.data === 'share-opened') toolNotice('Pozivnica je spremna za dijeljenje.');
         else if (message.data === 'share-failed') toolNotice('Dijeljenje nije uspjelo. Pokušaj ponovno.');
         else if (message.data === 'diagnostics-opened') toolNotice('Izvještaj je spreman za dijeljenje.');
@@ -833,26 +830,13 @@
   (function () { const b = document.getElementById('music'); if (b) { b.onclick = () => { MUSIC.toggle(); updMusic(); }; updMusic(); } })();
 
   // ---------- stanje stranice ----------
-  // Povezivanje: TV (domaćin) otvara "sobu" s imenom mozgalica-kip-v1-<kod>, a mobiteli
-  // se na nju spajaju izravno (WebRTC preko PeerJS-a). Igru vodi uređaj domaćina.
-  const PEER_PREFIX = 'mozgalica-kip-v1-';
-  // više STUN/TURN poslužitelja: bez TURN-a se mobiteli na mobilnoj mreži (4G/5G, CGNAT) često ne mogu spojiti
-  const PEER_OPTS = { debug: 0, pingInterval: 4000, config: { iceServers: [
-    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
-    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
-    { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443'], username: 'openrelayproject', credential: 'openrelayproject' },
-  ], sdpSemantics: 'unified-plan' } };
-  let hostWatch = null, hostRetryTimer = null;
-  const hasPeer = () => typeof Peer === 'function';
+  // Igru vodi server (Cloudflare Worker); TV i mobiteli su samo prikaz i unos.
   const cloudEnabled = () => typeof TAVERN_CLOUD !== 'undefined' && !!TAVERN_CLOUD && typeof TAVERN_CLOUD_TRANSPORT !== 'undefined';
   const appUrl = () => cloudEnabled() ? TAVERN_CLOUD.publicUrl : location.origin + location.pathname;
   let mode = 'home';            // home | join | player | host | demo
   let demoView = 'phone';       // phone | tv (u demo načinu)
-  let game = null, hostPeer = null, hostErr = '', pubTimer = null, pubPending = false;
-  const hostConns = new Map();
-  const connRate = new WeakMap();
-  let joinTries = 0, relayTimer = null;
-  let ppeer = null, pconn = null, waitTimer = null, retryTimer = null, perr = '', pcode = '', pname = '', netNote = '';
+  let game = null, hostErr = '';
+  let perr = '', pcode = '', pname = '', netNote = '';
   let S = null, lastSig = '', lastStateAt = 0, connectionWasLost = false;
   // The server owns room state; this page only renders views and sends commands.
   let cloudSession = null, cloudCredentials = null, cloudAttempt = 0, cloudView = null, cloudTvSig = '', cloudResend = false, cloudRetry = null;
@@ -940,7 +924,11 @@
       onStatus(status) {
         if (!cloudSession && status !== 'connecting') return;
         if (status === 'connected') { cloudResend = true; netNote = ''; }
-        else { netNote = status === 'connecting' ? 'Spajam se na server…' : 'Veza sa serverom je prekinuta. Ponovno se povezujem…'; connectionWasLost = true; }
+        else {
+          netNote = status === 'connecting' ? 'Spajam se na server…' : 'Veza sa serverom je prekinuta. Ponovno se povezujem…';
+          // Prvo spajanje (još nema stanja igre) nije gubitak veze: bez lažne poruke „Veza obnovljena”.
+          if (S || cloudView || status !== 'connecting') connectionWasLost = true;
+        }
         if (S && phoneShown()) phoneRender(true);
       },
       onError(error) {
@@ -1287,8 +1275,6 @@
     try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256); }
     SK = Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); store.set('mz_sk_v2', SK);
   }
-  const hostKeys = new Map();   // domaćin: pid → ključ (prvi koji se javio s tim pid-om)
-  const okKey = (k) => typeof k === 'string' && /^[0-9a-f]{32}$/.test(k);
   let myAv = parseInt(store.get('mz_av'), 10);
   if (!(myAv >= 0 && myAv < 10)) myAv = 8 + Math.floor(Math.random() * 2);
 
@@ -1343,16 +1329,9 @@
     clearCloudRecovery(); closeCloud();
     clearTimeout(characterReactionTimer); characterReactionTimer = null;
     clearNativeRecovery();
-    try { sessionStorage.removeItem('mz_recovery_v1'); } catch (e) {}
     if (game) game.stop();
-    clearInterval(pubTimer); clearInterval(hostWatch); clearTimeout(hostRetryTimer); clearTimeout(relayTimer); clearTimeout(waitTimer); clearTimeout(retryTimer); stopFxTimer(); hostOff = false;
-    for (const c of hostConns.keys()) { try { c.close(); } catch (e) {} }
-    hostConns.clear();
-    if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} }
-    if (ppeer) { try { ppeer.destroy(); } catch (e) {} }
-    stopHostRelay(); stopPlayerRelay();
-    clearTimeout(recoveryTimer); recoveryTimer = null; pendingRecovery = null;
-    game = null; hostPeer = null; ppeer = null; pconn = null; S = null; PV = null;
+    stopFxTimer();
+    game = null; S = null; PV = null;
     hostErr = ''; perr = ''; netNote = ''; lastSig = '';
     L = freshLocal(-1);
     try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -1362,360 +1341,20 @@
     render();
   }
 
-  // ---------- rezervni put: poruke preko javnog MQTT posrednika (WebSocket, port 443/8084...) ----------
-  // Javni MQTT nije autentificiran, zato su sve poruke šifrirane tajnim ključem sobe (AES-GCM); bez ključa relej se ne koristi.
-  const RELAY_ENABLED = !!(window.crypto && crypto.subtle);
-  // Kad su oba uređaja na mobilnim podacima (CGNAT), izravna WebRTC veza često ne uspije. Tada se
-  // stanje igre i unosi šalju preko MQTT teme sobe. Minimalni MQTT 3.1.1 klijent, QoS 0.
-  const RELAY_URLS = window.__MQTT_URLS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-  const RELAY_NS = 'mozgalica-kip/v2/';
-  // ključ sobe: domaćin ga stvara; igrač ga dobiva iz poveznice/QR koda (#KOD-ključ) i pamti za tu sobu
+  // ---------- ključ sobe: dio pozivnice (#KOD-ključ) ----------
   let HOST_RS = null, PLAYER_RS = null;
-  const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const ub64u = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4)), (c) => c.charCodeAt(0));
-  const newRoomSecret = () => b64u(crypto.getRandomValues(new Uint8Array(16)));
   const okRS = (t) => typeof t === 'string' && /^[A-Za-z0-9_-]{22}$/.test(t);
   const joinHash = (code) => '#' + code + (HOST_RS ? '-' + HOST_RS : '');
   function rememberRS(code, rs) { try { if (okRS(rs)) sessionStorage.setItem('mz_rs_' + code, rs); } catch (e) {} }
-  function recallRS(code) { try { const t = sessionStorage.getItem('mz_rs_' + code); return okRS(t) ? t : null; } catch (e) { return null; } }
-  const RCTX = new Map();
-  async function relayCtx(rs) {
-    if (!okRS(rs)) return null;
-    if (RCTX.has(rs)) return RCTX.get(rs);
-    const raw = ub64u(rs), base = await crypto.subtle.importKey('raw', raw, 'HKDF', false, ['deriveKey', 'deriveBits']);
-    const key = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('mz-relay-key') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    const tb = new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('mz-relay-topic') }, base, 128));
-    const ctx = { key, t: Array.from(tb, (b) => b.toString(16).padStart(2, '0')).join('') };
-    RCTX.set(rs, ctx); return ctx;
-  }
-  const NET_LIMIT = Object.freeze({ packet: 1048576, cipher: 700000, queue: 32, decrypt: 64, pendingBytes: 2097152 });
-  async function rEnc(ctx, obj) {
-    const iv = crypto.getRandomValues(new Uint8Array(12)), pt = enc.encode(typeof obj === 'string' ? obj : JSON.stringify(obj));
-    if (pt.length > 500000) throw new Error('Relay payload too large');
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, ctx.key, pt));
-    return JSON.stringify({ v: 2, i: b64u(iv), c: b64u(ct) });
-  }
-  async function rDec(ctx, m) {
-    if (!ctx || !m || m.v !== 2 || typeof m.i !== 'string' || typeof m.c !== 'string' || m.i.length !== 16 || !/^[A-Za-z0-9_-]+$/.test(m.i) || m.c.length > NET_LIMIT.cipher) return null;
-    try { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64u(m.i) }, ctx.key, ub64u(m.c)))); } catch (e) { return null; }
-  }
-  // šifrirano slanje i primanje uz očuvan redoslijed poruka
-  function rPub(client, ctx, topic, obj) {
-    if (client.dead || client.relayOverloaded) return;
-    if ((client.pendingEncrypt || 0) >= NET_LIMIT.queue) {
-      client.relayOverloaded = true; if (client.fail) client.fail(); else client.close(); return;
-    }
-    client.pendingEncrypt = (client.pendingEncrypt || 0) + 1;
-    client.q2 = (client.q2 || Promise.resolve()).then(() => client.dead || client.relayOverloaded ? null : rEnc(ctx, obj))
-      .then(t => { if (t && !client.dead && !client.relayOverloaded) client.publish(topic, t); })
-      .catch(() => {}).finally(() => { client.pendingEncrypt--; });
-  }
-  function rOn(ctx, fn) {
-    let chain = Promise.resolve(), pending = 0, bytes = 0;
-    return (topic, m) => {
-      // Bound work before base64 decoding/decryption, rather than after authentication.
-      if (!m || typeof m.c !== 'string' || m.c.length > NET_LIMIT.cipher || pending >= NET_LIMIT.decrypt || bytes + m.c.length > NET_LIMIT.pendingBytes) return;
-      pending++; bytes += m.c.length;
-      chain = chain.then(() => rDec(ctx, m)).then(d => { if (d) fn(topic, d); }).catch(() => {})
-        .finally(() => { pending--; bytes -= m.c.length; });
-    };
-  }
-  const enc = new TextEncoder(), dec = new TextDecoder();
-  function mqttClient(url, onMsg, onDown) {
-    let ws = null, ready = false, buf = new Uint8Array(0), pid = 1, ping = null, dead = false, queuedBytes = 0;
-    const subs = new Set(), q = [], waiters = [];
-    const str = (s) => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
-    const len = (n) => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; };
-    const pkt = (h, body) => new Uint8Array([h, ...len(body.length), ...body]);
-    const raw = (u8) => {
-      if (dead) return;
-      if (u8.length > NET_LIMIT.packet || (ws && ws.bufferedAmount + u8.length > NET_LIMIT.packet)) { down(); return; }
-      if (ws && ws.readyState === 1) { try { ws.send(u8); } catch (e) { down(); } }
-    };
-    function publish(topic, obj) {
-      const body = [...str(topic)], pl = enc.encode(typeof obj === 'string' ? obj : JSON.stringify(obj));
-      const hdr = [0x30, ...len(body.length + pl.length), ...body];
-      if (dead) return;
-      if (hdr.length + pl.length > NET_LIMIT.packet) { down(); return; }
-      const out = new Uint8Array(hdr.length + pl.length);
-      out.set(hdr, 0); out.set(pl, hdr.length);
-      if (ready) raw(out); else if (q.length >= NET_LIMIT.queue || queuedBytes + out.length > NET_LIMIT.pendingBytes) down();
-      else { q.push(out); queuedBytes += out.length; }
-    }
-    function subscribe(topic) { subs.add(topic); if (ready) raw(pkt(0x82, [(pid >> 8) & 255, pid++ & 255, ...str(topic), 0])); }
-    function parse() {
-      let packets = 0;
-      for (;;) {
-        if (buf.length < 2) return;
-        let mul = 1, n = 0, i = 1, b;
-        do { if (i >= buf.length) return; b = buf[i++]; n += (b & 127) * mul; mul *= 128;
-          if (n > NET_LIMIT.packet || (i === 5 && (b & 128))) { down(); return; }
-        } while (b & 128);
-        if (++packets > 256) { down(); return; }
-        if (buf.length < i + n) return;
-        const type = buf[0] >> 4, flags = buf[0] & 15, body = buf.subarray(i, i + n);
-        buf = buf.slice(i + n);
-        if (type === 2) {
-          if (body[1] !== 0) { down(); return; }
-          ready = true; subs.forEach((t) => raw(pkt(0x82, [(pid >> 8) & 255, pid++ & 255, ...str(t), 0])));
-          queuedBytes = 0; q.splice(0).forEach(raw); waiters.splice(0).forEach((f) => f(true));
-        } else if (type === 3) {
-          if (body.length < 2) { down(); return; }
-          const tl = (body[0] << 8) | body[1];
-          if (tl > body.length - 2) { down(); return; }
-          const topic = dec.decode(body.subarray(2, 2 + tl));
-          let off = 2 + tl; if ((flags >> 1) & 3) off += 2;
-          if (off <= n && n - off <= NET_LIMIT.cipher) { try { onMsg(topic, JSON.parse(dec.decode(body.subarray(off)))); } catch (e) {} }
-        }
-      }
-    }
-    function down() {
-      if (dead) return; dead = true; ready = false; clearInterval(ping);
-      buf = new Uint8Array(0); q.length = 0; queuedBytes = 0;
-      try { ws && ws.close(); } catch (e) {}
-      waiters.splice(0).forEach((f) => f(false)); if (onDown) onDown();
-    }
-    try {
-      ws = new WebSocket(url, ['mqtt']); ws.binaryType = 'arraybuffer';
-      ws.onopen = () => {
-        if (dead) return;
-        const cid = 'mz' + Math.random().toString(36).slice(2, 12);
-        raw(pkt(0x10, [...str('MQTT'), 4, 0x02, 0, 40, ...str(cid)]));
-        ping = setInterval(() => raw(new Uint8Array([0xc0, 0])), 20000);
-      };
-      ws.onmessage = (e) => {
-        if (dead) return;
-        if (!(e.data instanceof ArrayBuffer) || e.data.byteLength + buf.length > NET_LIMIT.packet) { down(); return; }
-        const d = new Uint8Array(e.data), n = new Uint8Array(buf.length + d.length); n.set(buf); n.set(d, buf.length); buf = n; parse();
-      };
-      ws.onclose = down; ws.onerror = down;
-    } catch (e) { setTimeout(down, 0); }
-    return {
-      url, publish, subscribe, fail: down, get ready() { return ready; }, get dead() { return dead; },
-      whenReady(ms) { return ready ? Promise.resolve(true) : dead ? Promise.resolve(false) : new Promise((r) => { waiters.push(r); setTimeout(() => r(ready), ms); }); },
-      close() { if (dead) return; try { raw(new Uint8Array([0xe0, 0])); } catch (e) {} dead = true; ready = false; clearInterval(ping); buf = new Uint8Array(0); q.length = 0; queuedBytes = 0; waiters.splice(0).forEach(f => f(false)); try { ws.close(); } catch (e) {} },
-    };
-  }
-  function relayReachable() {
-    if (!RELAY_ENABLED) return Promise.resolve(false);
-    return new Promise((res) => {
-      let left = RELAY_URLS.length, done = false;
-      RELAY_URLS.forEach((u) => { const c = mqttClient(u, () => {}, () => {}); c.whenReady(6000).then((ok) => { c.close(); if (done) return; if (ok) { done = true; res(true); } else if (--left === 0) res(false); }); });
-    });
-  }
-  const rTopic = (ctx, k) => RELAY_NS + ctx.t + '/' + k;
-
-  // domaćin: sluša na svim posrednicima; igrač preko releja dobiva "virtualnu vezu"
-  let hostRelays = [], relaySweep = null, relayGeneration = 0;
-  const relayConns = new Map();   // pid → lažna veza
-  let hostCtx = null;
-  // Each broker has one cancellable retry timer; a failed broker cannot restart the room.
-  function reconnectingRelay(url, ctx, isCurrent) {
-    const slot = { client: null, timer: null, attempt: 0, stopped: false,
-      close() { this.stopped = true; clearTimeout(this.timer); this.timer = null; if (this.client) this.client.close(); } };
-    function connect() {
-      slot.timer = null;
-      if (slot.stopped || !isCurrent()) return;
-      const c = mqttClient(url, rOn(ctx, (topic, m) => {
-        if (!slot.stopped && isCurrent() && slot.client === c) onRelayHost(c, ctx, m);
-      }), () => {
-        if (slot.stopped || !isCurrent() || slot.client !== c || slot.timer !== null) return;
-        const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(slot.attempt++, 5)));
-        slot.timer = setTimeout(connect, delay);
-      });
-      slot.client = c;
-      c.subscribe(rTopic(ctx, 'h'));
-      c.whenReady(6000).then(ok => {
-        if (slot.stopped || !isCurrent() || slot.client !== c) return;
-        if (ok) slot.attempt = 0;
-        else if (!c.dead) c.fail();
-      });
-    }
-    connect(); return slot;
-  }
-  async function startHostRelay(code) {
-    if (!RELAY_ENABLED || !HOST_RS) return;
-    stopHostRelay();
-    const generation = relayGeneration;
-    const ctx = await relayCtx(HOST_RS); if (!ctx || !game || generation !== relayGeneration) return;
-    hostCtx = ctx;
-    hostRelays = RELAY_URLS.map(url => reconnectingRelay(url, ctx, () => generation === relayGeneration && hostCtx === ctx && !!game));
-    relaySweep = setInterval(() => {
-      const now = Date.now(); let changed = false;
-      for (const [pid, conn] of relayConns) if (now - conn.last > 12000) { relayConns.delete(pid); hostConns.delete(conn); conn.open = false; changed = true; }
-      if (changed) syncConns();
-    }, 3000);
-  }
-  function stopHostRelay() {
-    relayGeneration++;
-    clearInterval(relaySweep); relaySweep = null;
-    hostRelays.forEach((c) => c.close()); hostRelays = []; hostCtx = null;
-    for (const conn of relayConns.values()) hostConns.delete(conn);
-    relayConns.clear();
-  }
-  function onRelayHost(client, ctx, m) {
-    if (!m || typeof m !== 'object' || typeof m.pid !== 'string' || !game || !okKey(m.sk)) return;
-    const pid = m.pid.slice(0, 40);
-    const key = hostKeys.get(pid);
-    if (key && key !== m.sk) return;                                   // lažno predstavljanje
-    if (!key && m.t !== 'hello') return;
-    let conn = relayConns.get(pid);
-    if (!conn || conn.client !== client) {
-      if (!conn && (relayConns.size >= 24 || hostConns.size >= 24)) return;
-      if (conn) hostConns.delete(conn);
-      conn = { relay: true, open: true, client, pid, last: Date.now(),
-        send(v) { rPub(client, ctx, rTopic(ctx, 'p/' + pid + '/' + m.sk.slice(0, 16)), v); }, close() { this.open = false; } };
-      relayConns.set(pid, conn); hostConns.set(conn, { pid: null, name: '', av: 0, in: null });
-    }
-    conn.last = Date.now();
-    if (m.t === 'ping') { if (!hostConns.get(conn).pid) { try { conn.send({ t: 'who' }); } catch (e) {} } return; }
-    if (m.t === 'bye') { relayConns.delete(pid); hostConns.delete(conn); syncConns(); return; }
-    onHostData(conn, m);
-  }
-
-  const directReady = () => !!(pconn && pconn.open && pconn.admitted);
-  function joinReply(d) {
-    if (!d || d.t !== 'joinRejected' || d.code !== pcode) return false;
-    const reason = d.reason === 'full' ? 'Soba je puna: najviše 6 igrača, uključujući domaćina ako igra.'
-      : d.reason === 'started' ? 'Igra je već počela. Novi igrači mogu ući u sljedeću partiju.'
-      : 'Prijava nije uspjela. Provjeri ime i ponovno pokušaj.';
-    failJoin(reason); return true;
-  }
-
-  // igrač: spoji se na prvi posrednik koji radi i šalji preko njega
-  let prelay = null, prelayPing = null, prelayHello = null;
-  async function startPlayerRelay() {
-    if (!RELAY_ENABLED) return;
-    if (prelay || mode !== 'player') return;
-    const code = pcode, ctx = await relayCtx(PLAYER_RS);
-    if (!ctx) return;   // kod upisan ručno, bez ključa sobe: samo izravna veza
-    for (const u of RELAY_URLS) {
-      if (mode !== 'player' || pcode !== code || directReady()) return;
-      const c = mqttClient(u, rOn(ctx, (topic, d) => {
-        if (prelay !== c) return;
-        if (!directReady() && joinReply(d)) return;
-        if (d && d.t === 'who') { rPub(c, ctx, rTopic(ctx, 'h'), { t: 'hello', pid: PID, sk: SK, name: pname, av: myAv }); return; }
-        if (d && d.t === 'pv' && d.code === pcode) { if (directReady()) return; const ch = privateViewSig(d.pv) !== privateViewSig(PV); PV = d.pv; if (S) { const restored = restorePartialProgress(S); if (ch || restored) phoneRender(); } return; }
-        if (d && d.code === pcode && Array.isArray(d.P) && d.P.length <= 12 && typeof d.ph === 'string') {
-          if (directReady()) return;           // izravna veza ima prednost
-          if (!d.P.some(p => p.id === PID)) return;
-          clearTimeout(waitTimer);
-          if (netNote) { netNote = ''; if (S) phoneRender(true); }
-          applyState(d);
-        }
-      }), () => { if (prelay === c) { prelay = null; clearInterval(prelayPing); clearInterval(prelayHello); if (mode === 'player' && !directReady()) setTimeout(startPlayerRelay, 1500); } });
-      c.subscribe(rTopic(ctx, 'all')); c.subscribe(rTopic(ctx, 'p/' + PID + '/' + SK.slice(0, 16)));
-      prelay = c;
-      if (await c.whenReady(5000)) {
-        if (prelay !== c || mode !== 'player' || pcode !== code || directReady()) { c.close(); return; }
-        const hello = () => rPub(c, ctx, rTopic(ctx, 'h'), { t: 'hello', pid: PID, sk: SK, name: pname, av: myAv });
-        hello(); if (L.sent || L.partial) rPub(c, ctx, rTopic(ctx, 'h'), { t: 'in', pid: PID, sk: SK, in: L.sent || L.partial });
-        clearInterval(prelayHello); prelayHello = setInterval(() => { if (!S) hello(); else clearInterval(prelayHello); }, 2000);
-        clearInterval(prelayPing); prelayPing = setInterval(() => rPub(c, ctx, rTopic(ctx, 'h'), { t: 'ping', pid: PID, sk: SK }), 3000);
-        c.ctx = ctx;
-        return;
-      }
-      if (prelay === c) prelay = null;
-      c.close();
-    }
-  }
-  function stopPlayerRelay() {
-    clearInterval(prelayPing); clearInterval(prelayHello);
-    if (prelay) { const c = prelay; prelay = null; try { if (c.ctx) rPub(c, c.ctx, rTopic(c.ctx, 'h'), { t: 'bye', pid: PID, sk: SK }); } catch (e) {} setTimeout(() => c.close(), 300); }
-  }
-  // jedno mjesto za slanje domaćinu: izravna veza ako je otvorena, inače relej
-  function netSend(m) {
-    if (cloudSession) { cloudSession.send(m); return; }
-    if (directReady()) { try { pconn.send(m); return; } catch (e) {} }
-    if (prelay && prelay.ctx) rPub(prelay, prelay.ctx, rTopic(prelay.ctx, 'h'), Object.assign({}, m, { pid: PID, sk: SK }));
-  }
+  // jedino mjesto za slanje serveru (igra s više uređaja ide samo preko servera)
+  function netSend(m) { if (cloudSession) cloudSession.send(m); }
 
   // ---------- domaćin (TV) ----------
-  function syncConns() {
-    if (game) game.syncPeers([...hostConns.values()].filter((x) => x.pid));
-  }
-  // ograničenje učestalosti po vezi (spremnik žetona, 30 poruka + 20 u sekundi): štiti domaćina od zatrpavanja porukama
-  function allowHostMessage(conn, now) {
-    const rl = connRate.get(conn) || { n: 30, t: now };
-    rl.n = Math.min(30, rl.n + Math.max(0, now - rl.t) / 1000 * 20); rl.t = now;
-    connRate.set(conn, rl);
-    if (rl.n < 1) return false;
-    rl.n -= 1;
-    return true;
-  }
-  function validGamePayload(value) {
-    let nodes = 0, size = 0;
-    function visit(v, depth) {
-      if (++nodes > 256 || depth > 6) return false;
-      if (v == null || typeof v === 'boolean') return true;
-      if (typeof v === 'number') return Number.isFinite(v);
-      if (typeof v === 'string') { size += v.length; return size <= 4000; }
-      if (typeof v !== 'object' || (Array.isArray(v) && v.length > 256)) return false;
-      for (const key in v) if (Object.prototype.hasOwnProperty.call(v, key)) {
-        size += key.length;
-        if (size > 4000 || key === '__proto__' || key === 'constructor' || key === 'prototype' || !visit(v[key], depth + 1)) return false;
-      }
-      return true;
-    }
-    return visit(value, 0);
-  }
-  function onHostData(conn, m) {
-    const x = hostConns.get(conn);
-    if (!x || !m || typeof m !== 'object' || !game) return;
-    if (!allowHostMessage(conn, Date.now())) return;
-    if (m.t === 'hello' && typeof m.pid === 'string' && typeof m.name === 'string') {
-      if (!m.pid || m.pid.length > 40 || !m.name.trim() || m.name.length > 40 || !Number.isInteger(m.av) || m.av < 0 || m.av >= 10) return;
-      const pid = m.pid;
-      if (!okKey(m.sk) || (x.pid && x.pid !== pid)) return;           // bez ključa ili zamjena identiteta na istoj vezi
-      const k = hostKeys.get(pid); if (k && k !== m.sk) return;        // netko drugi već je taj igrač
-      x.pid = pid; x.name = m.name.slice(0, 40); x.av = m.av;
-    }
-    else if (!x.pid) return;
-    else if (m.t === 'av') { if (!Number.isInteger(m.av) || m.av < 0 || m.av >= AV.length || x.av === m.av) return; x.av = m.av; }
-    else if (m.t === 'in' && m.in && typeof m.in === 'object') {
-      if (!validGamePayload(m.in)) return;
-      const player = game._p(x.pid);
-      if (!player || player.done || m.in.s !== game._G.s) return;
-      if (x.in && JSON.stringify(x.in) === JSON.stringify(m.in)) return;
-      x.in = m.in;
-    }
-    else if (m.t === 'pa') { if (x.pid && m.a && typeof m.a === 'object') if (validGamePayload(m.a)) game.pactAction(x.pid, m.a); return; }   // društvene akcije: domaćin sve provjerava
-    else return;
-    syncConns();
-    if (m.t === 'hello' && conn.open) {
-      const view = game.view();
-      if (!view.P.some(p => p.id === x.pid)) {
-        try { conn.send({ t: 'joinRejected', code: view.code, reason: view.ph !== 'lobby' ? 'started' : view.P.filter(p => !p.b).length >= view.max ? 'full' : 'invalid' }); } catch (e) {}
-        // A rejected identity must not keep a seat or receive future game state.
-        hostConns.delete(conn);
-        if (conn.relay) relayConns.delete(x.pid);
-        return;
-      }
-      hostKeys.set(x.pid, m.sk);
-      try { conn.send(Object.assign(view, { pv: game.priv(x.pid) })); } catch (e) {}
-    }
-  }
-  function publish() {
-    if (!game) return;
-    if (game.refresh) game.refresh();
-    const v = game.view(), rel = new Set();
-    // javno stanje je isto za sve; privatno (oklada, copy, napredak odgovora) ide samo vlasniku, nikad svima
-    for (const [c, x] of hostConns) {
-      if (!c.open || !x.pid) continue;
-      if (c.relay) { rel.add(c.client); if (x.pid) { try { c.send({ t: 'pv', code: v.code, s: v.s, pv: game.priv(x.pid) }); } catch (e) {} } continue; }
-      try { c.send(x.pid ? Object.assign({}, v, { pv: game.priv(x.pid) }) : v); } catch (e) {}
-    }
-    if (rel.size && hostCtx) { const js = JSON.stringify(v), ctx = hostCtx; rel.forEach((cl) => rPub(cl, ctx, rTopic(ctx, 'all'), js)); }
-  }
-  function publishSoon() { if (pubPending) return; pubPending = true; setTimeout(() => { pubPending = false; publish(); }, 30); }
-
   function startHost() {
     if (cloudEnabled()) return startCloudRoom(false, store.get('mz_name') || 'Domaćin');
-    mode = 'host'; hostErr = ''; game = null; render(); keepAwake();
-    if (!hasPeer()) { hostErr = 'Modul za povezivanje se nije učitao. Provjeri internet i osvježi stranicu.'; return render(); }
-    openHostPeer(0);
+    mode = 'host'; game = null; hostErr = 'Igra s više uređaja radi samo u online verziji igre.'; render();
   }
-  // Pitanja (data/questions.js) treba samo uređaj koji vodi igru, pa se učitavaju tek kad domaćin otvara sobu ili demo.
+  // Pitanja (data/questions.js) postoje samo u lokalnom razvoju i testovima (lokalni demo); online ih ima samo server.
   let dataPromise = null;
   function ensureData() {
     if (typeof DATA !== 'undefined') return Promise.resolve();
@@ -1728,131 +1367,16 @@
     }).catch((e) => { dataPromise = null; throw e; });
     return dataPromise;
   }
-  function openHostPeer(tries, opts) {
-    ensureData().then(() => openHostPeerNow(tries, opts), () => {
-      hostErr = 'Ne mogu učitati pitanja. Provjeri internet i pokušaj ponovno.';
-      if (mode === 'hostp') mode = 'hostform';
-      render();
-    });
-  }
-  function openHostPeerNow(tries, opts) {
-    const code = opts && opts.recovery ? opts.recovery.code : makeCode();
-    const peer = new Peer(PEER_PREFIX + code.toLowerCase(), PEER_OPTS);
-    let opened = false;
-    peer.on('open', () => {
-      if (hostPeer === peer) return; // ponovno spajanje s posrednikom: soba ostaje ista (ranije se tu greškom uništavala)
-      if ((mode !== 'host' && mode !== 'hostp') || hostPeer || game) { try { peer.destroy(); } catch (e) {} return; }
-      opened = true; hostPeer = peer;
-      try { openRoom(code, opts); } catch (e) {
-        try { peer.destroy(); } catch (_) {}
-        hostPeer = null; game = null;
-        hostErr = 'Spremljenu partiju nije moguće obnoviti. Vrati se na početni ekran i otvori novu sobu.';
-        if (mode === 'hostp') mode = 'hostform';
-        render(); return;
-      }
-      // čuvar: ako veza s posrednikom padne (mobitel u pozadini, promjena mreže), soba je nevidljiva novim igračima → stalno ponovno spajanje
-      clearInterval(hostWatch);
-      hostWatch = setInterval(() => hostKeepAlive(peer), 3000);
-      render();
-    });
-    peer.on('connection', (conn) => {
-      // Ograniči istodobne veze i ne zadržavaj veze koje ne pošalju prijavu.
-      if (hostConns.size >= 24) { try { conn.close(); } catch (e) {} return; }
-      hostConns.set(conn, { pid: null, name: '', av: 0, in: null });
-      const loginTimer = setTimeout(() => {
-        const x = hostConns.get(conn);
-        if (x && !x.pid) { hostConns.delete(conn); try { conn.close(); } catch (e) {} }
-      }, 10000);
-      conn.on('data', (m) => onHostData(conn, m));
-      const drop = () => { clearTimeout(loginTimer); if (hostConns.delete(conn)) syncConns(); };
-      conn.on('close', drop);
-      conn.on('error', drop);
-    });
-    peer.on('disconnected', () => { if (hostPeer === peer) { hostOffline(true); hostKeepAlive(peer); } });
-    peer.on('open', () => { if (hostPeer === peer) hostOffline(false); });
-    peer.on('error', (e) => {
-      if (opened) { if (hostPeer === peer) setTimeout(() => hostKeepAlive(peer), 1500); return; } // gubitak veze jednog igrača ne ruši sobu
-      try { peer.destroy(); } catch (er) {}
-      if (e && e.type === 'unavailable-id' && tries < 5) {
-        if (!(opts && opts.recovery)) return openHostPeer(tries + 1, opts);
-        hostRetryTimer = setTimeout(() => { if ((mode === 'host' || mode === 'hostp') && !hostPeer && !game) openHostPeer(tries + 1, opts); }, 1000);
-        return;
-      }
-      // posrednik za WebRTC ne radi: otvori sobu samo preko releja ako je neki MQTT posrednik dostupan
-      if ((mode === 'host' || mode === 'hostp') && !game) {
-        relayReachable().then((ok) => {
-          if (!ok) return fail(e);
-          if ((mode === 'host' || mode === 'hostp') && !game) { openRoom(code, opts); render(); }
-        });
-        return;
-      }
-      fail(e);
-    });
-    function fail(e) {
-      if (mode === 'host' || mode === 'hostp') {
-        hostErr = 'Ne mogu otvoriti sobu (' + ((e && e.type) || 'greška') + '). Provjeri internet i pokušaj ponovno.';
-        if (mode === 'hostp') mode = 'hostform';
-        render();
-      }
-    }
-  }
-  // Native-only durable recovery; browser tab recovery keeps its existing lifetime.
-  const NATIVE_RECOVERY_KEY = 'mz_native_resume_v1';
-  const RECOVERY_MAX = 2 * 1024 * 1024, RECOVERY_TTL = 6 * 60 * 60 * 1000;
-  let nativeRecoveryEnabled = false, lastGuestRecovery = 0;
-  function clearNativeRecovery() {
-    lastGuestRecovery = 0;
-    try { localStorage.removeItem(NATIVE_RECOVERY_KEY); } catch (e) {}
-  }
-  function writeNativeRecovery(kind, saved) {
-    if (!nativeRecoveryEnabled) return;
-    try {
-      const text = JSON.stringify({ version: 1, pid: PID, kind, saved });
-      if (text.length <= RECOVERY_MAX) localStorage.setItem(NATIVE_RECOVERY_KEY, text);
-      else clearNativeRecovery();
-    } catch (e) { clearNativeRecovery(); }
-  }
-  function saveGuestRecovery(force) {
-    if (typeof cloudSession !== 'undefined' && cloudSession) { saveCloudRecovery(); return; }
-    if (!nativeRecoveryEnabled || mode !== 'player' || !S) return;
-    if (S.ph === 'final') { clearNativeRecovery(); return; }
-    if (!force && Date.now() - lastGuestRecovery < 60000) return;
-    lastGuestRecovery = Date.now();
-    writeNativeRecovery('guest', { savedAt: Date.now(), code: pcode, name: pname, rs: PLAYER_RS });
-  }
-  function nativeRecoveryPause() { saveGuestRecovery(true); }
+  // Android: obnova online sobe nakon što sustav zatvori aplikaciju (zapis je zapis online sobe).
+  let nativeRecoveryEnabled = false;
+  function clearNativeRecovery() { try { localStorage.removeItem('mz_native_resume_v1'); } catch (e) {} }
+  function saveGuestRecovery() { if (typeof cloudSession !== 'undefined' && cloudSession) saveCloudRecovery(); }
+  function nativeRecoveryPause() { saveGuestRecovery(); }
   function nativeRecoveryReady() {
     if (nativeRecoveryEnabled) return;
     nativeRecoveryEnabled = true;
-    if (typeof cloudEnabled === 'function' && cloudEnabled()) { saveCloudRecovery(); restoreCloudRecovery(); return; }
-    if (game && typeof game.checkpoint === 'function' && (mode === 'host' || mode === 'hostp')) {
-      saveRecovery(game.checkpoint()); flushRecovery(); return;
-    }
-    if (mode === 'player' && S) { saveGuestRecovery(true); return; }
-    // A newly opened invitation always takes precedence over a saved room.
-    if (mode !== 'home' && !(mode === 'join' && location.hash)) return;
-    try {
-      const text = localStorage.getItem(NATIVE_RECOVERY_KEY);
-      if (!text) return;
-      if (text.length > RECOVERY_MAX) throw Error('size');
-      const record = JSON.parse(text), saved = record && record.saved;
-      if (record.version !== 1 || record.pid !== PID || !saved ||
-          !Number.isFinite(saved.savedAt) || saved.savedAt > Date.now() || Date.now() - saved.savedAt >= RECOVERY_TTL ||
-          !/^[A-Z]{4}$/.test(saved.code) || !(saved.rs === null || okRS(saved.rs))) throw Error('record');
-      if (location.hash && (record.kind !== 'guest' || location.hash !== '#' + saved.code + (saved.rs ? '-' + saved.rs : ''))) return;
-      if (record.kind === 'guest') {
-        if (typeof saved.name !== 'string' || !saved.name.trim() || saved.name.length > 12) throw Error('name');
-        if (saved.rs) rememberRS(saved.code, saved.rs);
-        joinGame(saved.code, saved.name);
-      } else if (record.kind === 'host') {
-        if (typeof saved.noTv !== 'boolean' || !Array.isArray(saved.keys) || saved.keys.length > 24 ||
-            !saved.keys.every(pair => Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string' && pair[0].length <= 40 && okKey(pair[1])) ||
-            !saved.journal || saved.journal.version !== 1 || !Array.isArray(saved.journal.events) || !hasPeer()) throw Error('host');
-        mode = saved.noTv ? 'hostp' : 'host';
-        openHostPeer(0, { noTv: saved.noTv, recovery: saved });
-        render(); keepAwake();
-      } else throw Error('kind');
-    } catch (e) { clearNativeRecovery(); }
+    clearNativeRecovery();   // stari zapis izravnog (P2P) načina više se ne koristi
+    if (typeof cloudEnabled === 'function' && cloudEnabled()) { saveCloudRecovery(); restoreCloudRecovery(); }
   }
   // Resume immediately checks a closed channel; no reload or new player identity.
   function resumeConnection() {
@@ -1862,19 +1386,11 @@
     clearInputBindings();
     if (S && phoneShown()) phoneRender(true);
     if (typeof cloudSession !== 'undefined' && cloudSession) { cloudSession.check(true); return; }
-    if (cloudEnabled()) { restoreCloudRecovery(); return; }
-    checkConnection();
-    if ((typeof cloudSession === 'undefined' || !cloudSession) && mode === 'player' && S && !directReady()) retrySoon();
+    if (cloudEnabled()) restoreCloudRecovery();
   }
   // Što je ova večer već igrala (ključevi sadržaja) pamti se na uređaju domaćina da se pitanja ne vrate sljedeće večeri.
   const PLAYED_KEY = 'mz_played_v1';
   function loadPlayed() { try { const a = JSON.parse(localStorage.getItem(PLAYED_KEY)); return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(-3000) : []; } catch (e) { return []; } }
-  function rememberPlayed(g) {
-    try {
-      if (!g || typeof g.usedKeys !== 'function') return;
-      rememberKeys(g.usedKeys());
-    } catch (e) { /* bez pamćenja igra radi kao prije */ }
-  }
   function rememberKeys(fresh) {
     try {
       if (!Array.isArray(fresh) || !fresh.length) return;
@@ -1882,64 +1398,9 @@
       localStorage.setItem(PLAYED_KEY, JSON.stringify(loadPlayed().filter((x) => !set.has(x)).concat(fresh).slice(-3000)));
     } catch (e) { /* bez pamćenja igra radi kao prije */ }
   }
-  let recoveryTimer = null, pendingRecovery = null;
-  function flushRecovery() {
-    clearTimeout(recoveryTimer); recoveryTimer = null;
-    const pending = pendingRecovery; pendingRecovery = null;
-    if (!pending || pending.game !== game || !game || (mode !== 'host' && mode !== 'hostp')) return;
-    rememberPlayed(game);
-    try {
-      if (game.view().ph === 'final') { sessionStorage.removeItem('mz_recovery_v1'); clearNativeRecovery(); return; }
-      const saved = { savedAt: Date.now(), code: game.view().code, noTv: mode === 'hostp', keys: [...hostKeys], rs: HOST_RS, journal: pending.journal };
-      sessionStorage.setItem('mz_recovery_v1', JSON.stringify(saved));
-      writeNativeRecovery('host', saved);
-    } catch (e) { /* Storage failure must not stop the live game. */ }
-  }
-  function saveRecovery(journal) {
-    if (!journal || !game || (mode !== 'host' && mode !== 'hostp')) return;
-    pendingRecovery = { game, journal };
-    // Coalesce bursts of peer inputs; never serialize full history per packet.
-    if (!recoveryTimer) recoveryTimer = setTimeout(flushRecovery, 1000);
-  }
-  function openRoom(code, opts) {
-    HOST_RS = opts && opts.recovery && okRS(opts.recovery.rs) ? opts.recovery.rs : RELAY_ENABLED ? newRoomSecret() : null;
-    if (opts && opts.noTv) {
-      // domaćin igra s ovog mobitela; ostali se spajaju kao i inače
-      pcode = code;
-      hostKeys.clear(); hostKeys.set(PID, SK);
-      game = createRecoverableGame({ code, noTv: true, history: loadPlayed(), onCheckpoint: saveRecovery, onChange: () => { publishSoon(); applyState(Object.assign(game.view(), { pv: game.priv(PID) })); } }, opts.recovery && opts.recovery.journal);
-      if (!opts.recovery) game.addPlayer(PID, opts.me, myAv, false, true);
-    } else {
-      hostKeys.clear();
-      game = createRecoverableGame({ code, history: loadPlayed(), onCheckpoint: saveRecovery, onChange: () => { publishSoon(); render(); } }, opts && opts.recovery && opts.recovery.journal);
-    }
-    if (opts && opts.recovery) {
-      for (const [pid, key] of opts.recovery.keys) if (typeof pid === 'string' && okKey(key)) hostKeys.set(pid, key);
-      if (opts.noTv) applyState(Object.assign(game.view(), { pv: game.priv(PID) }));
-    }
-    saveRecovery(game.checkpoint());
-    clearInterval(pubTimer); pubTimer = setInterval(() => { publish(); }, 1000);
-    startHostRelay(code);
-  }
-
-  let hostOff = false;
-  function hostOffline(v) {
-    if (hostOff === v) return; hostOff = v;
-    if (v) connectionWasLost = true; else if (connectionWasLost) { connectionWasLost = false; connectionNotice(); }
-    netNote = v ? 'Soba se ponovno povezuje… novi igrači se mogu spojiti za koju sekundu.' : '';
-    if (mode === 'hostp') phoneRender(true); else if (mode === 'host') render();
-  }
-  function hostKeepAlive(peer) {
-    if (hostPeer !== peer || peer.destroyed) { clearInterval(hostWatch); return; }
-    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} } else if (hostOff) hostOffline(false);
-  }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') { clearInputBindings(); return; }
     resumeConnection();
-    if (mode === 'player' && ppeer && !ppeer.destroyed) {
-      if (ppeer.disconnected) { try { ppeer.reconnect(); } catch (e) {} }
-      if (S && (!pconn || !pconn.open)) retrySoon();
-    }
   });
 
   // ---------- igra bez TV-a: domaćin igra s mobitela ----------
@@ -1964,12 +1425,7 @@
   function startHostPhone(name) {
     store.set('mz_name', name);
     if (cloudEnabled()) return startCloudRoom(true, name);
-    hostErr = ''; S = null; lastSig = ''; L = freshLocal(-1); pcode = '';
-    if (!hasPeer()) { hostErr = 'Modul za povezivanje se nije učitao. Provjeri internet i osvježi stranicu.'; mode = 'hostform'; return render(); }
-    mode = 'hostp';
-    keepAwake();
-    render();
-    openHostPeer(0, { noTv: true, me: name });
+    hostErr = 'Igra s više uređaja radi samo u online verziji igre.'; mode = 'hostform'; render();
   }
 
   // ---------- demo: ti + botovi na jednom uređaju ----------
@@ -2000,108 +1456,17 @@
       diagnostic('join_started');
       return connectCloud({ code, secret, role: 'player', name }, true);
     }
-    diagnostic('join_started');
-    pcode = code; pname = name; perr = ''; netNote = ''; S = null; lastSig = ''; L = freshLocal(-1);
-    PLAYER_RS = recallRS(code);
-    store.set('mz_name', name);
-    mode = 'player'; render(); keepAwake();
-    if (!hasPeer()) { startPlayerRelay(); waitTimer = setTimeout(() => { if (!S && mode === 'player') failJoin('Spajanje nije uspjelo. Provjeri kod sobe i internet.'); }, 20000); return; }
-    const peer = new Peer(PEER_OPTS);
-    ppeer = peer; joinTries = 0;
-    peer.on('open', () => { if (ppeer === peer) connectHost(); });
-    peer.on('disconnected', () => { if (ppeer === peer && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} } });
-    peer.on('error', (e) => {
-      if (ppeer !== peer) return;
-      const t = e && e.type;
-      if (!S) {
-        // domaćin se možda upravo ponovno spaja (mobitel bio u pozadini): pokušaj još nekoliko puta prije poruke
-        if (t === 'peer-unavailable') { joinTries++; startPlayerRelay(); clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (!S && ppeer === peer && !peer.destroyed) connectHost(); }, 2500); return; }  // soba možda postoji samo preko releja; vrijeme ističe waitTimer
-        if ((t === 'network' || t === 'socket-error' || t === 'socket-closed' || t === 'disconnected') && joinTries < 3) { joinTries++; clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (ppeer === peer && !peer.destroyed) { if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} } else connectHost(); } }, 2000); return; }
-        startPlayerRelay(); return;
-      }
-      retrySoon();
-    });
-    // ako se izravna veza ne otvori brzo, uključi relej (radi i na mobilnim podacima)
-    clearTimeout(relayTimer); relayTimer = setTimeout(() => { if (mode === 'player' && !directReady()) startPlayerRelay(); }, 4500);
-    clearTimeout(waitTimer);
-    waitTimer = setTimeout(() => {
-      if (S || mode !== 'player') return;
-      failJoin(!PLAYER_RS ? 'Spajanje nije uspjelo. Skeniraj QR kod domaćina ili otvori njegovu punu poveznicu: tako je dostupno i rezervno povezivanje za različite mreže.'
-        : 'Spajanje nije uspjelo ni nakon ponovnih pokušaja. Provjeri kod sobe i internet. Domaćin neka drži igru otvorenu na ekranu.');
-    }, 20000);
+    pcode = code; pname = name; perr = 'Igra s više uređaja radi samo u online verziji igre.'; mode = 'join'; render();
   }
   function failJoin(msg) {
     diagnostic('join_failed');
-    if (nativeRecoveryEnabled) clearNativeRecovery();
-    clearTimeout(waitTimer); clearTimeout(retryTimer); clearTimeout(relayTimer); stopPlayerRelay();
-    if (ppeer) { try { ppeer.destroy(); } catch (e) {} }
-    ppeer = null; pconn = null; perr = msg; mode = 'join';
+    clearNativeRecovery();
+    perr = msg; mode = 'join';
     render();
-  }
-  function connectHost() {
-    if (!ppeer || ppeer.destroyed) return;
-    if (pconn && pconn.open) return; // ponovno otvaranje signalizacije ne zamjenjuje aktivnu vezu
-    if (pconn && !pconn.open) { try { pconn.close(); } catch (e) {} }
-    const conn = ppeer.connect(PEER_PREFIX + pcode.toLowerCase(), { reliable: true, serialization: 'json' });
-    pconn = conn;
-    // WebRTC zna "zapeti" (NAT): ako se kanal ne otvori brzo, pokušaj ponovno umjesto da čekaš do isteka
-    const stuck = setTimeout(() => { if (pconn === conn && !conn.open && mode === 'player') { joinTries++; if (S) retrySoon(); else if (joinTries < 5) connectHost(); } }, 7000);
-    conn.on('open', () => {
-      clearTimeout(stuck);
-      if (pconn !== conn) return;
-      try {
-        conn.send({ t: 'hello', pid: PID, sk: SK, name: pname, av: myAv });
-        if (L.sent || L.partial) conn.send({ t: 'in', in: L.sent || L.partial });
-      } catch (e) {}
-      if (netNote) { netNote = ''; if (S) phoneRender(true); }
-      // Keep the fallback until an authenticated game state includes this player.
-    });
-    conn.on('data', (d) => {
-      if (pconn !== conn || !d || d.code !== pcode) return;
-      if (joinReply(d)) return;
-      if (Array.isArray(d.P) && d.P.some(p => p.id === PID)) {
-        conn.admitted = true; clearTimeout(relayTimer); stopPlayerRelay(); applyState(d);
-      }
-    });
-    const admissionTimer = setTimeout(() => {
-      if (pconn !== conn || conn.admitted || mode !== 'player') return;
-      // An open but silent data channel must not suppress relay or retries.
-      pconn = null; try { conn.close(); } catch (e) {}
-      startPlayerRelay();
-      if (joinTries < 5) { joinTries++; clearTimeout(retryTimer); retryTimer = setTimeout(connectHost, 1500); }
-    }, 6500);
-    conn.on('close', () => clearTimeout(admissionTimer));
-    conn.on('error', () => clearTimeout(admissionTimer));
-    const lost = () => { clearTimeout(stuck); if (pconn !== conn || mode !== 'player') return; if (S) retrySoon(); else if (joinTries < 5) { joinTries++; clearTimeout(retryTimer); retryTimer = setTimeout(connectHost, 1500); } };
-    conn.on('close', lost);
-    conn.on('error', lost);
-  }
-  function retrySoon() {
-    if (mode !== 'player' || !S) return;
-    if (prelay && prelay.ready) return;            // relej i dalje radi
-    startPlayerRelay();
-    if (!connectionWasLost) diagnostic('connection_lost');
-    connectionWasLost = true;
-    if (!netNote) { netNote = 'Čekam podatke iz igre. Ponovno se povezujem…'; phoneRender(true); }
-    clearTimeout(retryTimer);
-    retryTimer = setTimeout(() => {
-      if (mode !== 'player') return;
-      if (!ppeer || ppeer.destroyed) { if (!prelay) failJoin('Veza s igrom je izgubljena.'); return; }
-      if (ppeer.disconnected) { try { ppeer.reconnect(); } catch (e) {} retryTimer = setTimeout(connectHost, 1500); }
-      else connectHost();
-    }, 1500);
   }
 
   function checkConnection() {
-    if (typeof cloudSession !== 'undefined' && cloudSession) { if (document.visibilityState === 'visible') cloudSession.check(); return; }
-    if (hostPeer) hostKeepAlive(hostPeer);
-    if (mode !== 'player' || !S || document.visibilityState !== 'visible') return;
-    if (lastStateAt && Date.now() - lastStateAt > 12000) {
-      lastStateAt = Date.now();
-      const stale = pconn; pconn = null;
-      try { if (stale) stale.close(); } catch (e) {}
-      retrySoon();
-    }
+    if (typeof cloudSession !== 'undefined' && cloudSession && document.visibilityState === 'visible') cloudSession.check();
   }
   window.addEventListener('online', resumeConnection);
   window.addEventListener('offline', () => {
@@ -2112,16 +1477,8 @@
   });
   setInterval(checkConnection, 3000);
 
-  // zatvaranje kartice odmah javi domaćinu (umjesto da čeka da veza istekne)
-  window.addEventListener('beforeunload', (e) => {
-    // Stanje partije je samo u memoriji domaćina; osvježavanje ga briše.
-    if (!cloudSession && game && (mode === 'host' || mode === 'hostp') && game.view().ph !== 'lobby' && game.view().ph !== 'final') {
-      e.preventDefault();
-      e.returnValue = '';
-    }
-  });
   window.addEventListener('pageshow', resumeConnection);
-  window.addEventListener('pagehide', () => { clearInputBindings(); saveGuestRecovery(true); if (game && game.checkpoint) { saveRecovery(game.checkpoint()); flushRecovery(); } try { if (pconn) pconn.close(); } catch (e) {} if (mode === 'player') stopPlayerRelay(); });
+  window.addEventListener('pagehide', () => { clearInputBindings(); saveGuestRecovery(); });
 
   function sendInput(inp) {
     AUDIO.play('confirm');
@@ -2163,7 +1520,6 @@
     lastStateAt = Date.now();
     if (d && 'pv' in d) PV = d.pv || null;
     if (mode === 'player' && (!d || !Array.isArray(d.P) || !d.P.some(p => p.id === PID))) return;
-    clearTimeout(waitTimer);
     const t = Date.now();
     if (resuming && S && d.s === L.s) {
       clockEnds = t + d.ms; clockDur = d.dur;
@@ -2865,7 +2221,6 @@
     $app.className = 'screen center home-screen' + (homeSeen ? '' : ' home-in');
     if (!homeSeen) { homeSeen = true; setTimeout(() => { if ($app.classList.contains('home-screen')) $app.classList.remove('home-in'); }, 2600); }
     const standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-    const status = (cloudEnabled() || hasPeer()) ? '' : '<div class="home-status">Povezivanje uređaja nije dostupno. Igra sama i dalje radi.</div>';
     // TV prikaz otvara se na TV-u ili računalu; na mobitelu (dodirni zaslon, uski prikaz) tipke nema
     const phoneScreen = !!(window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 700px)').matches);
     const install = standalone || (!installEvt && !iosInstallable()) ? '' : '<button class="home-link" id="install">Instaliraj kao aplikaciju</button>';
@@ -2889,7 +2244,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v157</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v158</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -5053,14 +4408,5 @@
   window.addEventListener('hashchange', followInvitationNavigation);
   { const hm = (location.hash || '').match(/^#?([A-Za-z]{4})(?:-([A-Za-z0-9_-]{22}))?$/); if (hm) { mode = 'join'; if (hm[2]) rememberRS(hm[1].toUpperCase(), hm[2]); } }
   render();
-  try {
-    const raw = sessionStorage.getItem('mz_recovery_v1');
-    const saved = raw && JSON.parse(raw);
-    if (!cloudEnabled() && saved && !location.hash && /^[A-Z]{4}$/.test(saved.code) && Array.isArray(saved.keys) && Date.now() - saved.savedAt < 6 * 60 * 60 * 1000 && saved.journal && hasPeer()) {
-      mode = saved.noTv ? 'hostp' : 'host';
-      openHostPeer(0, { noTv: saved.noTv, recovery: saved });
-      render(); keepAwake();
-    }
-  } catch (e) { try { sessionStorage.removeItem('mz_recovery_v1'); } catch (_) {} }
   restoreCloudRecovery();
 })();

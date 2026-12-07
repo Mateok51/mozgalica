@@ -163,16 +163,12 @@ Chrome → izbornik ⋮ → **Dodaj na početni zaslon** (ili gumb *Instaliraj k
 
 ## Tehnički
 
-Sljedeće opisuje postojeći GitHub/P2P način. Cloudflare način koristi HTTP/WebSocket
-vezu prema vlastitom Workeru i serversko spremanje sobe, bez PeerJS/MQTT posrednika.
-
-- Statička stranica bez poslužitelja: `index.html` (kostur), `styles.css`, `app.js` (sučelje i povezivanje), `engine.js` (pravila) i `sw-register.js`. Nema ugrađenih skripti, pa sigurnosna politika dopušta samo `script-src 'self'`. Fontovi (Cinzel i Nunito, SIL OFL) su u mapi `fonts/`, pa stranica ne šalje zahtjeve prema Google Fontsu. Igru vodi uređaj domaćina.
-- Uređaji se spajaju izravno (WebRTC) preko [PeerJS](https://peerjs.com) (lokalna kopija u `vendor/`) i njegovog besplatnog javnog posrednika.
-- Rezervni put kad izravni WebRTC ne uspije: javni MQTT posrednici, ali sve poruke su šifrirane (AES-GCM) tajnim ključem sobe. Ključ putuje samo u QR kodu i poveznici (`#KOD-ključ`); posrednik vidi samo šifrirani sadržaj i temu izvedenu iz ključa. Igrači koji kod upišu ručno nemaju ključ i koriste samo izravnu vezu. Detalji: [povezivanje](docs/povezivanje.md).
-- Pravila igre su u `engine.js`, a pitanja i sadržaj mini igara u `data/questions.js` (objekt `DATA`, jedan zapis po retku). Pitanja učitava samo uređaj domaćina kad otvori sobu ili demo; igrači ih ne preuzimaju. Testovi spajaju oba dijela preko `tests/engine-source.cjs`.
+- Klijent je statička stranica: `index.html` (kostur), `styles.css`, `app.js` (sučelje), `cloud-transport.js` (veza sa serverom), `engine.js` (pravila, samo za lokalni razvoj i testove) i `sw-register.js`. Nema ugrađenih skripti, pa sigurnosna politika dopušta samo `script-src 'self'`. Fontovi (Cinzel i Nunito, SIL OFL) su u mapi `fonts/`.
+- Igru vodi server: Cloudflare Worker s Durable Objectom po sobi (`server/`). Svi uređaji (TV, domaćin, igrači) spajaju se HTTP-om i WebSocketom samo na taj Worker; nema izravnih veza među uređajima ni vanjskih posrednika. Ključ sobe putuje u QR kodu i poveznici (`#KOD-ključ`). Detalji: [Cloudflare](docs/CLOUDFLARE.md).
+- Pravila igre su u `engine.js`, a pitanja i sadržaj mini igara u `data/questions.js` (objekt `DATA`, jedan zapis po retku). Pitanja su samo na serveru (`server/generated/engine.mjs`); ne idu u objavljenu stranicu ni u APK. Testovi spajaju oba dijela preko `tests/engine-source.cjs`.
 
 ## Rad bez mreže
-- Service worker pri instalaciji sprema ono što je nužno za pokretanje (`CORE` u `sw.js`), a nakon učitavanja stranice u pozadini i sve likove, grafiku i zvukove (`EXTRA`, oko 6,3 MB). Pitanja (`LAZY`, 800 KB) treba samo uređaj koji vodi igru ili demo, pa se ne preuzimaju za goste; spremaju se pri prvom pokretanju demoa ili vođenja igre. Nakon toga demo protiv botova radi i bez interneta (prije toga demo traži mrežu); za igru s drugima i dalje treba mreža. Slike, zvukovi i fontovi poslužuju se iz predmemorije odmah, a tiho se osvježavaju u pozadini; kod igre uvijek ide preko mreže.
+- Service worker pri instalaciji sprema ono što je nužno za pokretanje (`CORE` u `sw.js`), a nakon učitavanja stranice u pozadini i sve likove, grafiku i zvukove (`EXTRA`). Slike, zvukovi i fontovi poslužuju se iz predmemorije odmah, a tiho se osvježavaju u pozadini; kod igre uvijek ide preko mreže. Igra (i „Igraj sam”) treba internet jer pitanja daje server.
 - Pozadinsko spremanje preskače se uz uključenu štednju podataka ili na vrlo sporoj vezi; tada se datoteke spremaju tek kad se prvi put prikažu.
 
 ## Poštenost
@@ -182,15 +178,14 @@ vezu prema vlastitom Workeru i serversko spremanje sobe, bez PeerJS/MQTT posredn
 
 ## Oporavak veze i partije
 - Mobitel nakon ponovnog povezivanja šalje spremljeni odgovor; odgovor za završeno pitanje se odbija.
-- Domaćin u istoj kartici automatski pokušava obnoviti partiju nakon osvježavanja. Zapis ostaje lokalno i briše se nakon završetka ili odustajanja. Ako pohrana preglednika nije dostupna, obnova možda neće biti moguća.
-- Detalji i provjere: [obnova partije](docs/obnova-partije.md).
+- Domaćin i igrači nakon osvježavanja ili povratka u aplikaciju ponovno ulaze u istu sobu na serveru (zapis `mz_cloud_resume_v1`); stanje partije čuva server.
 
 ## Razvoj i provjera
 Automatske provjere pokreni naredbom `node --test tests/*.test.cjs` (Node.js 22 ili noviji). Testovi prikaza u pregledniku (`tests/browser-*.cjs`) traže Playwright s Chromiumom; po potrebi postavi `CHROMIUM_PATH`. Oboje se pokreće i na GitHubu pri svakoj promjeni.
 
 ### Pamćenje pitanja među večerima
 
-Uređaj koji vodi igru (P2P domaćin ili domaćin-igrač) pamti u `localStorage` (`mz_played_v1`, najviše 3000 ključeva) što je odigrano, i to kao sažetak sadržaja, ne kao indeks, pa popis pitanja smije se mijenjati. Pri početku sljedeće partije engine (`history`, `seedHistory` u `engine.js`) te stavke računa kao već iskorištene, ali najviše 60% svakog popisa, da izbor nikad ne ostane prazan. Povijest se upisuje u zapis partije (`checkpoint().history`) pa vraćanje partije bira jednako. Cloud sobe (Durable Object) nemaju spremište po uređaju i ne pamte među večerima; unutar jedne partije pitanja se ne ponavljaju.
+Uređaj vlasnika sobe pamti u `localStorage` (`mz_played_v1`, najviše 3000 ključeva) što je odigrano, i to kao sažetak sadržaja, ne kao indeks, pa popis pitanja smije se mijenjati. Pri početku sljedeće partije engine (`history`, `seedHistory` u `engine.js`) te stavke računa kao već iskorištene, ali najviše 60% svakog popisa, da izbor nikad ne ostane prazan.
 
 **Cloud sobe:** vlasnik pri stvaranju sobe šalje do 600 najnovijih ključeva (jedan niz `history`, validira ga `validHistory` u `server/policy.mjs`, izvan općeg `bounded`). Soba ih sprema u svoje metapodatke i predaje igri; kad igra završi, vlasniku se u pogledu vraća `cloud.played` i uređaj ih dopisuje u `mz_played_v1`. Sobe se ne dijele među uređajima: pamćenje je vezano uz uređaj vlasnika.
 

@@ -29,7 +29,7 @@ test('every script and stylesheet referenced by the page exists next to it', () 
 
 test('the service worker caches the page parts and bumps its version with them', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  for (const f of ['./index.html', './styles.css', './app.js', './sw-register.js', './engine.js', './data/questions.js', './vendor/qrcode.js', './vendor/peerjs.min.js']) {
+  for (const f of ['./index.html', './styles.css', './app.js', './sw-register.js', './engine.js', './data/questions.js', './vendor/qrcode.js']) {
     assert.ok(sw.includes("'" + f + "'"), 'sw.js (CORE, EXTRA or LAZY) is missing ' + f);
     assert.ok(fs.existsSync(path.join(root, f)), 'missing file ' + f);
   }
@@ -57,4 +57,13 @@ test('link previews point at an image that ships with the game', () => {
   assert.ok(/^https:\/\/[^/]+\/mozgalica\/og\.jpg$/.test(image), 'og:image must be an absolute https URL to og.jpg');
   assert.ok(fs.existsSync(path.join(root, 'og.jpg')), 'og.jpg is missing');
   assert.ok(og('url') && image.startsWith(og('url')), 'og:image should live under og:url');
+});
+
+test('multi-device play goes only through the game server: no PeerJS or public MQTT brokers', () => {
+  const connect = (policy.match(/connect-src ([^;]+)/) || [])[1] || '';
+  assert.doesNotMatch(connect, /peerjs|emqx|hivemq|mosquitto/);
+  assert.doesNotMatch(html, /peerjs/);
+  assert.equal(fs.existsSync(path.join(root, 'vendor/peerjs.min.js')), false);
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.doesNotMatch(app, /new Peer\(|mqttClient|RELAY_URLS/);
 });

@@ -56,7 +56,6 @@ def prepare_assets(root, game):
             shutil.copy2(src, dst)
     shutil.copy2(root / 'android/runtime-config.js', game / 'runtime-config.js')
     index = (game / 'index.html').read_text()
-    index = index.replace('<script src="vendor/peerjs.min.js"></script>', '')
     index = re.sub(r'connect-src [^;]+;',
                    "connect-src 'self' https://trivia-tavern.chaos-ballad.workers.dev wss://trivia-tavern.chaos-ballad.workers.dev;", index)
     (game / 'index.html').write_text(index)

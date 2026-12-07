@@ -31,7 +31,7 @@ const swPath = path.join(out, 'sw.js'), sw = await readFile(swPath, 'utf8');
 if (!sw.includes("const LAZY = ['./data/questions.js'];")) throw new Error('sw.js LAZY changed');
 await writeFile(swPath, sw.replace("const LAZY = ['./data/questions.js'];", 'const LAZY = [];'));
 let index = await readFile(path.join(out, 'index.html'), 'utf8');
-index = index.replace('<script src="vendor/peerjs.min.js"></script>', '').replace(/connect-src [^;]+;/, "connect-src 'self' wss://*.workers.dev;");
+index = index.replace(/connect-src [^;]+;/, "connect-src 'self' wss://*.workers.dev;");
 await writeFile(path.join(out, 'index.html'), index);
 if (!index.includes('runtime-config.js') || !index.includes('cloud-transport.js')) throw new Error('Cloud transport missing from HTML');
 for (const privatePath of ['server', '.git', '.env', 'android', 'package.json', 'data']) {
