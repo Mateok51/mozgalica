@@ -42,6 +42,13 @@ Dopunjuje `AGENTS.md`. Provjereno 22. 11. 2026. (v92) Wranglerom prijavljenim ka
 - **Test cijele večeri:** `CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/soak-game.cjs 45` odigra demo partiju uz lažni sat (oko 14 min stvarnog vremena za 45 simuliranih) i mjeri slušatelje, DOM čvorove i JS hrpu. Zadnje mjerenje (v94, Chromium, 390x664): bez pogrešaka, hrpa 3,8 do 5,6 MB, slušatelji 68 do 78 bez trenda. Ne pokriva mrežu (P2P/cloud), WebKit ni pravi iPhone.
 - **Service worker** (`sw.js`): kod (HTML, JS, CSS) mreža-prvo; slike, zvukovi i fontovi predmemorija-prvo uz osvježavanje u pozadini; `data/questions.js` je u `LAZY` (samo domaćin ga treba). Predmemoriju osvježava podizanje `CACHE` i `home-ver`.
 
+## Pitanja samo na serveru (od v157)
+
+- `data/questions.js` (pitanja s odgovorima) ne ide u `dist/` ni u APK (`tools/build-cloud.mjs`, `android/build.py`; provjerava `tests/private-questions.test.cjs`). Igra ih ima samo u `server/generated/engine.mjs`. U `dist/sw.js` je `LAZY` prazan.
+- „Igraj sam” u online verziji otvara sobu na Workeru s 3 bota (`startCloudRoom(true, ime, 3)`). Lokalni demo i P2P rade samo bez `TAVERN_CLOUD` (testovi, lokalni razvoj).
+- GitHub Pages samo preusmjerava na Worker (`runtime-config.js`, s pozivnicom iz `#`). Korisnik je odobrio gašenje Pages adrese i P2P načina te da repozitorij postane privatan (to radi korisnik u postavkama GitHuba). Kad Pages nestane, korak 7 provjerava samo Worker.
+- `server/tests/browser-live.cjs` (CI posao `cloud`) provjerava na pravom Workeru da `/data/questions.js` vraća 404 i da „Igraj sam” radi bez pitanja u pregledniku.
+
 ## Ograničenja
 
 - Ne stvaraj novi Worker, ne mijenjaj hosting, ne briši Durable Objects ni spremljene sobe.

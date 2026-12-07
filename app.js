@@ -921,6 +921,7 @@
           if (!d.cloud.owner) return;
           if (d.cloud.played && !cloudPlayedSaved) { cloudPlayedSaved = true; rememberKeys(d.cloud.played); }
           game = game || cloudProxy();
+          if (cloudDemoBots && d.ph === 'lobby') { const nb = cloudDemoBots; cloudDemoBots = 0; if (d.P.filter((p) => p.b).length < nb) game.setBots(nb); }
         }
         confirmed = true;
         const resuming = cloudResend;
@@ -977,8 +978,11 @@
     render(); keepAwake();
   }
   let cloudPlayedSaved = false;
-  async function startCloudRoom(noTv, name) {
+  // „Igraj sam” u online verziji: soba na serveru s botovima (pitanja ostaju na serveru)
+  let cloudDemoBots = 0;
+  async function startCloudRoom(noTv, name, bots = 0) {
     closeCloud();
+    cloudDemoBots = bots;
     const attempt = cloudAttempt;
     game = null; S = null; PV = null; lastSig = ''; hostErr = ''; L = freshLocal(-1);
     mode = noTv ? 'hostp' : 'host'; render(); keepAwake();
@@ -1970,6 +1974,7 @@
 
   // ---------- demo: ti + botovi na jednom uređaju ----------
   function startDemo() {
+    if (cloudEnabled()) return startCloudRoom(true, store.get('mz_name') || 'Ti', 3);
     clearCloudRecovery(); closeCloud();
     mode = 'demo'; demoView = 'phone'; S = null; lastSig = ''; L = freshLocal(-1);
     keepAwake();
@@ -2884,7 +2889,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v156</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v157</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
