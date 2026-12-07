@@ -65,3 +65,17 @@ test('server journal rejects invalid guest inputs without growth and still resto
   const a=JSON.parse(JSON.stringify(game.view())),b=JSON.parse(JSON.stringify(restored.view()));delete a.ms;delete b.ms;assert.deepEqual(b,a);
  } finally {game.stop();if(restored)restored.stop();}
 });
+test('related categories are on by default, while journals from before v159 keep their old default', () => {
+ const game = ctx.recover({code:'TEST'});
+ let old;
+ try {
+  game.addPlayer('one','Ana',0,false,true);
+  assert.equal(game.view().opt.cm, 1, 'new rooms start with related categories on');
+  const save = JSON.parse(JSON.stringify(game.checkpoint()));
+  assert.equal(save.cmDefault, 1);
+  delete save.cmDefault;
+  old = ctx.recover({code:'TEST'}, save);
+  assert.equal(old.view().opt.cm, 0, 'an older journal replays with the default it was recorded under');
+  game.setOpt('cm', false); assert.equal(game.view().opt.cm, 0, 'the host can still switch it off');
+ } finally { game.stop(); if (old) old.stop(); }
+});

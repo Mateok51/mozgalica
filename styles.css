@@ -343,7 +343,7 @@
   .eater svg { width: 100%; height: 100%; }
   /* bombe koje lete preko odgovora */
   .bomb-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
-  .fly-bomb { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; padding: 0; border: 0; background: none; pointer-events: auto; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); touch-action: none; }
+  .fly-bomb { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; padding: 0; border: 0; background: none; pointer-events: auto; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); touch-action: none; }
   .fly-bomb svg { width: 100%; height: 100%; }
   .fly-bomb img, .eater img, .bug img, .bomb-btn img, .cbomb img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   .boom-cover { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: auto; }
@@ -896,7 +896,9 @@
   .home-sub-t { text-align: center; font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.06em; text-transform: uppercase; color: #ffe2a6; text-shadow: 0 2px 0 rgba(140, 86, 24, 0.95), 0 4px 10px rgba(0, 0, 0, 0.5); }
   .home-sub .home-try { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 10px; }
   @keyframes homeSubIn { from { opacity: 0; transform: translateY(6px); } }
-  @media (prefers-reduced-motion: reduce) { .home-sub { animation: none; } }
+  .home-actions.home-anim > * { animation: homeSubIn 0.22s ease-out both; }
+  .home-actions.home-anim > :nth-child(2) { animation-delay: 0.04s; } .home-actions.home-anim > :nth-child(3) { animation-delay: 0.08s; }
+  @media (prefers-reduced-motion: reduce) { .home-sub, .home-actions.home-anim > * { animation: none; } }
   .home-link { text-decoration-color: rgba(196, 146, 66, 0.6); text-underline-offset: 4px; }
   .home-link:hover, .home-link:focus-visible { text-decoration-color: rgba(232, 170, 80, 0.9); }
   .home-foot { flex: 0 0 auto; margin-top: clamp(18px, 6svh, 60px); display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -1129,6 +1131,8 @@
   .win-act { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 420px; margin-top: 4px; }
   .win-act .btn.lob-cta, .win-act .btn.win-cta { min-height: 56px; font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; filter: drop-shadow(0 0 7px rgba(232, 170, 80, 0.45)) brightness(1.08); }
   .win-act .btn.ghost { min-height: 48px; font-family: var(--font-display); font-weight: 400; font-size: 1.02rem; }
+  .win-sec { display: flex; gap: 8px; }
+  .win-sec .btn { flex: 1; min-width: 0; min-height: 44px !important; padding-inline: 6px; font-size: 0.92rem !important; white-space: nowrap; }
   .win-wait { text-align: center; font-size: 0.85rem; font-weight: 800; color: rgba(243, 227, 196, 0.7); }
   /* slijed ulaza (samo pri prvom prikazu ekrana) */
   .fresh .win-hero .main .pic > * { animation: winIn 0.9s cubic-bezier(0.25, 0.9, 0.3, 1) both 0.15s; }
@@ -1158,6 +1162,10 @@
   .rv-bet { text-align: center; font-family: var(--font-body); font-weight: 900; font-size: 0.95rem; color: #e2b764; opacity: 0; animation: rvPts 0.9s ease forwards; animation-delay: calc(950ms + var(--rvo, 0ms) - var(--el)); }
   .rv-bet.neg { color: rgba(225, 140, 120, 0.9); }
   .mboard .rank-row .betb { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: 0.66rem; font-weight: 900; color: #e2b764; box-shadow: inset 0 0 0 1px rgba(226, 172, 84, 0.55); vertical-align: 1px; }
+  .mboard .rank-row .betb.mob { border: 0; background: rgba(240, 198, 110, 0.16); font-family: var(--font-body); color: #ffe2a0; box-shadow: inset 0 0 0 1px rgba(255, 214, 120, 0.8), 0 0 8px rgba(255, 190, 80, 0.35); cursor: pointer; animation: mobIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both 2.6s; }
+  .mboard .rank-row .betb.mob img.ic { width: 1.1em; height: 1.1em; vertical-align: -2px; }
+  @keyframes mobIn { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .mboard .rank-row .betb.mob { animation: none; } }
   .mboard .rank-row .betb.neg { color: rgba(225, 140, 120, 0.95); box-shadow: inset 0 0 0 1px rgba(225, 140, 120, 0.5); }
   /* ---------- prijelazi scena + motion sustav (polish A) ---------- */
   /* stara scena kratko izblijedi iznad nove; nova se odmah iscrta ispod i lagano uđe (samo opacity, da fixed slojevi ostanu na mjestu) */
@@ -2798,3 +2806,39 @@
     html body::after { mix-blend-mode: soft-light; background: radial-gradient(ellipse 70% 40% at 12% 98%, rgba(255, 170, 70, 0.9), transparent 70%), radial-gradient(ellipse 70% 40% at 88% 98%, rgba(255, 170, 70, 0.9), transparent 70%); }
     :where(#app .btn, #app .home-link, #app .home-cta) { filter: drop-shadow(0 9px 9px rgba(18, 6, 0, 0.55)) drop-shadow(0 2px 2px rgba(18, 6, 0, 0.45)); }
   }
+
+/* Ekran uloga (Prijestolje): iste drvene ploče kao odgovori A–D (sigurno zeleno, oprezno plavo, hrabro oker, smjelo crveno) */
+.risk-c, .risk-c.r1, .risk-c.r2, .risk-c.r3 { background: none; border-radius: 0; box-shadow: none; border-style: solid; border-width: 15px 19px;
+  border-image: url("ui/ans2-green.webp") 140 175 fill / 15px 19px / 0 stretch; min-height: 72px; padding: 2px 6px; gap: 10px;
+  color: #fff6e2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75); transition: filter 0.12s, transform 0.08s; }
+.risk-c.r1 { border-image-source: url("ui/ans2-blue.webp"); }
+.risk-c.r2 { border-image-source: url("ui/ans2-gold.webp"); text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.5); }
+.risk-c.r3 { border-image-source: url("ui/ans2-red.webp"); }
+.risk-c b { font-family: var(--font-display); font-weight: 400; font-variant: small-caps; letter-spacing: 0.02em; font-size: 1.25rem; line-height: 1.05; }
+.risk-c small { color: #fff0cc; font-size: 0.86rem; }
+.risk-c .risk-i { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: radial-gradient(circle, rgba(30, 14, 4, 0.55), rgba(30, 14, 4, 0.2) 70%, transparent); }
+.risk-c .risk-i img.ic { width: 34px; height: 34px; }
+.risk-c.on { box-shadow: none; transform: scale(1.02); filter: brightness(1.15) drop-shadow(0 0 3px #ffe39a) drop-shadow(0 0 12px rgba(255, 206, 110, 0.9)); }
+.risk-c:disabled:not(.on) { filter: grayscale(0.75) brightness(0.6); cursor: default; }
+.risk-c.dim { filter: grayscale(0.6) brightness(0.5); }
+.th-steps { margin: 4px auto 2px; padding: 0; list-style: none; counter-reset: ths; display: grid; gap: 4px; width: fit-content; max-width: 100%; text-align: left; font-weight: 800; font-size: 0.95rem; color: #f3e3c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.th-steps li { counter-increment: ths; display: flex; align-items: baseline; gap: 8px; }
+.th-steps li::before { content: counter(ths); flex: none; display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; font-size: 0.85em; color: #2e1c0c; background: radial-gradient(circle at 35% 30%, #ffe7a8, #e0a84c 70%, #9c6a22); }
+.th-goal { font-weight: 800; color: #ffe2a6; }
+@media (max-height: 700px) and (orientation: portrait) {
+  .th-intro .throne-hall { --TH: 92px; gap: 2px; }
+  .th-intro .th-steps { font-size: 0.82rem; gap: 2px; }
+  .th-intro .th-goal { font-size: 0.85rem; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .risk-c, .risk-c.r1, .risk-c.r2, .risk-c.r3 { min-height: 56px; border-width: 11px 15px; border-image-width: 11px 15px; }
+  .risk-c .risk-i { width: 36px; height: 36px; } .risk-c .risk-i img.ic { width: 28px; height: 28px; }
+  .risk-c b { font-size: 1.1rem; }
+}
+.win-sec .btn { border-width: 10px 12px !important; border-image-width: 10px 12px !important; padding-inline: 2px; }
+@media (max-width: 360px) { .win-sec .btn { font-size: 0.8rem !important; letter-spacing: 0; } }
+@media (max-height: 620px) and (orientation: portrait) { .phone .win-hero { max-width: 160px; } .phone .win-kl { margin: 2px 6px; font-size: 0.8rem; } }
+#moNotice { position: fixed; left: 50%; bottom: max(86px, calc(env(safe-area-inset-bottom, 0px) + 70px)); z-index: 65; transform: translateX(-50%); width: min(92vw, 420px); padding: 8px 12px;
+  border-radius: 10px; background: rgba(36, 20, 8, 0.94); box-shadow: inset 0 0 0 1px rgba(232, 170, 80, 0.9), 0 6px 16px rgba(0, 0, 0, 0.55); color: #f3e3c4; text-align: center; pointer-events: none; }
+#moNotice b { display: block; font-family: var(--font-display); font-weight: 400; color: #ffe2a0; font-size: 1rem; }
+#moNotice span { font-weight: 800; font-size: 0.88rem; } #moNotice img.ic { width: 1.1em; height: 1.1em; vertical-align: -2px; }
