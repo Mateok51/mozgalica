@@ -17,22 +17,6 @@ test('ten thousand empty-offer heartbeats do not grow the recovery journal or tr
  } finally {game.stop();}
 });
 
-test('offer cleanup that can change state remains journaled', () => {
- let saves = 0;
- const game = ctx.recover({ code:'TEST', onCheckpoint:()=>saves++ });
- try {
-  game.addPlayer('one', 'Ana', 0, false, true);
-  // An expired offer is a focused fixture for the nonempty cleanup branch.
-  game._G.rc.offers.push({f:'one', t:'absent', until:0});
-  const before=game.checkpoint().events.length, savedBefore=saves;
-  game.refresh();
-  assert.equal(game._G.rc.offers.length,0);
-  assert.equal(game.checkpoint().events.length,before+1);
-  assert.equal(game.checkpoint().events.at(-1).method,'refresh');
-  assert.equal(saves,savedBefore+1);
- } finally {game.stop();}
-});
-
 test('legacy journal entries for no-op refresh still replay successfully', () => {
  const game=ctx.recover({code:'TEST'});let restored;
  try {
