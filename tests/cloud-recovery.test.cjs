@@ -56,8 +56,8 @@ function reconnectFixture(record=saved('player',secret)){
  const clear=app.slice(app.indexOf('  function clearCloudRecovery('),app.indexOf('  function saveCloudRecovery()'));
  const close=app.slice(app.indexOf('  function closeCloud()'),app.indexOf('  function cloudProxy()'));
  const connect=app.slice(app.indexOf('  function connectCloud('),app.indexOf('  async function startCloudRoom('));
- const resume=app.slice(app.indexOf('  function resumeConnection()'),app.indexOf('  let recoveryTimer ='));
- const visibleStart=app.indexOf("  document.addEventListener('visibilitychange'",app.indexOf('  function hostKeepAlive('));
+ const resume=app.slice(app.indexOf('  function resumeConnection()'),app.indexOf('  // Što je ova večer'));
+ const visibleStart=app.indexOf("  document.addEventListener('visibilitychange'",app.indexOf('  function resumeConnection()'));
  const visible=app.slice(visibleStart,app.indexOf('  // ---------- igra bez TV',visibleStart));
  const online=app.match(/  window\.addEventListener\('online', [^\n]+\);/)[0];
  const pageshow=app.match(/  window\.addEventListener\('pageshow', [^\n]+\);/)[0];

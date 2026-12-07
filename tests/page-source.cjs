@@ -1,7 +1,7 @@
 // Jednodatotečna verzija stranice za testove koji ubacuju kod u skriptu ili režu izvor aplikacije.
 // index.html je sada samo kostur (styles.css, app.js, sw-register.js); ovdje se ti dijelovi ugrađuju natrag,
 // a politika dobiva po jedno mjesto za hash svake ugrađene skripte jer ih testovi iznova računaju.
-// Stvarno učitavanje razdvojene stranice (vanjske datoteke pod CSP-om 'self') pokrivaju browser-multiplayer i browser-recovery.
+// Stvarno učitavanje razdvojene stranice (vanjske datoteke pod CSP-om 'self') pokrivaju browser testovi (npr. browser-cloud-client).
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');

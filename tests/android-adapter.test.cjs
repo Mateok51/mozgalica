@@ -9,14 +9,14 @@ const end = source.indexOf('  // ---------- glazba u pozadini', start);
 assert(start >= 0 && end > start, 'native adapter section must exist');
 
 function fixture(preference = 'normal') {
-  const listeners = new Map(), vibrations = [], posted = [], calls = { resume: 0, checkpoint: 0, save: 0, flush: 0, reload: 0 };
+  const listeners = new Map(), vibrations = [], posted = [], calls = { resume: 0, checkpoint: 0, save: 0, reload: 0 };
   const configs = [], saved = new Map(preference === null ? [] : [['mz_haptic_level', preference]]);
   const window = { addEventListener: (type, fn) => listeners.set(type, fn) };
   const context = vm.createContext({ window, location: { origin: 'https://game.test', reload: () => calls.reload++ },
     navigator: { vibrate: value => vibrations.push(JSON.parse(JSON.stringify(value))) },
     store: { get: key => saved.get(key), set: (key, value) => saved.set(key, value) },
     diagnostic: () => {}, toolNotice: () => {},
-    checkConnection: () => calls.resume++, saveRecovery: () => calls.save++, flushRecovery: () => calls.flush++,
+    checkConnection: () => calls.resume++, nativeRecoveryPause: () => calls.save++,
     game: { checkpoint: () => { calls.checkpoint++; return { events: [] }; } }, mode: 'hostp' });
   vm.runInContext(source.slice(start, end) + ';this.haptic=HAPTIC;this.android=ANDROID;', context);
   const port = { postMessage: value => { if (typeof value === 'string' && value.startsWith('haptic-level:')) configs.push(value); else posted.push(value); }, start() { this.started = true; } };
@@ -54,12 +54,12 @@ test('same-origin window handshake is supported and a second port cannot take ov
 });
 test('native resume checks the live connection without reloading or resetting the game', () => {
   const f = fixture(); f.connect(); f.lifecycle('resume'); f.lifecycle('unexpected'); f.lifecycle({ method: 'reload' });
-  assert.deepEqual(f.calls, { resume: 1, checkpoint: 0, save: 0, flush: 0, reload: 0 });
+  assert.deepEqual(f.calls, { resume: 1, checkpoint: 0, save: 0, reload: 0 });
 });
-test('native pause immediately checkpoints hosts while guests do not write host state', () => {
+test('native pause saves the online room receipt and never checkpoints a local host', () => {
   const f = fixture(); f.connect(); f.lifecycle('pause');
-  assert.deepEqual(f.calls, { resume: 0, checkpoint: 1, save: 1, flush: 1, reload: 0 });
-  f.context.mode = 'player'; f.lifecycle('pause'); assert.equal(f.calls.checkpoint, 1);
+  assert.deepEqual(f.calls, { resume: 0, checkpoint: 0, save: 1, reload: 0 });
+  f.context.mode = 'player'; f.lifecycle('pause'); assert.equal(f.calls.save, 2);
   f.context.mode = 'host'; f.context.game = null; assert.doesNotThrow(() => f.lifecycle('pause'));
 });
 test('a closed native port falls back safely and missing browser vibration is harmless', () => {
