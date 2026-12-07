@@ -1162,12 +1162,14 @@
     modal.__returnFocus = document.activeElement;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izgled igre');
     const items = SE.list();
-    const btn = (value, label, extra) => '<button class="btn ghost" type="button" data-season-pref="' + value + '" aria-pressed="false">' + label + (extra || '') + '</button>';
-    const group = (kind) => items.filter((i) => i.kind === kind).map((i) => btn(i.key, i.icon + ' ' + esc(i.label))).join('');
-    modal.innerHTML = '<div class="inv-card diag-card season-card"><h2>Izgled igre</h2><p>Blagdanski i sezonski izgled bira se sam prema datumu. Ovdje ga možeš isključiti ili odabrati ručno. Vrijedi samo na ovom uređaju.</p>' +
-      '<div class="season-grid">' + btn('auto', 'Automatski', '<small id="seasonAutoNow"></small>') + btn('off', 'Običan izgled') + '</div>' +
-      '<h3>Blagdani</h3><div class="season-grid">' + group('holiday') + '</div><h3>Godišnja doba</h3><div class="season-grid">' + group('season') + '</div>' +
-      '<button class="btn" type="button" id="seasonClose">Zatvori</button></div>';
+    // kompaktno: zatvaranje gore desno, dva načina kao kartice, teme kao male pločice (sličica + ime)
+    const mode = (value, label, extra) => '<button class="season-mode" type="button" data-season-pref="' + value + '" aria-pressed="false"><b>' + label + '</b>' + (extra || '') + '</button>';
+    const tile = (i) => '<button class="season-tile" type="button" data-season-pref="' + i.key + '" aria-pressed="false"><span class="st-i" aria-hidden="true">' + i.icon + '</span><span class="st-l">' + esc(i.label) + '</span></button>';
+    const group = (kind) => items.filter((i) => i.kind === kind).map(tile).join('');
+    modal.innerHTML = '<div class="inv-card diag-card season-card"><div class="season-head"><h2>Izgled igre</h2><button class="season-x" type="button" id="seasonClose" aria-label="Zatvori">✕</button></div>' +
+      '<div class="season-modes">' + mode('auto', 'Automatski', '<small id="seasonAutoNow"></small>') + mode('off', 'Običan', '<small>bez ukrasa</small>') + '</div>' +
+      '<h3>Blagdani</h3><div class="season-tiles">' + group('holiday') + '</div><h3>Godišnja doba</h3><div class="season-tiles four">' + group('season') + '</div>' +
+      '<p class="season-note">Vrijedi samo na ovom uređaju.</p></div>';
     document.body.appendChild(modal);
     const update = () => {
       const pref = SE.pref();
@@ -2234,8 +2236,8 @@
     let menu;
     if (homeMenu === 'play') menu =
       '<div class="home-sub" role="group" aria-labelledby="homeSubT"><div class="home-sub-t" id="homeSubT">Igraj</div>' +
-        '<button class="btn home-cta" id="hostp"><span class="hb-t">Otvori sobu</span><span class="hb-s">Društvo igra na mobitelima</span></button>' +
-        '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button><button class="btn ghost home-two" id="demo"><span class="hb-t">Igraj sam</span><span class="hb-s">Protiv računala</span></button></div>' +
+        '<button class="btn home-cta" id="hostp"><span class="hb-t">Otvori sobu</span></button>' +
+        '<div class="home-sec"><button class="btn ghost" id="join">Pridruži se igri</button>' + (cloudEnabled() ? '' : '<button class="btn ghost home-two" id="demo"><span class="hb-t">Igraj sam</span><span class="hb-s">Protiv računala</span></button>') + '</div>' +
         '<div class="home-try">' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + '<button class="home-link" id="homeBack">Natrag</button></div></div>';
     else if (homeMenu === 'set') menu =
       '<div class="home-sub" role="group" aria-labelledby="homeSubT"><div class="home-sub-t" id="homeSubT">Postavke</div>' +
@@ -3040,7 +3042,7 @@
           invite = '<button class="btn ghost lob-toggle" id="lobInv" aria-haspopup="dialog" aria-expanded="' + open + '">Pozovi igrače <span class="lob-chip">Kod <b class="lob-code">' + esc(d.code) + '</b></span></button>' +
             (open ? '<div class="inv-modal" id="invModal" role="dialog" aria-modal="true" aria-label="Pozivnica"><div class="inv-card"><span class="lob-code-l">Kod sobe</span><span class="inv-code">' + esc(d.code) + '</span>' + (qr ? '<div class="lob-qr inv-qr">' + qr + '</div>' : '') +
               '<span class="lob-addr">Skeniraj QR ili otvori ' + esc(location.host + location.pathname.replace(/index\.html$/, '')) + ' i upiši kod.</span><button class="btn" id="shareInvite">Podijeli pozivnicu</button><input id="inviteLink" class="invite-link" readonly hidden aria-label="Poveznica za pridruživanje"><span class="p-sub" id="shareNotice" role="status"></span><button class="btn lob-cta" id="invClose">Zatvori</button></div></div>' : '');
-          cta = lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Čekamo barem još jednog igrača ili dodaj bota.</div>' : '');
+          cta = lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Nema nikoga? <button class="btn ghost lob-addbots" data-botsset="3"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Igraj s 3 bota</button></div>' : '');
         } else if (mode === 'demo') {
           const nb = d.P.filter((p) => p.b).length;
           cta = lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
@@ -3657,6 +3659,7 @@
       '<b>' + nb + '</b><button class="bstep" data-bots="1" aria-label="Više botova"' + (room < 1 ? ' disabled' : '') + '>+</button></span></div>';
   }
   function bindBots(d) {
+    document.querySelectorAll('#app [data-botsset]').forEach((b) => { b.onclick = () => { if (!game) return; AUDIO.play('tap'); game.setBots(+b.dataset.botsset); }; });
     document.querySelectorAll('#app [data-bots]').forEach((b) => { b.onclick = () => {
       if (!game) return; const nb = d.P.filter((p) => p.b).length;
       AUDIO.play('tap'); game.setBots(nb + +b.dataset.bots);
