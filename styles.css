@@ -2842,3 +2842,75 @@
   border-radius: 10px; background: rgba(36, 20, 8, 0.94); box-shadow: inset 0 0 0 1px rgba(232, 170, 80, 0.9), 0 6px 16px rgba(0, 0, 0, 0.55); color: #f3e3c4; text-align: center; pointer-events: none; }
 #moNotice b { display: block; font-family: var(--font-display); font-weight: 400; color: #ffe2a0; font-size: 1rem; }
 #moNotice span { font-weight: 800; font-size: 0.88rem; } #moNotice img.ic { width: 1.1em; height: 1.1em; vertical-align: -2px; }
+
+/* Dnevna tura: titula krčme, postotak po zadatku, Moja krčma (v160) */
+.dl-title { display: flex; flex-direction: column; gap: 3px; padding: 6px 12px; border-radius: 12px; background: rgba(30, 15, 6, 0.62); box-shadow: inset 0 0 0 1px rgba(196, 146, 66, 0.45); }
+.dl-title.up { box-shadow: inset 0 0 0 2px #ffcf4a, 0 0 18px rgba(255, 207, 74, 0.45); }
+.dl-up { text-align: center; font-family: var(--font-display); color: #ffcf4a; font-size: 1.05rem; line-height: 1.1; }
+.dl-tn { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dl-tn b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; color: #ffe2a6; }
+.dl-tn span { font-size: 0.78rem; font-weight: 800; color: #e8cf9c; }
+.dl-xp { height: 8px; border-radius: 99px; background: rgba(255, 240, 210, 0.16); overflow: hidden; }
+.dl-xp i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e6b83c, #ffcf4a); }
+.dl-tl { font-size: 0.78rem; font-weight: 800; color: #f3e3c4; text-align: center; }
+.dl-pct { text-align: center; font-weight: 800; font-size: 0.86rem; color: #f3e3c4; line-height: 1.3; }
+.dl-pct b { color: #ffe2a6; font-size: 1rem; }
+.dl-kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 4px; }
+.dl-kp button { min-height: 32px; border: 0; border-radius: 8px; background: rgba(255, 222, 160, 0.08); color: #e8cf9c; font: 900 0.76rem var(--font-body); text-shadow: inherit; cursor: pointer; }
+.dl-kp button.on { background: rgba(255, 207, 74, 0.3); color: #fff4dc; }
+.dl-board .dl-lb { grid-template-columns: 30px minmax(0, 1fr) auto auto; }
+.dl-lb .nm small { display: block; font-size: 0.7rem; font-weight: 700; color: #e8cf9c; overflow: hidden; text-overflow: ellipsis; }
+.dl-lb .dl-link-btn { padding-block: 2px; }
+.dl-x { width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: rgba(243, 227, 196, 0.6); font-size: 0.8rem; cursor: pointer; }
+.dl-inv-box { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.dl-inv-box .btn { min-height: 44px; font-family: var(--font-display); font-weight: 400; }
+.dl-code { text-align: center; font-size: 0.8rem; font-weight: 800; color: #e8cf9c; }
+.dl-code b { color: #fff4dc; letter-spacing: 0.08em; }
+.dl-join { display: flex; gap: 6px; }
+.dl-join input { flex: 1; min-width: 0; min-height: 42px; padding: 0 10px; border-radius: 10px; border: 2px solid rgba(196, 146, 66, 0.8); background: #f6e7c4; color: #2e1c0c; font: 900 1rem var(--font-body); text-align: center; text-transform: uppercase; letter-spacing: 0.06em; text-shadow: none; }
+.dl-join .btn { min-height: 42px; padding-inline: 16px; }
+.dl-inv { display: flex; flex-direction: column; align-items: center; margin-top: 18px; }
+.dl-inv b { font-family: var(--font-display); font-weight: 400; font-size: 1.8rem; color: #fff4dc; }
+.dl-inv small { font-weight: 800; color: #ffcf8a; }
+.dl-tabs { grid-template-columns: repeat(2, 1fr); }
+.dl-nx { display: none; font-style: normal; font-size: 0.74rem; font-weight: 800; color: #e8cf9c; white-space: nowrap; }
+.daily-screen .dl-panel { height: clamp(130px, calc(100dvh - 440px), 340px); }
+.daily-screen[data-v="krcma"] .dl-panel { height: clamp(200px, calc(100dvh - 300px), 460px); }
+@media (max-height: 700px) {
+  .dl-title:not(.up) { flex-direction: row; align-items: center; gap: 10px; padding-block: 5px; }
+  .dl-title:not(.up) .dl-tn span, .dl-title:not(.up) .dl-tl { display: none; }
+  .dl-title:not(.up) .dl-xp { flex: 1; }
+  .dl-title:not(.up) .dl-nx { display: block; order: 3; }
+  .daily-screen[data-v="res"] .dl-sq { font-size: 1.5rem; margin-top: 0; }
+  .daily-screen[data-v="res"] .dl-tabs button { min-height: 34px; }
+  .daily-screen .dl-panel { height: clamp(150px, calc(100dvh - 370px), 340px); }
+}
+@media (max-height: 600px) { .daily-screen[data-v="res"] .dl-next { display: none; } .daily-screen .dl-panel { height: clamp(150px, calc(100dvh - 340px), 340px); } }
+
+/* Prijestolje: pravila na tamnoj ploči, da se čitaju preko pozadine (v160) */
+.th-rules { width: min(100%, 440px); margin: 2px auto 0; padding: 8px 14px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(52, 28, 12, 0.86), rgba(24, 12, 5, 0.9)); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.55), 0 6px 16px rgba(0, 0, 0, 0.35); }
+.th-rules .th-goal { margin: 0 0 4px; }
+.th-rules .th-steps { margin-bottom: 0; }
+
+/* Značke u retku ploče: veće i čitljivije na mobitelu (v160) */
+.phone .mboard .rank-row .betb { font-size: 0.74rem; padding: 1px 6px; }
+.phone .mboard .rank-row .betb.mob { font-size: 0.8rem; padding: 2px 7px; }
+.phone .mboard .rank-row .betb.mob img.ic { width: 1.35em; height: 1.35em; vertical-align: -4px; }
+.phone .mboard .rank-row .you { font-size: 0.74rem; }
+
+/* Otkrivanje: skriveni red likova (samo polazište za hodače) ne zauzima mjesto, pa ploča s bodovima dobije cijelu visinu (v160) */
+.phone .bar-row.rv-hold { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
+
+/* Spoji parove: pločice od istih drvenih dasaka kao odgovori; spojeni par dobije dasku svoje boje (v160) */
+.lnk-card.lnk-card { border: 0 solid transparent; border-width: 12px 15px; border-radius: 0; padding: 0 2px; min-height: 56px; background: none;
+  border-image: url("ui/btn-wood.webp") 44 52 fill / 12px 15px / 0 stretch; box-shadow: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.lnk-card.lnk-card.paired { box-shadow: none; border-image: url("ui/ans2-red.webp") 140 175 fill / 12px 15px / 0 stretch; }
+.lnk-card.paired.pc1 { border-image-source: url("ui/ans2-blue.webp"); }
+.lnk-card.paired.pc2 { border-image-source: url("ui/ans2-gold.webp"); text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.5); }
+.lnk-card.paired.pc3 { border-image-source: url("ui/ans2-green.webp"); }
+.lnk-card.paired:is(.pc4, .pc5, .pc6, .pc7) { border-image-source: url("ui/btn-wood.webp"); border-image-slice: 44 52 fill; filter: drop-shadow(0 0 5px var(--pc)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.lnk-card.lnk-card.sel, .lnk-card.lnk-card.drag { box-shadow: none; filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.95)) drop-shadow(0 0 2px #ffe08a); }
+.lnk-card.lnk-card.hov { box-shadow: none; filter: drop-shadow(0 0 9px rgba(255, 226, 150, 1)) drop-shadow(0 0 2px #fff3c2); }
+.lnk-card.lnk-card.ok { box-shadow: none; filter: drop-shadow(0 0 6px rgba(110, 210, 110, 0.95)); }
+.lnk-card.lnk-card.bad { box-shadow: none; filter: drop-shadow(0 0 6px rgba(224, 90, 68, 0.95)) saturate(0.8); }
+.lnk-l.lnk-card::before { right: -22px; } .lnk-r.lnk-card::before { left: -22px; }

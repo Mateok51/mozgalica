@@ -148,7 +148,7 @@ function createGame(o) {
   const fixedPlan = !!o.plan, oc = o.cfg || {}, CB = { fcLast: cfg.fcLast, sgd: cfg.sgd, kr: cfg.kr };
   function applyLen(k) {
     const L = fixedPlan ? {} : LENS[k] || LENS.std;
-    if (!fixedPlan) { planBase.splice(0, planBase.length, ...makePlan(k)); if (G.opt && G.opt.end === 'throne') { const fi = planBase.findIndex((it) => it.t === 'intro' && it.title === 'Veliko finale'); if (fi >= 0) planBase[fi] = { t: 'intro', title: 'Krčmarovo prijestolje', sub: 'Ulaži bodove. Najviše bodova osvaja prijestolje.' }; } }
+    if (!fixedPlan) { planBase.splice(0, planBase.length, ...makePlan(k)); if (G.opt && G.opt.end === 'throne') { const fi = planBase.findIndex((it) => it.t === 'intro' && it.title === 'Veliko finale'); if (fi >= 0) planBase[fi] = { t: 'intro', title: 'Krčmarovo prijestolje', sub: 'Posljednja runda večeri. Tko će sjesti na prijestolje?' }; } }
     plan.splice(0, plan.length, ...planBase);
     for (const key of ['fcLast']) cfg[key] = oc[key] !== undefined || L[key] === undefined ? CB[key] : L[key];
     // načinske vrijednosti preko zadanih, a ono što test/poziv izričito zada (o.cfg) ima prednost po ključu

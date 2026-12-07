@@ -88,14 +88,13 @@ test('kad sadržaja ponestane, uzima se onaj koji je najdavnije bio', () => {
   assert.deepEqual(who.slice(2), who.slice(0, 2), 'zatim redom od najdavnijeg');
 });
 
-test('nadimci: duljina, znakovi, vulgarnosti i zauzetost', async () => {
+test('nadimci: duljina, znakovi, vulgarnosti; ne moraju biti jedinstveni', async () => {
   assert.equal(M.cleanName('  Ana   Marija '), 'Ana Marija');
   for (const bad of ['A', 'x'.repeat(17), '<b>Ana</b>', 'K.u.r.a.c', 'jeb3m', 'p1zda', 'Admin', '']) assert.equal(M.cleanName(bad), null, bad);
   assert.equal(M.cleanName('Đuro_99'), 'Đuro_99');
   const h = core();
   assert.equal((await h.call('name', { sec: sec(1), name: 'Ana' })).me.name, 'Ana');
-  const taken = await h.c.handle('name', { sec: sec(2), name: 'ana' });
-  assert.equal(taken.status, 409);
+  assert.equal((await h.call('name', { sec: sec(2), name: 'ana' })).me.name, 'ana', 'isti nadimak smije imati i drugi igrač');
   assert.equal((await h.call('name', { sec: sec(1), name: 'Ana B' })).me.name, 'Ana B', 'vlasnik može promijeniti nadimak');
   assert.equal(await h.status('start', { sec: sec(3) }), 403, 'bez nadimka nema igre');
   assert.equal(await h.status('state', { sec: 'kratko' }), 400);
@@ -171,17 +170,74 @@ test('serija preko dana, zamrzavanje i ljestvica (tjedan, sve vrijeme, danas)', 
   assert.equal(v.me.streak, 8, 'zamrzavanje je pokrilo propušteni dan'); assert.equal(v.me.frz, 0);
   await playDay(h, sec(3), 9, [0]);
   const b = await h.call('board', { sec: sec(3) });
-  assert.equal(b.today.players, 2);
   assert.equal(b.today.rank, 2);
-  assert.equal(b.all.top[0].name, 'Igrac 1');
-  assert.ok(!JSON.stringify(b).includes('"pid"') && !JSON.stringify(b).includes('"id"'), 'ljestvica ne otkriva ključeve igrača');
-  assert.equal(b.week.me.rank, 2); assert.equal(b.week.me.of, 2);
-  assert.equal(b.today.pct.length, 5);
-  // brisanje: igrač nestaje s ljestvice i nadimak je slobodan
+  assert.equal(b.week.rank, 2); assert.equal(b.all.rank, 3);
+  const pub = JSON.stringify({ today: b.today, week: b.week, all: b.all });
+  assert.ok(!/players|top|of|avg|dist|Igrac/.test(pub), 'javno nema ukupnog broja igrača ni tuđih nadimaka: ' + pub);
+  assert.deepEqual(b.today.pct, [null, null, null, null, null], 'ispod 20 igrača nema postotka');
+  assert.deepEqual(b.krcma.map((r) => r.name), ['Igrac 3'], 'bez prijatelja krčma ima samo mene');
+  // brisanje: igrač nestaje s ljestvice
   await h.call('forget', { sec: sec(1) });
-  const b2 = await h.call('board', { sec: sec(3) });
-  assert.ok(!b2.all.top.some((r) => r.name === 'Igrac 1'));
-  assert.equal((await h.call('name', { sec: sec(4), name: 'Igrac 1' })).me.name, 'Igrac 1');
+  assert.equal((await h.call('board', { sec: sec(3) })).all.rank, 2);
+});
+
+test('titule krčme i zaokruženi postotak', () => {
+  assert.deepEqual([0, 24, 25, 59, 60, 119, 120, 220, 399, 400, 700, 1199, 1200, 9999].map(M.titleOf), [0, 0, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 7]);
+  assert.equal(M.pct5(3, 19), null);
+  assert.equal(M.pct5(3, 20), 15); assert.equal(M.pct5(7, 23), 30); assert.equal(M.pct5(23, 23), 100);
+});
+
+test('postotak po zadatku: broje se i nedovršene ture, tek od 20 igrača', async () => {
+  const h = core();
+  for (let k = 1; k <= 20; k++) await h.call('name', { sec: sec(k), name: 'Igrac ' + k });
+  const t0 = DAY(1)[0];
+  let v;
+  for (let k = 1; k <= 20; k++) {
+    await h.call('start', { sec: sec(k) });
+    v = await h.call('answer', { sec: sec(k), i: 0, ans: k <= 7 ? t0.a : (t0.a + 1) % t0.o.length });
+    if (k < 20) assert.equal(v.last.pct, null, 'ispod 20 nema postotka');
+  }
+  assert.equal(v.last.pct, 35, '7 od 20 = 35 %');
+  assert.equal(v.run.done, 0, 'tura nije gotova, a ipak se broji');
+});
+
+test('Moja krčma: pozivnica, uzajamno prijateljstvo, uklanjanje, nova pozivnica i brisanje', async () => {
+  const h = core();
+  for (const [k, n] of [[1, 'Ana'], [2, 'Bruno'], [3, 'Cvita']]) await h.call('name', { sec: sec(k), name: n });
+  const inv = await h.call('invite', { sec: sec(1) });
+  assert.ok(M.validCode(inv.code), inv.code);
+  assert.equal((await h.call('invite', { sec: sec(1) })).code, inv.code, 'pozivnica je stalna dok je ne promijeniš');
+  assert.equal((await h.c.handle('join', { sec: sec(1), code: inv.code })).status, 400, 'ne možeš dodati sebe');
+  const pk = await h.call('peek', { sec: sec(2), code: inv.code.toLowerCase() });
+  assert.equal(pk.name, 'Ana'); assert.equal(pk.already, 0); assert.equal(pk.title, 0);
+  let b = await h.call('join', { sec: sec(2), code: inv.code });
+  assert.deepEqual(b.krcma.map((r) => r.name).sort(), ['Ana', 'Bruno']);
+  assert.equal(b.krcma.find((r) => r.me).name, 'Bruno');
+  b = await h.call('board', { sec: sec(1) });
+  assert.deepEqual(b.krcma.map((r) => r.name).sort(), ['Ana', 'Bruno'], 'prijateljstvo je uzajamno');
+  assert.ok(!JSON.stringify(b).includes(sec(2)) && b.krcma.every((r) => r.id.length === 16));
+  assert.equal((await h.call('board', { sec: sec(3) })).krcma.length, 1, 'treći igrač ne vidi tuđe nadimke');
+  await playDay(h, sec(2), 1, [1]);
+  b = await h.call('board', { sec: sec(1) });
+  const br = b.krcma.find((r) => r.name === 'Bruno');
+  assert.equal(br.today, 8); assert.equal(br.all, 8); assert.equal(br.streak, 1); assert.equal(br.title, 0);
+  assert.equal(b.krcma.find((r) => r.me).today, null, 'Ana još nije igrala');
+  // nova pozivnica poništava staru
+  const inv2 = await h.call('invite', { sec: sec(1), fresh: true });
+  assert.notEqual(inv2.code, inv.code);
+  assert.equal((await h.c.handle('join', { sec: sec(3), code: inv.code })).status, 404);
+  assert.equal((await h.call('join', { sec: sec(3), code: inv2.code })).krcma.length, 2);
+  // uklanjanje prijatelja (oboje prestaju vidjeti jedno drugo)
+  b = await h.call('unfriend', { sec: sec(1), id: br.id });
+  assert.deepEqual(b.krcma.map((r) => r.name).sort(), ['Ana', 'Cvita']);
+  assert.equal((await h.call('board', { sec: sec(2) })).krcma.length, 1);
+  // brisanje podataka briše i prijateljstva i pozivnicu
+  await h.call('forget', { sec: sec(1) });
+  assert.equal((await h.call('board', { sec: sec(3) })).krcma.length, 1);
+  assert.equal((await h.c.handle('peek', { sec: sec(3), code: inv2.code })).status, 404);
+  // previše pogrešnih kodova
+  for (let i = 0; i < 20; i++) await h.c.handle('peek', { sec: sec(3), code: 'AAAAAAAA' });
+  assert.equal((await h.c.handle('peek', { sec: sec(3), code: 'AAAAAAAA' })).status, 429);
 });
 
 test('Durable Object sa SQLiteom kroz Worker: ruta, CORS, ograničenje tijela i trajnost', async () => {
@@ -200,5 +256,14 @@ test('Durable Object sa SQLiteom kroz Worker: ruta, CORS, ograničenje tijela i 
     r = await mf.dispatchFetch('http://localhost/api/daily/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sec: sec(1), pad: 'x'.repeat(70000) }) });
     assert.equal(r.status, 400, 'preveliko tijelo se odbija');
     r = await post('board', { sec: sec(1) }); assert.equal(r.status, 200); assert.equal((await r.json()).t, 'board');
+    // krčma u SQLiteu: pozivnica, prijateljstvo, tjedni bodovi, brisanje
+    await post('name', { sec: sec(2), name: 'Ana' });
+    const code = (await (await post('invite', { sec: sec(1) })).json()).code;
+    r = await post('join', { sec: sec(2), code }); assert.equal(r.status, 200);
+    const k = (await r.json()).krcma; assert.equal(k.length, 2); assert.ok(k.every((x) => x.name === 'Ana' && x.week === 0));
+    r = await post('answer', { sec: sec(1), i: 0, ans: 0 }); assert.equal(r.status, 200); assert.ok('pct' in (await r.json()).last);
+    assert.equal((await post('forget', { sec: sec(1) })).status, 200);
+    assert.equal((await (await post('board', { sec: sec(2) })).json()).krcma.length, 1);
+    assert.equal((await post('peek', { sec: sec(2), code })).status, 404);
   } finally { await mf.dispose(); }
 });
