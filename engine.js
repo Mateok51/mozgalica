@@ -148,7 +148,7 @@ function createGame(o) {
   const fixedPlan = !!o.plan, oc = o.cfg || {}, CB = { fcLast: cfg.fcLast, sgd: cfg.sgd, kr: cfg.kr };
   function applyLen(k) {
     const L = fixedPlan ? {} : LENS[k] || LENS.std;
-    if (!fixedPlan) { planBase.splice(0, planBase.length, ...makePlan(k)); if (G.opt && G.opt.end === 'throne') { const fi = planBase.findIndex((it) => it.t === 'intro' && it.title === 'Veliko finale'); if (fi >= 0) planBase[fi] = { t: 'intro', title: 'Krčmarovo prijestolje', sub: 'Svaki bod vrijedi. Pobjeđuje najbogatiji.' }; } }
+    if (!fixedPlan) { planBase.splice(0, planBase.length, ...makePlan(k)); if (G.opt && G.opt.end === 'throne') { const fi = planBase.findIndex((it) => it.t === 'intro' && it.title === 'Veliko finale'); if (fi >= 0) planBase[fi] = { t: 'intro', title: 'Krčmarovo prijestolje', sub: 'Ulaži bodove. Najviše bodova osvaja prijestolje.' }; } }
     plan.splice(0, plan.length, ...planBase);
     for (const key of ['fcLast']) cfg[key] = oc[key] !== undefined || L[key] === undefined ? CB[key] : L[key];
     // načinske vrijednosti preko zadanih, a ono što test/poziv izričito zada (o.cfg) ima prednost po ključu
@@ -167,7 +167,7 @@ function createGame(o) {
     win: null, finalRank: null, fact: '', inFinale: false, fqn: 0,
     seenTasks: new Set(), readyIntro: false,
     used: { q: new Set(), sort: new Set(), link: new Set(), tf: new Set() }, catRec: [],
-    opt: { cm: !!o.cm, clips: !!o.clips, bs: o.bs !== undefined ? !!o.bs : false, len: LENS[o.len] ? o.len : 'std', end: o.end === 'throne' ? 'throne' : 'pyr', off: [], offMg: [], tvq: !o.noTv && o.tvq !== false },
+    opt: { cm: o.cm !== undefined ? !!o.cm : true, clips: !!o.clips, bs: o.bs !== undefined ? !!o.bs : false, len: LENS[o.len] ? o.len : 'std', end: o.end === 'throne' ? 'throne' : 'pyr', off: [], offMg: [], tvq: !o.noTv && o.tvq !== false },
   };
   const rnd = (n) => Math.floor(Math.random() * n);
   const pick = (a) => a[rnd(a.length)];
@@ -2083,6 +2083,8 @@ function createRecoverableGame(options, saved) {
   if (saved && (saved.version !== 1 || saved.pyramidRules !== 2 || !Number.isInteger(saved.seed) || !Number.isFinite(saved.created) || !Number.isFinite(saved.time) || saved.time < saved.created || !Array.isArray(saved.events) || saved.events.length > 100000)) throw new Error('Neispravan zapis partije');
   // Zapisi stari od prije v84 (druga pravila piramide, bez oznake 2) više se ne obnavljaju; sobe svejedno istječu za 2 sata.
   const pyramidRules = 2;
+  // Povezane kategorije su od v159 zadano uključene; zapis bez oznake (stara soba) zadržava staro zadano (isključeno).
+  const cmDefault = saved ? saved.cmDefault === 1 : true;
   const history = saved ? (Array.isArray(saved.history) ? saved.history : []) : (Array.isArray(options.history) ? options.history.slice(-4000) : []);
   const seed = saved ? saved.seed : crypto.getRandomValues(new Uint32Array(1))[0];
   let randomState = seed, replaying = !!saved, logical = saved ? saved.created : Date.now();
@@ -2091,7 +2093,7 @@ function createRecoverableGame(options, saved) {
   const created = logical;
   const random = () => { randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0; return randomState / 4294967296; };
   const time = () => replaying ? logical : Date.now() - offset;
-  const checkpoint = () => { if (!replaying && options.onCheckpoint) options.onCheckpoint(Object.assign({ version: 1, pyramidRules, seed, created, time: time(), events }, history.length ? { history } : {})); };
+  const checkpoint = () => { if (!replaying && options.onCheckpoint) options.onCheckpoint(Object.assign({ version: 1, pyramidRules, cmDefault: cmDefault ? 1 : 0, seed, created, time: time(), events }, history.length ? { history } : {})); };
   const arm = (id, task) => { task.handle = setTimeout(() => {
     if (!pending.has(id)) return;
     pending.delete(id); logical = time(); events.push({ timer: id, at: logical });
@@ -2099,7 +2101,7 @@ function createRecoverableGame(options, saved) {
   }, Math.max(0, task.at - time())); };
   const schedule = (fn, ms) => { const id = ++seq, task = { fn, at: time() + Math.max(0, ms), handle: null }; pending.set(id, task); if (!replaying) arm(id, task); return id; };
   const cancel = (id) => { const task = pending.get(id); if (task) clearTimeout(task.handle); pending.delete(id); };
-  engine = createGame(Object.assign({}, options, { history, random, now: time, schedule, cancel, onChange: () => { if (!replaying && options.onChange) options.onChange(); } }));
+  engine = createGame(Object.assign({}, options, { cm: options.cm !== undefined ? options.cm : cmDefault, history, random, now: time, schedule, cancel, onChange: () => { if (!replaying && options.onChange) options.onChange(); } }));
   const calls = ['refresh', 'addPlayer', 'addBot', 'setBots', 'setAvatar', 'setInput', 'syncPeers', 'start', 'skip', 'restart', 'setOpt', 'pactAction', 'sfScenario'];
   if (saved) {
     for (const event of events) {
@@ -2131,7 +2133,7 @@ function createRecoverableGame(options, saved) {
     }
     checkpoint(); return result;
   };
-  api.checkpoint = () => Object.assign({ version: 1, pyramidRules, seed, created, time: time(), events: JSON.parse(JSON.stringify(events)) }, history.length ? { history } : {});
+  api.checkpoint = () => Object.assign({ version: 1, pyramidRules, cmDefault: cmDefault ? 1 : 0, seed, created, time: time(), events: JSON.parse(JSON.stringify(events)) }, history.length ? { history } : {});
   return api;
 }
 
