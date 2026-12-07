@@ -2876,16 +2876,6 @@
 .dl-nx { display: none; font-style: normal; font-size: 0.74rem; font-weight: 800; color: #e8cf9c; white-space: nowrap; }
 .daily-screen .dl-panel { height: clamp(130px, calc(100dvh - 440px), 340px); }
 .daily-screen[data-v="krcma"] .dl-panel { height: clamp(200px, calc(100dvh - 300px), 460px); }
-@media (max-height: 700px) {
-  .dl-title:not(.up) { flex-direction: row; align-items: center; gap: 10px; padding-block: 5px; }
-  .dl-title:not(.up) .dl-tn span, .dl-title:not(.up) .dl-tl { display: none; }
-  .dl-title:not(.up) .dl-xp { flex: 1; }
-  .dl-title:not(.up) .dl-nx { display: block; order: 3; }
-  .daily-screen[data-v="res"] .dl-sq { font-size: 1.5rem; margin-top: 0; }
-  .daily-screen[data-v="res"] .dl-tabs button { min-height: 34px; }
-  .daily-screen .dl-panel { height: clamp(150px, calc(100dvh - 370px), 340px); }
-}
-@media (max-height: 600px) { .daily-screen[data-v="res"] .dl-next { display: none; } .daily-screen .dl-panel { height: clamp(150px, calc(100dvh - 340px), 340px); } }
 
 /* Prijestolje: pravila na tamnoj ploči, da se čitaju preko pozadine (v160) */
 .th-rules { width: min(100%, 440px); margin: 2px auto 0; padding: 8px 14px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(52, 28, 12, 0.86), rgba(24, 12, 5, 0.9)); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.55), 0 6px 16px rgba(0, 0, 0, 0.35); }
@@ -2923,3 +2913,133 @@
 
 .phone .winscr { padding-bottom: 0; }
 .dl-foot { text-wrap: balance; }
+
+/* ===== Dnevna tura, ekran rezultata (v161): isti materijali kao igra (medaljoni, vrpca, okvir sata, daske, ploča bodova) ===== */
+.dl-md-row { display: flex; justify-content: center; gap: 8px; margin-top: 2px; }
+.dl-md { position: relative; width: 52px; height: 52px; display: grid; place-items: center; background: url(ui/mg-medal.webp) center / contain no-repeat; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); animation: dlMd 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both var(--d, 0ms); }
+.dl-md i { font-style: normal; font-size: 1.35rem; line-height: 1; }
+.dl-md b { position: absolute; right: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 900 0.8rem var(--font-body); color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); box-shadow: 0 0 0 2px #2a1608, 0 2px 3px rgba(0, 0, 0, 0.5); }
+.dl-md.g2 b { background: radial-gradient(circle at 35% 30%, #b8f08a, #4fae3e 60%, #2d6b22); }
+.dl-md.g1 b { background: radial-gradient(circle at 35% 30%, #ffe9a0, #e0a83a 60%, #8c5a14); }
+.dl-md.g0 b { background: radial-gradient(circle at 35% 30%, #ffb09a, #d0503a 60%, #7c2414); }
+.dl-md.g0 i { filter: grayscale(0.7) brightness(0.8); }
+@keyframes dlMd { from { transform: scale(0.4); opacity: 0; } }
+.daily-screen .dl-score { font-size: 0.95rem; }
+.daily-screen .dl-score b { font-size: 1.3rem; }
+/* titula: vrpca iz naslova igre i traka u okviru sata */
+.dl-title.dl-title { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.dl-ribbon { min-width: 190px; padding: 6px 34px 9px; background: url(ui/banner.webp) center / 100% 100% no-repeat; text-align: center; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.dl-ribbon span { font-family: var(--font-display); font-size: 1.12rem; color: #ffe9c0; text-shadow: 0 2px 0 rgba(80, 10, 10, 0.9); white-space: nowrap; }
+.dl-title .dl-xp { width: min(100%, 300px); height: 20px; padding: 0; border: 0 solid transparent; border-width: 6px 14px; border-radius: 0; border-image: url(ui/timer2.webp) 30 60 fill / 6px 14px / 0 stretch; background: none; overflow: visible; }
+.dl-title .dl-xp i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(180deg, #ffe08a, #e6a83a 60%, #b77a1e); box-shadow: 0 0 8px rgba(255, 200, 90, 0.6); }
+.dl-title .dl-tl { display: block; font-size: 0.8rem; font-weight: 800; color: #f3e3c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.dl-title.up .dl-ribbon { animation: dlUp 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) both 0.3s; filter: drop-shadow(0 0 12px rgba(255, 210, 110, 0.9)); }
+.dl-title.up .dl-tl { color: #ffe2a6; font-style: italic; }
+@keyframes dlUp { from { transform: scale(0.5) rotate(-4deg); opacity: 0; } }
+.dl-title .dl-nx, .dl-title .dl-tn, .dl-title .dl-up { display: none !important; }
+/* kartice: drvene daske kao tipke igre */
+.daily-screen .dl-tabs { display: flex; gap: 8px; padding: 0; background: none; border-radius: 0; }
+.daily-screen .dl-tabs button { flex: 1; min-height: 44px; border: 0 solid transparent; border-width: 9px 13px; border-radius: 0; border-image: url(ui/btn-neutral.webp) 44 52 fill / 9px 13px / 0 stretch; background: none; color: #f3e3c4; font: 400 1rem var(--font-display); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); filter: brightness(0.82) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
+.daily-screen .dl-tabs button.on { border-image-source: url(ui/btn-orange.webp); color: #fff4dc; filter: drop-shadow(0 0 7px rgba(232, 170, 80, 0.5)); }
+/* panel bez vlastitog okvira: sadržaj je ploča bodova iz igre */
+.daily-screen .dl-panel.dl-panel { border: 0; border-image: none; padding: 0 2px; background: none; box-shadow: none; display: flex; flex-direction: column; gap: 8px; }
+.dl-per { display: flex; justify-content: center; gap: 18px; }
+.dl-per button { border: 0; background: none; padding: 2px 0 3px; color: rgba(243, 227, 196, 0.7); font: 800 0.86rem var(--font-body); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); border-bottom: 2px solid transparent; cursor: pointer; }
+.dl-per button.on { color: #ffe2a6; border-bottom-color: #e6b75c; }
+.dl-km .rank-row, .dl-pcts .rank-row { min-height: 40px; }
+.mboard .rank-row .mini.dl-em { display: grid; place-items: center; font-size: 1.05rem; line-height: 1; }
+.dl-km .nm small { display: block; font-size: 0.7rem; font-weight: 700; color: rgba(232, 207, 156, 0.8); }
+.dl-km .rank-row.fr { cursor: pointer; }
+.dl-km .dl-rm { display: inline-block; margin: 4px 0 0; cursor: pointer; }
+.dl-pcts .pos { font-weight: 900; } .dl-pcts .pos.ok { color: #8fd66a; } .dl-pcts .pos.no { color: #e07a62; }
+.mboard .rank-row:first-child .pos.ok::after, .mboard .rank-row:first-child .pos.no::after { content: none; }
+.dl-pcts .rank-row:first-child { background: none; }
+.dl-pb { display: block; height: 5px; margin-top: 3px; border-radius: 99px; background: rgba(255, 240, 210, 0.14); overflow: hidden; }
+.dl-pb i { display: block; height: 100%; background: linear-gradient(90deg, #e6b83c, #ffcf4a); }
+.daily-screen .dl-stats { display: flex; justify-content: center; gap: 10px; }
+.daily-screen .dl-st { width: 84px; height: 84px; padding: 0; justify-content: center; background: url(ui/mg-medal.webp) center / contain no-repeat; box-shadow: none; border-radius: 0; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.daily-screen .dl-st b { font-size: 1.35rem; }
+.daily-screen .dl-st span { font-size: 0.62rem; color: #e8cf9c; }
+.dl-leg { text-align: center; font-size: 0.74rem; font-weight: 700; color: rgba(243, 227, 196, 0.75); }
+.dl-inv-box { align-items: center; gap: 4px; margin-top: 0; }
+.dl-inv-box .btn.dl-invite { width: 100%; min-height: 48px; }
+.dl-inv-box .btn .ic { width: 1.3em; height: 1.3em; vertical-align: -4px; margin-right: 4px; }
+.dl-join { width: 100%; }
+.dl-join input { border: 0 solid transparent; border-width: 10px 14px; border-radius: 0; border-image: url(ui/btn-wood.webp) 44 52 fill / 10px 14px / 0 stretch; background: none; color: #fff4dc; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); letter-spacing: 0.25em; font-family: var(--font-display); }
+.dl-join input::placeholder { color: rgba(243, 227, 196, 0.5); }
+.dl-join input:focus { outline: 0; filter: drop-shadow(0 0 8px rgba(255, 180, 70, 0.7)); }
+.daily-screen .dl-empty { padding-top: 0; font-size: 0.84rem; color: rgba(243, 227, 196, 0.8); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.daily-screen .dl-foot { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.daily-screen .dl-act.two .btn { min-height: 50px; }
+.dl-set { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.dl-set .btn { min-height: 50px; font-family: var(--font-display); font-weight: 400; }
+.dl-set .btn.warn { color: #ffb39a; }
+.daily-screen .dl-panel { height: auto; max-height: none; overflow: visible; }
+@media (max-height: 700px) { .dl-md { width: 44px; height: 44px; } .dl-md i { font-size: 1.1rem; } .dl-ribbon span { font-size: 1rem; } .daily-screen .dl-st { width: 70px; height: 70px; } }
+@media (max-height: 600px) { .dl-title .dl-tl { display: none; } .dl-title.up .dl-tl { display: block; } }
+.daily-screen:is([data-v="res"], [data-v="krcma"], [data-v="set"]) .dl { padding-bottom: 6px; }
+.dl-md img.ic { width: 28px; height: 28px; }
+.dl-md i.q { font-family: var(--font-display); font-size: 1.5rem; color: #ffe2a6; text-shadow: 0 2px 0 rgba(80, 40, 10, 0.9); }
+@media (max-height: 700px) { .dl-md img.ic { width: 23px; height: 23px; } }
+/* pozivnica u jednom retku, da krčmi ostane više mjesta */
+.daily-screen .dl-inv-box { flex-direction: row; flex-wrap: wrap; }
+.daily-screen .dl-inv-box .btn.dl-invite { flex: 1.6 1 0; width: auto; min-height: 46px; }
+.daily-screen .dl-inv-box .btn.dl-havecode { flex: 1 1 0; min-height: 46px; font-family: var(--font-display); font-weight: 400; }
+.daily-screen .dl-inv-box .dl-join { flex: 1 1 100%; }
+.daily-screen:is([data-v="res"], [data-v="krcma"]) .dl { gap: 8px; }
+.dl-md { width: 48px; height: 48px; }
+.dl-km .rank-row, .dl-pcts .rank-row { min-height: 0; padding-block: 4px; }
+.daily-screen .dl-km.mboard, .daily-screen .dl-pcts.mboard { padding-block: 14px; }
+.daily-screen .dl-inv-box .btn { white-space: nowrap; font-size: 0.92rem; padding-inline: 6px; }
+.daily-screen .dl-inv-box .btn.dl-invite { flex-grow: 2; }
+.daily-screen .dl-inv-box { flex-wrap: nowrap; }
+.daily-screen .dl-inv-box:has(.dl-join) { flex-direction: column; align-items: stretch; }
+.daily-screen .dl-inv-box .btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.daily-screen .dl-inv-box .btn { overflow: visible; }
+/* domaćin: „Igraj ponovno” u svom retku, Legende i Početna ispod; tekst uvijek stane (v161) */
+.win-act.win-row { flex-wrap: wrap; }
+.win-act.win-row .btn.win-cta { flex: 1 1 100%; min-height: 54px !important; font-size: 1.15rem !important; }
+.win-act.win-row .btn:not(.win-cta) { flex: 1 1 0; min-height: 46px !important; font-size: 0.95rem !important; }
+/* obavijest uz značku: ispod gornje trake, da ne prekrije „Nastavi” (v161) */
+#moNotice { bottom: auto; top: max(64px, calc(env(safe-area-inset-top, 0px) + 58px)); }
+.mboard .rank-row .betb.mob .fire { font-size: 1.1em; line-height: 1; vertical-align: -1px; margin-right: 1px; }
+/* tema pitanja na ekranu uloga: istaknuta vrpca, ne običan naslov (v161) */
+.risk-theme { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 2px 0 4px; }
+.risk-theme small { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #f3d48a; font-weight: 800; text-shadow: 0 1px 2px #000; }
+.risk-cat { max-width: 100%; padding: 8px 42px 13px; background: url(ui/banner.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); animation: dlUp 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.risk-cat span { display: block; font-family: var(--font-display); font-size: clamp(1.25rem, 6vw, 1.7rem); line-height: 1.1; color: #fff3d6; text-align: center; text-shadow: 0 2px 0 rgba(80, 10, 10, 0.9); }
+#moNotice .fire { font-family: system-ui, 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; margin-right: 2px; }
+.mboard .rank-row .betb.mob .ic { width: 1.35em; height: 1.35em; }
+@media (max-height: 640px) { .risk-theme { margin: 0; gap: 0; } .risk-theme small { display: none; } .risk-cat { padding: 4px 34px 8px; } .risk-cat span { font-size: 1.15rem; } }
+.lob-wait .lob-addbots { display: inline-flex; align-items: center; gap: 6px; margin: 6px auto 0; min-height: 44px; padding: 6px 18px; }
+.lob-wait .lob-addbots .tavern-bot { width: 22px; height: 22px; }
+/* izbor izgleda igre: kompaktno, zatvaranje gore (v161) */
+.season-card { padding: 10px 12px 12px; gap: 6px; }
+.season-head { display: flex; align-items: center; justify-content: space-between; width: 100%; position: sticky; top: -10px; z-index: 2; margin: -10px -12px 0; padding: 10px 12px 6px; width: calc(100% + 24px); background: inherit; box-sizing: border-box; }
+.season-head h2 { margin: 0; font-size: 1.25rem; }
+.season-x { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: url(ui/round.webp) center / contain no-repeat; color: #ffe9c0; font: 900 1.05rem/1 var(--font-body); text-shadow: 0 1px 2px #000; cursor: pointer; }
+.season-x:active { transform: scale(0.92); }
+.season-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.season-mode, .season-tile { min-width: 0; min-height: 46px; border: 2px solid rgba(214, 160, 70, 0.45); border-radius: 12px; background: linear-gradient(180deg, rgba(110, 62, 28, 0.55), rgba(48, 24, 10, 0.75)); box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.18), 0 2px 4px rgba(0, 0, 0, 0.4); color: #fbe7c4; font-family: var(--font-body); cursor: pointer; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s; }
+.season-mode { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 4px; }
+.season-mode b { font: 800 0.98rem var(--font-body); }
+.season-mode small { font-size: 0.72rem; opacity: 0.75; }
+.season-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.season-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; }
+.season-tile .st-i { font-size: 1.55rem; line-height: 1.1; font-family: system-ui, 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.season-tile .st-l { font: 700 0.74rem/1.15 var(--font-body); text-align: center; }
+.season-mode:active, .season-tile:active { transform: scale(0.95); }
+.season-mode[aria-pressed="true"], .season-tile[aria-pressed="true"] { border-color: #ffcf6a; background: linear-gradient(180deg, rgba(170, 104, 36, 0.8), rgba(96, 52, 16, 0.85)); box-shadow: 0 0 0 1px #ffcf6a, 0 0 12px rgba(255, 200, 90, 0.55); }
+.season-card h3 { margin: 6px 0 0; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #f3d48a; opacity: 1; }
+.season-note { margin: 4px 0 0 !important; font-size: 0.75rem !important; opacity: 0.65; text-align: center; }
+.season-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* izgled igre u stilu ostatka igre: drveni okvir, pločice od dasaka, odabrano zlatna daska */
+.inv-card.season-card { background: none; box-shadow: none; border: 0 solid transparent; border-radius: 0; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; padding: 18px 18px 16px; }
+.season-head { position: static; margin: 0; width: 100%; padding: 0 0 2px; background: none; }
+.season-head h2 { font-family: var(--font-display); font-size: 1.35rem; color: #ffe9c0; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
+.season-mode, .season-tile { border-radius: 0; border-style: solid; border-width: 8px 10px; border-color: transparent; border-image: url("ui/btn-wood.webp") 44 52 fill / 8px 10px / 0 stretch; background: none; box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.season-mode { padding: 0 2px; }
+.season-tile { padding: 0 1px; }
+.season-mode b { font-family: var(--font-display); }
+.season-mode[aria-pressed="true"], .season-tile[aria-pressed="true"] { border-image-source: url("ui/ans2-gold.webp"); border-image-slice: 140 175 fill; background: none; box-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 200, 90, 0.75)); color: #fff7e2; text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.6); }
+.season-card h3 { font-family: var(--font-display); text-transform: none; letter-spacing: 0.02em; font-size: 0.95rem; color: #f3d48a; }

@@ -20,14 +20,25 @@ await p.goto('http://game.test/');
 // Natrag u glavni izbornik ima isti ulazak kao podizbornik
 await p.locator('#play').click();await p.locator('#homeBack').click();if(!(await p.locator('.home-actions.home-anim').count()))throw Error('Back to the main menu has no entry animation');
 const show=async(k,ms)=>{const d=structuredClone(S[k]);d.ms=ms==null?d.dur:ms;await p.evaluate(d=>T.show(d),d);await p.waitForTimeout(3200);};
-await show('tstart');if(await p.locator('.th-steps li').count()!==3||!(await p.locator('.th-goal').innerText()).startsWith('Cilj:'))throw Error('Throne intro lacks its goal and steps');
-await show('tbet');const planks=await p.locator('.risk-c').evaluateAll(a=>a.map(e=>getComputedStyle(e).borderImageSource));if(planks.length!==4||!planks.every(s=>/ans2-/.test(s)))throw Error('Stake choices are not answer planks '+planks);
+await show('tstart');if(await p.locator('.th-steps li').count()!==4||await p.locator('.th-goal').count()||!/^\d+ pitanja/.test(await p.locator('.th-steps li').first().innerText()))throw Error('Throne intro should be four short steps starting with the question count');
+await show('tbet');if(!(await p.locator('.risk-cat').innerText()).trim()||!/Tema 1\. pitanja od \d/i.test(await p.locator('.risk-theme small').innerText()))throw Error('Stake screen lacks the theme ribbon');const planks=await p.locator('.risk-c').evaluateAll(a=>a.map(e=>getComputedStyle(e).borderImageSource));if(planks.length!==4||!planks.every(s=>/ans2-/.test(s)))throw Error('Stake choices are not answer planks '+planks);
 await show('reveal+mo',300);const mo=S['reveal+mo'].mo;
 if(await p.locator('#app .tdl').count())throw Error('Phone still shows the large commentary card');
-const rival=/^RIVAL/.test(mo.k)&&!mo.a.includes('one');
-if(rival){if(await p.locator('.mob, #app .tdl').count())throw Error('Rivalry between other players is shown to this player');}
-else{if(await p.locator('.mboard .rank-row[data-id="'+mo.a[0]+'"] .mob').count()!==1)throw Error('Commentary badge missing in the row of '+mo.a[0]+' '+JSON.stringify(mo));
-await p.locator('.mob').first().click();await p.waitForTimeout(100);if(!(await p.locator('#moNotice').innerText()).includes(mo.s))throw Error('Tapping the badge does not show the full line');}
+const rival=/^RIVAL/.test(mo.k);
+if(rival&&!mo.a.includes('one')){if(await p.locator('.mob, #app .tdl').count())throw Error('Rivalry between other players is shown to this player');}
+else{if(await p.locator('.mboard .rank-row[data-id="'+(rival?mo.a.find(x=>x!=='one'):mo.a[0])+'"] .mob').count()!==1)throw Error('Commentary badge missing in the row of '+mo.a[0]+' '+JSON.stringify(mo));
+await p.locator('.mob').first().click();await p.waitForTimeout(100);if(!(await p.locator('#moNotice').innerText()).includes(mo.s)&&!/zaredom|rival/.test(await p.locator('#moNotice').innerText()))throw Error('Tapping the badge does not show the full line');}
+// vatrica: 🔥×3, dodir objašnjava
+const badge=async(mo)=>{const d=structuredClone(S['reveal+mo']);d.mo=Object.assign({},d.mo,mo);d.ms=300;await p.evaluate(d=>T.show(d),d);await p.waitForTimeout(3200);};
+const other=S['reveal+mo'].P.find(x=>x.id!=='one').id;
+await badge({k:'STREAK3',a:[other],t:'🎯 Zagrijavanje je gotovo',s:'x'});
+if(!/×3/.test(await p.locator('.rank-row[data-id="'+other+'"] .mob').innerText()))throw Error('Streak badge is not 🔥×3');
+await p.locator('.mob').first().click();await p.waitForTimeout(100);if(!(await p.locator('#moNotice').innerText()).includes('3 točna odgovora zaredom'))throw Error('Streak tap does not explain');
+const nb=await p.evaluate(()=>{const n=document.getElementById('moNotice').getBoundingClientRect(),c=[...document.querySelectorAll('#app .btn')].map(b=>b.getBoundingClientRect());return c.some(b=>b.height&&b.top<n.bottom&&b.bottom>n.top);});if(nb)throw Error('Badge notice covers a button');
+// rival: mačevi samo kod drugog igrača; dodir kaže tko je rival i zašto
+await badge({k:'RIVAL_SWAP',a:['one',other],t:'⚔️ I opet!',s:'x'});
+if(await p.locator('.mob').count()!==1||await p.locator('.rank-row[data-id="'+other+'"] .mob').count()!==1)throw Error('Rival badge must be only on the rival');
+await p.locator('.mob').first().click();await p.waitForTimeout(100);if(!/ti je rival/.test(await p.locator('#moNotice').innerText()))throw Error('Rival tap does not explain');
 await show('final');const fin=await p.evaluate(()=>{const m=document.querySelector('.winscr .mboard');return{scroll:m.classList.contains('mb-scroll'),rows:m.querySelectorAll('.rank-row').length,sec:document.querySelectorAll('.win-row .btn').length};});
 if(await p.locator('.winscr .win-kl').count())throw Error('Phone winner screen still shows the innkeeper line');
 if(fin.scroll||fin.rows!==5||fin.sec!==2)throw Error('Final ranking is not fully visible '+JSON.stringify(fin));
