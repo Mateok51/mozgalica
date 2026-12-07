@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const context = vm.createContext({ setTimeout, clearTimeout, console });
 vm.runInContext(require('./engine-source.cjs') + '\nthis.createGame = createGame; this.CFG = CFG; this.DATA = DATA;', context);
-const mk = (ids, noTv = true) => { const g = context.createGame({ code: 'TEST', noTv }); ids.forEach((id, i) => { g.addPlayer(id, id, i, false); g._p(id).koGot = {}; }); return g; };
+const mk = (ids, noTv = true) => { const g = context.createGame({ code: 'TEST', noTv }); ids.forEach((id, i) => { g.addPlayer(id, id, i, false); }); return g; };
 const toPhase = (g, ph, max = 30) => { for (let i = 0; i < max && g._G.ph !== ph; i++) g._endPhase(); assert.equal(g._G.ph, ph); };
 
 test('throne: the theme is shown before the stake and the question stays hidden until it starts', () => {
@@ -179,20 +179,6 @@ test('copy: offered to everyone whose category vote lost, but limited per player
   let many = 0;
   for (let i = 0; i < 300; i++) { const h = mkVote(1); try { for (let q = 1; q <= 9; q++) { h._G.bdone = q; h._startPower(); } if ((h._p('b').cpOffers || 0) === 2) many++; } finally { h.stop(); } }
   assert.ok(many > 0, 'a player can be offered it more than once in a game');
-});
-
-test('throne: a finished secret task is not shown again on every throne question', () => {
-  const g = mk(['a', 'b', 'c']);
-  try {
-    g._p('a').score = 9000; g._p('b').score = 8000; g._p('c').score = 4000;
-    g._p('a').kb = -200;   // ostatak propalog zadatka s običnog pitanja
-    g._p('a').kt = { kind: 'st3', n: 1, line: 'x', win: 300, loss: 200, from: 0 };
-    g._G.inFinale = false;
-    g._throneStart();
-    assert.equal(g._p('a').kb, 0);
-    toPhase(g, 'reveal');
-    assert.ok(g.view().P.every((p) => !p.kb), 'No task chip in the throne reveal');
-  } finally { g.stop(); }
 });
 
 test('throne: leftover bonus chips from the last normal question are not shown in throne reveals', () => {

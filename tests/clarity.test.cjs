@@ -32,7 +32,7 @@ test('each power has a concise description with its essential consequence', () =
 });
 
 test('decisions give a first-time player enough time to read and choose', () => {
-  const least = { vote: 15, power: 18, fpower: 12, tbet: 15, maj: 14, ulj: 25, uljVote: 20, secret: 12, secret2: 10 };
+  const least = { vote: 15, power: 18, fpower: 12, tbet: 15, maj: 14, ulj: 25, uljVote: 20 };
   for (const [key, min] of Object.entries(least)) assert.ok(CFG[key] >= min, key + ' is ' + CFG[key] + ' s, expected at least ' + min + ' s');
   assert.ok(CFG.kr.chWait >= 16, 'challenge decision time');
 });
