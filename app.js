@@ -2154,7 +2154,7 @@
 
   const meOf = (d) => d && d.P.find((p) => p.id === PID);
   const PW_SHORT = { led: 'Zaledi protivniku odgovore.', sluz: 'Zalij protivniku ekran sluzi.', grick: 'Protivniku pojede dio slova.', bomba: 'Dodir bombe zaklanja ekran na 2 s.', dupli: 'Točan odgovor vrijedi duplo.', pola: 'Makni dva netočna odgovora.', stit: 'Blokira napade u sljedećem pitanju.', utjeha: 'Netočno: +250. Bez odgovora: +0.', oklada: 'Oboje točno: bonus kao taj igrač.' };
-  const pwDesc = (k, d) => (d && d.fin && k === 'dupli' ? (d.pyrRules === 2 ? 'Točan odgovor: +2 stepenice.' : 'Točan odgovor: dodatni napredak.') : PW_SHORT[k] || POWERS[k].d);
+  const pwDesc = (k, d) => (d && d.fin && k === 'dupli' ? ('Točan odgovor: +2 stepenice.') : PW_SHORT[k] || POWERS[k].d);
   const isLocalHost = () => mode === 'demo' || (mode === 'hostp' && !cloudSession);
   const phoneShown = () => mode === 'player' || mode === 'hostp' || (mode === 'demo' && demoView === 'phone');
   function miniBoard(d, gain) {
@@ -2899,7 +2899,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v145</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v146</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3018,7 +3018,7 @@
     const q = (s) => document.querySelectorAll('#app ' + s);
     q('[data-sfdev]').forEach((b) => { b.onclick = () => { SF.devN = (SF.devN || 0) + 1; if (SF.devN >= 5) { SF.dev = true; try { sessionStorage.setItem('mz_dev', '1'); } catch (e) {} phoneRender(true); } }; });
     q('[data-sfscnopen]').forEach((b) => { b.onclick = () => { SF.scn = !SF.scn; phoneRender(true); }; });
-    q('[data-scn]').forEach((b) => { b.onclick = () => { if (!game || !game.sfScenario) return; const r = game.sfScenario(PID, b.dataset.scn); toastHold.push([(r.ok ? '🤖 ' : '⚠️ ') + r.msg, r.ok ? 'pact' : 'no']); AUDIO.play(r.ok ? 'confirm' : 'tap'); SF.scn = false; phoneRender(true); pactToasts(S); }; });
+    q('[data-scn]').forEach((b) => { b.onclick = () => { if (!game || !game.sfScenario) return; const r = game.sfScenario(PID, b.dataset.scn); toastHold.push([(r.ok ? '🤖 ' : '⚠️ ') + r.msg, r.ok ? 'ok' : 'no']); AUDIO.play(r.ok ? 'confirm' : 'tap'); SF.scn = false; phoneRender(true); showToasts(S); }; });
   }
   // samo na TV-u domaćina: u igri bez TV-a opcije nema (d.opt.tvq === -1), a igrači je ne mogu mijenjati
   function tvqToggle(d) {
@@ -3112,14 +3112,14 @@
     const [r, n] = krReadyCount(d), t = r + '/' + n;
     document.querySelectorAll('#app .kr-cnt').forEach((e) => { if (e.textContent !== t) e.textContent = t; });
   }
-  function bindPact(d) {
+  function bindSocial(d) {
     bindDev();
     bindKr(d);
     bindRope(d);
   }
-  // obavijesti: javne glasine (svi) i privatne poruke (samo ja); ne blokiraju ništa
+  // obavijesti: privatne poruke domaćina (samo ja) i testni scenariji; ne blokiraju ništa
   const toastSeen = new Set(); let toastHold = [];
-  function pactToasts(d) {
+  function showToasts(d) {
     const out = [];
     // tijekom pitanja ništa ne smije prekriti odgovore: obavijesti čekaju kraj pitanja
     const busy = d.ph === 'question' || d.ph === 'fq' || d.ph === 'rope' || d.ph === 'order' || d.ph === 'hilo' || d.ph === 'blitz' || d.ph === 'sort' || d.ph === 'link' || d.ph === 'maj' || d.ph === 'uljez' || d.ph === 'uljezVote';
@@ -3130,7 +3130,7 @@
       let box = document.getElementById('ptoasts');
       if (!box) { box = document.createElement('div'); box.id = 'ptoasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
       const e = document.createElement('div'); e.className = 'ptoast ' + k; e.textContent = t; box.appendChild(e);
-      if (k === 'tre') AUDIO.play('score'); else if (k === 'pub') AUDIO.play('stingSmall'); else if (k === 'pact') AUDIO.play('correct');
+      if (k === 'ok') AUDIO.play('correct');
       setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, 3600);
     }
   }
@@ -3140,23 +3140,19 @@
     const order = d.P.slice().sort((a, b) => (a.fsc || 0) - (b.fsc || 0) || (a.n < b.n ? -1 : 1));
     return 1100 + order.findIndex((x) => x.id === p.id) * 650;
   }
-  const fsLabel = (p) => (p.st ? p.st + '. stepenica' : 'podnožje') + (p.fr > 1 && p.fp ? ' · ' + p.fp + '/' + p.fr : '');
+  const fsLabel = (p) => (p.st ? p.st + '. stepenica' : 'podnožje');
   function pyramidRule(d) {
-    return d.pyrRules === 2
-      ? 'Točno +1 stepenica · dupli +2 · netočno ostaješ'
-      : 'Točan = napredak, najbrži +1, svaki 3. zaredom +1';
+    return 'Točno +1 stepenica · dupli +2 · netočno ostaješ';
   }
   function pyramidIntro(d) {
-    return d.pyrRules === 2
-      ? 'Različiti bodovi daju različite početne stepenice. Točno +1, dupli +2; netočno ostaješ. Na vrhu čeka pitanje za krunu.'
-      : 'Više bodova = viša početna stepenica. Od 4. stepenice svaka traži 2 točna odgovora. Na vrhu čeka pitanje za krunu.';
+    return 'Različiti bodovi daju različite početne stepenice. Točno +1, dupli +2; netočno ostaješ. Na vrhu čeka pitanje za krunu.';
   }
   function fsRows(d) {
     const el = Math.max(0, d.dur - d.ms);
     return '<div class="fs-rows" style="--el:' + el + 'ms">' + d.P.slice().sort((a, b) => (b.fsc || 0) - (a.fsc || 0) || (a.n < b.n ? -1 : 1)).map((p) => {
       const end = fsEnd(d, p);
       return '<div class="fs-row' + (p.id === PID ? ' me' : '') + '" style="--fe:' + end + 'ms"><span class="mini">' + avSvg(p.a, 'idle') + '</span><span class="nm">' + esc(p.n) + '</span>' +
-        '<span class="fs-sc" data-ck="fs' + esc(p.id) + '" data-cu="0" data-to="' + (p.fsc || 0) + '" data-cud="' + Math.round(150 - el) + '" data-cdur="' + (end - 150) + '">' + (p.fsc || 0) + '</span><span class="fs-go" aria-label="Početak: ' + esc(fsLabel(p)) + '">→ ' + esc(d.pyrRules === 2 ? (p.st || 0) + '.' : fsLabel(p)) + '</span></div>';
+        '<span class="fs-sc" data-ck="fs' + esc(p.id) + '" data-cu="0" data-to="' + (p.fsc || 0) + '" data-cud="' + Math.round(150 - el) + '" data-cdur="' + (end - 150) + '">' + (p.fsc || 0) + '</span><span class="fs-go" aria-label="Početak: ' + esc(fsLabel(p)) + '">→ ' + esc((p.st || 0) + '.') + '</span></div>';
     }).join('') + '</div>';
   }
   let fsSoundKey = '';
@@ -3171,13 +3167,11 @@
   function progTxt(d, me) {
     if (me.st >= d.steps) return '👑 Kruna je tvoja!';
     if (me.top) return '👑 Na vrhu si! Točan odgovor na pitanje za krunu = pobjeda.';
-    if (d.pyrRules === 2) return 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1) + ' · točno +' + (me.d ? 2 : 1);
-    const need = (me.fr || 1) - (me.fp || 0);
-    return 'Napredak ' + (me.fp || 0) + '/' + (me.fr || 1) + ' · još ' + need + (need === 1 ? ' točan' : ' točna') + ' do ' + ((me.st || 0) + 1 === d.steps - 1 ? 'vrha' : ((me.st || 0) + 1) + '. stepenice');
+    return 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1) + ' · točno +' + (me.d ? 2 : 1);
   }
   function progMeter(d, me) {
     const steps = d.steps - 1; let bars = '';
-    for (let s = 1; s <= steps; s++) bars += '<i class="' + ((me.st || 0) >= s ? 'on' : (me.st || 0) + 1 === s && me.fp ? 'half' : '') + '" style="width:' + (40 + (steps - s) * 18) + 'px"></i>';
+    for (let s = 1; s <= steps; s++) bars += '<i class="' + ((me.st || 0) >= s ? 'on' : '') + '" style="width:' + (40 + (steps - s) * 18) + 'px"></i>';
     return '<div class="step-meter" aria-label="Stepenica ' + (me.st || 0) + ' od ' + steps + '"><i class="crown' + (me.st >= d.steps ? ' on' : '') + '"><img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"></i>' + bars + '</div><div class="p-sub">' + esc(progTxt(d, me)) + '</div>';
   }
   // ===================== LEGENDE OVE KRČME: prikaz =====================
@@ -3549,9 +3543,7 @@
         const cr = !!d.crown;
         const tf = d.q.o.map((o, i) => '<div class="opt o' + (cr ? i : i === 0 ? 3 : 0) + (rev ? (i === d.cor ? ' correct' : ' dim') : '') + '"' + (cr ? '' : ' style="justify-content:center"') + '>' + (cr ? '<span class="shape">' + SHAPES[i] + '</span>' : '') + '<span class="txt"' + (cr ? '' : ' style="text-align:center"') + '>' + esc(o) + '</span></div>').join('');
         const tops = d.P.filter((p) => p.top).map((p) => p.n);
-        const crownTitle = d.pyrRules === 2
-          ? (tops.length > 1 ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Kruna · točan i brži pobjeđuje' : '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Kruna · točan odgovor donosi pobjedu')
-          : '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Pitanje za krunu! ' + esc(tops.join(' i ')) + (tops.length > 1 ? ' — točan i brži pobjeđuje' : ' — točan odgovor = pobjeda');
+        const crownTitle = tops.length > 1 ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Kruna · točan i brži pobjeđuje' : '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Kruna · točan odgovor donosi pobjedu';
         h = tvTop(d, cr ? crownTitle : pyramidRule(d)) + (rev ? '' : timerHtml(3000)) +
           '<div class="finale-q' + (cr ? ' crownq' : '') + '"><div class="tv-mid" style="justify-content:center">' + (cr ? '<div class="crown-k">' + esc(d.q.c) + '</div>' : '') + '<div class="q-text">' + esc(d.q.t) + '</div><div class="' + (cr ? 'opts' : 'tf-row') + '">' + tf + '</div>' + (rev ? tdLine(d) : evHtml(d)) + '</div>' +
           pyramidHtml(d, rev, { delay: 1000 }) + '</div>';
@@ -3565,7 +3557,7 @@
     SCENE.swap(demoBar + h, fresh, 't:' + d.ph);
     fitScreen();
     lobbyFeedback(d);
-    pactToasts(d);
+    showToasts(d);
     MOTION.after('t:' + d.ph + ':' + d.s);
     KEEP.put();
     syncCharacterReactions(d);
@@ -3583,35 +3575,25 @@
   function pyramidHtml(d, rev, o) {
     o = o || {};
     const el = Math.max(0, d.dur - d.ms), base = o.delay || 0, intro = d.ph === 'fstart';
-    // napredak unutar stepenice (isti izračun kao na domaćinu, iz javnog d.req)
-    const req = d.req || [];
-    const so = (u) => { let st = 0, acc = 0; while (st < req.length && acc + req[st] <= u) { acc += req[st]; st++; } return { s: st, p: u - acc, r: st < req.length ? req[st] : 0 }; };
-    const BN = { f: '⚡', d: '✖︎2', s: '🔥' };
+    const BN = { d: '✖︎2' };
     let rows = '', idx = 0;
     for (let s = d.steps; s >= 0; s--) {
       const w = s === 0 ? 100 : 100 - (s - 1) * ((d.steps > 8 ? 39 : 59) / Math.max(1, d.steps - 1));
       const here = d.P.filter((p) => (p.st || 0) === s).map((p) => {
         // uvod: svi kreću iz podnožja i penju se stepenicu po stepenicu kad im završi brojanje bodova
         const mv = intro ? (p.st || 0) : (p.mv || 0), go = (rev || intro) && mv > 0;
-        // ishod pitanja piramide: uspon, djelomičan napredak, kruna izmiče, netočno
+        // ishod pitanja piramide: uspon, kruna izmiče, netočno
         const ok = rev && p.ch === d.cor, ug = rev ? (p.ug || 0) : 0;
-        const kind = !rev || intro ? '' : p.st >= d.steps && mv ? 'win' : d.crown && p.top && !mv ? 'cmiss' : ok && ug > 0 && mv > 0 ? 'lvl' : ok && ug > 0 ? 'part' : 'miss';
+        const kind = !rev || intro ? '' : p.st >= d.steps && mv ? 'win' : d.crown && p.top && !mv ? 'cmiss' : ok && ug > 0 && mv > 0 ? 'lvl' : 'miss';
         const cd = intro ? fsEnd(d, p) : rev ? base + (idx++) * 90 : 0;
-        const mood = intro ? (el > fsEnd(d, p) + 300 && p.st ? 'happy' : 'idle') : rev ? (kind === 'win' ? 'victory' : kind === 'lvl' || kind === 'part' ? 'happy' : 'sad') : p.top ? 'victory' : '';
+        const mood = intro ? (el > fsEnd(d, p) + 300 && p.st ? 'happy' : 'idle') : rev ? (kind === 'win' ? 'victory' : kind === 'lvl' ? 'happy' : 'sad') : p.top ? 'victory' : '';
         const bn = rev && p.fb ? '<span class="bn">' + p.fb.split('').map((c) => BN[c] || '').join('') + '</span>' : '';
         const badge = !kind ? '' : kind === 'win' ? '<span class="pb pb-win"><img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"></span>' : kind === 'lvl' ? '<span class="pb pb-lvl">+' + ug + '<i>⬆︎</i>' + bn + '</span>'
-          : kind === 'part' ? '<span class="pb pb-part">+' + ug + bn + '</span>' : kind === 'cmiss' ? '<span class="pb pb-cmiss"><img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">✗</span>' : '<span class="pb pb-miss">✗</span>';
-        // traka napretka do sljedeće stepenice (puni se nakon točnog odgovora)
-        const cur = so(p.fu || 0);
-        let bar = '';
-        if (!intro && !p.top && p.st < d.steps && cur.r > 1 && (cur.p > 0 || kind === 'part')) {
-          const from = kind === 'part' ? Math.max(0, cur.p - ug) : kind === 'lvl' ? 0 : cur.p;
-          bar = '<span class="pbar' + (kind === 'part' || (kind === 'lvl' && cur.p) ? ' fill' : '') + '" style="--a:' + (from / cur.r).toFixed(3) + ';--b:' + (cur.p / cur.r).toFixed(3) + '"><i></i><b>' + cur.p + '/' + cur.r + '</b></span>';
-        }
+          : kind === 'cmiss' ? '<span class="pb pb-cmiss"><img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">✗</span>' : '<span class="pb pb-miss">✗</span>';
         const cls = 'climber' + (go ? ' go' + (intro ? ' walk' : mv > 1 ? ' multi m' + Math.min(mv, 8) : '') : '') + (kind ? ' k-' + kind : '') + (p.top ? ' ontop' : '') + (p.id === PID ? ' me' : '');
         return '<span class="' + cls + '" data-player-id="' + esc(p.id) + '" style="--mv:' + (mv || 0) + ';--cd:' + cd + 'ms;--el:' + (rev || intro ? el : 0) + 'ms">' +
           badge + (o.you && p.id === PID && !kind ? '<span class="tag-you">Ti</span>' : '') +
-          avSvg(p.a, mood) + bar + '<span class="cn">' + esc(p.n) + '</span></span>';
+          avSvg(p.a, mood) + '<span class="cn">' + esc(p.n) + '</span></span>';
       }).join('');
       rows += '<div class="pstep' + (s === 0 ? ' base' : '') + (s === d.steps ? ' top crown' : '') + (s === d.steps - 1 ? ' summit' : '') + '" data-level="' + s + '" style="width:' + w.toFixed(1) + '%"><span class="lv">' + (s === d.steps ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : s) + '</span><span class="here">' + here + '</span></div>';
     }
@@ -3824,8 +3806,8 @@
       case 'tbet': h = head + stakePhone(d, me); break;
       case 'fstart': {
         const el = Math.max(0, d.dur - d.ms);
-        h = head + '<div class="fs" style="--el:' + el + 'ms;--fe:' + fsEnd(d, me) + 'ms"><div class="p-title">' + (d.pyrRules === 2 ? 'Početak uspona' : 'Tko kreće odakle?') + '</div>' + fsRows(d) +
-          '<div class="fs-me">Krećeš s: <b>' + esc(fsLabel(me)) + '</b></div><div class="p-sub fs-rule">' + esc(d.pyrRules === 2 ? 'Točno +1, dupli +2, netočno 0. Na vrhu: pitanje za krunu.' : 'Točni odgovori te penju. Na vrhu čeka pitanje za krunu.') + '</div><div class="phone-pyr big">' + pyramidHtml(d, false, { you: true }) + '</div>' + (d.readyIntro ? howtoReady(d) : '') + '</div>';
+        h = head + '<div class="fs" style="--el:' + el + 'ms;--fe:' + fsEnd(d, me) + 'ms"><div class="p-title">' + ('Početak uspona') + '</div>' + fsRows(d) +
+          '<div class="fs-me">Krećeš s: <b>' + esc(fsLabel(me)) + '</b></div><div class="p-sub fs-rule">' + 'Točno +1, dupli +2, netočno 0. Na vrhu: pitanje za krunu.' + '</div><div class="phone-pyr big">' + pyramidHtml(d, false, { you: true }) + '</div>' + (d.readyIntro ? howtoReady(d) : '') + '</div>';
         break;
       }
       case 'fq': h = head + finalePhone(d, me); break;
@@ -3835,9 +3817,7 @@
         const tf = '<div class="rv-opts' + (d.crown ? '' : ' two') + '">' + d.q.o.map((o, i) => '<div class="p-opt o' + (d.crown ? i : i === 0 ? 3 : 0) + (i === d.cor ? ' rv-ok' + (mine === i ? ' mine' : '') : mine === i ? ' rv-bad' : ' rv-dim') + '"><span class="otxt">' + esc(o) + '</span></div>').join('') + '</div>';
         const wasTop = d.crown && (me.top || me.st >= d.steps);
         const note = me.st >= d.steps ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> KRUNA JE TVOJA!' : wasTop ? (mine >= 0 ? 'Kruna izmiče! Ostaješ na vrhu — nova prilika u sljedećem pitanju.' : 'Vrijeme je isteklo · ostaješ na vrhu') :
-          ok ? d.pyrRules === 2
-            ? 'Točno! +' + (me.ug || 1) + ((me.ug || 1) === 1 ? ' stepenica' : ' stepenice') + (me.fb === 'd' ? ' · dupli' : '') + (me.top ? ' · <img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> na vrhu!' : ' · sada ' + me.st + '. stepenica')
-            : 'Točno! +' + (me.ug || 1) + (me.fb ? ' ' + me.fb.split('').map((c) => ({ f: '<img class="ic" src="ui/ic-bolt.webp" alt="" draggable="false">', d: '✖︎2', s: '🔥' })[c] || '').join('') : '') + (me.top ? ' · <img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> na vrhu!' : me.mv ? ' · ⬆︎ ' + me.st + '. stepenica' : ' · napredak ' + (me.fp || 0) + '/' + (me.fr || 1))
+          ok ? 'Točno! +' + (me.ug || 1) + ((me.ug || 1) === 1 ? ' stepenica' : ' stepenice') + (me.fb === 'd' ? ' · dupli' : '') + (me.top ? ' · <img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> na vrhu!' : ' · sada ' + me.st + '. stepenica')
           : mine >= 0 ? 'Netočno · ostaješ na ' + me.st + '. stepenici' : 'Vrijeme je isteklo · ostaješ na ' + me.st + '. stepenici';
         h = head + '<div class="rv" style="--el:' + el + 'ms"><div class="rv-a">' + phoneQ(d, '<div class="p-q">' + esc(d.q.t) + '</div>') + tf + '<div class="fin-note' + (ok ? '' : ' zero') + '">' + note + '</div></div>' +
           '<div class="rv-b"><div class="fin-note' + (ok ? '' : ' zero') + '">' + note + '</div>' + (d.ntv ? '<div class="phone-pyr big">' + pyramidHtml(d, true, { delay: 2000, you: true }) + '</div>' + '<div class="p-sub">' + esc(progTxt(d, me)) + '</div>' : progMeter(d, me)) + tdLine(d) + '</div></div>';
@@ -4905,7 +4885,7 @@
     const locked = !answered && !L.fx && Date.now() < (L.lockUntil || 0);
     const cr = !!d.crown;
     const opts = d.q.o.map((o, i) => '<button class="p-opt o' + (cr ? i : i === 0 ? 3 : 0) + (locked ? ' locked' : '') + (answered ? (mine === i ? ' picked' : ' dim') : '') + '" data-c="' + i + '"' + (answered || expired ? ' disabled' : '') + '>' + (cr ? '<span class="shape">' + SHAPES[i] + '</span>' : '') + '<span class="otxt">' + optText(o, i) + '</span></button>').join('');
-    const buffs = (me.uc ? '<span class="tag">Novčić utjehe</span>' : '') + (me.d ? '<span class="tag">' + (d.pyrRules === 2 ? 'Dupli: točan odgovor +2 stepenice' : '×2 Dodatni napredak') + '</span>' : '') + (me.sh ? '<span class="tag"><img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> Štit</span>' : '');
+    const buffs = (me.uc ? '<span class="tag">Novčić utjehe</span>' : '') + (me.d ? '<span class="tag">' + ('Dupli: točan odgovor +2 stepenice') + '</span>' : '') + (me.sh ? '<span class="tag"><img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> Štit</span>' : '');
     const attackers = (d.ev || []).filter((e) => e.t === PID);
     const hit = attackers.length ? '<div class="p-sub">' + attackers.map((e) => esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + (e.cap ? ' (limit napada)' : e.b ? ' (odbijeno štitom)' : '')).join(' · ') + '</div>' : '';
     return timerHtml(3000) +
@@ -4917,7 +4897,7 @@
   }
 
   function bindPhone(d, me) {
-    if (d) { bindPact(d); pactToasts(d); }
+    if (d) { bindSocial(d); showToasts(d); }
     bind('toTv', () => { demoView = 'tv'; render(); });
     bind('leave', reset);
     bind('leave2', reset);

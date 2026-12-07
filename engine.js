@@ -140,11 +140,7 @@ function createGame(o) {
   const Math = Object.create(globalThis.Math);
   if (o.random) Math.random = o.random;
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  // Saved v1 journals used the original uneven pyramid and speed/streak bonuses.
-  // Keep their replay deterministic; new rooms use the larger, uniform pyramid.
-  const pyramidRules = o.pyramidRules === 1 ? 1 : 2;
-  const legacyPyramid = pyramidRules === 1;
-  const cfg = Object.assign({}, CFG, legacyPyramid ? { pyrReq: [1, 1, 1, 2, 2, 2, 2], pyrMaxStart: 4, pyrRankW: 0.3, pyrStreak: 3 } : {}, o.cfg || {});
+  const cfg = Object.assign({}, CFG, o.cfg || {});
   cfg.steps = cfg.pyrReq.length + 1;   // zadnji red piramide je kruna (pobjeda)
   const F = Object.assign({}, FLAGS, o.flags || {});
   const planBase = (o.plan || PLAN).slice(), plan = planBase.slice();
@@ -1120,29 +1116,21 @@ function createGame(o) {
   // Nova pravila ostavljaju barem jednu cijelu stepenicu između različitih rezultata.
   // bodovi svih igrača → početne jedinice napretka (isti redoslijed); koristi je i projekcija "Posljednjeg poziva"
   function pyrUnitsOf(sc) {
-    if (!legacyPyramid) {
-      const scores = sc.map(x => Number.isFinite(x) ? Math.max(0, x) : 0);
-      const top = Math.max(0, ...scores);
-      if (!top) return scores.map(() => 0);
-      const distinct = [...new Set(scores)].sort((a, b) => a - b), max = Math.max(0, Math.floor(cfg.pyrMaxStart));
-      const extra = max - (distinct.length - 1);
-      // Reserve one step per distinct score, then use remaining space for score
-      // proportions. With six seats and starts 0–6, unequal scores never collapse.
-      return scores.map(x => extra >= 0 ? distinct.indexOf(x) + Math.round(x / top * extra)
-        : Math.round(distinct.indexOf(x) / Math.max(1, distinct.length - 1) * max));
-    }
-    const n = sc.length, top = Math.max(0, ...sc);
-    return sc.map((x) => {
-      const better = sc.filter((y) => y > x).length, same = sc.filter((y) => y === x).length;
-      const rn = n > 1 ? 1 - (better + (same - 1) / 2) / (n - 1) : 1, gn = top > 0 ? x / top : 0;
-      return top > 0 ? Math.max(0, Math.min(cfg.pyrMaxStart, Math.round((cfg.pyrRankW * rn + (1 - cfg.pyrRankW) * gn) * cfg.pyrMaxStart))) : 0;
-    });
+    const scores = sc.map(x => Number.isFinite(x) ? Math.max(0, x) : 0);
+    const top = Math.max(0, ...scores);
+    if (!top) return scores.map(() => 0);
+    const distinct = [...new Set(scores)].sort((a, b) => a - b), max = Math.max(0, Math.floor(cfg.pyrMaxStart));
+    const extra = max - (distinct.length - 1);
+    // Reserve one step per distinct score, then use remaining space for score
+    // proportions. With six seats and starts 0–6, unequal scores never collapse.
+    return scores.map(x => extra >= 0 ? distinct.indexOf(x) + Math.round(x / top * extra)
+      : Math.round(distinct.indexOf(x) / Math.max(1, distinct.length - 1) * max));
   }
   function pyrStart() {
     const ps = list(), U = pyrUnitsOf(ps.map((p) => p.score));
     for (const [i, p] of ps.entries()) {
       p.fu = U[i];
-      p.fstep = stepOf(p.fu).s; p.fst = p.fstep; p.fsc = p.score; p.fstr = 0; p.ug = 0; p.sk = 0; p.cf = 0;
+      p.fstep = stepOf(p.fu).s; p.fst = p.fstep; p.fsc = p.score; p.ug = 0; p.cf = 0;
     }
   }
   function startFinale() {
@@ -1183,19 +1171,14 @@ function createGame(o) {
   function scoreFinale() {
     const TOP = pyrTop(), crown = new Set(G.crown || []);
     // Svaka nova stepenica traži jedan točan odgovor; dupli daje još jednu.
-    // Stari zapisi zadržavaju izvorne bonuse radi točne obnove partije.
-    const right = list().filter((p) => !crown.has(p.pid) && p.ans === G.q.a);
-    const fastest = !legacyPyramid || G.q.crown ? null : right.slice().sort((a, b) => a.ansMs - b.ansMs)[0];
     for (const p of list()) {
-      p.ch = p.ans; p.mv = 0; p.ug = 0; p.sk = 0; p.fb = '';
-      if (crown.has(p.pid)) { if (p.ans !== G.q.a) { p.cf++; p.fstr = 0; } continue; }
-      if (p.ans !== G.q.a) { p.fstr = 0; continue; }
-      p.fstr++;
-      let g = 1 + (p === fastest ? 1 : 0) + (p.dbl ? 1 : 0);
-      if (legacyPyramid && p.fstr % cfg.pyrStreak === 0) { g++; p.sk = 1; }
-      p.fb = (p === fastest ? 'f' : '') + (p.dbl ? 'd' : '') + (p.sk ? 's' : '');   // samo za prikaz: odakle je bonus
+      p.ch = p.ans; p.mv = 0; p.ug = 0; p.fb = '';
+      if (crown.has(p.pid)) { if (p.ans !== G.q.a) p.cf++; continue; }
+      if (p.ans !== G.q.a) continue;
+      const g = 1 + (p.dbl ? 1 : 0);
+      p.fb = p.dbl ? 'd' : '';   // samo za prikaz: dupli
       const before = p.fstep, beforeUnits = p.fu;
-      p.fu = Math.min(TOP, p.fu + g); p.ug = legacyPyramid ? g : p.fu - beforeUnits;
+      p.fu = Math.min(TOP, p.fu + g); p.ug = p.fu - beforeUnits;
       p.fstep = stepOf(p.fu).s; p.mv = p.fstep - before;
     }
     // kruna: tko je bio na vrhu i točno odgovori, pobjeđuje; ako ih je više, brži (vlastito vrijeme odgovora), pa više bodova
@@ -1705,7 +1688,6 @@ function createGame(o) {
       T.shown[c.key] = turn; T.lastAny = turn; if (c.score >= 7) T.lastMajor = turn;
       T.typeAt[c.type] = turn; for (const x of c.a || []) T.feat[x] = turn; if (c.li) T.lineAt[c.li] = turn;
       if (c.onShow) c.onShow();
-      if (c.type === 'RIVALRY') T.shownAt = turn;
       T.history.push({ turn, type: c.type });
       return c;
     }
@@ -1922,11 +1904,11 @@ function createGame(o) {
   }
   const krReady = () => G.ph === 'reveal' && G.revMin && now() >= G.revMin && allDone();
   function krReset() {
-    G.lc = null; G.lcDone = false; G.newsSeq = 0;
+    G.lc = null; G.lcDone = false; G.noteSeq = 0;
     for (const p of list()) { p.pp = 1; p.ppc = -1; p.note = null; }
     G.ppv = null; G.ppw = null;
   }
-  function note(p, t, k) { if (p) p.note = { id: ++G.newsSeq, t, k: k || '' }; }
+  function note(p, t, k) { if (p) p.note = { id: ++G.noteSeq, t, k: k || '' }; }
   // jedina ulazna točka za akcije paktova; sve se provjerava
   function pactAction(pid, a) {
     const p = R.get(pid);
@@ -2053,7 +2035,7 @@ function createGame(o) {
       if (ph === 'majReveal') { e.mv = p.mjV; e.g = p.gained; }
       if (ph === 'uljezReveal') e.g = p.gained;
       if (G.throne && ph === 'reveal' && p.tst > 0) e.ts = p.tst;
-      if (G.inFinale && !G.throne) { e.st = p.fstep; const so = stepOf(p.fu || 0); e.fu = p.fu || 0; e.fp = so.p; e.fr = so.r; if ((p.fu || 0) >= pyrTop() && p.fstep < cfg.steps) e.top = 1; if (ph === 'fr') { e.ug = p.ug; if (p.fb) e.fb = p.fb; if (p.sk) e.sk = 1; if (p.cf) e.cf = p.cf; } if (ph === 'fstart') e.fsc = p.fsc; }
+      if (G.inFinale && !G.throne) { e.st = p.fstep; const so = stepOf(p.fu || 0); e.fu = p.fu || 0; e.fp = so.p; e.fr = so.r; if ((p.fu || 0) >= pyrTop() && p.fstep < cfg.steps) e.top = 1; if (ph === 'fr') { e.ug = p.ug; if (p.fb) e.fb = p.fb; if (p.cf) e.cf = p.cf; } if (ph === 'fstart') e.fsc = p.fsc; }
       if (ph === 'reveal' && p.betRes) e.br = p.betRes;
       if (ph === 'fstart') e.fs = p.fst;
       if (ph === 'fr') { e.ch = p.ch; e.mv = p.mv; }
@@ -2090,7 +2072,8 @@ function createGame(o) {
     if (ph === 'cast' || ph === 'question' || ph === 'reveal' || ph === 'fq') v.ev = G.ev;
     if (G.throne) v.th = { n: cfg.thN, q: G.tq || 0, lead: G.tLead || null, last: G.tq >= cfg.thN ? 1 : 0, tie: G.tieP ? G.tieP.slice() : null, tw: G.tieWin || null, stk: cfg.thStake, cap: thCap(), ch: G.tChg || null, t0: G.tq0 || null };
     if (G.throne && ph === 'tbet' && G.q) v.th.cat = G.q.c;
-    if (G.inFinale && !G.throne) { v.fin = 1; v.pyrRules = pyramidRules; v.ftop = pyrTop(); v.req = cfg.pyrReq; if ((ph === 'fq' || ph === 'fr') ? (G.q && G.q.crown) : (ph === 'power' || ph === 'cast') && list().some((p) => (p.fu || 0) >= pyrTop())) v.crown = 1; }
+    if (G.inFinale && !G.throne) { v.fin = 1; v.pyrRules = 2;   // starije APK verzije biraju tekstove po ovom polju
+    v.ftop = pyrTop(); v.req = cfg.pyrReq; if ((ph === 'fq' || ph === 'fr') ? (G.q && G.q.crown) : (ph === 'power' || ph === 'cast') && list().some((p) => (p.fu || 0) >= pyrTop())) v.crown = 1; }
     if (ph === 'reveal' || ph === 'fr') { v.cor = G.q.a; if (G.q.cnt) v.cnt = G.q.cnt; }
     if (ph === 'reveal' && G.pace && cfg.pace && cfg.pace[G.pace]) { const pc = cfg.pace[G.pace]; v.pc = G.pace; v.tl = [pc.w, pc.s]; }
     if (ph === 'sort' || ph === 'sortReveal') v.so = { a: G.so.a, b: G.so.b, it: G.so.items };
@@ -2119,8 +2102,9 @@ function createGame(o) {
 }
 // Versioned local journal: replay restores closures, timers and seeded random choices.
 function createRecoverableGame(options, saved) {
-  if (saved && (saved.version !== 1 || (saved.pyramidRules !== undefined && ![1, 2].includes(saved.pyramidRules)) || !Number.isInteger(saved.seed) || !Number.isFinite(saved.created) || !Number.isFinite(saved.time) || saved.time < saved.created || !Array.isArray(saved.events) || saved.events.length > 100000)) throw new Error('Neispravan zapis partije');
-  const pyramidRules = saved ? (saved.pyramidRules === undefined ? 1 : saved.pyramidRules) : options.pyramidRules === 1 ? 1 : 2;
+  if (saved && (saved.version !== 1 || saved.pyramidRules !== 2 || !Number.isInteger(saved.seed) || !Number.isFinite(saved.created) || !Number.isFinite(saved.time) || saved.time < saved.created || !Array.isArray(saved.events) || saved.events.length > 100000)) throw new Error('Neispravan zapis partije');
+  // Zapisi stari od prije v84 (druga pravila piramide, bez oznake 2) više se ne obnavljaju; sobe svejedno istječu za 2 sata.
+  const pyramidRules = 2;
   const history = saved ? (Array.isArray(saved.history) ? saved.history : []) : (Array.isArray(options.history) ? options.history.slice(-4000) : []);
   const seed = saved ? saved.seed : crypto.getRandomValues(new Uint32Array(1))[0];
   let randomState = seed, replaying = !!saved, logical = saved ? saved.created : Date.now();
@@ -2137,7 +2121,7 @@ function createRecoverableGame(options, saved) {
   }, Math.max(0, task.at - time())); };
   const schedule = (fn, ms) => { const id = ++seq, task = { fn, at: time() + Math.max(0, ms), handle: null }; pending.set(id, task); if (!replaying) arm(id, task); return id; };
   const cancel = (id) => { const task = pending.get(id); if (task) clearTimeout(task.handle); pending.delete(id); };
-  engine = createGame(Object.assign({}, options, { pyramidRules, history, random, now: time, schedule, cancel, onChange: () => { if (!replaying && options.onChange) options.onChange(); } }));
+  engine = createGame(Object.assign({}, options, { history, random, now: time, schedule, cancel, onChange: () => { if (!replaying && options.onChange) options.onChange(); } }));
   const calls = ['refresh', 'addPlayer', 'addBot', 'setBots', 'setAvatar', 'setInput', 'syncPeers', 'start', 'skip', 'restart', 'setOpt', 'pactAction', 'sfScenario'];
   if (saved) {
     for (const event of events) {
