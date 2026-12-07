@@ -3,8 +3,11 @@
   const $app = document.getElementById('app');
   const SHAPES = ['A', 'B', 'C', 'D'];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const IC_MAP = { '⚔️': 'swords', '🛡️': 'shield', '👑': 'crown', '📜': 'scroll', '🏆': 'trophy', '📅': 'calendar', '🍺': 'crowd', '⚡': 'bolt' };
-  const icx = (h) => String(h).replace(/⚔️|🛡️|👑|📜|🏆|📅|🍺|⚡/g, (e) => '<img class="ic" src="ui/ic-' + IC_MAP[e] + '.webp" alt="" draggable="false">');
+  const IC_MAP = { '⚔️': 'swords', '⚔': 'swords', '🛡️': 'shield', '👑': 'crown', '📜': 'scroll', '🏆': 'trophy', '📅': 'calendar', '🍺': 'crowd', '🍻': 'crowd', '⚡': 'bolt',
+    '🕵️': 'mask', '🎭': 'mask', '⚖️': 'scales', '🪢': 'rope', '🔗': 'rope', '🪜': 'ladder', '✔︎': 'check', '✓': 'check' };
+  // oslikana ikona umjesto emojija; emoji bez oslikane ikone se izostavlja (sistemski emojiji ne pristaju stilu)
+  const icImg = (n) => '<img class="ic" src="ui/ic-' + n + '.webp" alt="" draggable="false">';
+  const icx = (h, fb) => { const r = String(h).replace(/([\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B50])[\uFE0E\uFE0F]?(\s?)/gu, (e, c, sp) => { const n = IC_MAP[c + '\uFE0F'] || IC_MAP[c + '\uFE0E'] || IC_MAP[c]; return n ? icImg(n) + sp : ''; }).trim(); return r || (fb ? icImg(fb) : ''); };
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -1269,7 +1272,7 @@
     update(); modal.querySelector('[data-haptic-level="' + HAPTIC.level + '"]').focus();
   }
   function answerReceipt(me) {
-    if (me && me.ok) return 'Odgovor zaprimljen ✔︎';
+    if (me && me.ok) return 'Odgovor zaprimljen';
     return Date.now() - (L.sentAt || Date.now()) >= 3000 ? 'Odgovor još nije potvrđen.' : 'Šaljem odgovor…';
   }
   function receiptTick() {
@@ -2898,7 +2901,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot">' + status + '<span class="home-ver">v142</span></div>' +
+        '<div class="home-foot">' + status + '<span class="home-ver">v143</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3027,7 +3030,7 @@
     for (const o of R0.inv || []) {
       const f = pById(d, o.f); if (!f) continue;
       const pct = Math.max(0, Math.min(100, (o.ms / o.dur) * 100));
-      const t = o.rev ? '🔥 ' + esc(f.n) + ' traži osvetu!' : o.riv ? '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Obračun s rivalom: ' + esc(f.n) + ' te izaziva!' : '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> ' + esc(f.n) + ' te izaziva na rivalski obračun!';
+      const t = o.rev ? '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> ' + esc(f.n) + ' traži osvetu!' : o.riv ? '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Obračun s rivalom: ' + esc(f.n) + ' te izaziva!' : '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> ' + esc(f.n) + ' te izaziva na rivalski obračun!';
       h += '<div class="pk-inv rc-inv"><div class="pk-inv-h"><span class="mini">' + avSvg(f.a, 'attack') + '</span><b>' + t + '</b></div>' +
         '<div class="pk-inv-s">Ulog: <b>' + R0.st + ' bodova</b>. Tko na sljedećem pitanju jedini odgovori točno, uzima ulog.</div>' +
         '<div class="pk-row"><button class="btn pk-acc" data-rc="rcAccept" data-f="' + esc(o.f) + '">Prihvati izazov</button><button class="btn ghost pk-dec" data-rc="rcDecline" data-f="' + esc(o.f) + '">Odbij</button></div><i class="pk-tm" style="--w:' + pct + '%"></i></div>';
@@ -3149,7 +3152,7 @@
   function sfCard(d, x) {
     if (x.k === 'tk') return tkBar(Object.assign({}, d, { ph: 'vote' }), meOf(d)).replace('<div class="pk-inv tk-inv"', '<div class="pk-inv tk-inv sf-card"');
     const f = pById(d, x.o.f), o = x.o, st = PV.rc ? PV.rc.st : 200;
-    const t = o.rev ? '🔥 ' + sfName(d, o.f) + ' traži osvetu!' : o.riv ? '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Obračun s rivalom: ' + sfName(d, o.f) + ' te izaziva!' : '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> ' + sfName(d, o.f) + ' te izaziva na rivalski obračun!';
+    const t = o.rev ? '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> ' + sfName(d, o.f) + ' traži osvetu!' : o.riv ? '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Obračun s rivalom: ' + sfName(d, o.f) + ' te izaziva!' : '<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> ' + sfName(d, o.f) + ' te izaziva na rivalski obračun!';
     return '<div class="pk-inv rc-inv sf-card"><div class="pk-inv-h"><span class="mini">' + avSvg(f.a, 'attack') + '</span><b>' + t + '</b></div>' +
       '<div class="pk-inv-s">Ulog <b>' + st + '</b>. Tko jedini odgovori točno, uzima ulog.</div>' +
       '<div class="pk-row"><button class="btn pk-acc" data-rc="rcAccept" data-f="' + esc(o.f) + '">Prihvati</button><button class="btn ghost pk-dec" data-rc="rcDecline" data-f="' + esc(o.f) + '">Odbij</button></div></div>';
@@ -3162,7 +3165,7 @@
       R0.cand.slice().sort((x, y) => (y.rev + y.riv) - (x.rev + x.riv)).map((c) => { const p = pById(d, c.id); return p ? '<button class="pk-cand" data-rc="rcOffer" data-to="' + esc(c.id) + '"><span class="mini">' + avSvg(p.a, 'idle') + '</span><span>' + sfName(d, c.id) + (c.rev ? ' <em>🔥 osveta</em>' : c.riv ? ' <em><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> rival</em>' : '') + '</span></button>' : ''; }).join('') + '</div></div>';
     return h;
   }
-  const SCN = [['challenge', 'Krčmar me pita da izazovem vođu'], ['task', 'Krčmar mi nudi tajni zadatak'], ['fav', 'Krčmar mi nudi uslugu (kategorija)']];
+  const SCN = [['challenge', 'Krčmar me pita da izazovem vođu']];
   // skriveni razvojni izbornik: 5 dodira na naslov „Tajni kutak” ili #dev u adresi (samo lokalni domaćin u testnom načinu s botovima)
   const sfDev = () => { if (SF.dev) return true; try { return /dev/.test(location.hash) || sessionStorage.getItem('mz_dev') === '1'; } catch (e) { return false; } };
   function sfScn(d) {
@@ -3261,7 +3264,7 @@
     const t = pById(d, o.t), nm = '<b>' + esc(t ? t.n : '?') + '</b>';
     const msg = o.why === '' ? 'Oklada na ' + nm + ' je uspjela! <span class="up">+' + o.w + '</span>'
       : 'Oklada na ' + nm + ' nije uspjela — ' + (o.why === 'me' ? 'tvoj odgovor nije bio točan.' : 'odgovor mete nije bio točan.');
-    return '<div class="kr-note kr-okr' + (o.why === '' ? ' win' : '') + '">🎲 ' + msg + '</div>';
+    return '<div class="kr-note kr-okr' + (o.why === '' ? ' win' : '') + '"><img class="ic" src="ui/pw-oklada.webp" alt="" draggable="false"> ' + msg + '</div>';
   }
   function krPriv(d, me) {
     const r = krPriv0(d, me), n = krOkr(d);
@@ -3451,10 +3454,10 @@
     const instant = LEGV.done === L0.id ? ' lg-instant' : '';
     const crown = w ? '<div class="lg-card lg-crown" style="--i:0"><div class="lg-k"><span class="lg-ic"><img class="ic" src="ui/ic-trophy.webp" alt="" draggable="false"></span>Kruna krčme</div>' +
       '<div class="lg-who">' + legFig(d, w.id, 'victory') + '<span class="lg-nm">' + esc(w.n) + '</span></div><div class="lg-line">' + esc(L0.w.line) + '</div>' + (L0.w.num ? '<div class="lg-num">' + esc(L0.w.num) + '</div>' : '') + '</div>' : '';
-    const cards = L0.aw.map((x, i) => '<div class="lg-card lg-' + esc(x.k) + '" style="--i:' + (i + 1) + '"><div class="lg-k"><span class="lg-ic">' + icx(esc(x.ic)) + '</span>' + esc(x.t) + '</div>' +
+    const cards = L0.aw.map((x, i) => '<div class="lg-card lg-' + esc(x.k) + '" style="--i:' + (i + 1) + '"><div class="lg-k"><span class="lg-ic">' + icx(esc(x.ic), 'trophy') + '</span>' + esc(x.t) + '</div>' +
       '<div class="lg-who">' + x.who.map((id) => legFig(d, id, x.k === 'vic' ? 'sad' : x.k === 'rv' || x.k === 'dbl' ? 'attack' : 'happy')).join('') + '<span class="lg-nm">' + legNames(d, x.who) + '</span></div>' +
       '<div class="lg-line">' + esc(x.line) + '</div>' + (x.num ? '<div class="lg-num">' + esc(x.num) + '</div>' : '') + '</div>').join('');
-    const share = '<button class="btn win-cta" id="legSave"' + (LEGV.busy ? ' disabled' : '') + '>📸 Spremi legendu</button>';
+    const share = '<button class="btn win-cta" id="legSave"' + (LEGV.busy ? ' disabled' : '') + '>Spremi legendu</button>';
     return '<div class="lg-wrap' + (tv ? ' tv-lg' : '') + instant + '" id="legWrap"><div class="lg-sticky"><button class="btn ghost" id="legClose">Natrag na poredak</button></div><div class="lg-book" id="legBook">' +
       '<div class="lg-head"><div class="lg-t"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Legende ove krčme</div><div class="lg-sub">Počasna priznanja ne donose dodatne bodove.</div></div>' +
       '<div class="lg-story">' + esc(L0.story || '') + '</div>' +
@@ -3703,11 +3706,11 @@
         const doors = d.cats.map((c, i) => {
           const voters = voterFaces(d.P.filter((p) => p.vt === i), 5);
           const cls = d.ph === 'voteResult' ? (i === d.cw ? ' win' : ' lose') : (max > 0 && counts[i] === max ? ' lead' : '');
-          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + ' ⭐<span class="pp-lb"> power pick</span></span></span>' : '';
+          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + ' <img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"><span class="pp-lb"> power pick</span></span></span>' : '';
           return '<div class="door o' + i + cls + (ppT ? ' pp-on' : '') + '"' + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="vcount' + (counts[i] ? '' : ' zero') + '" data-bk="vc' + i + '">' + counts[i] + '</span><div class="dn"><span>' + esc(c) + '</span></div><div class="voters">' + voters + '</div><span class="knob"></span></div>';
         }).join('');
         const voted = d.P.filter((p) => p.vt !== undefined).length;
-        const label = d.ph === 'vote' ? (d.ir ? '🖼️ Pitanje sa slikom! ' : '') + 'Glasajte za kategoriju! Glasalo ' + voted + ' od ' + d.P.filter((p) => p.c).length
+        const label = d.ph === 'vote' ? (d.ir ? 'Pitanje sa slikom! ' : '') + 'Glasajte za kategoriju! Glasalo ' + voted + ' od ' + d.P.filter((p) => p.c).length
           : rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">Neriješeno! Ždrijeb bira kategoriju…</span><span class="rl-post" style="--rd:' + rl.R + 'ms">Kategorija: ' + esc(d.cats[d.cw]) + '</span>' : 'Kategorija: ' + esc(d.cats[d.cw]);
         h = (rl ? '<style>' + rl.css + '</style>' : '') + tvTop(d, label) + (d.ph === 'vote' ? timerHtml() : '<div class="timer spent" aria-hidden="true"><div></div></div>') +
           '<div class="tv-mid"><div class="doors">' + doors + '</div>' +
@@ -4011,13 +4014,13 @@
           const faces = voterFaces(who, 4);
           const cls = res ? (i === d.cw ? ' win' : ' lose') : (mine === i ? ' picked' : '');
           const dst = !res && mine !== -1 ? (mine === i ? 'picked' : 'dim') : '';
-          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + ' ⭐<span class="pp-lb"> power pick</span></span></span>' : '';
+          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + ' <img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"><span class="pp-lb"> power pick</span></span></span>' : '';
           return '<button class="door-btn o' + i + cls + (ppT ? ' pp-on' : '') + (L.ppOn && !res && mine === -1 ? ' pp-arm' : '') + '" data-v="' + i + '" data-bk="dv' + i + '" data-bv="' + dst + '"' + (dst ? ' data-ba="' + (dst === 'picked' ? 'pickIn' : 'dimIn') + '"' : '') + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + (res || mine !== -1 || ppBy ? ' disabled' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="dname"><span>' + esc(c) + '</span></span>' +
             '<span class="dvoters">' + faces + '</span></button>';
         }).join('');
         const cwN = d.cats[d.cw] || '', resT = '<span class="vk' + (cwN.length > 12 ? ' long' : '') + '">Kategorija: </span><span class="vc' + (cwN.length > 18 ? ' long' : '') + '" style="color:var(--gold)">' + esc(cwN) + '</span>';
-        h = (rl ? '<style>' + rl.css + '</style>' : '') + head + (res ? '<div class="timer spent" aria-hidden="true"><div></div></div>' : timerHtml()) + '<div class="vote-head"><div class="p-title">' + (res ? (rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">Ždrijeb bira…</span><span class="rl-post" style="--rd:' + rl.R + 'ms">' + resT + '</span>' : resT) : (d.ir ? '🖼️ Pitanje sa slikom' : 'Odaberi kategoriju')) + '</div>' +
-          '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>Neriješeno! Odlučio je ždrijeb.</span>' : ppBy ? '⭐ Power pick: ' + esc(ppBy.n) : 'Kreće pitanje…') : ppBy ? '⭐ Power pick: ' + esc(ppBy.n) + ' bira kategoriju' : mine !== -1 ? 'Glas zaprimljen ✔︎' : L.ppOn ? '⭐ Power pick: dodirni vrata koja želiš' : 'Glasaj za kategoriju: dodirni vrata.') + '</div></div>' +
+        h = (rl ? '<style>' + rl.css + '</style>' : '') + head + (res ? '<div class="timer spent" aria-hidden="true"><div></div></div>' : timerHtml()) + '<div class="vote-head"><div class="p-title">' + (res ? (rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">Ždrijeb bira…</span><span class="rl-post" style="--rd:' + rl.R + 'ms">' + resT + '</span>' : resT) : (d.ir ? 'Pitanje sa slikom' : 'Odaberi kategoriju')) + '</div>' +
+          '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>Neriješeno! Odlučio je ždrijeb.</span>' : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) : 'Kreće pitanje…') : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) + ' bira kategoriju' : mine !== -1 ? 'Glas zaprimljen <img class="ic" src="ui/ic-check.webp" alt="" draggable="false">' : L.ppOn ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: dodirni vrata koja želiš' : 'Glasaj za kategoriju: dodirni vrata.') + '</div></div>' +
           '<div class="door-btns">' + doorBtns + '</div>' + ppBar +
 
           '';
@@ -4229,13 +4232,13 @@
     const se = d.se;
     if (d.ph === 'secret' && me && se.p === me.id) {
       const T = SE_TXT[se.k] || SE_TXT.target;
-      if (L.sent || me.ok) return '<div class="se"><div class="se-k">' + T.k + '</div><div class="se-d">Odabrano. Pst! 🤫</div><div class="se-note">Nitko ne vidi tvoj izbor.</div></div>';
+      if (L.sent || me.ok) return '<div class="se"><div class="se-k">' + T.k + '</div><div class="se-d">Odabrano. Pst!</div><div class="se-note">Nitko ne vidi tvoj izbor.</div></div>';
       const opts = d.P.filter((p) => p.id !== me.id && p.c).map((p) => '<button class="btn ghost" data-sx="' + esc(p.id) + '"><span class="mini">' + avSvg(p.a, 'idle') + '</span>' + esc(p.n) + '</button>').join('');
       return timerHtml() + '<div class="se"><div class="se-k">' + T.k + '</div><div class="se-d">' + T.d(se.bonus) + '</div><div class="se-list">' + opts + '</div><div class="se-note">Samo ti vidiš ovaj ekran. Nema kazne.</div></div>';
     }
     if (d.ph === 'secret2' && me && se.x === me.id) {
       const by = pById(d, se.by);
-      if (L.sent || me.ok) return '<div class="se"><div class="se-k">Tajna pomoć</div><div class="se-d">Odgovor poslan. Pst! 🤫</div></div>';
+      if (L.sent || me.ok) return '<div class="se"><div class="se-k">Tajna pomoć</div><div class="se-d">Odgovor poslan. Pst!</div></div>';
       return timerHtml() + '<div class="se"><div class="se-k">Tajna pomoć</div><div class="se-d"><b>' + esc(by ? by.n : '?') + '</b> traži tvoju pomoć. Ako oboje odgovorite točno, oboje dobivate <b>+' + se.bonus + '</b>.</div>' +
         '<div class="se-list"><button class="btn" data-sy="1">Prihvati</button><button class="btn ghost" data-sy="0">Odbij</button></div></div>';
     }
@@ -4249,7 +4252,7 @@
     const t = x.none ? A + ' · tajni plan ostao je neiskorišten'
       : x.k === 'target' ? A + ' → ' + X + ' · tajna meta ' + (x.res ? '<b>pogođena</b>' : 'odgovara točno, bez bonusa')
       : !x.ok ? A + ' → ' + X + ' · tajni savez je odbijen' : A + ' i ' + X + ' · tajni savez ' + (x.res ? '<b>uspio</b>' : 'bez bonusa');
-    return '<div class="rv-sxp">🕵️ <span>Krčma otkriva:</span> ' + t + '</div>';
+    return '<div class="rv-sxp"><img class="ic" src="ui/ic-mask.webp" alt="" draggable="false"> <span>Krčma otkriva:</span> ' + t + '</div>';
   }
   function secretRevealLine(d, me) {
     const x = d.sxr; if (!x || !me || x.none) return '';
@@ -4259,7 +4262,7 @@
   }
   // ---------- mini-igre ----------
   // Pitanje samo na TV-u (odluka domaćina na TV-u): mobitel umjesto teksta pitanja pokazuje kratku uputu, a odgovori ostaju.
-  const tvqNote = () => '<div class="tvq-note"><span aria-hidden="true">📺</span> Pitanje je na TV-u</div>';
+  const tvqNote = () => '<div class="tvq-note">Pitanje je na TV-u</div>';
   const phoneQ = (d, html) => (d && d.tvq ? tvqNote() : html);
   // Slika uz pitanje: Wikimedia Commons (cm: 'a/ab/Datoteka.jpg', s autorom i licencom koje CC BY traži)
   // ili kadar iz službenog YouTube videa (v, f). Bez playera i bez čekanja.
@@ -4302,11 +4305,11 @@
     return {
       order: () => ['Planeti: od <b>najmanjeg</b> do <b>najvećeg</b>', '<div class="ht-chips">' + [['Zemlja', 3], ['Merkur', 1], ['Jupiter', 4], ['Mars', 2]].map(([w, n]) => '<span class="ht-chip tap" style="--k:' + n + '"><i>' + n + '</i>' + esc(w) + '</span>').join('') + '</div>', 'Dodiruješ redom: Merkur, Mars, Zemlja, Jupiter.'],
       sort: () => ['Voće ili povrće?', step(1, chip('Jabuka') + '<em>➜</em>' + chip('Voće', 'ok')) + step(2, chip('Mrkva') + '<em>➜</em>' + chip('Povrće', 'ok')), 'Svaku karticu staviš u košaru kojoj pripada.'],
-      link: () => ['Država i glavni grad', step(1, chip('Francuska') + '<em>＋</em>' + chip('Pariz', 'ok') + '<u>✔︎</u>') + step(2, chip('Španjolska') + '<em>＋</em>' + chip('Madrid', 'ok') + '<u>✔︎</u>'), 'Dodirneš jedan pojam, pa onaj koji mu pripada.'],
+      link: () => ['Država i glavni grad', step(1, chip('Francuska') + '<em>＋</em>' + chip('Pariz', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>') + step(2, chip('Španjolska') + '<em>＋</em>' + chip('Madrid', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Dodirneš jedan pojam, pa onaj koji mu pripada.'],
       hilo: () => ['Koji grad ima više stanovnika?', '<div class="ht-two">' + chip('Split', 'ok tap', 1) + chip('Rijeka', '', 1) + '</div>', 'Točan odgovor produžuje niz. Prva greška ga prekida.'],
       blitz: () => ['„Mjesec nema vlastitu svjetlost.”', '<div class="ht-two">' + chip('Točno  +100', 'ok tap', 1) + chip('Netočno  −50', '', 1) + '</div>', 'Što više tvrdnji u 30 sekundi.'],
       maj: () => ['Bolji doručak?', '<div class="ht-chips">' + chip('Palačinke  ●●●', 'ok tap', 1) + chip('Burek  ●') + chip('Žitarice  ●') + '</div>', 'Većina je izabrala palačinke: bodove dobivaju oni koji su izabrali isto.'],
-      who: () => ['Tko sam ja?', step(1, chip('Rođen sam 1856. u Lici.')) + step(2, chip('Razvio sam izmjeničnu struju.')) + step(3, chip('Nikola Tesla', 'ok') + '<u>✔︎</u>'), 'Tragovi stižu jedan po jedan; što ranije pogodiš, više bodova.'],
+      who: () => ['Tko sam ja?', step(1, chip('Rođen sam 1856. u Lici.')) + step(2, chip('Razvio sam izmjeničnu struju.')) + step(3, chip('Nikola Tesla', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Tragovi stižu jedan po jedan; što ranije pogodiš, više bodova.'],
       emoji: () => ['Koji je film?', '<div class="ht-big">🦁👑</div><div class="ht-two">' + chip('Kralj lavova', 'ok tap', 1) + chip('Madagaskar', '', 1) + '</div>', 'Emojiji opisuju naslov.'],
       uljez: () => ['Tema: voće', '<div class="ht-two">' + chip('Znaš temu: jabuka', 'ok') + chip('Uljez ne zna temu', '') + '</div>', 'Uljez nagađa i pokušava se uklopiti; ostali ga traže.']
     };
@@ -4335,7 +4338,7 @@
     const ps = d.P.filter((p) => p.c), ready = ps.filter((p) => p.ok).length;
     const me = phoneShown() ? meOf(d) : null, mine = me && (me.ok || (L && L.sent));
     const count = '<div class="ht-ready" data-bk="htr" data-bv="' + ready + '">Spremno: <b>' + ready + '/' + ps.length + '</b></div>';
-    if (me && !mine) return '<button class="btn win-cta ht-ok" id="htok">✔︎ Razumijem, idemo!</button>' + count;
+    if (me && !mine) return '<button class="btn win-cta ht-ok" id="htok"><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Razumijem, idemo!</button>' + count;
     if (!me) return '<div class="ht-ready" data-bk="htr" data-bv="' + ready + '">Spremno: <b>' + ready + '/' + ps.length + '</b> · igra kreće kad svi potvrde</div>';
     return '<div class="ht-go">Čekamo ostale…</div>' + count;
   }
@@ -4353,7 +4356,7 @@
       return '<button class="mg-btn' + (pos >= 0 ? ' set' : '') + '" data-or="' + i + '"' + (sent || pos >= 0 ? ' disabled' : '') + '><span class="n">' + (pos >= 0 ? pos + 1 : '') + '</span>' + esc(x) + '</button>';
     };
     return '<div class="mg"><div class="mg-t">' + esc(o.t) + '</div><div class="mg-s">Dodiruj redom: <b>1 = ' + esc(o.lo) + '</b> … <b>4 = ' + esc(o.hi) + '</b></div><div class="mg-list">' + o.it.map(btn).join('') + '</div>' +
-      (sent ? '<div class="waiting">Poslano ✔︎ Čekamo ostale…</div>' : '<div class="mg-row"><button class="btn ghost" id="ordUndo"' + (picks.length ? '' : ' disabled') + '>Poništi</button></div>') + '</div>';
+      (sent ? '<div class="waiting">Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…</div>' : '<div class="mg-row"><button class="btn ghost" id="ordUndo"' + (picks.length ? '' : ' disabled') + '>Poništi</button></div>') + '</div>';
   }
   function orderSolution(d) {
     const o = d.or;
@@ -4380,13 +4383,13 @@
   function ulRole() {
     const u = PV && PV.ul;
     if (!u) return '';
-    return u.imp ? '<div class="ul-role imp">🕵️ Tvoja uloga: uljez<small>Ne znaš temu. Pokušaj se uklopiti!</small></div>' : '<div class="ul-role"><small>Tema</small><b>' + esc(u.th) + '</b></div>';
+    return u.imp ? '<div class="ul-role imp"><img class="ic" src="ui/ic-mask.webp" alt="" draggable="false"> Tvoja uloga: uljez<small>Ne znaš temu. Pokušaj se uklopiti!</small></div>' : '<div class="ul-role"><small>Tema</small><b>' + esc(u.th) + '</b></div>';
   }
   function ulPick(d, me) {
     const sent = !!(L.sent || me.ok), sel = L.ulSel || [];
     return '<div class="mg"><div class="mg-t">Uljez u krčmi</div><div class="mg-s">' + (PV && PV.ul && PV.ul.imp ? 'Ne znaš temu. Odaberi dva pojma da te ne otkriju.' : 'Odaberi dva pojma uz temu. Ostali će vidjeti tvoj izbor.') + '</div>' + ulRole() +
       '<div class="ul-grid">' + d.ul.t.map((w, i) => '<button class="ul-t' + (sel.includes(i) ? ' on' : '') + '" data-ul="' + i + '"' + (sent ? ' disabled' : '') + '>' + esc(w) + '</button>').join('') + '</div>' +
-      (sent ? '<div class="waiting">Izbor poslan ✔︎</div>' : '<button class="btn" id="ulOk"' + (sel.length === 2 ? '' : ' disabled') + '>Potvrdi izbor (' + sel.length + '/2)</button>') + '</div>';
+      (sent ? '<div class="waiting">Izbor poslan <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></div>' : '<button class="btn" id="ulOk"' + (sel.length === 2 ? '' : ' disabled') + '>Potvrdi izbor (' + sel.length + '/2)</button>') + '</div>';
   }
   function ulChips(u, pk, mark) {
     if (!pk || !pk.length) return '<span class="ul-chip none">bez izbora</span>';
@@ -4402,18 +4405,18 @@
   function ulVote(d, me) {
     const sent = !!(L.sent || me.ok), mine = (d.ul.pk || {})[PID];
     return '<div class="mg"><div class="mg-t">Tko je uljez?</div><div class="mg-s">' + (PV && PV.ul && PV.ul.imp ? 'Skreni sumnju na drugoga. Neotkriven: +400.' : 'Tko nije znao temu? Točan glas: +250.') + '</div>' + ulRole() +
-      (mine ? '<div class="mg-s">Tvoj izbor: ' + ulChips(d.ul, mine, false) + '</div>' : '') + ulRows(d, true) + (sent ? '<div class="waiting">Glas poslan ✔︎</div>' : '') + '</div>';
+      (mine ? '<div class="mg-s">Tvoj izbor: ' + ulChips(d.ul, mine, false) + '</div>' : '') + ulRows(d, true) + (sent ? '<div class="waiting">Glas poslan <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></div>' : '') + '</div>';
   }
   function ulReveal(d) {
     const u = d.ul, im = d.P.find((p) => p.id === u.imp);
     return '<div class="ul-theme">Tema: <b>' + esc(u.th) + '</b></div><div class="ul-who">Uljez: <b>' + esc(im ? im.n : '?') + '</b> · ' + (u.caught ? 'razotkriven' : 'neotkriven') + '</div><div class="ul-rows">' +
-      d.P.map((p) => '<div class="ul-row' + (p.id === u.imp ? ' imp' : '') + '"><span class="mini">' + avSvg(p.a) + '</span><span class="ul-nm">' + esc(p.n) + (p.id === u.imp ? ' 🕵️' : '') + '</span><span class="ul-ch">' + ulChips(u, (u.pk || {})[p.id], true) + '</span><b class="ul-v" title="glasova">🗳️ ' + ((u.cnt || {})[p.id] || 0) + '</b></div>').join('') + '</div>';
+      d.P.map((p) => '<div class="ul-row' + (p.id === u.imp ? ' imp' : '') + '"><span class="mini">' + avSvg(p.a) + '</span><span class="ul-nm">' + esc(p.n) + (p.id === u.imp ? ' <img class="ic" src="ui/ic-mask.webp" alt="" draggable="false">' : '') + '</span><span class="ul-ch">' + ulChips(u, (u.pk || {})[p.id], true) + '</span><b class="ul-v" title="glasova">' + ((u.cnt || {})[p.id] || 0) + '</b></div>').join('') + '</div>';
   }
   function majPhone(d, me) {
     const m = d.mj, sent = !!(L.sent || me.ok);
     return '<div class="mg"><div class="mg-t">Što misli većina?</div><div class="mg-s">Pitanje ' + (m.i + 1) + '/' + m.n + ' · pogodi što će većina izabrati</div><div class="mg-q">' + esc(m.q.q) + '</div><div class="mg-list">' +
       m.q.o.map((o, i) => '<button class="mg-btn' + (L.sent && L.sent.v === i ? ' set' : '') + '" data-mj="' + i + '"' + (sent ? ' disabled' : '') + '><span class="n">' + String.fromCharCode(65 + i) + '</span>' + esc(o) + '</button>').join('') + '</div>' +
-      (sent ? '<div class="waiting">Glas poslan ✔︎</div>' : '') + '</div>';
+      (sent ? '<div class="waiting">Glas poslan <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></div>' : '') + '</div>';
   }
   function majBars(d, meV) {
     const m = d.mj, tot = m.cnt.reduce((a, b) => a + b, 0) || 1;
@@ -4460,7 +4463,7 @@
       return '<button class="risk-c r' + i + (mine === i ? ' on' : '') + (done && mine !== i ? ' dim' : '') + '" data-trk="' + i + '"' + (done || locked ? ' disabled' : '') + '><span class="risk-i" aria-hidden="true">' + u[0] + '</span><span class="risk-t"><b>' + u[1] + '</b><small>' +
         (i === 0 ? 'Bez uloga' : broke ? 'Nemaš bodova za ulog' : locked ? 'Dostupno u kasnijim pitanjima' : 'Ulog ' + fmtN(amt) + ' · ' + Math.round(pct * 100) + ' % bodova') + '</small></span></button>'; }).join('');
     return '<div class="risk"><div class="p-title">Tema: ' + esc(th.cat || '') + '</div><div class="p-sub">Tajni ulog na ovo pitanje. Točno: +ulog · Netočno: −ulog</div>' + timerHtml() +
-      '<div class="risk-list">' + cards + '</div><div class="waiting">' + (done ? 'Odluka zaključana ✔︎ Čekamo ostale…' : 'Bez odabira = Sigurno') + '</div></div>';
+      '<div class="risk-list">' + cards + '</div><div class="waiting">' + (done ? 'Odluka zaključana <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : 'Bez odabira = Sigurno') + '</div></div>';
   }
   function stakeTv(d) {
     const th = d.th || {};
@@ -4978,12 +4981,12 @@
     const n = d.so.it.length;
     if (!L.sortP || L.sortP.length !== n) { L.sortP = new Array(n).fill(-1); L.srtH = []; L.srtLock = false; L.srtCool = 0; }
     const sent = !!(L.sent || me.ok), cur = srtCur(), got = n - L.sortP.filter((x) => x < 0).length;
-    const head = '<div class="srt-head"><div class="p-title">Razvrstaj pojmove</div><div class="p-sub">' + (sent ? 'Poslano ✔︎ Čekamo ostale…' : 'Povuci karticu ili dodirni košaru. Riješeno se sprema.') + '</div></div>';
+    const head = '<div class="srt-head"><div class="p-title">Razvrstaj pojmove</div><div class="p-sub">' + (sent ? 'Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : 'Povuci karticu ili dodirni košaru. Riješeno se sprema.') + '</div></div>';
     if (sent) return '<div class="srt sent">' + head + sortZonesHtml(d, L.sortP, null) + '</div>';
     const cnt = (k) => L.sortP.filter((x) => x === k).length;
     const anim = L.srtBack != null ? ' back-' + (L.srtBack ? 'b' : 'a') : (L.srtIn ? ' enter' : '');
     L.srtBack = null; L.srtIn = false;
-    const card = cur >= 0 ? '<div class="swp-card' + anim + '" data-si="' + cur + '" tabindex="0" role="group" aria-label="Pojam: ' + esc(d.so.it[cur]) + '"><span>' + esc(d.so.it[cur]) + '</span></div>' : '<div class="swp-card swp-end"><span>Sve razvrstano ✔︎</span></div>';
+    const card = cur >= 0 ? '<div class="swp-card' + anim + '" data-si="' + cur + '" tabindex="0" role="group" aria-label="Pojam: ' + esc(d.so.it[cur]) + '"><span>' + esc(d.so.it[cur]) + '</span></div>' : '<div class="swp-card swp-end"><span>Sve razvrstano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></span></div>';
     const peek = cur >= 0 && cur < n - 1 ? '<div class="swp-card swp-peek" aria-hidden="true"></div>' : '';
     const side = (k) => '<div class="swp-side ' + (k ? 'b' : 'a') + '" data-z="' + k + '" data-go="' + k + '" role="button" tabindex="0" aria-label="' + esc(k ? d.so.b : d.so.a) + '"><span class="swp-arr">' + (k ? 'udesno ▶︎' : '◀︎ ulijevo') + '</span><b>' + esc(k ? d.so.b : d.so.a) + '</b><i>' + cnt(k) + '</i></div>';
     const stage = '<div class="swp-stage"><div class="swp-mid">' + peek + card + '</div><div class="swp-bins">' + side(0) + side(1) + '</div></div>';
@@ -5105,7 +5108,7 @@
     const n = d.li.L.length;
     if (!L.linkP || L.linkP.length !== n) L.linkP = new Array(n).fill(-1);
     const sent = !!(L.sent || me.ok), left = L.linkP.filter((x) => x < 0).length;
-    const head = '<div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + (sent ? 'Poslano ✔︎ Čekamo ostale…' : 'Povuci konop ili dodirni oba pojma. Parovi se spremaju.') + '</div>' + (d.li.t ? '<div class="p-sub">' + esc(d.li.t) + '</div>' : '') + '</div>';
+    const head = '<div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + (sent ? 'Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : 'Povuci konop ili dodirni oba pojma. Parovi se spremaju.') + '</div>' + (d.li.t ? '<div class="p-sub">' + esc(d.li.t) + '</div>' : '') + '</div>';
     const done = sent ? '' : '<button class="btn ghost" id="lnkDone"' + (left === n ? ' disabled' : '') + '>Pošalji rješenje' + '</button>';
     return '<div class="lnk' + (sent ? ' sent' : '') + '">' + head + lnkHtml(d, L.linkP, null, sent) + done + '</div>';
   }

@@ -61,7 +61,7 @@ const CFG = {
   // Krčmar 2.0: sigurnosna granica čekanja na ploči bodova (s)
   kr: { wait: 45,
     // ponude: od kojeg pitanja, vjerojatnost po ploči (kad nema ponude pakta), najviše po partiji; zadatak: dobitak / gubitak
-    offFrom: 2, offChance: 0.35, offMax: 4, taskWin: 400, taskLoss: 200,
+    offFrom: 2, offChance: 0.35, offMax: 4, taskWin: 400, taskLoss: 200, tasks: false,
     // izazov vođi: od kojeg odigranog pitanja, najmanji zaostatak, vrijeme za odluku (s), ulozi, obrana krune, trajanje konopa (s), prednost za pobjedu prije kraja
     chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40 },
   sf: { on: true, at: [], atBot: [], dur: 20, soloMax: 600, inMax: 2, offerQ: 2 },
@@ -74,7 +74,7 @@ const FLAGS = {
   ENABLE_TAVERN_DIRECTOR: true,
   ENABLE_RIVALRIES: true,
   ENABLE_DUELS: false,   // krčmar više ne nameće dvoboje rivalima; dvoboj postoji samo kao izazov vođi
-  ENABLE_SECRET_EVENTS: true,
+  ENABLE_SECRET_EVENTS: false,   // v143: „Netko u krčmi nešto planira…” uklonjeno iz igre
   ENABLE_SECRET_TARGET: true,
   ENABLE_SECRET_HELP: false,
   DEBUG_TAVERN_DIRECTOR: false,
@@ -2280,10 +2280,6 @@ function createGame(o) {
       case 'challenge':
         if (G.lcDone) return { ok: 0, msg: 'Izazov vođi već je bio u ovoj partiji (jednom po partiji).' };
         G.scn = { k, pid }; return { ok: 1, msg: 'Krčmar će te pitati da izazoveš vođu' + when(K.chFrom) + '.' };
-      case 'task': case 'fav':
-        if (k === 'task' && (p.kt || p.koGot.task)) return { ok: 0, msg: 'Tajni zadatak već si dobio u ovoj partiji.' };
-        if (k === 'fav' && (p.kf || p.koGot.fav)) return { ok: 0, msg: 'Uslugu već si dobio u ovoj partiji.' };
-        G.scn = { k, pid }; return { ok: 1, msg: 'Krčmar će ti ponuditi ' + (k === 'task' ? 'tajni zadatak' : 'uslugu (biraš kategoriju)') + when(K.offFrom) + '.' };
     }
     return { ok: 0, msg: 'Nepoznat scenarij.' };
   }
@@ -2303,6 +2299,7 @@ function createGame(o) {
   function krOfferMaybe() {
     const K = cfg.kr;
     for (const p of list()) p.ko = null;
+    if (!K.tasks) return;   // v143: tajni zadaci uklonjeni iz igre (cfg.kr.tasks ih vraća)
     if (G.inFinale || G.koN >= K.offMax || (G.bdone || 0) < K.offFrom || fcLeft() < 1) return;
     const forced = G.scn && (G.scn.k === 'task' || G.scn.k === 'fav') ? G.scn : null;
     if (!forced && Math.random() >= K.offChance) return;
