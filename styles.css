@@ -3185,3 +3185,28 @@
   .phone .vote-head .p-title .vk { display: none; }
   .phone .vote-head .p-title .vc { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; }
   .phone .vote-head .p-title .rl-post { display: block; max-width: 100%; min-width: 0; text-align: center; }
+  /* v141: odabir mete na mobitelu – kartica s velikim likom u mjedenom krugu, imenom i bodovima */
+  .phone .targets.pw-step.pw-step { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; padding: 16px 16px; justify-content: center; }
+  .phone .targets .target.target { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-height: 0; padding: 8px 4px 9px; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 222, 160, 0.1), rgba(255, 222, 160, 0.03)); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.4), inset 0 1px 0 rgba(255, 230, 180, 0.12); cursor: pointer; }
+  .phone .targets .target .mini { width: clamp(52px, 17vw, 72px); height: clamp(52px, 17vw, 72px); border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, rgba(255, 226, 176, 0.55), rgba(96, 56, 24, 0.6)); box-shadow: 0 0 0 2px #c9933f, 0 0 0 4px rgba(42, 22, 8, 0.85), 0 4px 8px rgba(0, 0, 0, 0.45); }
+  .phone .targets .target .mini > * { transform: scale(1.15) translateY(8%); }
+  .phone .targets .target .nm { max-width: 100%; text-align: center; font-weight: 900; font-size: 0.92rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff1d6; }
+  .phone .targets .target .sc { grid-column: auto; padding: 1px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 900; color: #ffe2a6; background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.35); }
+  .phone .targets .target:hover, .phone .targets .target:focus-visible { box-shadow: inset 0 0 0 2px rgba(232, 172, 84, 0.85); filter: brightness(1.08); }
+  .phone .targets .target:active { transform: scale(0.97); box-shadow: inset 0 0 0 2px rgba(255, 210, 120, 1); }
+  @media (max-height: 640px) { .phone .targets .target .mini { width: 46px; height: 46px; } .phone .targets .target.target { padding: 6px 3px 7px; } }
+  /* bez kutije u kutiji: kartica mete nema podlogu ni rub; dodir pokazuje sjaj oko lika */
+  .phone .targets .target.target { background: none; box-shadow: none; }
+  .phone .targets .target:hover, .phone .targets .target:focus-visible, .phone .targets .target:active { background: none; box-shadow: none; filter: none; }
+  .phone .targets .target:hover .mini, .phone .targets .target:focus-visible .mini, .phone .targets .target:active .mini { box-shadow: 0 0 0 2px #ffd98a, 0 0 0 4px rgba(42, 22, 8, 0.85), 0 0 14px rgba(255, 196, 90, 0.8); }
+  .phone .targets .target .mini { background: radial-gradient(circle at 50% 40%, #6b4420, #2e1a0b 72%); }
+  /* v141: oslikana kvačica (ui/ic-check.webp) umjesto zelenih CSS točaka */
+  html .bar-row .bw .ok, html .who .badge:not(.gain), html .lob .av-pick.me::after, html .pw-card.sel::after, html .opt.correct::after, html .rv-opts .rv-ok::after {
+    content: ""; color: transparent; font-size: 0; text-shadow: none; padding: 0; border: 0; border-radius: 50%; box-shadow: none;
+    background: url("ui/ic-check.webp") center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)); }
+  html .bar-row .bw .ok { width: 20px; height: 20px; left: calc(50% - 10px); }
+  html .who .badge:not(.gain) { min-width: 0; width: 30px; height: 30px; }
+  html .lob .av-pick.me::after, html .pw-card.sel::after { width: 24px; height: 24px; }
+  html .opt.correct::after, html .rv-opts .rv-ok::after { width: 1.6em; height: 1.6em; }
