@@ -78,26 +78,26 @@ test('climbing caps at step twelve, reports actual movement and still requires a
  }finally{s.g.stop();}
 });
 
-test('new journals pin new rules while unversioned legacy journals replay the original pyramid exactly',()=>{
+test('journals always use the uniform pyramid; pre-v84 journals are no longer restored',()=>{
  let clock=1000000,seq=0;const jobs=new Map();
  const c=vm.createContext({crypto:require('node:crypto').webcrypto,Date:class extends Date{static now(){return clock;}},
   setTimeout(fn,ms){const id=++seq;jobs.set(id,{fn,at:clock+ms});return id;},clearTimeout:id=>jobs.delete(id)});
  vm.runInContext(source+';this.recover=createRecoverableGame;',c);
  const advance=ms=>{const until=clock+ms;for(;;){const next=[...jobs].filter(([,j])=>j.at<=until).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;jobs.delete(next[0]);clock=next[1].at;next[1].fn();}clock=until;};
  const options={code:'TEST',plan:[{t:'finale'}],cfg:{cast:0}};
- const fresh=c.recover(options),legacy=c.recover({...options,pyramidRules:1});let restored;
+ const game=c.recover({...options,pyramidRules:1});let restored;
  try {
-  assert.equal(fresh.checkpoint().pyramidRules,2);
-  legacy.addPlayer('one','Ana',0,false);legacy.addPlayer('two','Ivo',1,false);legacy.start();
-  for(const id of ['one','two'])legacy.setInput(id,{s:legacy._G.s,ok:1});
-  for(const id of ['one','two'])legacy.setInput(id,{s:legacy._G.s,p:''});advance(0);
-  legacy.setInput('one',{s:legacy._G.s,c:legacy._G.q.a,t:0});advance(500);legacy.setInput('two',{s:legacy._G.s,c:legacy._G.q.a,t:500});
-  assert.equal(legacy.view().P[0].ug,2,'Legacy speed bonus stays in legacy sessions');
-  const saved=JSON.parse(JSON.stringify(legacy.checkpoint()));delete saved.pyramidRules;
+  assert.equal(game.checkpoint().pyramidRules,2,'An old rules request cannot create an old-rules room');
+  game.addPlayer('one','Ana',0,false);game.addPlayer('two','Ivo',1,false);game.start();
+  for(const id of ['one','two'])game.setInput(id,{s:game._G.s,ok:1});
+  for(const id of ['one','two'])game.setInput(id,{s:game._G.s,p:''});advance(0);
+  game.setInput('one',{s:game._G.s,c:game._G.q.a,t:0});advance(500);game.setInput('two',{s:game._G.s,c:game._G.q.a,t:500});
+  assert.equal(game.view().P[0].ug,1,'No speed bonus: a correct answer is one step');
+  assert.equal(game.view().pyrRules,2);assert.equal(game.view().steps,13);
+  const saved=JSON.parse(JSON.stringify(game.checkpoint()));
   restored=c.recover(options,saved);
-  assert.equal(JSON.stringify(restored.view()),JSON.stringify(legacy.view()));
-  assert.equal(restored.view().pyrRules,1);assert.equal(restored.view().steps,8);
-  assert.equal(restored.checkpoint().pyramidRules,1);
-  assert.throws(()=>c.recover(options,{...saved,pyramidRules:3}));
- }finally{fresh.stop();legacy.stop();if(restored)restored.stop();}
+  assert.equal(JSON.stringify(restored.view()),JSON.stringify(game.view()));
+  const unversioned={...saved};delete unversioned.pyramidRules;
+  for(const old of [unversioned,{...saved,pyramidRules:1},{...saved,pyramidRules:3}])assert.throws(()=>c.recover(options,old));
+ }finally{game.stop();if(restored)restored.stop();}
 });

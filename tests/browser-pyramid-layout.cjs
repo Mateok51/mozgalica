@@ -10,10 +10,10 @@ const box=vm.createContext({setTimeout,clearTimeout});
 vm.runInContext(require('./engine-source.cjs')+';this.game=createGame({code:"TEST",noTv:true});',box);
 for(let i=0;i<6;i++)box.game.addPlayer('p'+i,'DugoIme123'+i,i,false);
 let seq=100;
-function state(ph,positions,{legacy=false,double=false,crown=false,tvPhone=false}={}){
+function state(ph,positions,{double=false,crown=false,tvPhone=false}={}){
  Object.assign(box.game._G,{ph,s:++seq,inFinale:true,q:{c:'Piramida',t:'Mjesec nema vlastitu svjetlost, nego odbija Sunčevu.',o:crown?['Prvi odgovor','Drugi odgovor','Treći odgovor','Četvrti odgovor']:['Točno','Netočno'],a:0,crown},dur:14000,endsAt:Date.now()+2000,ev:[]});
  const d=JSON.parse(JSON.stringify(box.game.view()));
- d.pyrRules=legacy?1:2;d.steps=legacy?8:13;d.req=legacy?[1,1,1,2,2,2,2]:Array(12).fill(1);d.ftop=legacy?11:12;
+ d.pyrRules=2;d.steps=13;d.req=Array(12).fill(1);d.ftop=12;
  d.readyIntro=ph==='fstart';d.fin=1;d.ms=ph==='fq'?20000:2000;d.dur=ph==='fq'?20000:14000;d.cor=0;
  if(tvPhone){d.ntv=0;d.tvq=1;}
  d.P.forEach((p,i)=>Object.assign(p,{st:positions[i],fs:positions[i],fu:positions[i],fr:1,fp:0,fsc:10000+i*1000,sc:10000+i*1000,mv:ph==='fr'?1:0,ch:0,ug:1,ok:false,top:positions[i]===d.steps-1?1:undefined,d:i===0&&double?1:0}));
@@ -70,13 +70,7 @@ const screens=[['narrow',320,553,false],['SE',375,553,false],['iPhone',390,664,f
     if((ph==='fr'||ph==='fstart')&&!options.crown&&!options.tvPhone)await page.screenshot({path:`/tmp/trivia-expanded-pyramid-${ENGINE}-${name}-${ph}.png`});
     assert.deepEqual(errors,[],`${name} ${ph}: script errors`);
    }
-   // Saved legacy rooms retain their old staircase and movement vocabulary.
-   const legacy=state('fstart',[0,1,2,3,4,5],{legacy:true});
-   await page.evaluate(([d,tv])=>testPyramid(d,tv),[legacy,tv]);await page.waitForTimeout(200);
-   // The outgoing, aria-hidden transition snapshot can remain outside #app for 260ms.
-   assert.equal(await page.locator('#app .pyramid .pstep').count(),9);
-   assert.equal(await page.locator('#app .pyramid.expanded').count(),0);
-   console.log(ENGINE,name,`${width}x${height}: expanded intro/question/result/crown, six-player spacing and legacy room`);
+   console.log(ENGINE,name,`${width}x${height}: expanded intro/question/result/crown, six-player spacing`);
    await context.close();
   }
  }finally{await browser.close();box.game.stop();}
