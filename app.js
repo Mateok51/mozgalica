@@ -2250,7 +2250,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v161</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v162</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3976,6 +3976,7 @@
     swap(html, fresh, key) { SCENE.swap(html, fresh, key); $app.classList.toggle('fresh', !!fresh); fitScreen(); MOTION.after(key); drawLinks(); },
     lnk(Lt, Rt, pairs, key, sel) { return lnkBoard({ li: { L: Lt, R: Rt } }, pairs, key, sel).replace('<div class="lnk-board">', '<div class="lnk-board" data-pairs="' + pairs.join(',') + '">'); },
     haptic(k) { try { if (HAPTIC[k]) HAPTIC[k](); } catch (e) {} },
+    fit() { fitScreen(); },
   };
   function flyPoints(s0, g, d) {
     setTimeout(() => {

@@ -3043,3 +3043,46 @@
 .season-mode b { font-family: var(--font-display); }
 .season-mode[aria-pressed="true"], .season-tile[aria-pressed="true"] { border-image-source: url("ui/ans2-gold.webp"); border-image-slice: 140 175 fill; background: none; box-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 200, 90, 0.75)); color: #fff7e2; text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.6); }
 .season-card h3 { font-family: var(--font-display); text-transform: none; letter-spacing: 0.02em; font-size: 0.95rem; color: #f3d48a; }
+/* ---------- dnevna tura, rezultat v162: manje šuma, jedna ploča ---------- */
+/* vrpca: tekst u sredini tijela vrpce (tijelo je u donjih 70 % slike) */
+.dl-ribbon { display: block; min-width: 200px; padding: 12px 46px 6px; }
+.risk-cat { padding: 12px 46px 7px; }
+@media (max-height: 640px) { .risk-cat { padding: 9px 36px 5px; } }
+button.dl-title.dl-title { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; margin: 0 auto; width: 100%; }
+.dl-title .dl-xp { display: block; }
+.dl-hrow { flex-direction: row; justify-content: center; gap: 10px; }
+.dl-fire { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 2px 10px; border: 0 solid transparent; border-width: 7px 10px; border-image: url("ui/btn-wood.webp") 44 52 fill / 7px 10px / 0 stretch; background: none; color: #ffe2a6; font: 400 1.15rem var(--font-display); text-shadow: 0 1px 2px #000; cursor: pointer; }
+.dl-fire span { font-family: system-ui, 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.dl-fire small { font-size: 0.8rem; margin-left: 2px; }
+.dl-md-row { cursor: pointer; }
+.dl-tip { position: fixed; z-index: 60; max-width: min(300px, calc(100vw - 20px)); padding: 9px 13px; border-radius: 12px; background: #2a160a; border: 2px solid #c8923e; color: #fbe7c4; font: 700 0.86rem/1.35 var(--font-body); text-align: center; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); animation: dlTipIn 0.18s ease-out both; }
+.dl-tip::before { content: ""; position: absolute; left: calc(var(--ax, 50%) - 7px); width: 12px; height: 12px; background: #2a160a; border: 2px solid #c8923e; transform: rotate(45deg); }
+.dl-tip.dn::before { top: -8px; border-right: 0; border-bottom: 0; }
+.dl-tip.up::before { bottom: -8px; border-left: 0; border-top: 0; }
+@keyframes dlTipIn { from { opacity: 0; transform: translateY(-4px); } }
+/* jedna zajednička ploča: kartice su na vrhu ploče */
+.daily-screen .dl-board { display: flex; flex-direction: column; gap: 6px; width: 100%; box-sizing: border-box; padding: 0; border: 0 solid transparent; border-width: 26px; border-image: url(ui/panel-frame.webp) 120 fill / 26px stretch; margin-top: 2px; }
+.daily-screen .dl-board > * { margin-inline: -8px; }
+.daily-screen .dl-board .dl-tabs { margin-top: -10px; gap: 6px; }
+.daily-screen .dl-board .dl-tabs button { min-height: 40px; font-size: 0.95rem; }
+.daily-screen .dl-board .dl-panel.dl-panel { gap: 6px; }
+.daily-screen .dl-board .mboard { border: 0; border-image: none; background: none; padding: 0; box-shadow: none; }
+.daily-screen .dl-board .mboard::before, .daily-screen .dl-board .mboard::after { display: none; }
+.daily-screen .dl-board .dl-empty { font-size: 0.8rem; }
+.daily-screen .dl-board .dl-note, .daily-screen .dl-board .dl-msg { margin: 0; }
+.dl-h { text-align: center; font: 400 0.92rem var(--font-display); color: #f3d48a; text-shadow: 0 1px 2px #000; }
+.daily-screen .dl-inv-box { flex-direction: row; justify-content: center; }
+.daily-screen .dl-inv-box .btn.dl-invite { flex: 0 1 auto; width: 100%; }
+.dl-inv-pick, .daily-screen .dl-inv-box .dl-join { display: flex; align-items: center; gap: 6px; width: 100%; }
+.dl-inv-pick .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 4px; font: 400 0.88rem var(--font-display); white-space: nowrap; }
+.dl-inv-pick .btn .ic { width: 1.25em; height: 1.25em; vertical-align: -3px; margin-right: 3px; }
+.daily-screen .dl-inv-box .dl-join input { flex: 1 1 0; min-width: 0; }
+.dl-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: url(ui/round.webp) center / contain no-repeat; color: #ffe9c0; font: 900 0.95rem/1 var(--font-body); text-shadow: 0 1px 2px #000; cursor: pointer; }
+.dl-back { display: flex; justify-content: center; margin-top: 2px; }
+.dl-back .home-link { min-height: 44px; padding: 0 26px; }
+html .daily-screen .dl-back .home-link[data-dl="home"] { border-image-source: url("ui/btn-red.webp"); }
+.daily-screen .dl-board .dl-st { width: 66px; height: 66px; }
+.daily-screen .dl-board .dl-st b { font-size: 1.15rem; }
+.daily-screen .dl-board .dl-pcts .rank-row { min-height: 0; padding-block: 3px; }
+.daily-screen .dl-board .dl-pcts .mini { width: 30px; height: 30px; }
+.daily-screen .dl-board .dl-h { font-size: 0.85rem; }
