@@ -1,9 +1,12 @@
 // Dnevna tura na serveru: raspored s odgovorima ostaje ovdje, igrač dobiva zadatak bez odgovora,
 // server mjeri vrijeme, broji tragove, ocjenjuje i vodi ljestvicu. Bez računa: igrača predstavlja tajni ključ
 // s uređaja (spremamo samo njegov SHA-256), uz javni nadimak. IP adrese i otisci uređaja se ne spremaju.
-import SCHEDULE from './daily-schedule.json' with { type: 'json' };
+import FIXED from './daily-fixed.json' with { type: 'json' };
+import { makeDay } from './daily-gen.mjs';
 
-export const START = SCHEDULE.start;
+// Tura #1. Prva dva dana su objavljena prije nego što je server počeo sam slagati dane (daily-fixed.json);
+// sve ostale server složi kad ih prvi put zatraži i spremi (rasporeda s odgovorima nema u repozitoriju).
+export const START = FIXED.start;
 export const TIME = { who: 60, emoji: 25, q: 20, link: 45, ulj: 20, order: 40 };   // sekunde po zadatku
 export const GRACE = 3500;          // mreža: odgovor poslan u zadnjoj sekundi još se priznaje
 export const MAX_NEW_PER_DAY = 2000; // gornja granica novih igrača u 24 h (besplatni Cloudflare plan)
@@ -19,7 +22,6 @@ export function zagrebOffsetH(ms) {
 export function dayNo(ms) { const local = ms + zagrebOffsetH(ms) * 3600e3; return Math.floor((local - startUtc) / 864e5) + 1; }
 export function msToNext(ms) { const local = ms + zagrebOffsetH(ms) * 3600e3; return (Math.floor(local / 864e5) + 1) * 864e5 - local; }
 export function weekStart(n) { const wd = new Date(startUtc + (n - 1) * 864e5).getUTCDay(); return n - ((wd + 6) % 7); }   // ponedjeljak
-export function tasksFor(n) { const d = SCHEDULE.days; return d[(((n - 1) % d.length) + d.length) % d.length]; }
 
 // ---------- zadaci ----------
 function seeded(seed) { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
@@ -96,7 +98,21 @@ export function closeDay(p, n) {
 
 // ---------- jezgra (spremište se predaje: SQLite u Durable Objectu, memorija u testovima) ----------
 export class DailyCore {
-  constructor(store, now = () => Date.now()) { this.store = store; this.now = now; }
+  // data: pitanja (DATA iz data/questions.js); Worker ih predaje iz generated/engine.mjs
+  constructor(store, now = () => Date.now(), data = null) { this.store = store; this.now = now; this.data = data; }
+  // Zadaci ture n: objavljeni dan ostaje isti zauvijek; novi se složi jednom i spremi prije nego što ga itko vidi.
+  tasksFor(n) {
+    if (n >= 1 && n <= FIXED.days.length) return FIXED.days[n - 1];
+    const saved = this.store.day(n);
+    if (saved) return saved;
+    const last = new Map();
+    FIXED.days.forEach((d, i) => d.forEach((t) => last.set(t.src, i + 1)));
+    for (const [m, ts] of this.store.days()) for (const t of ts) if ((last.get(t.src) || 0) < m) last.set(t.src, m);
+    if (!this.data) throw new Error('Dnevna tura: nema pitanja za slaganje novog dana');
+    const ts = makeDay(this.data, n, last);
+    this.store.saveDay(n, ts);
+    return ts;
+  }
   async handle(action, body) {
     if (!body || typeof body !== 'object' || !validSec(body.sec)) return { status: 400, value: { t: 'error', reason: 'invalid', message: 'Neispravan zahtjev.' } };
     const pid = await sha256('daily:' + body.sec), now = this.now(), n = dayNo(now), S = this.store;
@@ -120,7 +136,7 @@ export class DailyCore {
     if (!p) return err('noname', 'Prvo odaberi nadimak.', 403);
     let run = this.settle(S.run(n, pid), n, now);
     p = S.player(pid);   // settle je možda zaključio turu i ažurirao igrača
-    const ts = tasksFor(n);
+    const ts = this.tasksFor(n);
     if (action === 'start') {
       if (!run) run = { day: n, pid, i: 0, started: 0, cl: 1, res: [], done: 0, pts: 0, w: 0 };
       if (!run.done && !run.started) { run.started = now; run.cl = 1; S.saveRun(run); }
@@ -148,14 +164,14 @@ export class DailyCore {
   // Zadatak kojem je isteklo vrijeme (npr. igrač je zatvorio aplikaciju) zaključuje se s 0 bodova.
   settle(run, n, now) {
     if (!run || run.done) return run;
-    const ts = tasksFor(n);
+    const ts = this.tasksFor(n);
     let changed = false;
     while (!run.done && run.started && now - run.started > TIME[ts[run.i].k] * 1000 + GRACE) { this.finish(this.store.player(run.pid), run, 0, n, true); changed = true; }
     if (changed) this.store.saveRun(run);
     return run;
   }
   finish(p, run, g, n, quiet) {
-    const t = tasksFor(n)[run.i];
+    const t = this.tasksFor(n)[run.i];
     if (run.i === 0 && t.k === 'who' && g > 0) run.w = run.cl;
     run.res.push(g); run.i++; run.started = 0; run.cl = 1;
     if (run.i >= 5) {
@@ -165,7 +181,7 @@ export class DailyCore {
     if (!quiet) this.store.saveRun(run);
   }
   view(p, run, n, now) {
-    const ts = tasksFor(n);
+    const ts = this.tasksFor(n);
     const v = { t: 'daily', n, next: msToNext(now), plan: ts.map((t) => ({ k: t.k, ...(t.k === 'q' ? { c: t.c } : {}), ...(t.kr ? { kr: 1 } : {}), s: TIME[t.k] })) };
     v.me = p ? { name: p.name, streak: streakNow(p, n), max: p.max, pts: p.pts, played: p.played, frz: p.frz } : null;
     if (run) {
@@ -199,7 +215,11 @@ export class SqlStore {
     sql.exec(`CREATE TABLE IF NOT EXISTS runs (day INTEGER NOT NULL, pid TEXT NOT NULL, i INTEGER NOT NULL, started INTEGER NOT NULL, cl INTEGER NOT NULL, res TEXT NOT NULL, done INTEGER NOT NULL, pts INTEGER NOT NULL, w INTEGER NOT NULL, PRIMARY KEY (day, pid))`);
     sql.exec('CREATE INDEX IF NOT EXISTS runs_done ON runs (done, day)');
     sql.exec('CREATE INDEX IF NOT EXISTS players_pts ON players (pts)');
+    sql.exec('CREATE TABLE IF NOT EXISTS days (n INTEGER PRIMARY KEY, tasks TEXT NOT NULL)');
   }
+  day(n) { const r = this.sql.exec('SELECT tasks FROM days WHERE n = ?', n).toArray()[0]; return r ? JSON.parse(r.tasks) : null; }
+  days() { return this.sql.exec('SELECT n, tasks FROM days').toArray().map((r) => [r.n, JSON.parse(r.tasks)]); }
+  saveDay(n, ts) { this.sql.exec('INSERT INTO days (n, tasks) VALUES (?, ?) ON CONFLICT(n) DO NOTHING', n, JSON.stringify(ts)); }
   player(id) { const r = this.sql.exec('SELECT * FROM players WHERE id = ?', id).toArray()[0]; return r ? { ...r } : null; }
   playerByKey(key) { const r = this.sql.exec('SELECT * FROM players WHERE key = ?', key).toArray()[0]; return r ? { ...r } : null; }
   countNewSince(ts) { return this.sql.exec('SELECT COUNT(*) AS c FROM players WHERE created >= ?', ts).one().c; }
@@ -231,7 +251,10 @@ export class SqlStore {
 
 // ---------- memorijsko spremište (testovi i lokalni pregled bez servera) ----------
 export class MemoryStore {
-  constructor() { this.players = new Map(); this.runs = new Map(); }
+  constructor() { this.players = new Map(); this.runs = new Map(); this.dayMap = new Map(); }
+  day(n) { const d = this.dayMap.get(n); return d ? JSON.parse(d) : null; }
+  days() { return [...this.dayMap].map(([n, d]) => [n, JSON.parse(d)]); }
+  saveDay(n, ts) { if (!this.dayMap.has(n)) this.dayMap.set(n, JSON.stringify(ts)); }
   player(id) { const p = this.players.get(id); return p ? { ...p } : null; }
   playerByKey(key) { for (const p of this.players.values()) if (p.key === key) return { ...p }; return null; }
   countNewSince(ts) { return [...this.players.values()].filter((p) => p.created >= ts).length; }
@@ -261,7 +284,7 @@ export class MemoryStore {
 
 // ---------- Durable Object ----------
 export class DailyBoard {
-  constructor(ctx) { this.core = new DailyCore(new SqlStore(ctx.storage.sql)); }
+  constructor(ctx, env, data) { this.core = new DailyCore(new SqlStore(ctx.storage.sql), undefined, data); }
   async fetch(request) {
     let msg; try { msg = await request.json(); } catch { return Response.json({ t: 'error', reason: 'invalid', message: 'Neispravan zahtjev.' }, { status: 400 }); }
     const r = await this.core.handle(msg && msg.action, msg && msg.body);

@@ -9,12 +9,13 @@ const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'a
 const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
 (async () => {
   const srv = await import('../server/daily.mjs');
+  const DATA = new Function(fs.readFileSync(path.join(root, 'data', 'questions.js'), 'utf8') + ';return DATA')();
   const browser = await pw[engine].launch(engine === 'chromium' ? { executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] } : {});
   try {
     // Svaki kontekst ima svoj server; vrijeme servera je vrijeme stranice (lažni sat)
     const open = async (day, vp, opts = {}) => {
       const ctx = await browser.newContext({ viewport: vp, hasTouch: true }), page = await ctx.newPage(), errors = [];
-      const core = opts.core || new srv.DailyCore(new srv.MemoryStore());
+      const core = opts.core || new srv.DailyCore(new srv.MemoryStore(), undefined, DATA);
       const net = { down: false, calls: [] };
       page.on('pageerror', (e) => errors.push(e.message));
       await page.clock.install({ time: new Date(day + 'T10:00:00+01:00') });
@@ -37,6 +38,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
         return u.pathname === '/' ? route.fulfill({ body: html, contentType: 'text/html' }) : fs.existsSync(f) && fs.statSync(f).isFile() ? route.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || 'application/octet-stream' }) : route.abort();
       });
       await page.goto('http://game.test/'); await page.waitForSelector('#daily'); await page.evaluate(() => document.fonts.ready);
+      page.__core = core;
       return { page, ctx, errors, core, net };
     };
     // Sve što je na ekranu stane bez skrolanja, a svaki gumb ture je cijeli unutar prikaza
@@ -51,7 +53,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
     const nameIn = async (p, name) => { await p.waitForSelector('#app[data-v="name"]'); await p.fill('#dlname', name); await p.click('#dlform [type="submit"]'); };
     // Rješenje za test čita se iz serverske jezgre (igraču zadatak dolazi bez odgovora)
     const solve = async (page, n, i) => {
-      const t = srv.tasksFor(n)[i], rv = srv.reveal(t, n, i);
+      const t = page.__core.tasksFor(n)[i], rv = srv.reveal(t, n, i);
       if (t.k === 'who') { for (let c = 2; c <= 4; c++) { await page.click('[data-dl="clue"]'); await page.waitForSelector('.whoq li:nth-child(' + c + ')'); } }
       await fits(page, t.k);
       if (t.k === 'link') { for (let l = 0; l < 4; l++) { await page.click('[data-ll="' + l + '"]'); await page.click('[data-lr="' + rv.R[l] + '"]'); } await page.click('[data-dl="check"]'); }
@@ -124,7 +126,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
     }
     // Nova tura u ponoć: rezultat jučerašnje ture zamjenjuje se novom turom, serija ostaje
     {
-      const core = new srv.DailyCore(new srv.MemoryStore()), sec = 'test-secret-abcdefghijklmnop';
+      const core = new srv.DailyCore(new srv.MemoryStore(), undefined, DATA), sec = 'test-secret-abcdefghijklmnop';
       core.now = () => Date.parse('2026-12-06T09:00:00+01:00');
       await core.handle('name', { sec, name: 'Jučer' }); await core.handle('start', { sec });
       for (let i = 0; i < 5; i++) { await core.handle('answer', { sec, i, ans: -1 }); await core.handle('start', { sec }); }
@@ -147,7 +149,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       await t.ctx.close();
     }
     {
-      const core = new srv.DailyCore(new srv.MemoryStore()), sec = 'test-secret-zyxwvutsrqponml';
+      const core = new srv.DailyCore(new srv.MemoryStore(), undefined, DATA), sec = 'test-secret-zyxwvutsrqponml';
       core.now = () => Date.parse('2026-12-06T09:00:00+01:00');
       await core.handle('name', { sec, name: 'Stari' }); await core.handle('start', { sec });
       for (let i = 0; i < 5; i++) { await core.handle('answer', { sec, i, ans: -1 }); await core.handle('start', { sec }); }
