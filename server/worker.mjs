@@ -65,11 +65,11 @@ export default {
   },
 };
 
-// Igraj sam i svaka partija otvaraju sobu: 12 dnevno bilo je premalo već za jednu večer testiranja.
-const MAX_ROOMS_PER_DAY=100, MAX_OPEN_ROOMS=30;
+// Ograničava se samo broj otvorenih soba (soba traje ROOM_TTL); zatvorene sobe se ne broje.
+const MAX_OPEN_ROOMS=30;
 export class RoomDirectory {
   constructor(ctx,env) {
-    this.ctx=ctx;this.env=env;this.record={created:[],rooms:{}};
+    this.ctx=ctx;this.env=env;this.record={rooms:{}};
     ctx.blockConcurrencyWhile(async()=>{this.record=await ctx.storage.get('directory') || this.record;});
   }
   async fetch(request) {
@@ -78,12 +78,12 @@ export class RoomDirectory {
     if(!validIdentity(value)||typeof value.noTv!=='boolean'||!validHistory(value.history))return failure('invalid','Neispravan zahtjev.');
     const now=Date.now(),r=this.record;
     for(const [code,expires] of Object.entries(r.rooms))if(expires<=now)delete r.rooms[code];
-    r.created=(r.created||[]).filter(t=>t>now-24*60*60*1000);
+    delete r.created;
     // Global ceilings keep the free deployment bounded. No device fingerprint/IP is stored.
-    if(r.created.length>=MAX_ROOMS_PER_DAY || Object.keys(r.rooms).length>=MAX_OPEN_ROOMS)return failure('capacity','Dnevni kapacitet soba je dosegnut. Pokušaj kasnije.',429);
+    if(Object.keys(r.rooms).length>=MAX_OPEN_ROOMS)return failure('capacity','Trenutno je otvoreno previše soba. Pokušaj za nekoliko minuta.',429);
     let code;for(let i=0;i<32;i++){const candidate=randomCode();if(!r.rooms[candidate]){code=candidate;break;}}
     if(!code)return internal();
-    const secret=randomSecret();r.rooms[code]=now+ROOM_TTL;r.created.push(now);
+    const secret=randomSecret();r.rooms[code]=now+ROOM_TTL;
     await this.ctx.storage.put('directory',r);
     const room=this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
     const response=await room.fetch('https://room/init',{method:'POST',body:JSON.stringify({code,secret,owner:value,history:historyList(value.history).join(' '),created:now,expires:now+ROOM_TTL})});
