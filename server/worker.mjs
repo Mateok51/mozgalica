@@ -65,6 +65,8 @@ export default {
   },
 };
 
+// Igraj sam i svaka partija otvaraju sobu: 12 dnevno bilo je premalo već za jednu večer testiranja.
+const MAX_ROOMS_PER_DAY=100, MAX_OPEN_ROOMS=30;
 export class RoomDirectory {
   constructor(ctx,env) {
     this.ctx=ctx;this.env=env;this.record={created:[],rooms:{}};
@@ -78,7 +80,7 @@ export class RoomDirectory {
     for(const [code,expires] of Object.entries(r.rooms))if(expires<=now)delete r.rooms[code];
     r.created=(r.created||[]).filter(t=>t>now-24*60*60*1000);
     // Global ceilings keep the free deployment bounded. No device fingerprint/IP is stored.
-    if(r.created.length>=12 || Object.keys(r.rooms).length>=12)return failure('capacity','Dnevni kapacitet soba je dosegnut. Pokušaj kasnije.',429);
+    if(r.created.length>=MAX_ROOMS_PER_DAY || Object.keys(r.rooms).length>=MAX_OPEN_ROOMS)return failure('capacity','Dnevni kapacitet soba je dosegnut. Pokušaj kasnije.',429);
     let code;for(let i=0;i<32;i++){const candidate=randomCode();if(!r.rooms[candidate]){code=candidate;break;}}
     if(!code)return internal();
     const secret=randomSecret();r.rooms[code]=now+ROOM_TTL;r.created.push(now);
