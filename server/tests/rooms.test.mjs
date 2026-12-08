@@ -154,7 +154,7 @@ test('a replacement tab terminates only the same authenticated identity and pres
 });
 test('rolling free-tier room cap persists and lifetime is bounded',async()=>{
  const persist=await mkdtemp(join(tmpdir(),'trivia-server-cap-'));let mf=runtime(persist);
- try{assert.equal(ROOM_TTL,2*60*60*1000);for(let i=0;i<12;i++)await create(mf,true,20+i);await mf.dispose();mf=runtime(persist);
+ try{assert.equal(ROOM_TTL,2*60*60*1000);for(let i=0;i<30;i++)await create(mf,true,20+i);await mf.dispose();mf=runtime(persist);
  const r=await mf.dispatchFetch('http://localhost/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...identity(50),noTv:true})});assert.equal(r.status,429);assert.equal((await r.json()).reason,'capacity');
  assert(controlAllowed('setOpt',['len','brza']));assert(controlAllowed('setOpt',['len','duga']));assert(!controlAllowed('setOpt',['len','short']));assert(!controlAllowed('_score',['p1',99999]));
  }finally{await mf.dispose();await rm(persist,{recursive:true,force:true});}
