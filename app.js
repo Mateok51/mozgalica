@@ -2253,7 +2253,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v164</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v165</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3503,7 +3503,7 @@
   // odabir završetka u postavkama predvorja (samo domaćin; ostali vide odabrani)
   const END_UI = { pyr: ['<img class="ic" src="ui/ic-ladder.webp" alt="" draggable="false">', 'Piramida', 'Utrka do vrha'], throne: ['<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">', 'Krčmarovo prijestolje', 'Pet pitanja i tajni ulog'] };
   function endPick(d) {
-    const cur = (d.opt && d.opt.end) || 'pyr', U = END_UI[cur] || END_UI.pyr;
+    const cur = (d.opt && d.opt.end) || 'throne', U = END_UI[cur] || END_UI.pyr;
     if (!game) return '<div class="len-info">' + U[0] + ' Završetak: ' + U[1] + '</div>';
     return '<div class="lob-end" role="radiogroup" aria-label="Završetak igre">' + ['pyr', 'throne'].map((k) => { const u = END_UI[k];
       return '<button class="end-c' + (k === cur ? ' on' : '') + '" data-end="' + k + '" role="radio" aria-checked="' + (k === cur) + '"><span class="end-n"><span aria-hidden="true">' + u[0] + '</span> ' + u[1] + '</span><span class="end-s">' + u[2] + '</span></button>'; }).join('') + '</div>';
