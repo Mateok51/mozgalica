@@ -122,7 +122,8 @@
     const game = view === 'task' || view === 'fb';
     if (!game) h = '<div class="dl' + (busy ? ' busy' : '') + '">' + h + '</div>';
     const key = 'd:' + view + ':' + (game && T ? T.i : '');
-    const fresh = key !== lastKey; lastKey = key;
+    // s ekrana učitavanja nema što izblijedjeti: bez prijelaza (WebKit se rušio na „duhu” praznog ekrana)
+    const fresh = key !== lastKey && !lastKey.startsWith('d:load'); lastKey = key;
     const f = document.activeElement && document.activeElement.id === 'dlname' ? document.activeElement.value : null;
     root.className = 'screen phone daily-screen' + (game ? ' dl-game' : '') + (busy ? ' dl-busy' : '');
     root.dataset.v = view;

@@ -3153,5 +3153,3 @@ button.ul-row.ul-row { color: #f6dfae; background: linear-gradient(180deg, rgba(
   box-shadow: inset 0 0 0 1.5px rgba(226, 176, 94, 0.7), inset 0 1px 0 rgba(255, 226, 170, 0.14), 0 4px 10px rgba(0, 0, 0, 0.4); }
 button.ul-row.ul-row.set { box-shadow: inset 0 0 0 2.5px #f2c24a, 0 0 12px rgba(255, 196, 70, 0.6); }
 button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f3e3c4; }
-/* Gumb dnevne ture odmah mijenja ekran: bez animacije pritiska (WebKit se rušio kad se gumb uklanja usred prijelaza) */
-.home .home-cta.dl-home, .home .home-cta.dl-home:active, .home .home-cta.dl-home:hover { transition: none; transform: none; }
