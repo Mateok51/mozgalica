@@ -116,6 +116,8 @@ const DATA_KEY = { who: 'who', emoji: 'emoji', order: 'order', hilo: 'hilo', bli
 HOWTO.uljez = { n: 'Uljez u krčmi', i: '🎭', r: ['Odaberi dva pojma uz temu. Uljez ne zna temu.', 'Zatim pogodi tko je uljez.'] };
 KIND.uljez = 'social'; DATA_KEY.uljez = 'ulj'; CHALLENGES.push('uljez');
 const MG_ALL = CHALLENGES.concat(['who', 'emoji']);
+// Zadano isključene mini-igre (domaćin ih može uključiti u postavkama igre)
+const MG_OFF_DEFAULT = ['maj', 'uljez'];
 const SKIPPABLE = { fstart: 1, tstart: 1, intro: 1, voteResult: 1, reveal: 1, sortReveal: 1, linkReveal: 1, fr: 1, duelIntro: 1, duelResult: 1, howto: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, majReveal: 1, uljezReveal: 1 };
 
 // Vrijeme za čitanje: dulji tekst dobiva pola sekunde po riječi iznad osam (najdulja tvrdnja piramide ima 16 riječi → +4 s).
@@ -167,7 +169,7 @@ function createGame(o) {
     win: null, finalRank: null, fact: '', inFinale: false, fqn: 0,
     seenTasks: new Set(), readyIntro: false,
     used: { q: new Set(), sort: new Set(), link: new Set(), tf: new Set() }, catRec: [],
-    opt: { cm: o.cm !== undefined ? !!o.cm : true, clips: !!o.clips, bs: o.bs !== undefined ? !!o.bs : false, len: LENS[o.len] ? o.len : 'std', end: o.end === 'throne' ? 'throne' : 'pyr', off: [], offMg: [], tvq: !o.noTv && o.tvq !== false },
+    opt: { cm: o.cm !== undefined ? !!o.cm : true, clips: !!o.clips, bs: o.bs !== undefined ? !!o.bs : false, len: LENS[o.len] ? o.len : 'std', end: o.end === 'pyr' ? 'pyr' : 'throne', off: [], offMg: Array.isArray(o.offMg) ? MG_ALL.filter((c) => o.offMg.includes(c)) : MG_OFF_DEFAULT.slice(), tvq: !o.noTv && o.tvq !== false },
   };
   const rnd = (n) => Math.floor(Math.random() * n);
   const pick = (a) => a[rnd(a.length)];
