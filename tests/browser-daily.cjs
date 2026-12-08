@@ -99,8 +99,12 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
         await p.evaluate(() => { document.querySelector('.dl-md-row').dataset.keep = '1'; });
         await p.click('[data-dl="tab"][data-k="all"]'); await p.waitForSelector('.dl-stats');
         assert.equal(await p.getAttribute('.dl-md-row', 'data-keep'), '1', 'promjena kartice ne crta vrh ponovno');
-        { const st = await p.textContent('.dl-stats'); assert.ok(st.includes('1.danas') && st.includes('1.ukupno'), st); }
+        { const st = await p.textContent('.dl-stats'); assert.ok(st.includes('1.Danas') && st.includes('1.Ukupno'), st); }
         assert.ok(!/\d\s*igrač/.test(await p.textContent('.dl-panel')), 'nema broja igrača');
+        // dodir na zadatak: pitanje i točan odgovor; ponovni dodir zatvara oblačić
+        await p.click('.dl-pr >> nth=1'); { const tp = await p.textContent('#dlTip'); assert.ok(tp.includes('✓ '), tp); }
+        await p.click('.dl-pr >> nth=1'); assert.equal(await p.locator('#dlTip').count(), 0, 'drugi dodir zatvara oblačić');
+        await p.click('.dl-title'); await p.clock.runFor(10000); assert.equal(await p.locator('#dlTip').count(), 0, 'oblačić nestaje sam');
         await fits(p, 'svi igrači');
         // jedna tipka Pozovi prijatelje: izbor pozivnice ili koda; pozivnica nosi i današnji rezultat
         await p.click('[data-dl="tab"][data-k="krcma"]'); await p.click('[data-dl="invmenu"]'); await p.click('[data-dl="invite"]');
@@ -203,7 +207,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       assert.deepEqual((await p.$$eval('.dl-km .nm', (e) => e.map((x) => x.firstChild.textContent))).sort(), ['Ana', 'Bruno']);
       await fits(p, 'krčma prije ture');
       // kod upisan ručno (s razmakom i malim slovima)
-      await p.click('[data-dl="invmenu"]'); await p.click('[data-dl="join"]'); await p.fill('#dlcode', codeC.slice(0, 4).toLowerCase() + ' ' + codeC.slice(4)); await p.click('#dljoin [type="submit"]');
+      await p.click('[data-dl="invmenu"]'); await p.fill('#dlcode', codeC.slice(0, 4).toLowerCase() + ' ' + codeC.slice(4)); await p.click('#dljoin [type="submit"]');
       await p.waitForSelector('#app[data-v="inv"]'); await p.click('[data-dl="invok"]'); await p.waitForSelector('#app[data-v="krcma"]');
       await p.waitForFunction(() => document.querySelectorAll('.dl-km .dl-lb').length === 3);
       // uklanjanje: dodir na redak pa potvrda
@@ -211,7 +215,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       await p.click('.dl-lb[data-id="' + cvita + '"]'); await p.click('[data-dl="unf2"]');
       await p.waitForFunction(() => document.querySelectorAll('.dl-km .dl-lb').length === 2);
       // poziv: kopira se poveznica s kodom
-      await p.click('[data-dl="invmenu"]'); await p.click('[data-dl="invite"]'); await p.waitForFunction(() => window.__shared.length > 0);
+      await p.click('[data-dl="invmenu"]'); await p.click('[data-dl="invite"]'); await p.waitForFunction(() => window.__shared.length > 0); await p.click('[data-dl="invclose"]');
       assert.match(await p.evaluate(() => window.__shared[0]), /http:\/\/game\.test\/#krcma-[A-Z2-9]{8}$/);
       // tura: nakon prvog zadatka vidi se postotak s krčmarovim komentarom
       await p.click('[data-dl="back"]'); await p.waitForSelector('#app[data-v="intro"]'); await p.click('[data-dl="go"]');
