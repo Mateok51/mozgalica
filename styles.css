@@ -651,12 +651,12 @@
   .p-opts.two ~ *, .p-q + .p-opts.two { margin-top: 0; }
   /* odgovori A–D: jednostavne obojene ploče (A crvena, B plava, C oker, D zelena), slovo kao tekst "A)" */
   .opt, .p-opt { border-style: solid; border-radius: 0; background: none; box-shadow: none; animation: none;
-    border-image: url("ui/ans2-red.webp") 140 175 fill / 15px 19px / 0 stretch; border-width: 15px 19px;
+    border-image: url("ui/ans3-red.webp") 140 175 fill / 15px 19px / 0 stretch; border-width: 15px 19px;
     color: #fff6e2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75); filter: none; transition: filter 0.12s, transform 0.08s, opacity 0.3s;
     overflow-wrap: break-word; word-break: normal; hyphens: manual; }
-  .o1.opt, .o1.p-opt { border-image-source: url("ui/ans2-blue.webp"); }
-  .o2.opt, .o2.p-opt { border-image-source: url("ui/ans2-gold.webp"); }
-  .o3.opt, .o3.p-opt { border-image-source: url("ui/ans2-green.webp"); }
+  .o1.opt, .o1.p-opt { border-image-source: url("ui/ans3-blue.webp"); }
+  .o2.opt, .o2.p-opt { border-image-source: url("ui/ans3-gold.webp"); }
+  .o3.opt, .o3.p-opt { border-image-source: url("ui/ans3-green.webp"); }
   .opt.o2, .p-opt.o2 { color: #fff6e2; text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.5); }
   .opt::before, .p-opt::before { display: none; }
   .opt::after, .p-opt::after { content: none; }
@@ -2814,11 +2814,11 @@
 
 /* Ekran uloga (Prijestolje): iste drvene ploče kao odgovori A–D (sigurno zeleno, oprezno plavo, hrabro oker, smjelo crveno) */
 .risk-c, .risk-c.r1, .risk-c.r2, .risk-c.r3 { background: none; border-radius: 0; box-shadow: none; border-style: solid; border-width: 15px 19px;
-  border-image: url("ui/ans2-green.webp") 140 175 fill / 15px 19px / 0 stretch; min-height: 72px; padding: 2px 6px; gap: 10px;
+  border-image: url("ui/ans3-green.webp") 140 175 fill / 15px 19px / 0 stretch; min-height: 72px; padding: 2px 6px; gap: 10px;
   color: #fff6e2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75); transition: filter 0.12s, transform 0.08s; }
-.risk-c.r1 { border-image-source: url("ui/ans2-blue.webp"); }
-.risk-c.r2 { border-image-source: url("ui/ans2-gold.webp"); text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.5); }
-.risk-c.r3 { border-image-source: url("ui/ans2-red.webp"); }
+.risk-c.r1 { border-image-source: url("ui/ans3-blue.webp"); }
+.risk-c.r2 { border-image-source: url("ui/ans3-gold.webp"); text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.5); }
+.risk-c.r3 { border-image-source: url("ui/ans3-red.webp"); }
 .risk-c b { font-family: var(--font-display); font-weight: 400; font-variant: small-caps; letter-spacing: 0.02em; font-size: 1.25rem; line-height: 1.05; }
 .risk-c small { color: #fff0cc; font-size: 0.86rem; }
 .risk-c .risk-i { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: radial-gradient(circle, rgba(30, 14, 4, 0.55), rgba(30, 14, 4, 0.2) 70%, transparent); }
@@ -2899,10 +2899,10 @@
 /* Spoji parove: pločice od istih drvenih dasaka kao odgovori; spojeni par dobije dasku svoje boje (v160) */
 .lnk-card.lnk-card { border: 0 solid transparent; border-width: 12px 15px; border-radius: 0; padding: 0 2px; min-height: 56px; background: none;
   border-image: url("ui/btn-wood.webp") 44 52 fill / 12px 15px / 0 stretch; box-shadow: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
-.lnk-card.lnk-card.paired { box-shadow: none; border-image: url("ui/ans2-red.webp") 140 175 fill / 12px 15px / 0 stretch; }
-.lnk-card.paired.pc1 { border-image-source: url("ui/ans2-blue.webp"); }
-.lnk-card.paired.pc2 { border-image-source: url("ui/ans2-gold.webp"); text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.5); }
-.lnk-card.paired.pc3 { border-image-source: url("ui/ans2-green.webp"); }
+.lnk-card.lnk-card.paired { box-shadow: none; border-image: url("ui/ans3-red.webp") 140 175 fill / 12px 15px / 0 stretch; }
+.lnk-card.paired.pc1 { border-image-source: url("ui/ans3-blue.webp"); }
+.lnk-card.paired.pc2 { border-image-source: url("ui/ans3-gold.webp"); text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.5); }
+.lnk-card.paired.pc3 { border-image-source: url("ui/ans3-green.webp"); }
 .lnk-card.paired:is(.pc4, .pc5, .pc6, .pc7) { border-image-source: url("ui/btn-wood.webp"); border-image-slice: 44 52 fill; filter: drop-shadow(0 0 5px var(--pc)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
 .lnk-card.lnk-card.sel, .lnk-card.lnk-card.drag { box-shadow: none; filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.95)) drop-shadow(0 0 2px #ffe08a); }
 .lnk-card.lnk-card.hov { box-shadow: none; filter: drop-shadow(0 0 9px rgba(255, 226, 150, 1)) drop-shadow(0 0 2px #fff3c2); }
@@ -3046,7 +3046,7 @@
 .season-mode { padding: 0 2px; }
 .season-tile { padding: 0 1px; }
 .season-mode b { font-family: var(--font-display); }
-.season-mode[aria-pressed="true"], .season-tile[aria-pressed="true"] { border-image-source: url("ui/ans2-gold.webp"); border-image-slice: 140 175 fill; background: none; box-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 200, 90, 0.75)); color: #fff7e2; text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.6); }
+.season-mode[aria-pressed="true"], .season-tile[aria-pressed="true"] { border-image-source: url("ui/ans3-gold.webp"); border-image-slice: 140 175 fill; background: none; box-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 200, 90, 0.75)); color: #fff7e2; text-shadow: 0 1px 2px rgba(60, 25, 0, 0.9), 0 0 4px rgba(60, 25, 0, 0.6); }
 .season-card h3 { font-family: var(--font-display); text-transform: none; letter-spacing: 0.02em; font-size: 0.95rem; color: #f3d48a; }
 /* ---------- dnevna tura, rezultat v162: manje šuma, jedna ploča ---------- */
 /* vrpca: tekst u sredini tijela vrpce (tijelo je u donjih 70 % slike) */
@@ -3219,3 +3219,5 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 /* velika slova s kvačicom (Č, Š, Ž) ne smiju se odrezati na vrhu prvog retka */
 .door-btn .dname, .door .dn { line-height: 1.14; padding-top: 2px; }
 .door .dn { font-size: clamp(0.8rem, 1.1vw, 2rem); line-height: 1.08; }
+/* v167: odgovori na novim obojenim daskama (ui/ans3) debelim slovima, kao natpisi na vratima */
+.opt, .p-opt, .opt.opt .txt, .p-opt.p-opt .otxt, .p-opt.p-opt > span, .p-opt.p-opt > span:last-child, .p-opts.two .p-opt, .rv-opts.two .p-opt, .mg-tf .p-opt { font-family: var(--font-body); font-weight: 900; letter-spacing: 0.01em; font-variant: normal; }

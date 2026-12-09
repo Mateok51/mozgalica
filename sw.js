@@ -27,7 +27,7 @@ const EXTRA = [
   './chars/zar/attack.webp', './chars/zar/happy.webp', './chars/zar/idle.webp', './chars/zar/sad.webp', './chars/zar/shocked.webp',
   './chars/zar/victory.webp', './chars/zlata/attack.webp', './chars/zlata/happy.webp', './chars/zlata/idle.webp', './chars/zlata/sad.webp',
   './chars/zlata/shocked.webp', './chars/zlata/victory.webp', './icon-maskable-512.png', './ui/ans-blue.webp',
-  './ui/ans-green.webp', './ui/ans-red.webp', './ui/ans2-blue.webp', './ui/ans2-gold.webp', './ui/ans2-green.webp', './ui/ans2-red.webp',
+  './ui/ans-green.webp', './ui/ans-red.webp', './ui/ans3-blue.webp', './ui/ans3-gold.webp', './ui/ans3-green.webp', './ui/ans3-red.webp',
   './ui/bg-l.webp', './ui/bg-desk.webp', './ui/bg-wall.webp', './ui/bg-p.webp', './ui/btn-blue.webp', './ui/btn-green.webp', './ui/btn-neutral.webp',
   './ui/btn-orange.webp', './ui/btn-purple.webp', './ui/btn-red.webp', './ui/btn-wood.webp', './ui/door7-blue.webp', './ui/door7-gold.webp', './ui/door7-green.webp', './ui/door7-red.webp', './ui/logo.webp',
   './ui/panel.webp', './ui/panel-purple.webp', './ui/parch.webp', './ui/pp-medal.webp', './ui/pw-bomba.webp', './ui/pw-card.webp', './ui/pw-copy.webp', './ui/pw-dupli.webp',
