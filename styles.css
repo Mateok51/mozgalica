@@ -623,7 +623,7 @@
   .timer.urgent > div { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 45%), linear-gradient(90deg, #a81a10, #e0401a); }
   /* nova mobilna pozadina: bez dodatnih slojeva preko slike */
   @media (orientation: portrait) {
-    body { background: #120a06 url("ui/bg-wall.webp") center top / cover fixed no-repeat; }
+    body { background: #120a06 url("ui/bg-wall.webp") center center / cover fixed no-repeat; }
     body::before, body::after { display: none; }
   }
   /* računalo i položen tablet: iste daske kao na mobitelu; prizor krčme ostaje samo na TV-u (likovi stoje na podu krčme) */
