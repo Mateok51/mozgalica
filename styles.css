@@ -623,7 +623,7 @@
   .timer.urgent > div { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 45%), linear-gradient(90deg, #a81a10, #e0401a); }
   /* nova mobilna pozadina: bez dodatnih slojeva preko slike */
   @media (orientation: portrait) {
-    body { background: #120a06 url("ui/bg-mobile.webp") center center / cover fixed no-repeat; }
+    body { background: #120a06 url("ui/bg-wall.webp") center center / cover fixed no-repeat; }
     body::before, body::after { display: none; }
   }
   /* računalo i položen tablet: iste daske kao na mobitelu; prizor krčme ostaje samo na TV-u (likovi stoje na podu krčme) */
@@ -2471,7 +2471,7 @@
     var(--sc-tint) fixed, var(--sc-base) fixed, var(--sc-wood) center / cover fixed no-repeat var(--abyss); }
   html[data-season] { --sc-wood: url("ui/bg-p.webp"); }
   @media (orientation: landscape) { html[data-season] { --sc-wood: url("ui/bg-l.webp"); } }
-  @media (orientation: portrait) { html[data-season] { --sc-wood: url("ui/bg-mobile.webp"); } }
+  @media (orientation: portrait) { html[data-season] { --sc-wood: url("ui/bg-wall.webp"); } }
   /* tijekom igre vrh je zauzet gornjom trakom (igrač, runda, bodovi): bez vijenca i lampica */
   html[data-season][data-ph]:not([data-ph="lobby"]):not(:has(#app .home)) { --sc-top: none; }
   html[data-season][data-ph]:not([data-ph="lobby"]):not(:has(#app .home)) .season-lights { display: none; }
@@ -3206,3 +3206,16 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .door .dill, .door-btn .dill { position: absolute; left: 25%; width: 50%; top: 32%; aspect-ratio: 1; height: auto; object-fit: contain; pointer-events: none; user-select: none;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
 .door .voters, .door-btn .dvoters, .door .vcount, .door .dn, .door-btn .dname { z-index: 1; }
+
+/* v167: topli oslikani drveni zid (ui/bg-wall.webp) na mobitelu; zatamnjeni su samo rubovi, sredina ostaje topla kao na konceptu */
+@media (orientation: portrait) {
+  html body::before { background: radial-gradient(ellipse 85% 70% at 50% 40%, transparent 55%, rgba(20, 10, 4, 0.4) 100%); }
+  .p-sub, .note, .waiting, .p-top { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(20, 8, 0, 0.85); }
+}
+/* v167: veće ilustracije i natpisi na vratima debelim velikim slovima, kao na konceptu */
+.door .dill, .door-btn .dill { left: 17%; width: 66%; top: 24%; }
+.door-btn .dname, .door .dn { font-family: var(--font-body); font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; font-variant: normal; }
+.door-btn .dname { font-size: 0.86rem; }
+/* velika slova s kvačicom (Č, Š, Ž) ne smiju se odrezati na vrhu prvog retka */
+.door-btn .dname, .door .dn { line-height: 1.14; padding-top: 2px; }
+.door .dn { font-size: clamp(0.8rem, 1.1vw, 2rem); line-height: 1.08; }
