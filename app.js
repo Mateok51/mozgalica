@@ -37,7 +37,7 @@
     const SETS = {
       start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-mobile', 'logo', 'btn-neutral', 'btn-green', 'btn-blue', 'round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
-      game: ['q-panel', 'ans2-red', 'ans2-blue', 'ans2-gold', 'ans2-green', 'door6-red', 'door6-blue', 'door6-gold', 'door6-green', 'timer2', 'pw-card', 'btn-wood', 'btn-purple',
+      game: ['q-panel', 'ans2-red', 'ans2-blue', 'ans2-gold', 'ans2-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'pw-card', 'btn-wood', 'btn-purple',
         'pw-led', 'pw-sluz', 'pw-grick', 'pw-bomba', 'pw-dupli', 'pw-pola', 'pw-stit'].map(W),
       finale: ['step'].map(W),
     };
