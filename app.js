@@ -3224,7 +3224,7 @@
     return '<div class="ann' + (fin ? ' fin' : '') + '" style="--dur:' + Math.max(800, d.dur) + 'ms;--el:' + Math.max(0, d.dur - d.ms) + 'ms"><div class="ann-t" style="--n:' + Math.max(4, t.length) + '">' + esc(t) + '</div><div class="ann-s">' + esc((/^Runda \d+$/.test(t) && t !== 'Runda 1' ? (t === 'Runda ' + (d.nr || 3) ? 'Još samo jedna runda.' : 'Vrijeme je za novu rundu.') : ANN_SUB[t]) || d.it.sub || '') + '</div></div>';
   }
   // ilustracije kategorija na vratima (ui/cat/<naziv>.webp); kategorija bez slike ima prazna vrata
-  const CAT_ILL = new Set(['kemija', 'kuhinje-svijeta', 'moda', 'videoigre', 'geografija', 'povijest', 'znanost', 'sport', 'film-i-tv', 'glazba', 'hrana-i-pice', 'zivotinje']);
+  const CAT_ILL = new Set(['kemija', 'kuhinje-svijeta', 'moda', 'videoigre', 'geografija', 'povijest', 'znanost', 'sport', 'film-i-tv', 'glazba', 'hrana-i-pice', 'zivotinje', 'hrvatska', 'opcenito', 'svemir', 'ljudsko-tijelo']);
   function catSlug(c) { return String(c).toLowerCase().replace(/[čć]/g, 'c').replace(/đ/g, 'd').replace(/š/g, 's').replace(/ž/g, 'z').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function catIll(c) { const k = catSlug(c); return CAT_ILL.has(k) ? '<img class="dill" src="ui/cat/' + k + '.webp" alt="" draggable="false">' : ''; }
   function voterFaces(list, maxN) {
