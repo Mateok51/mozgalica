@@ -3366,3 +3366,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls #gmBtn { display: grid
 #gmBtn .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 #3a2008); }
 body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none; }
 .phone .p-me .me-dots { display: none; }
+
+/* Veći avatar igrača u gornjoj traci */
+.screen.phone > div.p-top:has(.p-me):first-of-type .p-me .mini { width: 40px; height: 40px; margin: -7px 2px -7px 0; box-shadow: 0 0 0 2px #c9933f, 0 0 0 3.5px rgba(42, 22, 8, 0.85), 0 3px 5px rgba(0, 0, 0, 0.45); }
+.screen.phone > div.p-top:has(.p-me):first-of-type .p-me .mini > * { transform: scale(1.18) translateY(7%); }
