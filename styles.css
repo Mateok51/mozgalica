@@ -3259,3 +3259,26 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .mg-list.or-mine .mg-btn.mg-btn.set { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }
 .p-top:has(.p-me) { min-height: 24px; border-width: 5px 10px; border-image-width: 5px 10px; }
 .p-top .p-me .mini { width: 24px; height: 24px; }
+/* v167 paket 3: gornja traka kao daska s čavlima, vrijeme u drvenom žlijebu sa zlatnom ispunom, naslov glasanja na drvenoj ploči, Power Pick na pergamentu */
+.p-top:has(.p-me) { border-width: 5px 12px; border-image: url("ui/bar-top.webp") 18 70 fill / 5px 21px / 0 stretch; }
+.p-top:has(.p-me) > span:last-child::after { background: url("ui/coin3.webp") center / contain no-repeat; box-shadow: none; border-radius: 0; }
+.timer { --h: 22px; border-width: 0 calc(var(--h) * 0.3); border-image: url("ui/bar-track.webp") 0 56 fill / 0 calc(var(--h) * 0.505) / 0 stretch; }
+.tv .timer { --h: 32px; }
+.timer > div, .timer.urgent > div { height: calc(var(--h) * 0.4); margin-top: calc(var(--h) * 0.28); border-radius: 99px; background-color: #f0a628;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.18)); box-shadow: 0 0 6px rgba(255, 190, 60, 0.55); }
+.timer > div[data-lv="a"] { background-color: #e0731c; box-shadow: 0 0 6px rgba(240, 130, 40, 0.55); }
+.timer > div[data-lv="r"] { background-color: #c8321c; box-shadow: 0 0 6px rgba(230, 60, 30, 0.6); }
+.phone .vote-head { width: fit-content; max-width: 100%; margin-inline: auto; box-sizing: border-box; border: 0 solid transparent; border-width: 6px 16px 8px;
+  border-image: url("ui/sign3.webp") 50 60 fill / 12px 18px / 0 stretch; padding: 0 6px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+.phone .vote-head .p-title { border: 0; border-image: none; min-height: 0; padding: 0; filter: none; }
+.phone .vote-head .p-sub { margin-top: 0; color: #f6e6c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+.pp-bar { position: relative; margin-top: 17px; padding: 0 6px; border: 0 solid transparent; border-width: 6px 12px; border-radius: 0; border-image: url("ui/pp-card3.webp") 60 72 fill / 14px 18px / 0 stretch;
+  background: none; box-shadow: none; color: #4a2c12; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)); }
+.pp-bar b { position: absolute; left: 50%; top: -21px; transform: translateX(-50%); padding: 4px 18px 5px; white-space: nowrap; font-size: 0.95rem; line-height: 1;
+  background: url("ui/pp-tab.webp") center / 100% 100% no-repeat; color: #ffe08a; text-shadow: 0 1px 0 #3a210c, 0 0 3px rgba(0, 0, 0, 0.6); }
+.pp-bar small { color: #4a2c12; text-shadow: none; }
+.pp-bar .pp-med, .pp-bar::after { width: 44px; height: 44px; }
+.pp-bar .pp-txt small { min-height: 0; }
+.pp-bar.on { background: none; border-color: transparent; box-shadow: none; filter: drop-shadow(0 0 10px rgba(255, 226, 150, 0.95)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)); }
+.pp-bar.off { box-shadow: none; filter: grayscale(0.75) brightness(0.8) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)); }
+@media (max-height: 700px) { .pp-bar { margin-top: 15px; padding: 0 6px; border-width: 5px 12px; } .pp-bar b { font-size: 0.88rem; top: -20px; } .phone .vote-head { border-width: 4px 16px 5px; } }
