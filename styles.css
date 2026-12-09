@@ -3423,3 +3423,30 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none
 .p-top .p-me .mini { position: relative; }
 .p-top .p-me .mini > .character-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transform: none; }
 .p-top .p-me .mini .av { position: absolute; max-width: none; width: calc(100% / var(--hs, 1)); height: auto; aspect-ratio: 1; left: calc(50% - var(--hx, 0.5) * 100% / var(--hs, 1)); top: calc(50% - var(--hy, 0.5) * 100% / var(--hs, 1)); transform: none; animation: none; object-fit: contain; }
+
+/* Ekran pitanja (mockup 1000078922): kategorija na visećoj pločici, pitanje u drvenom okviru s metalnim kutovima, otkrivanje s kvačicom i križićem */
+.phone .p-top:not(:has(.p-me)):has(> .pill) { justify-content: center; position: relative; z-index: 0; margin-top: -26px; }
+.phone .p-top:not(:has(.p-me)) > .pill { width: max-content; min-width: 120px; max-width: 88%; height: 64px; display: grid; place-items: center; box-sizing: border-box; margin: 0 auto;
+  padding: 25px 16px 0; border: 0; border-image: none; background: url("ui/hang.webp") center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45));
+  font: 900 0.74rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .02em; color: #fff1d2; text-shadow: 0 2px 0 #3a1e08, 0 0 4px rgba(58,30,8,.7); white-space: nowrap; }
+.phone .p-top:not(:has(.p-me)) > #tnum:empty { display: none; }
+#app.phone .p-q { border-width: 28px; border-image: url("ui/qframe.webp") 92 fill / 28px / 0 stretch; padding: 8px 8px; min-height: 100px; font-size: clamp(1.18rem, 5.4vw, 1.45rem); filter: drop-shadow(0 5px 6px rgba(0,0,0,.5)); }
+@media (min-height: 780px) and (orientation: portrait) {
+  #app.phone .p-q { min-height: 128px; }
+  #app.phone .q-area .p-opts:not(.two) .p-opt, #app.phone .rv-opts:not(.two) .p-opt { min-height: 60px; height: auto; }
+  #app.phone .q-area .p-opts:not(.two), #app.phone .rv-opts:not(.two) { gap: 12px; }
+}
+#app.phone .tvq-note { border-width: 22px; border-image: url("ui/qframe.webp") 92 fill / 22px / 0 stretch; padding: 4px 10px; min-height: 0; color: #2e1c0c; font-weight: 900; }
+/* otkrivanje: točno i moj krivi odgovor dobivaju značku desno */
+.phone .rv-opts .p-opt { position: relative; }
+html .phone .rv-opts .p-opt.rv-ok::after, html .phone .rv-opts .p-opt.rv-bad::after { content: ""; position: absolute; right: 6px; top: 50%; width: 46px; height: 38px; opacity: 1; border-radius: 0; box-shadow: none; transform: translateY(-50%); pointer-events: none; z-index: 3;
+  background: url("ui/ans-ok.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+html .phone .rv-opts .p-opt.rv-bad::after { background-image: url("ui/ans-no.webp"); }
+.phone .rv-opts .p-opt.rv-ok { filter: drop-shadow(0 0 2px #f0c66e) drop-shadow(0 0 10px rgba(240,198,110,.8)); }
+/* U igri: izbornik uvijek dolje lijevo, zvuk dolje desno (kao na glasanju) */
+body:has(#app.phone #meMenu) #app.phone + .audio-controls { left: max(16px, env(safe-area-inset-left, 0px)); justify-content: space-between; pointer-events: none; }
+body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: auto; }
+@media (max-height: 720px) {
+  #app.phone .p-q { border-width: 22px; border-image-width: 22px; padding: 2px 6px; min-height: 0; }
+  .phone .p-top:not(:has(.p-me)) > .pill { min-width: 100px; height: 53px; padding-top: 20px; font-size: 0.64rem; }
+}
