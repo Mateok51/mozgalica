@@ -565,7 +565,7 @@
   #join { border-image-source: url("ui/btn3-green.webp"); }
   #demo { border-image-source: url("ui/btn3-blue.webp"); }
   #hostp { border-image-source: url("ui/btn3-purple.webp"); }
-  #mute, #music { width: 54px; height: 54px; border: 0; border-radius: 50%; background: url("ui/round.webp") center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.6)); }
+  #mute, #music { width: 54px; height: 54px; border: 0; border-radius: 50%; background: url("ui/menu-round.webp") center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.6)); }
   #mute .ic, #music .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 #3a2008); }
   #music { right: calc(max(14px, env(safe-area-inset-right, 0px)) + 62px); }
 
@@ -3221,6 +3221,15 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .door .dn { font-size: clamp(0.8rem, 1.1vw, 2rem); line-height: 1.08; }
 /* v167: odgovori na novim obojenim daskama (ui/ans3) debelim slovima, kao natpisi na vratima */
 .opt, .p-opt, .opt.opt .txt, .p-opt.p-opt .otxt, .p-opt.p-opt > span, .p-opt.p-opt > span:last-child, .p-opts.two .p-opt, .rv-opts.two .p-opt, .mg-tf .p-opt { font-family: var(--font-body); font-weight: 900; letter-spacing: 0.01em; font-variant: normal; }
-/* početni ekran zadržava bogatije gumbe sa zlatnim okovom dok ne stigne novi „glavni” gumb u stilu vrata */
-.home .btn, .home #host, .home #join, .home #hostp, .home #demo { border-image-source: url("ui/btn-neutral.webp"); }
-.home .home-link:not(.home-foot .home-link) { border-image-source: url("ui/btn-wood.webp"); }
+/* početni ekran: bogatiji gumbi s mjedenim okovom i zakovicama, oslikani u stilu vrata (ui/menu-*) */
+.home .btn, .home #host, .home #join, .home #hostp, .home #demo { border-image: url("ui/menu-wide.webp") 120 130 fill / 20px 22px / 0 stretch; }
+.home .home-link:not(.home-foot .home-link) { border-image: url("ui/menu-small.webp") 110 120 fill / 14px 15px / 0 stretch; }
+/* v167: tamni okviri (brojčani prikaz, uloga u Uljezu, rezultat, „Pitanje je na TV-u”) u drvenom okviru s metalnim kutovima (ui/frame3),
+   krem pitanje mini igara na krem ploči (ui/qpanel3) */
+#app .nm-disp, #app .ul-role, #app .tvq-note, #app .result.result { border: 0 solid transparent; border-width: 14px; border-radius: 0;
+  border-image: url("ui/frame3.webp") 140 fill / 14px / 0 stretch; background: none; box-shadow: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
+#app .result.result.ok { filter: drop-shadow(0 0 10px rgba(240, 190, 90, 0.45)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
+#app .nm-disp { padding: 0 12px; } #app .ul-role, #app .tvq-note { padding: 2px 10px; } #app .result.result { padding: 8px 10px 6px; }
+.tv #app .result.result, #app.tv .result.result { border-width: 24px; border-image-width: 24px; padding: 14px 20px; }
+#app .mg-q:not(.mg-maj .mg-q) { border: 0 solid transparent; border-width: 12px 14px; border-radius: 0; border-image: url("ui/qpanel3.webp") 60 64 fill / 12px 14px / 0 stretch;
+  background: none; box-shadow: none; padding: 6px 8px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4)); }
