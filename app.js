@@ -3445,13 +3445,14 @@
       return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-list">' + list.map((x, i) => '<div class="mg-btn set"><span class="n">' + (i + 1) + '</span><span class="nm-q">' + esc(x.q) + '</span><span class="val">' + numFmt(st.r[i], nm.k) + '<small class="nm-u">' + (st.r[i] == null ? '' : numUnit(x, nm.k)) + '</small></span></div>').join('') + '</div>' +
         '<div class="waiting">Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…</div></div>';
     }
-    const x = list[st.i], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'b', '0', 'ok'];
-    const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši">⌫</button>' : k === 'ok' ? '<button class="nm-k nm-ok" data-nk="ok"' + (st.buf ? '' : ' disabled') + '>' + (st.i + 1 < list.length ? 'Dalje' : 'Pošalji') + '</button>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
-    return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-s">Pitanje <b>' + (st.i + 1) + '</b> od ' + list.length + '</div><div class="mg-q">' + esc(x.q) + '</div>' +
-      '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div><div class="nm-pad">' + keys.map(key).join('') + '</div></div>';
+    const x = list[st.i], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', nm.k === 'god' ? '' : '000', '0', 'b'];
+    const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši"><span>⌫</span></button>' : !k ? '<span class="nm-k nm-gap" aria-hidden="true"></span>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
+    return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-s">Pitanje ' + (st.i + 1) + '/' + list.length + ' · ' + (nm.k === 'god' ? 'točna godina +200, do 3 godine +100' : 'do 10 % +200, do 25 % +100') + '</div><div class="mg-q">' + esc(x.q) + '</div>' +
+      '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div><div class="nm-pad">' + keys.map(key).join('') + '</div>' +
+      '<button class="p-opt o3 nm-ok" data-nk="ok"' + (st.buf ? '' : ' disabled') + '><span class="otxt">' + (st.i + 1 < list.length ? 'Dalje' : 'Pošalji') + '</span></button></div>';
   }
   function numDisp(buf, x, k) {
-    return buf ? '<b>' + (k === 'god' ? buf : numFmt(+buf, k)) + '</b>' + (k === 'god' ? '<small>godina</small>' : x.u ? '<small>' + esc(x.u) + '</small>' : '') : '<i>' + (k === 'god' ? 'upiši godinu' : 'upiši broj') + '</i>';
+    return buf ? '<b>' + (k === 'god' ? buf + '.' : numFmt(+buf, k)) + '</b>' + (k !== 'god' && x.u ? '<small>' + esc(x.u) + '</small>' : '') : '<i>' + (k === 'god' ? 'upiši godinu' : 'upiši broj') + '</i>';
   }
   function numSolution(d, me) {
     const nm = d.nm, mine = me && me.na ? me.na : null, pts = me && me.np ? me.np : [];
@@ -4399,7 +4400,7 @@
         return;
       }
       if (k === 'b') st.buf = st.buf.slice(0, -1);
-      else if (st.buf.length < max && !(st.buf === '' && k === '0')) st.buf += k;
+      else if (st.buf !== '' || (k !== '0' && k !== '000')) { const nb = (st.buf + k).slice(0, max); if (nb === st.buf) return; st.buf = nb; }
       else return;
       AUDIO.play('tick');
       const disp = $app.querySelector('.nm-disp'), ok = $app.querySelector('.nm-ok');
