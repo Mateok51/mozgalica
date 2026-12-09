@@ -828,6 +828,7 @@
     b.classList.toggle('off', !MUSIC.on);
   }
   (function () { const b = document.getElementById('music'); if (b) { b.onclick = () => { MUSIC.toggle(); updMusic(); }; updMusic(); } })();
+  (function () { const b = document.getElementById('gmBtn'); if (b) { b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff4dc"><circle cx="5" cy="6.5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="5" cy="17.5" r="1.9"/><rect x="9" y="5" width="12" height="3" rx="1.5"/><rect x="9" y="10.5" width="12" height="3" rx="1.5"/><rect x="9" y="16" width="12" height="3" rx="1.5"/></g></svg>'; b.onclick = () => openGameMenu(); } })();
 
   // ---------- stanje stranice ----------
   // Igru vodi server (Cloudflare Worker); TV i mobiteli su samo prikaz i unos.
@@ -1132,13 +1133,14 @@
     const modal = document.createElement('div'); modal.id = 'gameMenuModal'; modal.className = 'inv-modal';
     modal.__returnFocus = document.activeElement;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izbornik igre');
-    const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button><button class="btn ghost" id="gmDiag">Pomoć s vezom</button>' + (window.MZ_SEASON ? '<button class="btn ghost" id="gmTheme">Izgled igre (tema)</button>' : '') + '<button class="btn ghost" id="gmClose">Natrag u igru</button></div>';
+    const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button><button class="btn ghost" id="gmMusic" aria-pressed="' + (MUSIC.on ? 'true' : 'false') + '">Glazba: ' + (MUSIC.on ? 'uključena' : 'isključena') + '</button><button class="btn ghost" id="gmDiag">Pomoć s vezom</button>' + (window.MZ_SEASON ? '<button class="btn ghost" id="gmTheme">Izgled igre (tema)</button>' : '') + '<button class="btn ghost" id="gmClose">Natrag u igru</button></div>';
     const confirmHtml = '<div class="inv-card diag-card"><h2>' + (host ? 'Završiti igru za sve?' : 'Izaći iz igre?') + '</h2><p>' + (host ? 'Igra se prekida za sve igrače i ne može se nastaviti.' : 'Napuštaš ovu igru i vraćaš se na početni ekran. Na istu igru možeš se vratiti samo ponovnim pridruživanjem.') + '</p><button class="btn" id="gmYes">' + (host ? 'Završi igru' : 'Izađi') + '</button><button class="btn ghost" id="gmNo">Ostani u igri</button></div>';
     modal.innerHTML = menuHtml;
     document.body.appendChild(modal);
     const wire = () => {
       const q = (id) => modal.querySelector(id);
       if (q('#gmClose')) q('#gmClose').onclick = closeGameMenu;
+      if (q('#gmMusic')) q('#gmMusic').onclick = () => { MUSIC.toggle(); updMusic(); const m = q('#gmMusic'); m.textContent = 'Glazba: ' + (MUSIC.on ? 'uključena' : 'isključena'); m.setAttribute('aria-pressed', MUSIC.on ? 'true' : 'false'); };
       if (q('#gmDiag')) q('#gmDiag').onclick = () => { closeGameMenu(); openDiagnostics(); };
       if (q('#gmTheme')) q('#gmTheme').onclick = () => { closeGameMenu(); openSeasonSettings(); };
       if (q('#gmLeave')) q('#gmLeave').onclick = () => { modal.innerHTML = confirmHtml; wire(); q('#gmNo').focus(); };

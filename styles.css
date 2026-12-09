@@ -3358,3 +3358,11 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
   font: 900 clamp(0.4rem, 1.8vw, 0.54rem)/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: #ffe7a6; text-shadow: 0 1px 0 #5a120c; white-space: nowrap; }
 .tv .pp-tag .pp-tx { font-size: clamp(0.9rem, 1.4vw, 1.5rem); }
 .tv .pp-tag .pp-lb { font-size: clamp(0.62rem, 0.9vw, 1rem); }
+
+/* Tipka izbornika igre (mobitel, u igri): zamjenjuje tri točkice gore; glazba je u izborniku */
+#gmBtn { display: none; }
+body:has(#app.phone #meMenu) #app.phone + .audio-controls #gmBtn { display: grid; place-items: center; position: relative; inset: auto; width: 44px; height: 44px; flex: 0 0 44px; padding: 0; border: 0; border-radius: 50%; color: inherit; cursor: pointer;
+  background: url("ui/menu-round.webp") center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.6)); }
+#gmBtn .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 #3a2008); }
+body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none; }
+.phone .p-me .me-dots { display: none; }
