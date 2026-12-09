@@ -83,7 +83,7 @@
       return result(p.id === d.du.w, p.id === d.du.w ? 'Dobiven dvoboj' : 'Dvoboj je završen');
     if (d.ph === 'fr') return result(!!p.mv || (p.ch === d.cor && !!p.ug), p.mv ? 'Napredak na piramidi' : 'Rezultat pitanja');
     if (['sortReveal', 'linkReveal'].includes(d.ph)) return result(p.k > 0, p.k > 0 ? 'Osvojeni bodovi' : 'Bez bodova');
-    if (['orderReveal', 'hiloReveal', 'blitzReveal', 'uljezReveal'].includes(d.ph)) return result(p.g > 0, p.g > 0 ? 'Osvojeni bodovi' : 'Bez bodova');
+    if (['orderReveal', 'hiloReveal', 'blitzReveal', 'uljezReveal', 'numReveal'].includes(d.ph)) return result(p.g > 0, p.g > 0 ? 'Osvojeni bodovi' : 'Bez bodova');
     if (d.ph === 'majReveal' && d.mj && Array.isArray(d.mj.win)) return result(d.mj.win.includes(p.mv), 'Rezultat glasanja');
     if (d.ph === 'question' || d.ph === 'fq') {
       const fx = Array.isArray(p.fx) ? p.fx : [];
@@ -777,8 +777,8 @@
       case 'power': return SFX.play('zap');
       case 'tbet': return SFX.play('whoosh');
       case 'howto': return AUDIO.play('whoosh');
-      case 'order': case 'hilo': case 'blitz': case 'maj': case 'uljez': case 'uljezVote': return AUDIO.play('pop');
-      case 'orderReveal': case 'hiloReveal': case 'blitzReveal': case 'majReveal': case 'uljezReveal': return AUDIO.play('correct');
+      case 'order': case 'hilo': case 'blitz': case 'maj': case 'uljez': case 'uljezVote': case 'num': return AUDIO.play('pop');
+      case 'orderReveal': case 'hiloReveal': case 'blitzReveal': case 'majReveal': case 'uljezReveal': case 'numReveal': return AUDIO.play('correct');
       case 'duelIntro': return AUDIO.play('stingDuel');
       case 'duelResult': return AUDIO.play(d.du && d.du.w ? 'correct' : 'wrong');
       case 'question': return SFX.play(d.ev && d.ev.some((e) => e.t) ? 'zap' : 'pop');
@@ -797,8 +797,8 @@
       case 'fstart': if (d.ntv) fstartSound(d); return;
       case 'voteResult': if (d.ntv && d.tb) rouletteSound(d); return;
       case 'howto': return AUDIO.play('whoosh');
-      case 'order': case 'hilo': case 'blitz': case 'maj': case 'uljez': case 'uljezVote': return AUDIO.play('pop');
-      case 'orderReveal': case 'hiloReveal': case 'blitzReveal': return AUDIO.play(me.g ? 'correct' : 'wrong');
+      case 'order': case 'hilo': case 'blitz': case 'maj': case 'uljez': case 'uljezVote': case 'num': return AUDIO.play('pop');
+      case 'orderReveal': case 'hiloReveal': case 'blitzReveal': case 'numReveal': return AUDIO.play(me.g ? 'correct' : 'wrong');
       case 'majReveal': return AUDIO.play(d.mj && d.mj.win.includes(me.mv) ? 'correct' : 'wrong');
       case 'uljezReveal': return AUDIO.play(me.g ? 'correct' : 'wrong');
       case 'duelIntro': AUDIO.play('stingDuel'); if (d.du && (d.du.a === me.id || d.du.b === me.id)) HAPTIC.impact(); return;
@@ -1568,6 +1568,10 @@
       const used = r.filter(x => x >= 0).sort((a, b) => a - b);
       if (!used.every((x, i) => x === i)) return;
       L.ord = used.map(x => r.indexOf(x));
+    } else if (d.ph === 'num') {
+      const list = d.nm && d.nm.list;
+      if (!list || r.length > list.length || !r.every(x => x === null || (Number.isInteger(x) && x >= 0))) return;
+      L.nm = { i: r.length, r: r.slice(), buf: '' };
     } else if (['hilo', 'blitz', 'rope'].includes(d.ph)) {
       const kind = { hilo: 'hl', blitz: 'bz', rope: 'rp' }[d.ph], list = d[kind] && d[kind].list;
       if (!list || r.length > list.length || !binary()) return;
@@ -2253,7 +2257,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v165</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v166</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -2467,7 +2471,7 @@
   function showToasts(d) {
     const out = [];
     // tijekom pitanja ništa ne smije prekriti odgovore: obavijesti čekaju kraj pitanja
-    const busy = d.ph === 'question' || d.ph === 'fq' || d.ph === 'rope' || d.ph === 'order' || d.ph === 'hilo' || d.ph === 'blitz' || d.ph === 'sort' || d.ph === 'link' || d.ph === 'maj' || d.ph === 'uljez' || d.ph === 'uljezVote';
+    const busy = d.ph === 'question' || d.ph === 'fq' || d.ph === 'rope' || d.ph === 'order' || d.ph === 'hilo' || d.ph === 'num' || d.ph === 'blitz' || d.ph === 'sort' || d.ph === 'link' || d.ph === 'maj' || d.ph === 'uljez' || d.ph === 'uljezVote';
     if (PV && PV.note && !toastSeen.has('p' + PV.note.id)) { toastSeen.add('p' + PV.note.id); out.push([PV.note.t, PV.note.k || '']); }
     if (busy) { toastHold.push(...out); return; }
     out.unshift(...toastHold.splice(0));
@@ -2810,6 +2814,8 @@
       case 'orderReveal': h = tvTop(d, 'Točan poredak') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div>' + orderSolution(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'hilo': h = tvTop(d, 'Igrajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Prva greška prekida niz. Tko će imati najdulji niz?</div></div></div>' + lineup(d, { check: true }); break;
       case 'hiloReveal': h = tvTop(d, 'Rezultati') + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-list">' + d.hl.list.slice(0, 4).map((x) => '<div class="mg-q">' + esc(x.q) + ' <b>' + esc(x.a[x.w]) + '</b>' + (x.v ? ' (' + esc(x.v[x.w]) + ')' : '') + '</div>').join('') + '</div>' + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
+      case 'num': h = tvTop(d, 'Upišite na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div><div class="mg-s">' + (d.nm.k === 'god' ? 'Točna godina +200, do 3 godine razlike +100' : 'Unutar 10 % +200, unutar 25 % +100') + '</div><div class="mg-list">' + d.nm.list.map((x, i) => '<div class="mg-btn"><span class="n">' + (i + 1) + '</span>' + esc(x.q) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
+      case 'numReveal': h = tvTop(d, 'Točni odgovori') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div>' + numSolution(d, null) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'blitz': h = tvTop(d, 'Igrajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Munjeviti krug</div><div class="mg-s">Točno ili netočno – što brže! Točno +100, netočno −50.</div></div></div>' + lineup(d, { check: true }); break;
       case 'blitzReveal': h = tvTop(d, 'Rezultati') + '<div class="tv-mid"><div class="mg"><div class="mg-t">Munjeviti krug</div>' + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'maj': h = tvTop(d, 'Glasajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Što misli većina?</div><div class="mg-q">' + esc(d.mj.q.q) + '</div><div class="mg-list">' + d.mj.q.o.map((o, i) => '<div class="mg-btn"><span class="n">' + String.fromCharCode(65 + i) + '</span>' + esc(o) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
@@ -3104,6 +3110,8 @@
       case 'howto': h = center(head + howtoHtml(d)); break;
       case 'order': h = head + timerHtml() + orderPhone(d, me); break;
       case 'hilo': h = head + timerHtml() + hiloPhone(d, me); break;
+      case 'num': h = head + timerHtml() + numPhone(d, me); break;
+      case 'numReveal': h = head + chalReveal(d, me, esc(d.nm.n), numSolution(d, me), me.g ? 'Osvojeni bodovi' : 'Predaleko ovaj put', (me.np && me.np.length ? me.np.join(' + ') : '0')); break;
       case 'blitz': h = head + timerHtml() + blitzPhone(d, me); break;
       case 'maj': h = head + timerHtml() + majPhone(d, me); break;
       case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', orderSolution(d), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
@@ -3350,7 +3358,7 @@
     if (q.k === 'emoji') return '<div class="emo">' + esc(q.t) + '</div>';
     return qImgHtml(q, tv) + '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
   }
-  const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?' };
+  const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?', know: 'Ne mora biti točno, ali mora biti blizu!' };
   // Primjer uz upute: konkretan, animiran prikaz zadatka (podaci su iz same igre) da se vidi što se točno radi.
   const HT_DEMO = (() => {
     const chip = (t, extra, k) => '<span class="ht-chip' + (extra ? ' ' + extra : '') + '"' + (k !== undefined ? ' style="--k:' + k + '"' : '') + '>' + esc(t) + '</span>';
@@ -3364,6 +3372,8 @@
       maj: () => ['Bolji doručak?', '<div class="ht-chips">' + chip('Palačinke  ●●●', 'ok tap', 1) + chip('Burek  ●') + chip('Žitarice  ●') + '</div>', 'Većina je izabrala palačinke: bodove dobivaju oni koji su izabrali isto.'],
       who: () => ['Tko sam ja?', step(1, chip('Rođen sam 1856. u Lici.')) + step(2, chip('Razvio sam izmjeničnu struju.')) + step(3, chip('Nikola Tesla', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Tragovi stižu jedan po jedan; što ranije pogodiš, više bodova.'],
       emoji: () => ['Koji je film?', '<div class="ht-big">🦁👑</div><div class="ht-two">' + chip('Kralj lavova', 'ok tap', 1) + chip('Madagaskar', '', 1) + '</div>', 'Emojiji opisuju naslov.'],
+      est: () => ['Koliko je visok Eiffelov toranj?', '<div class="ht-two">' + chip('Tvoj odgovor: 300 m', 'tap', 1) + chip('Točno: 330 m', 'ok', 2) + '</div>', 'Razlika je 9 %, dakle unutar 10 %: +200.'],
+      god: () => ['Pad Berlinskog zida', '<div class="ht-two">' + chip('Tvoj odgovor: 1991.', 'tap', 1) + chip('Točno: 1989.', 'ok', 2) + '</div>', 'Promašaj od 2 godine: +100. Točna godina: +200.'],
       uljez: () => ['Tema: voće', '<div class="ht-two">' + chip('Znaš temu: jabuka', 'ok') + chip('Uljez ne zna temu', '') + '</div>', 'Uljez nagađa i pokušava se uklopiti; ostali ga traže.']
     };
   })();
@@ -3373,7 +3383,7 @@
     const [title, body] = f();
     return '<div class="ht-demo" role="group" aria-label="Primjer"><div class="ht-demo-t">' + title + '</div><div class="ht-demo-b">' + body + '</div></div>';
   }
-  const HT_IC = { who: 'mask', uljez: 'mask', emoji: 'scroll', sort: 'scales', hilo: 'scales', link: 'rope', order: 'ladder', blitz: 'bolt', maj: 'crowd' };
+  const HT_IC = { est: 'ladder', god: 'scroll', who: 'mask', uljez: 'mask', emoji: 'scroll', sort: 'scales', hilo: 'scales', link: 'rope', order: 'ladder', blitz: 'bolt', maj: 'crowd' };
   function htMedal(h) {
     const n = HT_IC[h.k];
     if (!n) return '<div class="ht-i"><img src="ui/challenge-medal.webp" alt="" aria-hidden="true"></div>';
@@ -3425,6 +3435,33 @@
     const x = list[st.i];
     return '<div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Točni se spremaju · niz: <b>' + n + '</b> · ' + (st.i + 1) + '/' + list.length + '</div><div class="mg-q">' + esc(x.q) + '</div>' +
       '<div class="mg-two">' + x.a.map((a, k) => '<button class="mg-btn" data-hl="' + k + '">' + esc(a) + '</button>').join('') + '</div>' + fb + '</div>';
+  }
+  // Procjena / Koje godine?: vlastita brojčana tipkovnica (nema skakanja sustavne tipkovnice ni decimalnih znakova)
+  function numFmt(n, k) { return n === null || n === undefined ? '—' : k === 'god' ? n + '.' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
+  function numUnit(x, k) { return k === 'god' || !x.u ? '' : ' ' + esc(x.u); }
+  function numPhone(d, me) {
+    const nm = d.nm, list = nm.list, st = L.nm || (L.nm = { i: 0, r: [], buf: '' });
+    if (L.sent || me.ok || st.i >= list.length) {
+      return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-list">' + list.map((x, i) => '<div class="mg-btn set"><span class="n">' + (i + 1) + '</span><span class="nm-q">' + esc(x.q) + '</span><span class="val">' + numFmt(st.r[i], nm.k) + '<small class="nm-u">' + (st.r[i] == null ? '' : numUnit(x, nm.k)) + '</small></span></div>').join('') + '</div>' +
+        '<div class="waiting">Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…</div></div>';
+    }
+    const x = list[st.i], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'b', '0', 'ok'];
+    const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši">⌫</button>' : k === 'ok' ? '<button class="nm-k nm-ok" data-nk="ok"' + (st.buf ? '' : ' disabled') + '>' + (st.i + 1 < list.length ? 'Dalje' : 'Pošalji') + '</button>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
+    return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-s">Pitanje <b>' + (st.i + 1) + '</b> od ' + list.length + '</div><div class="mg-q">' + esc(x.q) + '</div>' +
+      '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div><div class="nm-pad">' + keys.map(key).join('') + '</div></div>';
+  }
+  function numDisp(buf, x, k) {
+    return buf ? '<b>' + (k === 'god' ? buf : numFmt(+buf, k)) + '</b>' + (k === 'god' ? '<small>godina</small>' : x.u ? '<small>' + esc(x.u) + '</small>' : '') : '<i>' + (k === 'god' ? 'upiši godinu' : 'upiši broj') + '</i>';
+  }
+  function numSolution(d, me) {
+    const nm = d.nm, mine = me && me.na ? me.na : null, pts = me && me.np ? me.np : [];
+    const best = nm.list.map((x, i) => {
+      let b = null; for (const p of d.P) { const v = p.na && p.na[i]; if (v == null) continue; const dd = Math.abs(v - x.a); if (!b || dd < b.d) b = { d: dd, n: p.n, v }; }
+      return b;
+    });
+    return '<div class="mg-list nm-sol">' + nm.list.map((x, i) => '<div class="mg-btn' + (!mine || pts[i] ? ' set' : '') + '"><span class="n">' + (i + 1) + '</span><span class="nm-q">' + esc(x.q) +
+      (mine ? '<small>Ti: ' + numFmt(mine[i], nm.k) + (mine[i] == null ? '' : numUnit(x, nm.k)) + (pts[i] ? ' · <b>+' + pts[i] + '</b>' : '') + '</small>' : best[i] ? '<small>Najbliže: ' + esc(best[i].n) + ' (' + numFmt(best[i].v, nm.k) + ')</small>' : '') +
+      '</span><span class="val">' + numFmt(x.a, nm.k) + '<small class="nm-u">' + numUnit(x, nm.k) + '</small></span></div>').join('') + '</div>';
   }
   function blitzPhone(d, me) {
     const list = d.bz.list, st = L.bz || (L.bz = { i: 0, r: [], ok: 0, bad: 0, fb: '', last: 1 });
@@ -4351,6 +4388,23 @@
       st.fb = (ok ? '✓ ' : '✗ ') + x.a[x.w] + (x.v ? ' (' + x.v[x.w] + ' : ' + x.v[1 - x.w] + ')' : '');
       AUDIO.play(ok ? 'score' : 'wrong'); if (!ok) HAPTIC.error();
       if (!ok || st.i >= list.length) sendInput({ r: st.r.slice() }); else { sendPartial({ r: st.r.slice(), p: 1 }); phoneRender(true); }
+    }; });
+    $app.querySelectorAll('[data-nk]').forEach((b) => { b.onclick = () => {
+      const st = L.nm, nm = d.nm, list = nm && nm.list; if (!st || !list || L.sent || st.i >= list.length) return;
+      const k = b.dataset.nk, max = nm.k === 'god' ? 4 : 10;
+      if (k === 'ok') {
+        if (!st.buf) return;
+        st.r.push(+st.buf); st.buf = ''; st.i++; AUDIO.play('tap');
+        if (st.i >= list.length) sendInput({ r: st.r.slice() }); else { sendPartial({ r: st.r.slice(), p: 1 }); phoneRender(true); }
+        return;
+      }
+      if (k === 'b') st.buf = st.buf.slice(0, -1);
+      else if (st.buf.length < max && !(st.buf === '' && k === '0')) st.buf += k;
+      else return;
+      AUDIO.play('tick');
+      const disp = $app.querySelector('.nm-disp'), ok = $app.querySelector('.nm-ok');
+      if (disp) disp.innerHTML = numDisp(st.buf, list[st.i], nm.k);
+      if (ok) ok.disabled = !st.buf;
     }; });
     $app.querySelectorAll('[data-bz]').forEach((b) => { b.onclick = () => {
       const st = L.bz, list = d.bz && d.bz.list; if (!st || !list || L.sent || st.i >= list.length) return;
