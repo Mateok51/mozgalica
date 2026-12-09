@@ -3329,3 +3329,8 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
 .phone .pp-bar, .phone .pp-bar.on { animation: none; box-shadow: none; width: min(calc(100vw - 164px), 250px); padding-inline: 0; gap: 6px; }
 .phone .pp-bar.on { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)) brightness(1.08); }
 .phone .pp-bar small { font-size: 0.76rem; }
+/* naslov glasanja na zakrivljenoj drvenoj ploči (luk), kao u nacrtu */
+.phone .vote-head { width: min(94%, 330px); border: 0; border-image: none; padding: 15px 30px 21px; background: url("ui/sign-arc.webp") center / 100% 100% no-repeat; }
+.phone .vote-head .p-title { font-size: clamp(1.1rem, 5.4vw, 1.42rem); }
+@media (max-height: 720px) { .phone .vote-head { padding: 12px 28px 16px; } .phone .door-btn { width: min(100%, calc((100dvh - 290px) / 2 * 0.70)); } }
+@media (min-height: 721px) and (orientation: portrait) { .phone .door-btn { width: min(100%, calc((100dvh - 378px) / 2 * 0.70)); } }

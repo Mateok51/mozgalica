@@ -32,7 +32,7 @@ const EXTRA = [
   './ui/btn3-orange.webp', './ui/btn3-purple.webp', './ui/btn3-red.webp', './ui/btn3-wood.webp', './ui/door7-blue.webp', './ui/door7-gold.webp', './ui/door7-green.webp', './ui/door7-red.webp', './ui/logo.webp',
   './ui/panel.webp', './ui/panel-purple.webp', './ui/parch.webp', './ui/pp-medal.webp', './ui/pw-bomba.webp', './ui/pw-card.webp', './ui/pw-copy.webp', './ui/pw-dupli.webp',
   './ui/pw-grick.webp', './ui/pw-led.webp', './ui/pw-oklada.webp', './ui/pw-pola.webp', './ui/pw-sluz.webp', './ui/pw-stit.webp',
-  './ui/qpanel3.webp', './ui/round3.webp', './ui/step.webp', './ui/timer2.webp', './ui/bar-top.webp', './ui/bar-track.webp', './ui/sign3.webp', './ui/pp-card4.webp', './ui/hdr.webp', './ui/hdr-plain.webp', './ui/hdr-top.webp', './ui/rosette.webp', './ui/pp-tab.webp', './ui/coin3.webp',
+  './ui/qpanel3.webp', './ui/round3.webp', './ui/step.webp', './ui/timer2.webp', './ui/bar-top.webp', './ui/bar-track.webp', './ui/sign3.webp', './ui/sign-arc.webp', './ui/pp-card4.webp', './ui/hdr.webp', './ui/hdr-plain.webp', './ui/hdr-top.webp', './ui/rosette.webp', './ui/pp-tab.webp', './ui/coin3.webp',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
