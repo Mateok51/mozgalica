@@ -35,8 +35,8 @@
   const PRELOAD = (() => {
     const W = (n) => 'ui/' + n + '.webp';
     const SETS = {
-      start: [innerWidth > innerHeight ? 'bg-l' : 'bg-mobile', 'logo', 'btn-neutral', 'btn-green', 'btn-blue', 'round', 'panel'].map(W),
-      lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W(innerWidth > innerHeight ? 'bg-mobile' : 'bg-l')]),
+      start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-mobile', 'logo', 'btn-neutral', 'btn-green', 'btn-blue', 'round', 'panel'].map(W),
+      lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
       game: ['q-panel', 'ans2-red', 'ans2-blue', 'ans2-gold', 'ans2-green', 'door2-red', 'door2-blue', 'door2-gold', 'door2-green', 'timer2', 'pw-card', 'btn-wood', 'btn-purple',
         'pw-led', 'pw-sluz', 'pw-grick', 'pw-bomba', 'pw-dupli', 'pw-pola', 'pw-stit'].map(W),
       finale: ['step'].map(W),
@@ -3883,6 +3883,15 @@
               if (Math.abs(mb.scrollTop - st) > 2) { mb.__auto = 1; mb.scrollTop = st; } return true; };
             keep(); clearInterval(mb.__kt); let n = 0; mb.__kt = setInterval(() => { if (!keep() || ++n > 30) clearInterval(mb.__kt); }, 300); }
         }
+      }
+    }
+    // Dnevna tura na računalu: ekran mobitela se poveća koliko stane (najviše 1,45×), da ne bude sitan na velikom zaslonu
+    if (phone && A.classList.contains('daily-screen') && innerWidth >= 900 && innerHeight >= 600) {
+      const up = (sc) => { A.style.zoom = sc.toFixed(4); A.style.setProperty('--fitz', sc.toFixed(4)); A.style.width = Math.min(targetWidth, width / sc) + 'px'; return A.getBoundingClientRect().height; };
+      if (up(1) <= available) {
+        let lo = 1, hi = 1.45;
+        if (up(hi) <= available) lo = hi; else for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (up(mid) <= available) lo = mid; else hi = mid; }
+        up(lo); phaseFit = null; return;
       }
     }
     if (measure(1) <= available) { finish(1); return; }

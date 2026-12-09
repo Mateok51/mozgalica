@@ -626,6 +626,11 @@
     body { background: #120a06 url("ui/bg-mobile.webp") center center / cover fixed no-repeat; }
     body::before, body::after { display: none; }
   }
+  /* računalo i položen tablet: iste daske kao na mobitelu; prizor krčme ostaje samo na TV-u (likovi stoje na podu krčme) */
+  @media (orientation: landscape) {
+    body:not(:has(#app.tv)) { background: #120a06 url("ui/bg-desk.webp") center center / cover fixed no-repeat; }
+    body:not(:has(#app.tv))::before, body:not(:has(#app.tv))::after { display: none; }
+  }
   /* neutralni gumbi: jednostavna drvena ploča s tankim zlatnim obrubom (9-slice, kutovi u izvornom omjeru) */
   .btn.ghost, .btn:not(.hb) {
     border-style: solid; border-width: 13px 28px; border-radius: 0; background: none; box-shadow: none;
@@ -3178,3 +3183,10 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .mg-btn.mg-btn:not(.set) .val { opacity: 0.8; }
 /* računalo: tipke ostaju veličine mobitela, broj se može upisati i tipkovnicom */
 @media (min-width: 700px) { .mg-num .nm-pad, #app .mg-num .p-opt.nm-ok, .mg-num .nm-disp { width: 100%; max-width: 380px; margin-inline: auto; } }
+/* dnevna tura, „Svi igrači”: na mobitelu jedno ispod drugog, na računalu položaj (medalje u stupcu) lijevo od postotaka */
+.dl-all, .dl-all-a, .dl-all-b { display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .daily-screen .dl-all { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+  .daily-screen .dl-all-a .dl-h { max-width: 9em; margin-inline: auto; }
+  .daily-screen .dl-all-a .dl-stats { flex-direction: column; align-items: center; gap: 4px; }
+}
