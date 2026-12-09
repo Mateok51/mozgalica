@@ -3348,13 +3348,13 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
 @media (max-height: 720px) { .phone .vote-head { padding: 15px 30px 20px; min-height: 58px; } }
 
 /* Power Pick: beđ iznad vrata (okvir s likom, daska s imenom, vrpca) */
-.pp-tag, .tv .pp-tag { display: block; top: 0; left: 50%; width: min(88%, 176px); aspect-ratio: 1584 / 704; height: auto; max-width: none; padding: 0; gap: 0; border: 0; border-radius: 0; box-shadow: none;
+.pp-tag, .tv .pp-tag { display: block; top: 0; left: 50%; width: min(70%, 134px); aspect-ratio: 1584 / 704; height: auto; max-width: none; padding: 0; gap: 0; border: 0; border-radius: 0; box-shadow: none;
   transform: translate(-50%, -40%); background: url("ui/pp-badge.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); font-size: 1rem; z-index: 7; }
-.tv .pp-tag { width: min(96%, 300px); transform: translate(-50%, -24%); }
+.tv .pp-tag { width: min(74%, 230px); transform: translate(-50%, -24%); }
 .pp-tag .pp-av, .tv .pp-tag .pp-av { position: absolute; left: 4.2%; top: 9.2%; width: 21.6%; height: auto; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #6b3d1c; box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
 .pp-tag .pp-tx { position: absolute; left: 28%; right: 25%; top: 13%; height: 42%; display: flex; align-items: center; justify-content: center; overflow: hidden;
-  font: 900 clamp(0.66rem, 3.2vw, 0.95rem)/1 var(--font-body); color: #fff4dc; text-shadow: 0 1.5px 0 #3a1e08, 0 0 3px rgba(58,30,8,.8); white-space: nowrap; text-overflow: ellipsis; }
+  font: 900 clamp(0.56rem, 2.6vw, 0.78rem)/1 var(--font-body); color: #fff4dc; text-shadow: 0 1.5px 0 #3a1e08, 0 0 3px rgba(58,30,8,.8); white-space: nowrap; text-overflow: ellipsis; }
 .pp-tag .pp-lb, .tv .pp-tag .pp-lb { display: flex; position: absolute; left: 19%; right: 19%; top: 66%; height: 21%; align-items: center; justify-content: center;
-  font: 900 clamp(0.46rem, 2.2vw, 0.68rem)/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: #ffe7a6; text-shadow: 0 1px 0 #5a120c; white-space: nowrap; }
+  font: 900 clamp(0.4rem, 1.8vw, 0.54rem)/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: #ffe7a6; text-shadow: 0 1px 0 #5a120c; white-space: nowrap; }
 .tv .pp-tag .pp-tx { font-size: clamp(0.9rem, 1.4vw, 1.5rem); }
 .tv .pp-tag .pp-lb { font-size: clamp(0.62rem, 0.9vw, 1rem); }
