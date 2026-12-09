@@ -3114,7 +3114,7 @@
       case 'numReveal': h = head + chalReveal(d, me, esc(d.nm.n), numSolution(d, me), me.g ? 'Osvojeni bodovi' : 'Predaleko ovaj put', (me.np && me.np.length ? me.np.join(' + ') : '0')); break;
       case 'blitz': h = head + timerHtml() + blitzPhone(d, me); break;
       case 'maj': h = head + timerHtml() + majPhone(d, me); break;
-      case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', orderSolution(d), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
+      case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', orderSolution(d, L.sent && L.sent.r), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
       case 'hiloReveal': h = head + chalReveal(d, me, 'Više ili manje', '', 'Niz: ' + (me.k || 0) + ' točnih', (me.k || 0) + ' × 120' + (d.hl && me.k === d.hl.list.length && me.k > 0 ? ' + 200 bonus' : '')); break;
       case 'blitzReveal': h = head + chalReveal(d, me, 'Munjeviti krug', '', '✓ ' + (me.k || 0) + ' · ✗ ' + (me.x || 0), (me.k || 0) + ' × 100 − ' + (me.x || 0) + ' × 50' + ((me.k || 0) * 100 - (me.x || 0) * 50 < 0 ? ' · najmanje 0' : '')); break;
       case 'majReveal': {
@@ -3425,9 +3425,14 @@
     return '<div class="mg"><div class="mg-t">' + esc(o.t) + '</div><div class="mg-s">Dodiruj redom: <b>1 = ' + esc(o.lo) + '</b> … <b>4 = ' + esc(o.hi) + '</b></div><div class="mg-list">' + o.it.map(btn).join('') + '</div>' +
       (sent ? '<div class="waiting">Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…</div>' : '<div class="mg-row"><button class="btn ghost" id="ordUndo"' + (picks.length ? '' : ' disabled') + '>Poništi</button></div>') + '</div>';
   }
-  function orderSolution(d) {
-    const o = d.or;
-    return '<div class="mg-list">' + orderRanks(o).map((i, r) => '<div class="mg-btn set"><span class="n">' + (r + 1) + '</span>' + esc(o.it[i]) + (o.v ? '<span class="val">' + esc(o.v[i]) + '</span>' : '') + '</div>').join('') + '</div>';
+  // mine: igračev poredak (mine[stavka] = mjesto); uz njega svaki redak pokazuje je li stavka na pravom mjestu
+  function orderSolution(d, mine) {
+    const o = d.or, has = Array.isArray(mine) && mine.length === 4;
+    return '<div class="mg-list' + (has ? ' or-mine' : '') + '">' + orderRanks(o).map((i, r) => {
+      const ok = has && mine[i] === r;
+      return '<div class="mg-btn set' + (has ? (ok ? ' ok' : ' bad') : '') + '"><span class="n">' + (r + 1) + '</span>' + esc(o.it[i]) +
+        (o.v ? '<span class="val">' + esc(o.v[i]) + '</span>' : '') + (has ? '<span class="or-mk" aria-label="' + (ok ? 'točno' : 'netočno') + '">' + (ok ? '✓' : '✗') + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
   }
   function hiloPhone(d, me) {
     const list = d.hl.list, st = L.hl || (L.hl = { i: 0, r: [], fb: '', ok: 1 });

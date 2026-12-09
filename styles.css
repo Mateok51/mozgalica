@@ -3233,3 +3233,29 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .tv #app .result.result, #app.tv .result.result { border-width: 24px; border-image-width: 24px; padding: 14px 20px; }
 #app .mg-q:not(.mg-maj .mg-q) { border: 0 solid transparent; border-width: 12px 14px; border-radius: 0; border-image: url("ui/qpanel3.webp") 60 64 fill / 12px 14px / 0 stretch;
   background: none; box-shadow: none; padding: 6px 8px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4)); }
+/* v167: gornja traka (ime, bodovi) kao drvena daska; bodovi s novčićem */
+.p-top:has(.p-me) { border: 0 solid transparent; border-width: 8px 10px; border-radius: 0; border-image: url("ui/btn3-wood.webp") 44 52 fill / 8px 10px / 0 stretch;
+  background: none; box-shadow: none; padding: 0 4px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.p-top .p-me .mini { width: 28px; height: 28px; box-shadow: 0 0 0 2px #c9933f, 0 0 0 3px rgba(42, 22, 8, 0.85); }
+.p-top:has(.p-me) > span:last-child::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: 5px; vertical-align: -0.15em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b8 0 12%, #f6c94e 30%, #d99a22 70%, #9c6512 100%); box-shadow: 0 0 0 1px #5a3410; }
+/* rezultat „Poredaj”: točno mjesto na zelenoj dasci, krivo na crvenoj; broj u novčiću, kvačica ili križić desno */
+.mg-list.or-mine .mg-btn.mg-btn.set { border: 0 solid transparent; border-width: 12px 15px; border-radius: 0; border-image: url("ui/ans3-green.webp") 140 175 fill / 12px 15px / 0 stretch;
+  background: none; box-shadow: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); color: #fff6e2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); font-size: 1.12rem; }
+.mg-list.or-mine .mg-btn.mg-btn.set.bad { border-image-source: url("ui/ans3-red.webp"); }
+.mg-list.or-mine .mg-btn.mg-btn.set .n { width: 32px; height: 32px; border-radius: 50%; color: #3a2206; text-shadow: none; font-weight: 900;
+  background: radial-gradient(circle at 35% 30%, #fff3b8 0 10%, #f6c94e 32%, #d99a22 72%, #9c6512 100%); box-shadow: 0 0 0 2px #6a3e10, 0 2px 3px rgba(0, 0, 0, 0.4); }
+.mg-list.or-mine .mg-btn.mg-btn.set.bad .n { background: radial-gradient(circle at 35% 30%, #ffe0c0 0 10%, #e2a06a 32%, #b06a34 72%, #7a421c 100%); }
+.or-mk { margin-left: auto; font-size: 1.9rem; font-weight: 900; line-height: 1; color: #8ff070; text-shadow: 0 2px 0 #1e4a10, 0 0 4px rgba(0, 0, 0, 0.6); }
+.bad > .or-mk { color: #ff6a50; text-shadow: 0 2px 0 #5a120a, 0 0 4px rgba(0, 0, 0, 0.6); }
+/* mjesto i bodovi ispod rezultata: okvir s metalnim kutovima, pehar i novčić iznad broja */
+#app .statline .stat { border: 0 solid transparent; border-width: 16px; border-radius: 0; border-image: url("ui/frame3.webp") 140 fill / 16px / 0 stretch;
+  background: none; box-shadow: none; padding: 2px 6px 4px; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
+#app .statline .stat::before { content: ""; display: block; width: 30px; height: 30px; margin: 0 auto 2px; background: url("ui/ic-trophy.webp") center / contain no-repeat; }
+#app .statline .stat + .stat::before { width: 26px; height: 26px; margin-bottom: 4px; background: radial-gradient(circle at 35% 30%, #fff3b8 0 10%, #f6c94e 32%, #d99a22 72%, #9c6512 100%); border-radius: 50%; box-shadow: 0 0 0 2px #6a3e10; }
+#app .statline .stat b { color: #ffd76a; text-shadow: 0 2px 0 #5a3410, 0 0 8px rgba(0, 0, 0, 0.6); }
+#app .statline .stat span { color: #f3e3c4; }
+#app .result.result { border-width: 20px; border-image-width: 20px; }
+.mg-list.or-mine .mg-btn.mg-btn.set { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }
+.p-top:has(.p-me) { min-height: 24px; border-width: 5px 10px; border-image-width: 5px 10px; }
+.p-top .p-me .mini { width: 24px; height: 24px; }
