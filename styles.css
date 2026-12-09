@@ -3450,3 +3450,10 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   #app.phone .p-q { border-width: 22px; border-image-width: 22px; padding: 2px 6px; min-height: 0; }
   .phone .p-top:not(:has(.p-me)) > .pill { min-width: 100px; height: 53px; padding-top: 20px; font-size: 0.64rem; }
 }
+/* Traka vremena uvijek u utoru gornje daske, neovisno o razmaku između elemenata (gap) na manjim ekranima */
+#app.phone { --g: 16px; }
+@media (max-height: 820px) and (max-width: 640px) { #app.phone { --g: 10px; } }
+@media (max-height: 780px) and (orientation: portrait) { #app.phone { --g: 8px; } }
+@media (max-height: 700px) and (orientation: portrait) { #app.phone { --g: 5px; } }
+.screen.phone > div.p-top:has(.p-me):first-of-type + .timer { margin-top: calc(-36px - var(--g)); position: relative; z-index: 4; }
+.screen.phone > div.p-top:has(.p-me):first-of-type { position: relative; z-index: 3; }
