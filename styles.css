@@ -3272,7 +3272,7 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
   border-image: url("ui/sign3.webp") 50 60 fill / 12px 18px / 0 stretch; padding: 0 6px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
 .phone .vote-head .p-title { border: 0; border-image: none; min-height: 0; padding: 0; filter: none; }
 .phone .vote-head .p-sub { margin-top: 0; color: #f6e6c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
-.pp-bar { position: relative; margin-top: 17px; padding: 0 6px; border: 0 solid transparent; border-width: 6px 12px; border-radius: 0; border-image: url("ui/pp-card3.webp") 60 72 fill / 14px 18px / 0 stretch;
+.pp-bar { position: relative; margin-top: 17px; padding: 0 6px; border: 0 solid transparent; border-width: 6px 12px; border-radius: 0; border-image: url("ui/pp-frame.webp") 76 fill / 26px / 0 stretch;
   background: none; box-shadow: none; color: #4a2c12; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)); }
 .pp-bar b { position: absolute; left: 50%; top: -21px; transform: translateX(-50%); padding: 4px 18px 5px; white-space: nowrap; font-size: 0.95rem; line-height: 1;
   background: url("ui/pp-tab.webp") center / 100% 100% no-repeat; color: #ffe08a; text-shadow: 0 1px 0 #3a210c, 0 0 3px rgba(0, 0, 0, 0.6); }
@@ -3289,12 +3289,26 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .phone .vote-head .p-title { font-family: var(--font-body); font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; font-size: clamp(1.15rem, 5.6vw, 1.5rem); color: #fff2d2;
   text-shadow: 0 2px 0 #3a1f0a, 1px 0 0 #3a1f0a, -1px 0 0 #3a1f0a, 0 -1px 0 #3a1f0a, 0 3px 4px rgba(0, 0, 0, 0.6); }
 .phone .vote-head .p-sub { font-weight: 800; font-size: 0.95rem; }
-.door-btns { row-gap: 26px; }
-.door-btn .vcnt { position: absolute; left: 50%; bottom: -23px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 10px 0 6px;
-  background: url("ui/pill3.webp") center / 100% 100% no-repeat; color: #fff0cc; font: 900 0.9rem/1 var(--font-body); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8); pointer-events: none; }
-.door-btn .vcnt::before { content: ""; width: 14px; height: 14px; background: url("ui/coin3.webp") center / contain no-repeat; }
-.door-btns + .pp-bar { margin-top: 30px; }
-.tv .vcnt { display: none; }
-@media (max-height: 720px) { .door-btns { row-gap: 24px; } .door-btns + .pp-bar { margin-top: 27px; } .door-btn { width: min(100%, calc((100dvh - 315px) / 2 * 0.70)); } }
 .pp-bar b { font-family: var(--font-body); font-weight: 900; letter-spacing: 0.03em; }
-@media (min-height: 721px) and (orientation: portrait) { .phone .door-btn { width: min(100%, calc((100dvh - 385px) / 2 * 0.70)); } }
+/* zaglavlje kao u nacrtu: daska od ruba do ruba, zalijepljena uz vrh ekrana (gornji rub i čavli su izvan ekrana) */
+.screen.phone > div.p-top:has(.p-me):first-of-type { margin: calc(-1 * max(14px, env(safe-area-inset-top, 0px)) - 10px) -40px 0; padding: calc(max(14px, env(safe-area-inset-top, 0px)) + 15px) 26px 4px;
+  border-width: 0 14px 6px; border-image: url("ui/bar-top.webp") 0 70 20 fill / 0 30px 9px / 0 stretch; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5)); }
+.screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer) { padding-bottom: 6px; }
+/* Power Pick dolje na sredini, uži; glazba lijevo, zvuk desno od njega */
+.phone .pp-bar { position: fixed; z-index: 61; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom, 0px)); width: min(calc(100vw - 140px), 270px); margin: 0 auto; }
+.phone .pp-bar .pp-med, .phone .pp-bar::after { width: 36px; height: 36px; }
+.phone .pp-bar::after { display: none; }
+.phone .pp-bar small { font-size: 0.74rem; }
+body:has(.phone .pp-bar) #app.phone + .audio-controls { left: max(16px, env(safe-area-inset-left, 0px)); justify-content: space-between; pointer-events: none; }
+body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto; }
+#app.phone:has(.pp-bar) { padding-bottom: 26px; }
+/* sličice kategorija na vratima malo manje */
+.door .dill, .door-btn .dill { left: 21%; width: 58%; top: 27%; }
+.screen.phone > div.p-top:has(.p-me):first-of-type { width: auto; max-width: none; align-self: stretch; }
+@media (min-height: 780px) and (orientation: portrait) { .phone:has(.pp-bar) .door-btns { row-gap: 30px; margin-top: 18px; } .phone .vote-head { margin-top: 8px; } }
+/* Power Pick: pergament u drvenom okviru sa zlatnim kutovima, kao u nacrtu */
+.phone .pp-bar { border-width: 16px; padding: 2px 4px 0; width: min(calc(100vw - 128px), 280px); gap: 8px; }
+.phone .pp-bar .pp-med { width: 40px; height: 40px; }
+.phone .pp-bar small { font-size: 0.8rem; line-height: 1.2; color: #3e2410; }
+.phone .pp-bar b { top: -22px; padding: 5px 20px 6px; font-size: 0.98rem; }
+#app.phone:has(.pp-bar) { padding-bottom: 40px; }
