@@ -644,7 +644,7 @@
   /* panel za pitanje i tvrdnju: jednostavan pergament u drvenom okviru.
      9-slice: kutovi s okovom ostaju u izvornom omjeru, rasteže se samo pergament u sredini. */
   .p-q, .q-text { display: grid; place-items: center; text-align: center; background: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
-    border-style: solid; border-radius: 0; border-width: 15px 16px; border-image: url("ui/q-panel.webp") 150 165 fill / 15px 16px / 0 stretch;
+    border-style: solid; border-radius: 0; border-width: 15px 16px; border-image: url("ui/qpanel3.webp") 60 64 fill / 15px 16px / 0 stretch;
     padding: 12px 16px; min-height: 104px; max-height: 34vh; overflow: hidden;
     color: #2e1c0c; text-shadow: none; font-family: var(--font-body); font-weight: 900; line-height: 1.22; font-size: 1.32rem; }
   .q-text { border-width: 30px 33px; border-image-width: 30px 33px; padding: 16px 30px; min-height: 190px; max-height: 38vh; font-size: clamp(1.4rem, 3vw, 3rem); max-width: min(100%, 1400px); }
@@ -844,7 +844,7 @@
   .srt-card.sel { box-shadow: 0 0 0 2px rgba(222, 164, 74, 0.95), 0 1px 2px rgba(0, 0, 0, 0.35); }
   .srt-card.drag { z-index: 50; cursor: grabbing; transition: none; transform: translate(var(--x, 0), var(--y, 0)) scale(1.06); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45); }
   /* rezultat razvrstavanja (mobitel): drvena ploča s mjedenim kutovima, u njoj pergamentni redovi s promašajima */
-  .srt-res { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 26px stretch; }
+  .srt-res { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; border: 0 solid transparent; border-image: url(ui/frame3.webp) 140 fill / 26px stretch; }
   .srt-res h4 { margin: 0; text-align: center; font-family: var(--font-display); font-weight: 400; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; color: #f0c46e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
   .srt-miss { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; padding: 6px 10px; border-radius: 6px; border: 1px solid #6b4422;
     background: linear-gradient(180deg, #f8ebcc, #ecd6a8); color: #3a2410; font-family: var(--font-body); line-height: 1.15; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
@@ -2706,7 +2706,7 @@
   .ann.fin .ann-t { color: #ffe2a6; text-shadow: 0 2px 0 rgba(70, 8, 10, 0.95), 0 0 14px rgba(232, 160, 60, 0.3); }
   .tv .ann .ann-t { font-size: min(7vw, calc(80vw / (var(--n, 7) * 0.7 + 5.4)), 9rem); }
   /* v139: odgovori u mini-igrama na drvenoj ploči (razlikuju se od pergamenta pitanja); odabir svijetli zlatno */
-  .mg-btn.mg-btn { background: none; border: 0 solid transparent; border-image: url(ui/opt-wood.webp) 70 72 fill / 14px 16px stretch; box-shadow: none; color: #2e1906; text-shadow: 0 1px 0 rgba(255, 236, 196, 0.45);
+  .mg-btn.mg-btn { background: none; border: 0 solid transparent; border-image: url(ui/tile3.webp) 60 60 fill / 14px 16px stretch; box-shadow: none; color: #2e1906; text-shadow: 0 1px 0 rgba(255, 236, 196, 0.45);
     filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); }
   .mg-btn.mg-btn .n { box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.35), 0 1px 2px rgba(0, 0, 0, 0.4); }
   .mg-btn.mg-btn .val { color: rgba(46, 25, 6, 0.8); }
@@ -2718,7 +2718,7 @@
 
   /* v140: oslikani okvir (tamno drvo + mjed) za poredak, popis meta, „Ukupno” i legende */
   .mboard.mboard, .targets.targets, .result.result, .lg-card.lg-card {
-    background: none; border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; border-radius: 0;
+    background: none; border: 0 solid transparent; border-image: url(ui/frame3.webp) 140 fill / 30px stretch; border-radius: 0;
     box-shadow: none; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45)); }
   .mboard.mboard { padding: 20px 22px; }
   .targets.targets { padding: 20px 20px; }
@@ -2731,7 +2731,7 @@
   .cbadge.b-copy { color: #2a1240; background: linear-gradient(#f1e6ff, #b892e6); box-shadow: 0 0 12px rgba(184, 146, 230, 0.6); }
   /* v140: postavke sobe u oslikanom okviru; unutra jednostavni reci s tankim crtama */
   /* stvarni rub jednak okviru: pomicanje sadržaja ostaje unutar drvenog okvira, ne klizi preko njega */
-  .waiting-room .lob-settings { border: 26px solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px / 4px stretch; padding: 0 2px; gap: 6px; }
+  .waiting-room .lob-settings { border: 26px solid transparent; border-image: url(ui/frame3.webp) 140 fill / 30px / 4px stretch; padding: 0 2px; gap: 6px; }
   .lob-settings .lob-opt, .lob-settings .lob-bots { min-height: 48px; padding: 6px 4px; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid rgba(214, 160, 76, 0.25); }
   .lob-settings .lob-opt.lob-nav { border-bottom: 1px solid rgba(214, 160, 76, 0.25); }
   .lob-settings .lob-opt.lob-nav.cat-bad { box-shadow: none; border-bottom-color: #e0644a; }
@@ -2742,7 +2742,7 @@
   .home-link:not(.home-foot .home-link):hover, .home-link:not(.home-foot .home-link):focus-visible { box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)) brightness(1.12); }
   .dl-home .hb-t { white-space: nowrap; font-size: min(1em, 5.6vw); }
   /* v140: Dnevna tura, rezultat – okvir kao u igri, jasniji graf po zadatku */
-  .dl-panel.dl-panel { border: 0 solid transparent; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; border-radius: 0; background: none; box-shadow: none; padding: 20px 22px; }
+  .dl-panel.dl-panel { border: 0 solid transparent; border-image: url(ui/frame3.webp) 140 fill / 30px stretch; border-radius: 0; background: none; box-shadow: none; padding: 20px 22px; }
   .dl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
   .dl-st { display: flex; flex-direction: column; align-items: center; padding: 4px 2px; border-radius: 8px; background: rgba(255, 222, 160, 0.06); box-shadow: inset 0 0 0 1px rgba(214, 160, 76, 0.3); }
   .dl-st b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; color: #ffe2a6; line-height: 1.1; }
@@ -3022,7 +3022,7 @@
 .season-card { padding: 10px 12px 12px; gap: 6px; }
 .season-head { display: flex; align-items: center; justify-content: space-between; width: 100%; position: sticky; top: -10px; z-index: 2; margin: -10px -12px 0; padding: 10px 12px 6px; width: calc(100% + 24px); background: inherit; box-sizing: border-box; }
 .season-head h2 { margin: 0; font-size: 1.25rem; }
-.season-x { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: url(ui/round.webp) center / contain no-repeat; color: #ffe9c0; font: 900 1.05rem/1 var(--font-body); text-shadow: 0 1px 2px #000; cursor: pointer; }
+.season-x { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: url(ui/round3.webp) center / contain no-repeat; color: #ffe9c0; font: 900 1.05rem/1 var(--font-body); text-shadow: 0 1px 2px #000; cursor: pointer; }
 .season-x:active { transform: scale(0.92); }
 .season-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .season-mode, .season-tile { min-width: 0; min-height: 46px; border: 2px solid rgba(214, 160, 70, 0.45); border-radius: 12px; background: linear-gradient(180deg, rgba(110, 62, 28, 0.55), rgba(48, 24, 10, 0.75)); box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.18), 0 2px 4px rgba(0, 0, 0, 0.4); color: #fbe7c4; font-family: var(--font-body); cursor: pointer; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s; }
@@ -3039,7 +3039,7 @@
 .season-note { margin: 4px 0 0 !important; font-size: 0.75rem !important; opacity: 0.65; text-align: center; }
 .season-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* izgled igre u stilu ostatka igre: drveni okvir, pločice od dasaka, odabrano zlatna daska */
-.inv-card.season-card { background: none; box-shadow: none; border: 0 solid transparent; border-radius: 0; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; padding: 18px 18px 16px; }
+.inv-card.season-card { background: none; box-shadow: none; border: 0 solid transparent; border-radius: 0; border-image: url(ui/frame3.webp) 140 fill / 30px stretch; padding: 18px 18px 16px; }
 .season-head { position: static; margin: 0; width: 100%; padding: 0 0 2px; background: none; }
 .season-head h2 { font-family: var(--font-display); font-size: 1.35rem; color: #ffe9c0; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
 .season-mode, .season-tile { border-radius: 0; border-style: solid; border-width: 8px 10px; border-color: transparent; border-image: url("ui/btn3-wood.webp") 44 52 fill / 8px 10px / 0 stretch; background: none; box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
@@ -3066,7 +3066,7 @@ button.dl-title.dl-title { border: 0; background: none; font: inherit; color: in
 .dl-tip.up::before { bottom: -8px; border-left: 0; border-top: 0; }
 @keyframes dlTipIn { from { opacity: 0; transform: translateY(-4px); } }
 /* jedna zajednička ploča: kartice su na vrhu ploče */
-.daily-screen .dl-board { display: flex; flex-direction: column; gap: 6px; width: 100%; box-sizing: border-box; padding: 0; border: 0 solid transparent; border-width: 26px; border-image: url(ui/panel-frame.webp) 120 fill / 26px stretch; margin-top: 2px; }
+.daily-screen .dl-board { display: flex; flex-direction: column; gap: 6px; width: 100%; box-sizing: border-box; padding: 0; border: 0 solid transparent; border-width: 26px; border-image: url(ui/frame3.webp) 140 fill / 26px stretch; margin-top: 2px; }
 .daily-screen .dl-board > * { margin-inline: -8px; }
 .daily-screen .dl-board .dl-tabs { margin-top: -10px; gap: 6px; }
 .daily-screen .dl-board .dl-tabs button { min-height: 40px; font-size: 0.95rem; }
@@ -3082,7 +3082,7 @@ button.dl-title.dl-title { border: 0; background: none; font: inherit; color: in
 .dl-inv-pick .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 4px; font: 400 0.88rem var(--font-display); white-space: nowrap; }
 .dl-inv-pick .btn .ic { width: 1.25em; height: 1.25em; vertical-align: -3px; margin-right: 3px; }
 .daily-screen .dl-inv-box .dl-join input { flex: 1 1 0; min-width: 0; }
-.dl-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: url(ui/round.webp) center / contain no-repeat; color: #ffe9c0; font: 900 0.95rem/1 var(--font-body); text-shadow: 0 1px 2px #000; cursor: pointer; }
+.dl-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: url(ui/round3.webp) center / contain no-repeat; color: #ffe9c0; font: 900 0.95rem/1 var(--font-body); text-shadow: 0 1px 2px #000; cursor: pointer; }
 .dl-back { display: flex; justify-content: center; margin-top: 2px; }
 .dl-back .home-link { min-height: 44px; padding: 0 26px; }
 html .daily-screen .dl-back .home-link[data-dl="home"] { border-image-source: url("ui/btn3-red.webp"); }
@@ -3109,7 +3109,7 @@ html .daily-screen .dl-back .home-link[data-dl="home"] { border-image-source: ur
 .dl-pr-p { flex: none; color: #ffe2a6; }
 .dl-tip { white-space: pre-line; text-align: left; }
 /* pozovi prijatelje: skočni prozor */
-.inv-card.dl-invcard { background: none; box-shadow: none; border: 0 solid transparent; border-radius: 0; border-image: url(ui/panel-frame.webp) 120 fill / 30px stretch; padding: 18px 18px 16px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: min(92vw, 380px); box-sizing: border-box; }
+.inv-card.dl-invcard { background: none; box-shadow: none; border: 0 solid transparent; border-radius: 0; border-image: url(ui/frame3.webp) 140 fill / 30px stretch; padding: 18px 18px 16px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: min(92vw, 380px); box-sizing: border-box; }
 .dl-invcard .season-head { position: static; margin: 0; width: 100%; padding: 0; background: none; }
 .dl-invcard h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; color: #ffe9c0; }
 .dl-inv-p { margin: 0; font: 700 0.86rem/1.35 var(--font-body); color: #f3e3c4; text-align: center; }
@@ -3140,7 +3140,7 @@ html .daily-screen .dl-back .home-link[data-dl="home"] { border-image-source: ur
 .mg-maj.last .mj-rv { gap: 6px; }
 #app .mg-maj.last .mj-rv .p-opt { min-height: 42px; padding-block: 2px; }
 /* Uljez: pojmovi na drvenim daskama kao ostale mini-igre, odabrani svijetle zlatno; uloga u tamnom okviru */
-.ul-t.ul-t { background: none; border: 0 solid transparent; border-image: url(ui/opt-wood.webp) 70 72 fill / 14px 16px stretch; box-shadow: none; color: #2e1906;
+.ul-t.ul-t { background: none; border: 0 solid transparent; border-image: url(ui/tile3.webp) 60 60 fill / 14px 16px stretch; box-shadow: none; color: #2e1906;
   text-shadow: 0 1px 0 rgba(255, 236, 196, 0.45); filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); }
 .ul-t.ul-t.on { filter: drop-shadow(0 0 2px #ffe08a) drop-shadow(0 0 7px rgba(255, 196, 70, 0.85)) brightness(1.08); }
 .ul-t.ul-t:disabled:not(.on) { filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)) brightness(0.8); opacity: 1; }
@@ -3166,7 +3166,7 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .nm-disp small { font-weight: 800; font-size: 1rem; color: #d9bc84; }
 .nm-disp i { align-self: center; font-style: normal; font-family: var(--font-display); font-size: 1.15rem; color: rgba(246, 223, 174, 0.5); }
 .nm-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.nm-k { min-height: 50px; padding: 0; border: 0 solid transparent; border-image: url(ui/opt-wood.webp) 70 72 fill / 14px 16px stretch; background: none; color: #2e1906;
+.nm-k { min-height: 50px; padding: 0; border: 0 solid transparent; border-image: url(ui/tile3.webp) 60 60 fill / 14px 16px stretch; background: none; color: #2e1906;
   font: 900 1.35rem/1 var(--font-body); text-shadow: 0 1px 0 rgba(255, 236, 196, 0.45); filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); transition: transform 90ms; touch-action: manipulation; }
 .nm-k:active:not(:disabled) { transform: translateY(2px); filter: drop-shadow(0 1px 1px rgba(40, 18, 4, 0.55)) brightness(0.95); }
 .nm-k.nm-gap { visibility: hidden; }
