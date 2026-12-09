@@ -8,7 +8,7 @@ const LAZY = ['./data/questions.js'];
 // Ostale datoteke igre (likovi, grafika, zvukovi): ne blokiraju instalaciju, nego se spremaju u pozadini kad stranica to zatraži,
 // da instalirana igra radi i bez mreže. Popis mora sadržavati sve iz chars/, ui/ i audio/ (provjerava tests/offline.test.cjs).
 const EXTRA = [
-  './ui/title-plaque.webp', './ui/cat/kemija.webp', './ui/cat/kuhinje-svijeta.webp', './ui/cat/moda.webp', './ui/cat/videoigre.webp',
+  './ui/title-plaque.webp', './ui/cat/sport.webp', './ui/cat/znanost.webp', './ui/cat/povijest.webp', './ui/cat/geografija.webp', './ui/cat/kemija.webp', './ui/cat/kuhinje-svijeta.webp', './ui/cat/moda.webp', './ui/cat/videoigre.webp',
   './ui/ic-swords.webp', './ui/ic-shield.webp', './ui/ic-crown.webp', './ui/ic-scroll.webp', './ui/ic-trophy.webp', './ui/ic-calendar.webp', './ui/ic-bolt.webp',
   './ui/ic-rope.webp', './ui/ic-scales.webp', './ui/ic-mask.webp', './ui/ic-crowd.webp', './ui/ic-ladder.webp', './ui/mg-medal.webp', './ui/banner.webp', './ui/opt-wood.webp', './ui/panel-frame.webp', './ui/ic-check.webp',
   './ui/logo-christmas.webp', './ui/logo-newyear.webp', './ui/logo-valentine.webp', './ui/logo-halloween.webp', './ui/logo-winter.webp', './ui/logo-carnival.webp', './ui/logo-easter.webp', './ui/logo-spring.webp', './ui/logo-summer.webp', './ui/logo-autumn.webp',
