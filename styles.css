@@ -3395,7 +3395,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none
 .p-top .p-me .mini .spr-njusko.m-sad { --hx: 0.52; --hy: 0.74; --hs: 0.5; }
 .p-top .p-me .mini .spr-njusko.m-shocked { --hx: 0.55; --hy: 0.28; --hs: 0.48; }
 .p-top .p-me .mini .spr-njusko.m-attack { --hx: 0.62; --hy: 0.43; --hs: 0.5; }
-.p-top .p-me .mini .spr-njusko.m-victory { --hx: 0.45; --hy: 0.26; --hs: 0.46; }
+.p-top .p-me .mini .spr-njusko.m-victory { --hx: 0.48; --hy: 0.26; --hs: 0.54; }
 .p-top .p-me .mini .spr-sjena.m-idle { --hx: 0.5; --hy: 0.3; --hs: 0.34; }
 .p-top .p-me .mini .spr-sjena.m-happy { --hx: 0.55; --hy: 0.3; --hs: 0.34; }
 .p-top .p-me .mini .spr-sjena.m-sad { --hx: 0.6; --hy: 0.52; --hs: 0.34; }
@@ -3413,7 +3413,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none
 .p-top .p-me .mini .spr-zar.m-sad { --hx: 0.58; --hy: 0.38; --hs: 0.42; }
 .p-top .p-me .mini .spr-zar.m-shocked { --hx: 0.4; --hy: 0.19; --hs: 0.42; }
 .p-top .p-me .mini .spr-zar.m-attack { --hx: 0.48; --hy: 0.25; --hs: 0.42; }
-.p-top .p-me .mini .spr-zar.m-victory { --hx: 0.55; --hy: 0.21; --hs: 0.42; }
+.p-top .p-me .mini .spr-zar.m-victory { --hx: 0.61; --hy: 0.22; --hs: 0.5; }
 .p-top .p-me .mini .spr-zlata.m-idle { --hx: 0.45; --hy: 0.18; --hs: 0.34; }
 .p-top .p-me .mini .spr-zlata.m-happy { --hx: 0.5; --hy: 0.25; --hs: 0.32; }
 .p-top .p-me .mini .spr-zlata.m-sad { --hx: 0.47; --hy: 0.47; --hs: 0.34; }
