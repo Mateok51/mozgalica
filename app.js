@@ -3632,6 +3632,15 @@
     }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('mgOv')) mgOvClose(); });
+  // Procjena / Koje godine? na računalu: znamenke, Backspace i Enter s tipkovnice pritišću iste tipke kao dodir
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    const k = /^[0-9]$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'b' : e.key === 'Enter' ? 'ok' : '';
+    const b = k && $app.querySelector('.mg-num [data-nk="' + k + '"]');
+    if (!b || b.disabled) return;
+    e.preventDefault(); b.click();
+  });
   function catOvClose() { const ov = document.getElementById('catOv'); if (ov) ov.remove(); clearInterval(catTimer); catTimer = 0; }
   function catOvSync() {
     const ov = document.getElementById('catOv'); if (!ov) return;

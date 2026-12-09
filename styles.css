@@ -3176,3 +3176,5 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .tv .nm-sol .mg-btn { font-size: 1.4rem; min-height: 72px; } .tv .nm-sol .mg-btn .val { font-size: 1.6rem; } .tv .nm-q small { font-size: 1.1rem; }
 .nm-u { font-family: var(--font-body); font-size: 0.72em; font-weight: 800; margin-left: 2px; }
 .mg-btn.mg-btn:not(.set) .val { opacity: 0.8; }
+/* računalo: tipke ostaju veličine mobitela, broj se može upisati i tipkovnicom */
+@media (min-width: 700px) { .mg-num .nm-pad, #app .mg-num .p-opt.nm-ok, .mg-num .nm-disp { width: 100%; max-width: 380px; margin-inline: auto; } }
