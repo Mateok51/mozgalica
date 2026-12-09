@@ -287,9 +287,10 @@
       const tipText = rv ? rv.q + '\n✓ ' + rv.a + (rv.x ? '\n' + rv.x : '') : 'Pitanje i odgovor vidiš kad završiš turu.';
       return '<button type="button" class="dl-pr" data-dl="tip" data-tip="' + esc(tipText) + '"><i class="dl-pr-bar" aria-hidden="true"><i style="width:' + (p || 0) + '%"></i></i><span class="dl-pr-m ' + (ok ? 'ok' : part ? 'half' : 'no') + '">' + (ok ? '✓' : part ? '½' : '✗') + '</span>' +
         '<span class="dl-pr-i" aria-hidden="true">' + (t.kr ? '👑' : ICON[t.k]) + '</span><span class="dl-pr-n">' + esc(t.kr ? 'Pitanje za krunu' : t.k === 'q' && t.c ? t.c : NAME[t.k]) + '</span><span class="dl-pr-p">' + (p == null ? '—' : p + ' %') + '</span></button>'; };
-    return '<div class="dl-h">Tvoje mjesto među svim igračima</div><div class="dl-stats">' + stat(d.rank, 'Danas') + stat(B.week.rank, 'Tjedan') + stat(B.all.rank, 'Ukupno') + '</div>' +
-      '<div class="dl-h">Koliko je igrača znalo</div><div class="dl-prs">' + V.plan.map(row).join('') + '</div>' +
-      '<div class="dl-leg">Dodirni zadatak za pitanje i odgovor' + (d.pct.some((x) => x == null) ? '. Postotak se pokaže kad zaigra dovoljno igrača.' : '.') + '</div>';
+    // na računalu su položaj i postoci jedno do drugog (CSS .dl-all), na mobitelu jedno ispod drugog
+    return '<div class="dl-all"><div class="dl-all-a"><div class="dl-h">Tvoje mjesto među svim igračima</div><div class="dl-stats">' + stat(d.rank, 'Danas') + stat(B.week.rank, 'Tjedan') + stat(B.all.rank, 'Ukupno') + '</div></div>' +
+      '<div class="dl-all-b"><div class="dl-h">Koliko je igrača znalo</div><div class="dl-prs">' + V.plan.map(row).join('') + '</div>' +
+      '<div class="dl-leg">Dodirni zadatak za pitanje i odgovor' + (d.pct.some((x) => x == null) ? '. Postotak se pokaže kad zaigra dovoljno igrača.' : '.') + '</div></div></div>';
   }
   function resV(n) {
     const r = V.run;

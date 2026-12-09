@@ -626,6 +626,11 @@
     body { background: #120a06 url("ui/bg-mobile.webp") center center / cover fixed no-repeat; }
     body::before, body::after { display: none; }
   }
+  /* računalo i položen tablet: iste daske kao na mobitelu; prizor krčme ostaje samo na TV-u (likovi stoje na podu krčme) */
+  @media (orientation: landscape) {
+    body:not(:has(#app.tv)) { background: #120a06 url("ui/bg-desk.webp") center center / cover fixed no-repeat; }
+    body:not(:has(#app.tv))::before, body:not(:has(#app.tv))::after { display: none; }
+  }
   /* neutralni gumbi: jednostavna drvena ploča s tankim zlatnim obrubom (9-slice, kutovi u izvornom omjeru) */
   .btn.ghost, .btn:not(.hb) {
     border-style: solid; border-width: 13px 28px; border-radius: 0; background: none; box-shadow: none;
@@ -3153,3 +3158,35 @@ button.ul-row.ul-row { color: #f6dfae; background: linear-gradient(180deg, rgba(
   box-shadow: inset 0 0 0 1.5px rgba(226, 176, 94, 0.7), inset 0 1px 0 rgba(255, 226, 170, 0.14), 0 4px 10px rgba(0, 0, 0, 0.4); }
 button.ul-row.ul-row.set { box-shadow: inset 0 0 0 2.5px #f2c24a, 0 0 12px rgba(255, 196, 70, 0.6); }
 button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f3e3c4; }
+/* Procjena / Koje godine?: pitanje na pergamentu i drvene tipke kao ostale mini-igre; broj u tamnom okviru kao „Pitanje je na TV-u”, potvrda je zelena daska */
+.mg-num { gap: 10px; }
+.nm-disp { display: flex; align-items: baseline; justify-content: center; gap: 8px; min-height: 60px; padding: 6px 14px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(58, 32, 14, 0.94), rgba(30, 15, 6, 0.96)); box-shadow: inset 0 0 0 1.5px rgba(226, 176, 94, 0.7), inset 0 1px 0 rgba(255, 226, 170, 0.12), 0 5px 12px rgba(0, 0, 0, 0.35); color: #f6dfae; }
+.nm-disp b { font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; line-height: 1.2; letter-spacing: 0.03em; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
+.nm-disp small { font-weight: 800; font-size: 1rem; color: #d9bc84; }
+.nm-disp i { align-self: center; font-style: normal; font-family: var(--font-display); font-size: 1.15rem; color: rgba(246, 223, 174, 0.5); }
+.nm-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nm-k { min-height: 50px; padding: 0; border: 0 solid transparent; border-image: url(ui/opt-wood.webp) 70 72 fill / 14px 16px stretch; background: none; color: #2e1906;
+  font: 900 1.35rem/1 var(--font-body); text-shadow: 0 1px 0 rgba(255, 236, 196, 0.45); filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); transition: transform 90ms; touch-action: manipulation; }
+.nm-k:active:not(:disabled) { transform: translateY(2px); filter: drop-shadow(0 1px 1px rgba(40, 18, 4, 0.55)) brightness(0.95); }
+.nm-k.nm-gap { visibility: hidden; }
+.nm-k.nm-del { font-size: 1.25rem; filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)) brightness(0.88); }
+#app .mg-num .p-opt.nm-ok { justify-content: center; min-height: 64px; font-size: 1.3rem; margin-top: 2px; }
+#app .mg-num .p-opt.nm-ok:disabled { filter: grayscale(0.55) brightness(0.7); }
+.mg-num .mg-btn, .nm-sol .mg-btn { display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: 0.95rem; }
+.mg-num .mg-btn .nm-q, .nm-sol .mg-btn .nm-q { flex: 1; min-width: 0; line-height: 1.25; }
+.nm-q small { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 800; color: rgba(46, 25, 6, 0.78); }
+.mg-num .mg-btn .val, .nm-sol .mg-btn .val { flex: none; font-family: var(--font-display); font-size: 1.05rem; color: #2e1906; white-space: nowrap; }
+@media (max-height: 700px) { .nm-k { min-height: 44px; } .nm-disp { min-height: 52px; } .nm-disp b { font-size: 1.8rem; } #app .mg-num .p-opt.nm-ok { min-height: 54px; } }
+.tv .nm-sol .mg-btn { font-size: 1.4rem; min-height: 72px; } .tv .nm-sol .mg-btn .val { font-size: 1.6rem; } .tv .nm-q small { font-size: 1.1rem; }
+.nm-u { font-family: var(--font-body); font-size: 0.72em; font-weight: 800; margin-left: 2px; }
+.mg-btn.mg-btn:not(.set) .val { opacity: 0.8; }
+/* računalo: tipke ostaju veličine mobitela, broj se može upisati i tipkovnicom */
+@media (min-width: 700px) { .mg-num .nm-pad, #app .mg-num .p-opt.nm-ok, .mg-num .nm-disp { width: 100%; max-width: 380px; margin-inline: auto; } }
+/* dnevna tura, „Svi igrači”: na mobitelu jedno ispod drugog, na računalu položaj (medalje u stupcu) lijevo od postotaka */
+.dl-all, .dl-all-a, .dl-all-b { display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .daily-screen .dl-all { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+  .daily-screen .dl-all-a .dl-h { max-width: 9em; margin-inline: auto; }
+  .daily-screen .dl-all-a .dl-stats { flex-direction: column; align-items: center; gap: 4px; }
+}

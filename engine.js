@@ -35,12 +35,12 @@ const CFG = {
   pyrShieldTop: 0.35,
   // izazov vođi: trajanje najave i rezultata
   // upute: nema odbrojavanja, kreće kad svi potvrde; howtoMax je samo nevidljiva sigurnosna granica (npr. netko ode od mobitela)
-  howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24,
+  howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24, num: 40, numN: 3,
   chal: null, varMax: 2,
   // Smart Game Director (raspored, nikad ishod): udio mini-igara u regularnom dijelu, početak bez posebnih bitaka (udio),
   // najviše posebnih u zadnjih fcLast, broj posebnih bitaka, pomak izazova unutar runde, slabije ponavljanje iste skupine/vrste, težine vrsta
   sgd: { on: true, share: 0.3, open: 0.2, finalMax: 1, varMin: 1, varMax: 2, moveChal: 0.5, sameCat: 0.35, sameType: 0.1,
-    w: { who: 1, emoji: 1, order: 1, hilo: 1, sort: 1, link: 1, blitz: 1, maj: 1, uljez: 1 } },
+    w: { who: 1, emoji: 1, order: 1, hilo: 1, sort: 1, link: 1, blitz: 1, maj: 1, uljez: 1, est: 1, god: 1 } },
   // tempo otkrivanja odgovora (jedno mjesto za podešavanje): w = šetnja likova, s = kolo, t = cijela faza (s)
   // n = obično, t = napeto, d = dramatično; trenutak krčme dodaje paceMo sekundi
   // reveal: ako je postavljen (npr. u testovima), otkrivanje ima to fiksno trajanje bez prilagodbe tempa
@@ -96,7 +96,7 @@ function makePlan(k) {
   return out;
 }
 
-const INPUT_PHASES = { tbet: 1, rope: 1, vote: 1, power: 1, question: 1, sort: 1, link: 1, fq: 1, order: 1, hilo: 1, blitz: 1, maj: 1, uljez: 1, uljezVote: 1 };
+const INPUT_PHASES = { tbet: 1, rope: 1, vote: 1, power: 1, question: 1, sort: 1, link: 1, fq: 1, order: 1, hilo: 1, blitz: 1, maj: 1, uljez: 1, uljezVote: 1, num: 1 };
 // Mini-igre: objašnjenje prije prve igre (kratak podsjetnik kad se ponovi)
 const HOWTO = {
   // Upute su kratke namjerno: jedan redak što radiš, jedan što donosi bodove. Treći redak samo kad bez njega igra nije jasna.
@@ -115,10 +115,14 @@ const KIND = { who: 'assoc', emoji: 'assoc', order: 'logic', hilo: 'logic', sort
 const DATA_KEY = { who: 'who', emoji: 'emoji', order: 'order', hilo: 'hilo', blitz: 'tf', maj: 'maj', sort: 'sort', link: 'link' };
 HOWTO.uljez = { n: 'Uljez u krčmi', i: '🎭', r: ['Odaberi dva pojma uz temu. Uljez ne zna temu.', 'Zatim pogodi tko je uljez.'] };
 KIND.uljez = 'social'; DATA_KEY.uljez = 'ulj'; CHALLENGES.push('uljez');
+// Brojčane igre (zajednička faza 'num'): upišeš broj, bodovi ovise o tome koliko si blizu.
+HOWTO.est = { n: 'Procjena', i: '📏', r: ['Upiši broj koji misliš da je točan.', 'Unutar 10\u00a0% +200, unutar 25\u00a0%\u00a0+100.'] };
+HOWTO.god = { n: 'Koje godine?', i: '📜', r: ['Upiši godinu kad se to dogodilo.', 'Točna godina +200, do 3 godine razlike\u00a0+100.'] };
+KIND.est = 'know'; KIND.god = 'know'; DATA_KEY.est = 'est'; DATA_KEY.god = 'god'; CHALLENGES.push('est', 'god');
 const MG_ALL = CHALLENGES.concat(['who', 'emoji']);
 // Zadano isključene mini-igre (domaćin ih može uključiti u postavkama igre)
 const MG_OFF_DEFAULT = ['maj', 'uljez'];
-const SKIPPABLE = { fstart: 1, tstart: 1, intro: 1, voteResult: 1, reveal: 1, sortReveal: 1, linkReveal: 1, fr: 1, duelIntro: 1, duelResult: 1, howto: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, majReveal: 1, uljezReveal: 1 };
+const SKIPPABLE = { fstart: 1, tstart: 1, intro: 1, voteResult: 1, reveal: 1, sortReveal: 1, linkReveal: 1, fr: 1, duelIntro: 1, duelResult: 1, howto: 1, orderReveal: 1, hiloReveal: 1, blitzReveal: 1, majReveal: 1, uljezReveal: 1, numReveal: 1 };
 
 // Vrijeme za čitanje: dulji tekst dobiva pola sekunde po riječi iznad osam (najdulja tvrdnja piramide ima 16 riječi → +4 s).
 function readSecs(base, text, allowance = 8) {
@@ -313,6 +317,13 @@ function createGame(o) {
         if (inp.p === 1) { p.lastIn = ''; return 'partial'; }
         break;
       }
+      case 'num': {
+        const a = inp.r, max = G.nm.k === 'god' ? 2100 : 1e10;
+        if (!Array.isArray(a) || a.length > G.nm.list.length || !a.every((x) => x === null || (isInt(x) && x >= 0 && x <= max))) return false;
+        p.nmA = a.slice();
+        if (inp.p === 1) { p.lastIn = ''; return 'partial'; }
+        break;
+      }
       case 'rope': {
         // nadvlačenje konopa: odgovori stižu usput; domaćin broji (točno vuče, netočno vraća)
         if (!G.du || (p.pid !== G.du.a && p.pid !== G.du.b)) return false;
@@ -428,13 +439,14 @@ function createGame(o) {
       case 'howto': return afterHowto();
       case 'order': return scoreOrder();
       case 'hilo': return scoreHilo();
+      case 'num': return scoreNum();
       case 'blitz': return scoreBlitz();
       case 'maj': return scoreMaj();
       case 'uljez': return startUljezVote();
       case 'uljezVote': return scoreUljez();
       case 'uljezReveal': return afterReveal();
       case 'majReveal': return nextMaj();
-      case 'orderReveal': case 'hiloReveal': case 'blitzReveal': return afterReveal();
+      case 'orderReveal': case 'hiloReveal': case 'blitzReveal': case 'numReveal': return afterReveal();
       case 'power': return resolvePower();
       case 'cast': return afterPower();
       case 'fstart': return startFinaleQ();
@@ -455,7 +467,7 @@ function createGame(o) {
 
   // Pamćenje među večerima: ključevi sadržaja (ne indeksi, pa ostaju valjani nakon izmjene popisa pitanja).
   const hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
-  const POOLS = { sort: 'sort', link: 'link', tf: 'tf', order: 'order', hilo: 'hilo', uljez: 'ulj', maj: 'maj', who: 'who', emoji: 'emoji' };
+  const POOLS = { sort: 'sort', link: 'link', tf: 'tf', order: 'order', hilo: 'hilo', uljez: 'ulj', maj: 'maj', who: 'who', emoji: 'emoji', est: 'est', god: 'god' };
   const itemKey = (k, it) => k + hsh(k === 'tf' ? it[0] : k === 'sort' ? it.a + '|' + it.b : k === 'hilo' ? it.q + '|' + it.a + '|' + it.b : k === 'who' ? it.o[0] : k === 'emoji' ? it.e + it.o[it.a] : it.t || it.q);
   const qKey = (q) => 'q' + hsh(q.q + '|' + q.o[q.a]);
   const history = Array.isArray(o.history) ? o.history.filter((x) => typeof x === 'string').slice(-4000) : [];
@@ -904,6 +916,7 @@ function createGame(o) {
     if (k === 'link') return startLink();
     if (k === 'order') return startOrder();
     if (k === 'hilo') return startHilo();
+    if (k === 'est' || k === 'god') return startNum(k);
     if (k === 'blitz') return startBlitz();
     if (k === 'maj') return startMaj();
     if (k === 'uljez') return startUljez();
@@ -967,6 +980,29 @@ function createGame(o) {
       while (n < a.length && a[n] === G.hl.list[n].w) n++;
       p.cnt = n;
       return n * 120 + (n === G.hl.list.length ? 200 : 0);
+    });
+  }
+  // Procjena / Koje godine?: odgovori ostaju na serveru do otkrivanja
+  function numPts(k, a, x) {
+    if (x === null || x === undefined) return 0;
+    const d = Math.abs(x - a);
+    if (k === 'god') return d === 0 ? 200 : d <= 3 ? 100 : 0;
+    return d <= a * 0.1 ? 200 : d <= a * 0.25 ? 100 : 0;
+  }
+  function startNum(k) {
+    const set = G.used[k] || (G.used[k] = new Set()), arr = D[k], list0 = [];
+    for (let i = 0; i < cfg.numN && i < arr.length; i++) { const it = arr[unusedIndex(arr, set)]; list0.push({ q: it.q, u: it.u || '', a: it.a }); }
+    G.nm = { k, list: list0 };
+    for (const p of list()) { p.nmA = null; p.gained = 0; p.cnt = 0; }
+    setPhase('num', decisionSecs(k, cfg.num, 50));
+  }
+  function scoreNum() {
+    scoreRun('numReveal', (p) => {
+      const a = p.nmA || [];
+      const pts = G.nm.list.map((x, i) => numPts(G.nm.k, x.a, a[i]));
+      p.cnt = pts.filter((v) => v === 200).length;
+      p.nmP = pts;
+      return pts.reduce((s, v) => s + v, 0);
     });
   }
   function startBlitz() {
@@ -1909,7 +1945,7 @@ function createGame(o) {
     let pr = ul ? Object.assign(pr0 || { note: p0.note }, { ul }) : pr0;
     // Only the authenticated player's accepted input, never an answer key or
     // another player's choices. A discarded/reloaded tab resumes this step.
-    const fields = { sort: 'sortA', link: 'linkA', order: 'ordA', hilo: 'hlA', blitz: 'bzA', rope: 'rpA' };
+    const fields = { sort: 'sortA', link: 'linkA', order: 'ordA', hilo: 'hlA', blitz: 'bzA', rope: 'rpA', num: 'nmA' };
     const answers = p0 && !p0.bot && fields[G.ph] && p0[fields[G.ph]];
     if (Array.isArray(answers)) pr = Object.assign(pr || { note: p0.note }, { progress: { s: G.s, ph: G.ph, r: answers.slice() } });
     if (p0 && p0.cp && G.ph === 'reveal') pr = Object.assign(pr || { note: p0.note }, { cpt: p0.cpT || '' });
@@ -1937,6 +1973,7 @@ function createGame(o) {
       case 'sort': case 'link': return 6000 + rnd(cfg.sort * 450);
       case 'order': return 5000 + rnd(cfg.order * 500);
       case 'hilo': return 8000 + rnd(cfg.hilo * 500);
+      case 'num': return 7000 + rnd(cfg.num * 500);
       case 'blitz': return Math.max(500, cfg.blitz * 1000 - 1500);
       case 'maj': return 1500 + rnd(cfg.maj * 600);
       case 'uljez': return 2500 + rnd(cfg.ulj * 500);
@@ -1967,6 +2004,7 @@ function createGame(o) {
       }
       case 'order': return { s, r: Math.random() < 0.45 ? G.or.key.slice() : shuffle(G.or.key.slice()) };
       case 'hilo': { const r = []; for (const x of G.hl.list) { const ok = Math.random() < 0.72; r.push(ok ? x.w : 1 - x.w); if (!ok) break; } return { s, r }; }
+      case 'num': return { s, r: G.nm.list.map((x) => (G.nm.k === 'god' ? Math.max(0, Math.min(2100, x.a + Math.round((Math.random() - 0.5) * 16))) : Math.max(0, Math.round(x.a * (0.6 + Math.random() * 0.8))))) };
       case 'blitz': { const n = Math.min(G.bz.list.length, 9 + rnd(10)); return { s, f: 1, r: G.bz.list.slice(0, n).map((x) => (Math.random() < 0.72 ? x[1] : 1 - x[1])) }; }
       case 'maj': return { s, v: rnd(G.mj.q.o.length) };
       case 'uljez': return { s, v: ulBotPick(b) };
@@ -2015,6 +2053,7 @@ function createGame(o) {
       if (ph === 'blitzReveal') e.x = p.bad;
       if (ph === 'majReveal') { e.mv = p.mjV; e.g = p.gained; }
       if (ph === 'uljezReveal') e.g = p.gained;
+      if (ph === 'numReveal') { e.g = p.gained; e.k = p.cnt; e.na = p.nmA || []; e.np = p.nmP || []; }
       if (G.throne && ph === 'reveal' && p.tst > 0) e.ts = p.tst;
       if (G.inFinale && !G.throne) { e.st = p.fstep; const so = stepOf(p.fu || 0); e.fu = p.fu || 0; e.fp = so.p; e.fr = so.r; if ((p.fu || 0) >= pyrTop() && p.fstep < cfg.steps) e.top = 1; if (ph === 'fr') { e.ug = p.ug; if (p.fb) e.fb = p.fb; } if (ph === 'fstart') e.fsc = p.fsc; }
       if (ph === 'reveal' && p.betRes) e.br = p.betRes;
@@ -2040,6 +2079,7 @@ function createGame(o) {
     if (ph === 'orderReveal') { v.or.key = G.or.key; if (G.or.v) v.or.v = G.or.v; }
     if (ph === 'hilo' || ph === 'hiloReveal') v.hl = { list: G.hl.list };
     if (ph === 'blitz' || ph === 'blitzReveal') v.bz = { list: G.bz.list };
+    if (ph === 'num' || ph === 'numReveal') v.nm = { k: G.nm.k, n: HOWTO[G.nm.k].n, list: G.nm.list.map((x) => (ph === 'numReveal' ? { q: x.q, u: x.u, a: x.a } : { q: x.q, u: x.u })) };
     if (G.ul && (ph === 'uljez' || ph === 'uljezVote' || ph === 'uljezReveal')) {
       v.ul = { t: G.ul.terms.map((x) => x.w) };
       if (ph !== 'uljez') { v.ul.pk = {}; for (const p of list()) if (p.ulP) v.ul.pk[p.pid] = p.ulP; }
