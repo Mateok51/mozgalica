@@ -3272,7 +3272,7 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
   border-image: url("ui/sign3.webp") 50 60 fill / 12px 18px / 0 stretch; padding: 0 6px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
 .phone .vote-head .p-title { border: 0; border-image: none; min-height: 0; padding: 0; filter: none; }
 .phone .vote-head .p-sub { margin-top: 0; color: #f6e6c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
-.pp-bar { position: relative; margin-top: 17px; padding: 0 6px; border: 0 solid transparent; border-width: 6px 12px; border-radius: 0; border-image: url("ui/pp-frame.webp") 76 fill / 26px / 0 stretch;
+.pp-bar { position: relative; margin-top: 17px; padding: 0 6px; border: 0 solid transparent; border-width: 6px 12px; border-radius: 0; border-image: url("ui/pp-card4.webp") 60 fill / 24px / 0 stretch;
   background: none; box-shadow: none; color: #4a2c12; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)); }
 .pp-bar b { position: absolute; left: 50%; top: -21px; transform: translateX(-50%); padding: 4px 18px 5px; white-space: nowrap; font-size: 0.95rem; line-height: 1;
   background: url("ui/pp-tab.webp") center / 100% 100% no-repeat; color: #ffe08a; text-shadow: 0 1px 0 #3a210c, 0 0 3px rgba(0, 0, 0, 0.6); }
@@ -3312,3 +3312,16 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
 .phone .pp-bar small { font-size: 0.8rem; line-height: 1.2; color: #3e2410; }
 .phone .pp-bar b { top: -22px; padding: 5px 20px 6px; font-size: 0.98rem; }
 #app.phone:has(.pp-bar) { padding-bottom: 40px; }
+/* gornja traka iz paketa 5: daska od ruba do ruba; ispod sredine izbočina sa žlijebom u kojem teče vrijeme */
+.screen.phone > div.p-top:has(.p-me):first-of-type { --e: calc(max(14px, env(safe-area-inset-top, 0px)) - 14px); box-sizing: border-box; height: calc(var(--e) + 70px);
+  margin: calc(-18px - var(--e)) -40px 0; padding: calc(var(--e) + 16px) 30px 0; border: 0; border-image: none; align-items: start; align-content: start; grid-template-rows: 28px;
+  background: url("ui/hdr-plain.webp") center bottom / 100% 70px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5)); }
+.screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer) { height: calc(var(--e) + 86px); padding-bottom: 0; grid-template-rows: 28px;
+  background: url("ui/hdr.webp") center bottom / 100% 86px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
+.screen.phone > div.p-top:has(.p-me):first-of-type + .timer { --h: 12px; height: 12px; width: calc((100% + 80px) * 0.482); margin: -52px auto 28px; border: 0; border-image: none; border-radius: 99px; }
+.screen.phone > div.p-top:has(.p-me):first-of-type + .timer > div { height: 100%; margin: 0; }
+/* Power Pick: šesterokutna pločica i rozeta iz paketa 5 */
+.phone .pp-bar { border-width: 14px 16px; }
+.phone .pp-bar b { top: -26px; padding: 7px 26px 8px; font-size: 0.98rem; background-size: 100% 100%; }
+.phone .pp-bar .pp-med { width: 34px; height: 46px; margin: -6px 0 -4px; background-image: url("ui/rosette.webp"); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+#app.phone:has(> div.p-top:has(.p-me):first-of-type) { overflow: visible; }
