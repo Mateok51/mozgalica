@@ -2798,7 +2798,7 @@
           const voters = voterFaces(d.P.filter((p) => p.vt === i), 5);
           const cls = d.ph === 'voteResult' ? (i === d.cw ? ' win' : ' lose') : (max > 0 && counts[i] === max ? ' lead' : '');
           const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + ' <img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"><span class="pp-lb"> power pick</span></span></span>' : '';
-          return '<div class="door o' + i + cls + (ppT ? ' pp-on' : '') + '"' + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="vcount' + (counts[i] ? '' : ' zero') + '" data-bk="vc' + i + '">' + counts[i] + '</span><div class="dn"><span>' + esc(c) + '</span></div><div class="voters">' + voters + '</div><span class="knob"></span></div>';
+          return '<div class="door o' + i + cls + (ppT ? ' pp-on' : '') + '"' + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="vcount' + (counts[i] ? '' : ' zero') + '" data-bk="vc' + i + '">' + counts[i] + '</span>' + catIll(c) + '<div class="dn"><span>' + esc(c) + '</span></div><div class="voters">' + voters + '</div><span class="knob"></span></div>';
         }).join('');
         const voted = d.P.filter((p) => p.vt !== undefined).length;
         const label = d.ph === 'vote' ? (d.ir ? 'Pitanje sa slikom! ' : '') + 'Glasajte za kategoriju! Glasalo ' + voted + ' od ' + d.P.filter((p) => p.c).length
@@ -3089,7 +3089,7 @@
           const cls = res ? (i === d.cw ? ' win' : ' lose') : (mine === i ? ' picked' : '');
           const dst = !res && mine !== -1 ? (mine === i ? 'picked' : 'dim') : '';
           const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + ' <img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"><span class="pp-lb"> power pick</span></span></span>' : '';
-          return '<button class="door-btn o' + i + cls + (ppT ? ' pp-on' : '') + (L.ppOn && !res && mine === -1 ? ' pp-arm' : '') + '" data-v="' + i + '" data-bk="dv' + i + '" data-bv="' + dst + '"' + (dst ? ' data-ba="' + (dst === 'picked' ? 'pickIn' : 'dimIn') + '"' : '') + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + (res || mine !== -1 || ppBy ? ' disabled' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="dname"><span>' + esc(c) + '</span></span>' +
+          return '<button class="door-btn o' + i + cls + (ppT ? ' pp-on' : '') + (L.ppOn && !res && mine === -1 ? ' pp-arm' : '') + '" data-v="' + i + '" data-bk="dv' + i + '" data-bv="' + dst + '"' + (dst ? ' data-ba="' + (dst === 'picked' ? 'pickIn' : 'dimIn') + '"' : '') + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + (res || mine !== -1 || ppBy ? ' disabled' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + catIll(c) + '<span class="dname"><span>' + esc(c) + '</span></span>' +
             '<span class="dvoters">' + faces + '</span></button>';
         }).join('');
         const cwN = d.cats[d.cw] || '', resT = '<span class="vk' + (cwN.length > 12 ? ' long' : '') + '">Kategorija: </span><span class="vc' + (cwN.length > 18 ? ' long' : '') + '" style="color:var(--gold)">' + esc(cwN) + '</span>';
@@ -3223,6 +3223,10 @@
     const t = d.it.t || '', fin = /finale/i.test(t);
     return '<div class="ann' + (fin ? ' fin' : '') + '" style="--dur:' + Math.max(800, d.dur) + 'ms;--el:' + Math.max(0, d.dur - d.ms) + 'ms"><div class="ann-t" style="--n:' + Math.max(4, t.length) + '">' + esc(t) + '</div><div class="ann-s">' + esc((/^Runda \d+$/.test(t) && t !== 'Runda 1' ? (t === 'Runda ' + (d.nr || 3) ? 'Još samo jedna runda.' : 'Vrijeme je za novu rundu.') : ANN_SUB[t]) || d.it.sub || '') + '</div></div>';
   }
+  // ilustracije kategorija na vratima (ui/cat/<naziv>.webp); kategorija bez slike ima prazna vrata
+  const CAT_ILL = new Set(['kemija', 'kuhinje-svijeta', 'moda', 'videoigre']);
+  function catSlug(c) { return String(c).toLowerCase().replace(/[čć]/g, 'c').replace(/đ/g, 'd').replace(/š/g, 's').replace(/ž/g, 'z').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function catIll(c) { const k = catSlug(c); return CAT_ILL.has(k) ? '<img class="dill" src="ui/cat/' + k + '.webp" alt="" draggable="false">' : ''; }
   function voterFaces(list, maxN) {
     const show = list.length > maxN ? list.slice(0, maxN - 1) : list;
     return show.map((p) => '<span class="vface" title="' + esc(p.n) + '">' + avSvg(p.a, 'idle') + '</span>').join('') + (list.length > show.length ? '<span class="vface more">+' + (list.length - show.length) + '</span>' : '');
