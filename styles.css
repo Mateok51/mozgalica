@@ -3221,3 +3221,6 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .door .dn { font-size: clamp(0.8rem, 1.1vw, 2rem); line-height: 1.08; }
 /* v167: odgovori na novim obojenim daskama (ui/ans3) debelim slovima, kao natpisi na vratima */
 .opt, .p-opt, .opt.opt .txt, .p-opt.p-opt .otxt, .p-opt.p-opt > span, .p-opt.p-opt > span:last-child, .p-opts.two .p-opt, .rv-opts.two .p-opt, .mg-tf .p-opt { font-family: var(--font-body); font-weight: 900; letter-spacing: 0.01em; font-variant: normal; }
+/* početni ekran zadržava bogatije gumbe sa zlatnim okovom dok ne stigne novi „glavni” gumb u stilu vrata */
+.home .btn, .home #host, .home #join, .home #hostp, .home #demo { border-image-source: url("ui/btn-neutral.webp"); }
+.home .home-link:not(.home-foot .home-link) { border-image-source: url("ui/btn-wood.webp"); }
