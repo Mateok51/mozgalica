@@ -37,7 +37,7 @@
     const SETS = {
       start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-wall', 'logo', 'menu-wide', 'menu-small', 'menu-round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
-      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pw-card', 'btn3-wood', 'btn3-purple',
+      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'pw-card', 'btn3-wood', 'btn3-purple',
         'pw-led', 'pw-sluz', 'pw-grick', 'pw-bomba', 'pw-dupli', 'pw-pola', 'pw-stit'].map(W),
       finale: ['step'].map(W),
     };
@@ -2797,7 +2797,7 @@
         const doors = d.cats.map((c, i) => {
           const voters = voterFaces(d.P.filter((p) => p.vt === i), 5);
           const cls = d.ph === 'voteResult' ? (i === d.cw ? ' win' : ' lose') : (max > 0 && counts[i] === max ? ' lead' : '');
-          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + ' <img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"><span class="pp-lb"> power pick</span></span></span>' : '';
+          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + '</span><span class="pp-lb"> Power pick</span></span>' : '';
           return '<div class="door o' + i + cls + (ppT ? ' pp-on' : '') + '"' + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="vcount' + (counts[i] ? '' : ' zero') + '" data-bk="vc' + i + '">' + counts[i] + '</span>' + catIll(c) + '<div class="dn"><span>' + esc(c) + '</span></div><div class="voters">' + voters + '</div><span class="knob"></span></div>';
         }).join('');
         const voted = d.P.filter((p) => p.vt !== undefined).length;
@@ -3088,13 +3088,13 @@
           const faces = voterFaces(who, 4);
           const cls = res ? (i === d.cw ? ' win' : ' lose') : (mine === i ? ' picked' : '');
           const dst = !res && mine !== -1 ? (mine === i ? 'picked' : 'dim') : '';
-          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + ' <img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"><span class="pp-lb"> power pick</span></span></span>' : '';
+          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + '</span><span class="pp-lb"> Power pick</span></span>' : '';
           return '<button class="door-btn o' + i + cls + (ppT ? ' pp-on' : '') + (L.ppOn && !res && mine === -1 ? ' pp-arm' : '') + '" data-v="' + i + '" data-bk="dv' + i + '" data-bv="' + dst + '"' + (dst ? ' data-ba="' + (dst === 'picked' ? 'pickIn' : 'dimIn') + '"' : '') + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + (res || mine !== -1 || ppBy ? ' disabled' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + catIll(c) + '<span class="dname"><span>' + esc(c) + '</span></span>' +
             '<span class="dvoters">' + faces + '</span>' + '</button>';
         }).join('');
-        const cwN = d.cats[d.cw] || '', resT = '<span class="vk' + (cwN.length > 12 ? ' long' : '') + '">Kategorija: </span><span class="vc' + (cwN.length > 18 ? ' long' : '') + '" style="color:var(--gold)">' + esc(cwN) + '</span>';
-        h = (rl ? '<style>' + rl.css + '</style>' : '') + head + (res ? '<div class="timer spent" aria-hidden="true"><div></div></div>' : timerHtml()) + '<div class="vote-head"><div class="p-title">' + (res ? (rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">Ždrijeb bira…</span><span class="rl-post" style="--rd:' + rl.R + 'ms">' + resT + '</span>' : resT) : (d.ir ? 'Pitanje sa slikom' : 'Odaberi kategoriju')) + '</div>' +
-          '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>Neriješeno! Odlučio je ždrijeb.</span>' : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) : 'Kreće pitanje…') : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) + ' bira kategoriju' : mine !== -1 ? 'Glas zaprimljen <img class="ic" src="ui/ic-check.webp" alt="" draggable="false">' : L.ppOn ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: dodirni vrata koja želiš' : 'Glasaj za kategoriju: dodirni vrata.') + '</div></div>' +
+        const cwN = d.cats[d.cw] || '', resT = '<span class="vc' + (cwN.length > 18 ? ' long' : '') + '" style="color:var(--gold)">' + arcText(cwN) + '</span>';
+        h = (rl ? '<style>' + rl.css + '</style>' : '') + head + (res ? '<div class="timer spent" aria-hidden="true"><div></div></div>' : timerHtml()) + '<div class="vote-head"><div class="p-title">' + (res ? (rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">' + arcText('Ždrijeb bira…') + '</span><span class="rl-post" style="--rd:' + rl.R + 'ms">' + resT + '</span>' : resT) : arcText(d.ir ? 'Pitanje sa slikom' : 'Odaberi kategoriju')) + '</div>' +
+          '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>Neriješeno! Odlučio je ždrijeb.</span>' : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) : arcText('Kreće pitanje…', 0.6)) : '') + '</div></div>' +
           '<div class="door-btns">' + doorBtns + '</div>' + ppBar +
 
           '';
@@ -3216,6 +3216,12 @@
 
   function barRow(d) {
     return '<div class="bar-row' + (d.ph === 'reveal' ? ' rv-hold' : '') + '">' + d.P.map((p) => '<div class="bw' + (p.id === PID ? ' me' : '') + '" data-pid="' + esc(p.id) + '" title="' + esc(p.n) + '" aria-label="' + esc(p.n) + '"><span class="glow"></span>' + characterFrame(d, p) + (p.ok ? '<span class="ok" data-bk="bw' + esc(p.id) + '" data-bv="1">✓</span>' : '') + '</div>').join('') + '</div>';
+  }
+  // tekst savijen po luku drvene ploče: svako slovo malo spušteno i zakrenuto prema krajevima (čitači ekrana čuju cijeli tekst)
+  function arcText(t, k) {
+    const ch = [...t], n = ch.length, h = (n - 1) / 2 || 1;
+    const ak = ((k || 1) * Math.min(1, n / 18)).toFixed(2);
+    return '<span class="arc" aria-label="' + esc(t) + '" style="--ak:' + ak + '">' + ch.map((c, i) => '<span aria-hidden="true" style="--t:' + ((i - h) / h).toFixed(3) + '">' + (c === ' ' ? '&nbsp;' : esc(c)) + '</span>').join('') + '</span>';
   }
   function hudRound(rl, nr) { const m = /^Runda (\d+)$/.exec(rl || ''); return m ? 'Runda ' + m[1] + '/' + (nr || 3) : (rl || ''); }
   const ANN_SUB = { 'Runda 1': 'Avantura počinje.', 'Runda 2': 'Vrijeme je za novu rundu.', 'Runda 3': 'Još samo jedna runda.', 'Veliko finale': 'Sve se odlučuje sada.' };

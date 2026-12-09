@@ -3313,9 +3313,9 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
 .phone .pp-bar b { top: -22px; padding: 5px 20px 6px; font-size: 0.98rem; }
 #app.phone:has(.pp-bar) { padding-bottom: 40px; }
 /* gornja traka iz paketa 5: daska od ruba do ruba; ispod sredine izbočina sa žlijebom u kojem teče vrijeme */
-.screen.phone > div.p-top:has(.p-me):first-of-type { --e: calc(max(14px, env(safe-area-inset-top, 0px)) - 14px); box-sizing: border-box; height: calc(var(--e) + 70px);
+.screen.phone > div.p-top:has(.p-me):first-of-type { --e: calc(max(14px, env(safe-area-inset-top, 0px)) - 14px); box-sizing: border-box; height: calc(var(--e) + 58px);
   margin: calc(-18px - var(--e)) -40px 0; padding: calc(var(--e) + 16px) 30px 0; border: 0; border-image: none; align-items: start; align-content: start; grid-template-rows: 28px;
-  background: url("ui/hdr-plain.webp") center bottom / 100% 70px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5)); }
+  background: url("ui/hdr-plain.webp") center bottom / 100% 58px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5)); }
 .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer) { height: calc(var(--e) + 86px); padding-bottom: 0; grid-template-rows: 28px;
   background: url("ui/hdr.webp") center bottom / 100% 86px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
 .screen.phone > div.p-top:has(.p-me):first-of-type + .timer { --h: 12px; height: 12px; width: calc((100% + 80px) * 0.482); margin: -52px auto 28px; border: 0; border-image: none; border-radius: 99px; }
@@ -3334,3 +3334,27 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
 .phone .vote-head .p-title { font-size: clamp(1.1rem, 5.4vw, 1.42rem); }
 @media (max-height: 720px) { .phone .vote-head { padding: 12px 28px 16px; } .phone .door-btn { width: min(100%, calc((100dvh - 290px) / 2 * 0.70)); } }
 @media (min-height: 721px) and (orientation: portrait) { .phone .door-btn { width: min(100%, calc((100dvh - 378px) / 2 * 0.70)); } }
+.phone .vote-head { width: min(96%, 340px); padding: 20px 32px 26px; }
+@media (max-height: 720px) { .phone .vote-head { padding: 17px 30px 22px; } }
+/* naslov i podnaslov savijeni po luku ploče */
+.arc { --ak: 1; display: inline-block; white-space: nowrap; }
+.arc > span { display: inline-block; transform: translateY(calc(var(--t) * var(--t) * var(--ak) * 7px)) rotate(calc(var(--t) * var(--ak) * 8deg)); }
+.tv .arc > span { transform: none; }
+.phone .vote-head .p-sub:empty { display: none; }
+/* tekst na luku: okomito na sredini ploče */
+.phone .vote-head { padding: 17px 32px 23px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.phone .vote-head .p-title { display: block; text-align: center; line-height: 1.1; }
+.phone .vote-head .p-title .arc { transform: translateY(-3px); }
+@media (max-height: 720px) { .phone .vote-head { padding: 15px 30px 20px; min-height: 58px; } }
+
+/* Power Pick: beđ iznad vrata (okvir s likom, daska s imenom, vrpca) */
+.pp-tag, .tv .pp-tag { display: block; top: 0; left: 50%; width: min(88%, 176px); aspect-ratio: 1584 / 704; height: auto; max-width: none; padding: 0; gap: 0; border: 0; border-radius: 0; box-shadow: none;
+  transform: translate(-50%, -40%); background: url("ui/pp-badge.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); font-size: 1rem; z-index: 7; }
+.tv .pp-tag { width: min(96%, 300px); transform: translate(-50%, -24%); }
+.pp-tag .pp-av, .tv .pp-tag .pp-av { position: absolute; left: 4.2%; top: 9.2%; width: 21.6%; height: auto; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #6b3d1c; box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+.pp-tag .pp-tx { position: absolute; left: 28%; right: 25%; top: 13%; height: 42%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  font: 900 clamp(0.66rem, 3.2vw, 0.95rem)/1 var(--font-body); color: #fff4dc; text-shadow: 0 1.5px 0 #3a1e08, 0 0 3px rgba(58,30,8,.8); white-space: nowrap; text-overflow: ellipsis; }
+.pp-tag .pp-lb, .tv .pp-tag .pp-lb { display: flex; position: absolute; left: 19%; right: 19%; top: 66%; height: 21%; align-items: center; justify-content: center;
+  font: 900 clamp(0.46rem, 2.2vw, 0.68rem)/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: #ffe7a6; text-shadow: 0 1px 0 #5a120c; white-space: nowrap; }
+.tv .pp-tag .pp-tx { font-size: clamp(0.9rem, 1.4vw, 1.5rem); }
+.tv .pp-tag .pp-lb { font-size: clamp(0.62rem, 0.9vw, 1rem); }
