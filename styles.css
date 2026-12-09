@@ -3190,16 +3190,13 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
   .daily-screen .dl-all-a .dl-h { max-width: 9em; margin-inline: auto; }
   .daily-screen .dl-all-a .dl-stats { flex-direction: column; align-items: center; gap: 4px; }
 }
-/* vrata kategorija v3: kameni luk, naziv na obojenoj dasci ispod vrata (iste daske kao odgovori) */
-.door, .door-btn { aspect-ratio: 600 / 860; background: url("ui/door3-red.webp") center top / 100% auto no-repeat; }
-.door.o1, .door-btn.o1 { background-image: url("ui/door3-blue.webp"); }
-.door.o2, .door-btn.o2 { background-image: url("ui/door3-gold.webp"); }
-.door.o3, .door-btn.o3 { background-image: url("ui/door3-green.webp"); }
-.door .dn, .door-btn .dname { top: auto; bottom: 0; left: 0; right: 0; height: auto; min-height: 19%; padding: 0 4px; overflow: visible;
-  border: solid transparent; border-width: 10px 13px; border-image: url("ui/ans2-red.webp") 140 175 fill / 10px 13px / 0 stretch; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-.door.o1 .dn, .door-btn.o1 .dname { border-image-source: url("ui/ans2-blue.webp"); }
-.door.o2 .dn, .door-btn.o2 .dname { border-image-source: url("ui/ans2-gold.webp"); }
-.door.o3 .dn, .door-btn.o3 .dname { border-image-source: url("ui/ans2-green.webp"); }
-.door-btn .dname { font-size: 0.98rem; line-height: 1.05; }
+/* vrata kategorija v4: kameni luk i oslikana ploča s nazivom u istoj slici (ploča sjedi na pragu) */
+.door, .door-btn { aspect-ratio: 600 / 840; background: url("ui/door4-red.webp") center top / 100% 100% no-repeat; }
+.door.o1, .door-btn.o1 { background-image: url("ui/door4-blue.webp"); }
+.door.o2, .door-btn.o2 { background-image: url("ui/door4-gold.webp"); }
+.door.o3, .door-btn.o3 { background-image: url("ui/door4-green.webp"); }
+.door .dn, .door-btn .dname { top: 81.5%; bottom: 2.2%; left: 5%; right: 5%; height: auto; padding: 0 2px; overflow: hidden;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 6px rgba(0, 0, 0, 0.6); }
+.door-btn .dname { font-size: 0.92rem; line-height: 1.02; }
 .door .voters, .door-btn .dvoters { bottom: 24%; }
 .door .vcount { bottom: 25%; }
