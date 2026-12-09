@@ -623,7 +623,7 @@
   .timer.urgent > div { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 45%), linear-gradient(90deg, #a81a10, #e0401a); }
   /* nova mobilna pozadina: bez dodatnih slojeva preko slike */
   @media (orientation: portrait) {
-    body { background: #120a06 url("ui/bg-wall.webp") center center / cover fixed no-repeat; }
+    body { background: #120a06 url("ui/bg-wall.webp") center top / cover fixed no-repeat; }
     body::before, body::after { display: none; }
   }
   /* računalo i položen tablet: iste daske kao na mobitelu; prizor krčme ostaje samo na TV-u (likovi stoje na podu krčme) */
@@ -3325,3 +3325,7 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
 .phone .pp-bar b { top: -26px; padding: 7px 26px 8px; font-size: 0.98rem; background-size: 100% 100%; }
 .phone .pp-bar .pp-med { width: 34px; height: 46px; margin: -6px 0 -4px; background-image: url("ui/rosette.webp"); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
 #app.phone:has(> div.p-top:has(.p-me):first-of-type) { overflow: visible; }
+/* Power Pick bez zlatnog obruba i sjaja; više razmaka do tipki zvuka */
+.phone .pp-bar, .phone .pp-bar.on { animation: none; box-shadow: none; width: min(calc(100vw - 164px), 250px); padding-inline: 0; gap: 6px; }
+.phone .pp-bar.on { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)) brightness(1.08); }
+.phone .pp-bar small { font-size: 0.76rem; }
