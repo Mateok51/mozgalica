@@ -3198,6 +3198,8 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 .door .dn, .door-btn .dname { top: 86%; bottom: 3%; left: 6%; right: 6%; height: auto; padding: 0 2px; overflow: hidden;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 6px rgba(0, 0, 0, 0.6); }
 .door-btn .dname { font-size: 0.92rem; line-height: 1.02; }
+/* žuta vrata imaju isti natpis kao ostala (stari v143 obrub za žuta vrata bio je jači pa je „Moda” izgledala podebljano) */
+.door.o2 .dn, .door-btn.o2 .dname { text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 0 6px rgba(0, 0, 0, 0.6); }
 .door .voters, .door-btn .dvoters { bottom: 21%; }
 .door .vcount { bottom: 22%; }
 /* ilustracija kategorije na vratima (ui/cat), ispod glasača i natpisa */
