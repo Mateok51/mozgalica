@@ -3470,7 +3470,7 @@
     }
     const x = list[st.i], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', nm.k === 'god' ? '' : '000', '0', 'b'];
     const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši"><span>⌫</span></button>' : !k ? '<span class="nm-k nm-gap" aria-hidden="true"></span>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
-    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span><small class="mg-ts">' + (nm.k === 'god' ? 'Upiši točnu godinu' : 'Upiši točan broj') + '</small></div><div class="nm-qbox"><span class="nm-tab">Pitanje ' + (st.i + 1) + '/' + list.length + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
+    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span><small class="mg-ts">' + (nm.k === 'god' ? 'Upiši točnu godinu' : 'Upiši točan broj') + '</small></div>' + (function () { const ago = st.fl ? Date.now() - st.fl.t : 1e9; return ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status"><img class="ic" src="ui/mark-ok.webp" alt="" draggable="false"> Spremljeno: ' + esc(numFmt(+st.fl.v, nm.k)) + '</div>' : '<div class="nm-qbox">'; })() + '<span class="nm-tab">Pitanje ' + (st.i + 1) + '/' + list.length + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
       '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div></div><div class="nm-pad">' + keys.map(key).join('') + '</div>' +
       '<button class="p-opt o3 nm-ok" data-nk="ok"' + (st.buf ? '' : ' disabled') + '><span class="otxt">' + (st.i + 1 < list.length ? 'Dalje' : 'Pošalji') + '</span></button></div>';
   }
@@ -3484,7 +3484,7 @@
       return b;
     });
     return '<div class="mg-list nm-sol">' + nm.list.map((x, i) => '<div class="mg-btn' + (!mine || pts[i] ? ' set' : '') + '"><span class="n">' + (i + 1) + '</span><span class="nm-q">' + esc(x.q) +
-      (mine ? '<small>Ti: ' + numFmt(mine[i], nm.k) + (mine[i] == null ? '' : numUnit(x, nm.k)) + (pts[i] ? ' · <b>+' + pts[i] + '</b>' : '') + '</small>' : best[i] ? '<small>Najbliže: ' + esc(best[i].n) + ' (' + numFmt(best[i].v, nm.k) + ')</small>' : '') +
+      (mine ? '<small class="nm-me">' + (mine[i] == null ? '' : mkImg(!!pts[i]) + ' ') + 'Ti: ' + numFmt(mine[i], nm.k) + (mine[i] == null ? '' : numUnit(x, nm.k)) + (pts[i] ? ' · <b>+' + pts[i] + '</b>' : '') + '</small>' : best[i] ? '<small>Najbliže: ' + esc(best[i].n) + ' (' + numFmt(best[i].v, nm.k) + ')</small>' : '') +
       '</span><span class="val">' + numFmt(x.a, nm.k) + '<small class="nm-u">' + numUnit(x, nm.k) + '</small></span></div>').join('') + '</div>';
   }
   function blitzPhone(d, me) {
@@ -4467,7 +4467,7 @@
       const k = b.dataset.nk, max = nm.k === 'god' ? 4 : 10;
       if (k === 'ok') {
         if (!st.buf) return;
-        st.r.push(+st.buf); st.buf = ''; st.i++; AUDIO.play('tap');
+        st.r.push(+st.buf); st.fl = { t: Date.now(), v: st.buf }; st.buf = ''; st.i++; AUDIO.play('tap');
         if (st.i >= list.length) sendInput({ r: st.r.slice() }); else { sendPartial({ r: st.r.slice(), p: 1 }); phoneRender(true); }
         return;
       }

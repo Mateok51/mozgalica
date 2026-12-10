@@ -4185,3 +4185,18 @@ body:has(#app .lob-set-ov) .audio-controls { visibility: hidden; }
   padding: 9px 6px 10px; color: #3a2410; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
 #app.phone .whoq li i { color: #8a5a22; }
 #app.phone .whoq-k { text-transform: uppercase; }
+/* v169: Koje godine? / Procjena: nakon „Dalje” jasno se vidi da je odgovor spremljen i da je stiglo novo pitanje */
+.nm-qbox { position: relative; }
+.nm-next .mg-q, .nm-next .nm-tab { animation: nmNext 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both; animation-delay: calc(-1 * var(--ago, 0ms)); }
+.nm-saved { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px 10px; white-space: nowrap;
+  border: 0 solid transparent; border-width: 0 14px; border-image: url("ui/code-plaque.webp") 0 44 0 44 fill / 0 14px / 0 stretch; font: 900 1.05rem/1 var(--font-body); color: #2f5a14;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); pointer-events: none; animation: nmSaved 1.6s ease both; animation-delay: calc(-1 * var(--ago, 0ms)); }
+.nm-saved .ic { width: 1.3em; height: 1.3em; }
+@keyframes nmNext { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes nmSaved { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.8); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 20%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .nm-next .mg-q, .nm-next .nm-tab { animation: none; } .nm-saved { animation-duration: 1.6s; animation-name: nmSavedCalm; } }
+@keyframes nmSavedCalm { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+/* v169: Koje godine? rezultat: tvoj odgovor čitljiv, s oznakom točno/netočno; prazno polje bez lomljenja */
+#app .mg-num .nm-qbox .nm-disp i { white-space: nowrap; font-size: 1.15rem; }
+#app.phone .nm-sol .nm-q small.nm-me { display: block; margin-top: 3px; font: 800 0.9rem/1.2 var(--font-body); color: #f3dfb6; opacity: 1; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+#app.phone .nm-sol .nm-q small.nm-me b { color: #9be07a; }
