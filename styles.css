@@ -4315,13 +4315,6 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .th-seat .th-crown { top: -16%; }
 .th-seat .th-crown { background: none; clip-path: none; width: 44%; height: auto; aspect-ratio: 1; top: -24%; }
 .th-seat .th-crown img { width: 100%; height: 100%; object-fit: contain; display: block; }
-/* Božić i zima (v174): naslikani snijeg s ledenicama leži na vrhu gornje daske */
-html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type::before,
-html[data-season="winter"] .screen.phone > div.p-top:has(.p-me):first-of-type::before {
-  content: ""; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1400 / 169; transform: translateY(-14%); pointer-events: none; z-index: 0;
-  background: url("ui/snow-bar.webp") center top / 100% 100% no-repeat; }
-html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type > *,
-html[data-season="winter"] .screen.phone > div.p-top:has(.p-me):first-of-type > * { position: relative; z-index: 1; }
 /* ime vođe ispod trona: čisti tekst (zlatno ime + bodovi), bez okvira */
 .th-name { background: none; box-shadow: none; padding: 0; border-radius: 0; gap: 10px; margin-top: 2px;
   text-shadow: 0 2px 0 #2a1606, 1px 0 0 #2a1606, -1px 0 0 #2a1606, 0 -1px 0 #2a1606, 0 0 10px rgba(0, 0, 0, 0.7); }
