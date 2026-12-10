@@ -3494,5 +3494,36 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   font: 900 1.45rem/1 var(--font-body); text-shadow: 0 2px 0 #3a1e08, 0 0 3px rgba(58,30,8,.7); filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); }
 #app .mg-num .nm-k.nm-del { font-size: 1.3rem; filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)) brightness(0.9); }
 #app .mg-num .nm-pad { gap: 8px; padding: 6px; border: 18px solid transparent; border-image: url("ui/frame3.webp") 110 fill / 18px / 0 stretch; }
+@media (max-height: 700px) { #app .mg-num .nm-k { min-height: 42px; border-width: 12px; border-image-width: 12px; font-size: 1.2rem; } #app .mg-num .nm-pad { border-width: 14px; border-image-width: 14px; padding: 3px; gap: 5px; } }
+
+/* Procjena: pitanje i upisani broj u jednom drvenom okviru s metalnim kutovima, naslov na drvenoj ploči */
+#app .mg-num .mg-t { align-self: center; padding: 14px 34px 18px; background: url("ui/sign-arc.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45)); color: #fff1d2; text-shadow: 0 2px 0 #3a1e08; }
+#app .mg-num .nm-qbox { display: contents; }
 #app .mg-num .mg-q.mg-q.mg-q { border-width: 24px; border-image: url("ui/qframe.webp") 92 fill / 24px / 0 stretch; padding: 4px 6px; }
-@media (max-height: 700px) { #app .mg-num .nm-k { min-height: 42px; border-width: 12px; border-image-width: 12px; font-size: 1.2rem; } #app .mg-num .nm-pad { border-width: 14px; border-image-width: 14px; padding: 3px; gap: 5px; } #app .mg-num .mg-q.mg-q.mg-q { border-width: 18px; border-image-width: 18px; } }
+@media (max-height: 700px) { #app .mg-num .mg-t { padding: 10px 30px 14px; } #app .mg-num .mg-q.mg-q.mg-q { border-width: 18px; border-image-width: 18px; } }
+
+/* Ulog u finalu (mockup Uloži bodove): tema na visećoj pločici, ponuda na pergamentu u okviru, obojene daske sa zlatnim kutovima */
+#app.phone .risk-cat { min-width: 120px; height: 64px; box-sizing: border-box; display: grid; place-items: center; padding: 25px 18px 0; background: url("ui/hang.webp") center / 100% 100% no-repeat; margin-top: -26px; }
+#app.phone .risk-cat span { font: 900 0.8rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .02em; color: #fff1d2; text-shadow: 0 2px 0 #3a1e08; white-space: nowrap; }
+#app.phone .risk-cat:has(span:empty) { display: none; }
+#app.phone .risk-theme { order: 0; }
+#app.phone .risk-theme small { order: 2; margin-top: 4px; }
+#app.phone .risk-box { display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; border: 26px solid transparent; border-image: url("ui/qframe.webp") 92 fill / 26px / 0 stretch; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
+#app.phone .risk-box .p-sub { margin: 0; color: #3a2410; text-shadow: none; font-weight: 800; }
+#app.phone .risk-box .timer { margin: 0 4px; }
+#app.phone .risk-c, #app.phone .risk-c.r1, #app.phone .risk-c.r2, #app.phone .risk-c.r3 { border-width: 14px 16px; border-image: url("ui/bet-green.webp") 52 fill / 14px 16px / 0 stretch; min-height: 58px; padding: 0 6px; text-shadow: 0 1.5px 0 rgba(30,14,4,.85); }
+#app.phone .risk-c.r1 { border-image-source: url("ui/bet-blue.webp"); }
+#app.phone .risk-c.r2 { border-image-source: url("ui/bet-gold.webp"); }
+#app.phone .risk-c.r3 { border-image-source: url("ui/bet-red.webp"); }
+@media (max-height: 700px) { #app.phone .risk-box { border-width: 18px; border-image-width: 18px; gap: 5px; } #app.phone .risk-c, #app.phone .risk-c.r1, #app.phone .risk-c.r2, #app.phone .risk-c.r3 { min-height: 48px; border-width: 11px 13px; border-image-width: 11px 13px; } #app.phone .risk-cat { height: 53px; min-width: 100px; padding-top: 20px; } }
+/* tipke zadržavaju omjer pločice; tipkovnica se suzi kad nema visine */
+#app .mg-num .nm-k, #app .mg-num .nm-k.nm-gap { min-height: 0; aspect-ratio: 1.55; height: auto; }
+#app .mg-num .nm-pad { width: 100%; max-width: min(100%, calc((100dvh - 330px) * 0.98)); margin-inline: auto; box-sizing: border-box; }
+@media (max-height: 700px) { #app .mg-num .nm-k, #app .mg-num .nm-k.nm-gap { min-height: 0; } }
+@media (max-height: 640px) {
+  #app.phone .risk-box { border-width: 15px; border-image-width: 15px; gap: 4px; padding: 2px 0; }
+  #app.phone .risk-box .p-sub { font-size: 0.8rem; line-height: 1.2; }
+  #app.phone .risk-c, #app.phone .risk-c.r1, #app.phone .risk-c.r2, #app.phone .risk-c.r3 { min-height: 44px; }
+  #app.phone .risk-cat { height: 46px; min-width: 88px; padding-top: 17px; }
+  #app.phone .risk-cat span { font-size: 0.7rem; }
+}
