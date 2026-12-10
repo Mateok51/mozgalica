@@ -37,7 +37,7 @@
     const SETS = {
       start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-wall', 'logo', 'menu-wide', 'menu-small', 'menu-round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
-      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'hang', 'qframe', 'ans-ok', 'ans-no', 'pw-card', 'btn3-wood', 'btn3-purple',
+      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'hang', 'qframe', 'ans-ok', 'ans-no', 'pw-card', 'btn3-wood', 'btn3-purple',
         'pw-led', 'pw-sluz', 'pw-grick', 'pw-bomba', 'pw-dupli', 'pw-pola', 'pw-stit'].map(W),
       finale: ['step'].map(W),
     };
@@ -4084,7 +4084,7 @@
     const b = revBoard(d, el);
     const sum = (none ? 'Vrijeme je isteklo · <b>+0</b>' : ok ? 'Točno! <b>+' + me.g + '</b>' + (me.d ? ' (×2)' : '') : me.ub ? 'Netočno · <b>+' + me.ub + '</b> (Novčić utjehe)' : 'Netočno · <b>+0</b>') + (me.br ? ' · ulog <b>' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</b>' : '');
     const wh = wheel(d);
-    return '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill">' + esc(d.q.c) + '</span><span aria-hidden="true"></span></div><style>' + wh.css + '</style><div class="rv wheel" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms;--rvw:' + whT(d).walk + 'ms">' +
+    return '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill pl-sw" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms"><span class="pl-a">' + esc(d.q.c) + '</span><span class="pl-b" aria-hidden="true">Rezultat</span></span><span aria-hidden="true"></span></div><style>' + wh.css + '</style><div class="rv wheel" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms;--rvw:' + whT(d).walk + 'ms">' +
       '<div class="rv-a">' + qTextHtml(d, false) + revOpts(d, me.ch, false) + pts + (me.br ? '<div class="rv-bet' + (me.br < 0 ? ' neg' : '') + '">Ulog: ' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</div>' : '') + (me.cp ? '<div class="rv-bet">🕵️ Kopirao si odgovor: <b>' + (PV && PV.cpt ? esc(nameOf(d, PV.cpt)) : 'meta nije odgovorila, bez bodova') + '</b></div>' : '') + '</div>' +
       '<div class="rv-b">' + (d.th ? throneHtml(d, { mini: 1 }) : '') + '<div class="rv-sum">' + sum + '</div>' + b.html + (d.mo ? tdLine(d) : b.lead ? '<div class="rv-lead">Novo vodstvo: ' + esc(b.lead.id === PID ? 'ti' : b.lead.n) + '!</div>' : '') + krBox(d, me) + '</div></div>';
   }
