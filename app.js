@@ -37,7 +37,7 @@
     const SETS = {
       start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-wall', 'logo', 'menu-wide', 'menu-small', 'menu-round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
-      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'win-pod', 'win-title', 'btn-green4', 'row-parch', 'row-wood', 'rosette1', 'rosette2', 'rosette3', 'hang', 'qframe', 'ans-ok', 'ans-no', 'pw-card', 'btn3-wood', 'btn3-purple',
+      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'win-pod', 'win-title', 'btn-green4', 'row-parch', 'row-wood', 'rosette1', 'rosette2', 'rosette3', 'lob-card', 'lob-ring', 'lob-title', 'tag-green', 'tag-yellow', 'code-plaque', 'hang', 'qframe', 'ans-ok', 'ans-no', 'pw-card', 'btn3-wood', 'btn3-purple',
         'pw-led', 'pw-sluz', 'pw-grick', 'pw-bomba', 'pw-dupli', 'pw-pola', 'pw-stit'].map(W),
       finale: ['step'].map(W),
     };
@@ -3046,7 +3046,7 @@
         L.popAv = null;
         const hostId = d.ntv && d.P.length ? d.P[0].id : null;
         const rows = d.P.map((p) => '<div class="lob-row" data-player-id="' + esc(p.id) + '" data-a="' + p.a + '"' + (p.b ? ' data-bot="1"' : '') + '><span class="mini">' + avSvg(p.a, 'idle') + '</span><span class="nm">' + esc(p.n) + (p.id === hostId ? '<span class="crown" title="Domaćin">♛</span>' : '') + (p.id === PID ? '<span class="you">Ti</span>' : '') + '</span>' +
-          (p.b ? '<span class="st bot"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Bot</span></div>' : '<span class="st' + (p.c ? '' : ' off') + '">' + (p.c ? '✓ U sobi' : 'Nije povezan') + '</span></div>')).join('');
+          (p.b ? '<span class="st bot"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Bot</span></div>' : '<span class="st' + (p.c ? '' : ' off') + '">' + (p.c ? '<i class="ck">✓ </i>U sobi' : 'Nije povezan') + '</span></div>')).join('');
         let invite = '', cta = '';
         if (mode === 'hostp') {
           const open = !!L.inv, qr = open ? qrSvg(appUrl() + joinHash(d.code)) : '';
@@ -3058,13 +3058,13 @@
           const nb = d.P.filter((p) => p.b).length;
           cta = lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
         } else {
-          cta = lobSec('Partija') + lenPick(d) + endPick(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<div class="lob-wait">Soba ' + esc(d.code) + ' · igra počinje kad domaćin pritisne „Započni igru“.</div>';
+          cta = lobSec('Partija') + lenPick(d) + endPick(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<div class="lob-wait">Igra počinje kad domaćin pritisne „Započni igru“.</div><div class="lob-codepl">Kod sobe: <b>' + esc(d.code) + '</b></div>';
         }
         const startAt = cta.indexOf('<button class="btn lob-cta"');
         const settingsAt = startAt >= 0 ? startAt : cta.indexOf('<div class="lob-wait"');
         const settings = settingsAt >= 0 ? cta.slice(0, settingsAt) : cta;
         const actions = settingsAt >= 0 ? cta.slice(settingsAt) : '';
-        h = '<div class="lob waiting-room' + (L.lobPanel === 'settings' ? ' set-open' : '') + '"><div class="p-title lob-title">Igrači u sobi <span class="lob-count">' + d.P.length + '/' + d.max + '</span></div>' +
+        h = '<div class="lob waiting-room' + (L.lobPanel === 'settings' ? ' set-open' : '') + '"><div class="p-title lob-title"><span class="lob-tt">Igrači u sobi <span class="lob-count">' + d.P.length + '/' + d.max + '</span></span><span class="lob-sub">Čeka se početak igre…</span></div>' +
           '<div class="lob-players" aria-label="Igrači u sobi">' + rows + '</div>' + invite +
           '<div class="lob-tools"><button class="btn ghost" id="lobAvatar" aria-expanded="' + (L.lobPanel === 'avatar') + '">Promijeni lika</button>' +
           (settings ? '<button class="btn ghost" id="lobSettings" aria-expanded="' + (L.lobPanel === 'settings') + '">Postavke igre</button>' : '') + '</div>' +
