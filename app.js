@@ -1701,7 +1701,7 @@
     }
     if (fx.k === 'sluz') {
       let cells = '';
-      fx.cells.forEach((on, i) => { cells += '<div class="cell' + (on ? '' : ' gone') + '" style="background-position:' + (i % 6) * 20 + '% ' + ((i / 6 | 0) * 100 / 7).toFixed(2) + '%;--d:' + (i / 6 | 0) * 40 + 'ms"></div>'; });
+      fx.cells.forEach((on) => { cells += '<div class="cell' + (on ? '' : ' gone') + '"></div>'; });
       return '<div class="fx fx-sluz" id="fx" style="grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(8,1fr)">' + label + cells + '</div>';
     }
     if (fx.k === 'grick') {
