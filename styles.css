@@ -4176,3 +4176,12 @@ body:has(#app .lob-set-ov) .audio-controls { visibility: hidden; }
 .phone .pill.pl-sw .pl-a { animation: none; }
 /* v169: kad si među prva tri, broj mjesta ne smije prekriti medalju */
 #app.phone .rv-b .mboard .rank-row.me:nth-child(-n+3) .pos, #app.phone .winscr .mboard .rank-row.me:nth-child(-n+3) .pos { color: transparent; text-shadow: none; }
+/* v169: primjeri u uputama čitljivi (svijetli tekst na drvenoj pločici, kao ostale pločice) */
+#app.phone .ht-demo .ht-chip { border: 0 solid transparent; border-width: 0 10px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 10px / 0 stretch;
+  padding: 7px 4px 8px; color: #fbecc8; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+#app.phone .ht-demo .ht-chip.ok { border-image-source: url("ui/chip-on.webp"); }
+/* v169: tragovi „Tko sam ja?” kao pergamenti prikovani na pano (umjesto CSS kutija) */
+#app.phone .whoq li { border: 0 solid transparent; border-width: 0 14px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/code-plaque.webp") 0 44 0 44 fill / 0 14px / 0 stretch;
+  padding: 9px 6px 10px; color: #3a2410; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+#app.phone .whoq li i { color: #8a5a22; }
+#app.phone .whoq-k { text-transform: uppercase; }

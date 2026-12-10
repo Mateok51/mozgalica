@@ -3370,7 +3370,7 @@
     if (!tv && d.tvq) return tvqNote();
     if (q.k === 'who') {
       const step = Math.round(d.dur / 5), all = d.ph !== 'question';
-      return '<div class="whoq' + (all ? ' all' : '') + '"><div class="whoq-k">Tko sam ja? · ' + esc(q.t) + '</div><ol>' +
+      return '<div class="whoq' + (all ? ' all' : '') + '"><div class="whoq-k">' + (tv ? 'Tko sam ja? · ' : '') + esc(q.t) + '</div><ol>' +
         (q.cl || []).map((t, i) => '<li style="--cd:' + (i * step) + 'ms"><i>' + (i + 1) + '.</i>' + esc(t) + '</li>').join('') + '</ol></div>';
     }
     if (q.k === 'emoji') return '<div class="emo">' + esc(q.t) + '</div>';
