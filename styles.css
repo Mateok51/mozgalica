@@ -3437,7 +3437,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none
 #app.phone .tvq-note { border-width: 22px; border-image: url("ui/qframe.webp") 92 fill / 22px / 0 stretch; padding: 4px 10px; min-height: 0; color: #2e1c0c; font-weight: 900; }
 /* otkrivanje: točno i moj krivi odgovor dobivaju značku desno */
 .phone .rv-opts .p-opt { position: relative; }
-html .phone .rv-opts .p-opt.rv-ok::after, html .phone .rv-opts .p-opt.rv-bad::after { content: ""; position: absolute; right: 6px; top: 50%; width: 36px; height: 36px; opacity: 1; border-radius: 0; box-shadow: none; transform: translateY(-50%); pointer-events: none; z-index: 3;
+html .phone .rv-opts .p-opt.rv-ok::after, html .phone .rv-opts .p-opt.rv-bad::after { content: ""; position: absolute; right: 6px; top: 50%; width: 27px; height: 27px; opacity: 1; border-radius: 0; box-shadow: none; transform: translateY(-50%); pointer-events: none; z-index: 3;
   background: url("ui/mark-ok.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 html .phone .rv-opts .p-opt.rv-bad::after { background-image: url("ui/mark-no.webp"); }
 .phone .rv-opts .p-opt.rv-ok { filter: drop-shadow(0 0 2px #f0c66e) drop-shadow(0 0 10px rgba(240,198,110,.8)); }
@@ -4248,3 +4248,16 @@ body:has(#app.phone .wsv2 .lg-open) #app.phone + .audio-controls { visibility: h
 .daily-screen .dl-km .rank-row .you { box-shadow: none; padding: 0; border-radius: 0; font-size: 0.78rem; color: inherit; opacity: 0.75; }
 /* v170: ponovno iscrtavanje otvorenog prozora postavki (npr. + i − za botove) bez ulazne animacije, inače ekran na tren potamni */
 .lob-set-ov.again, .lob-set-ov.again .inv-card { animation: none; }
+/* v170: odabir (moć, vrata, odgovor, korak moći) ne pomiče ni ne skalira elemente; samo kratko posvijetli ili blijedi */
+@keyframes pickIn { from { filter: brightness(1.25); } }
+@keyframes subIn { from { opacity: 0; } }
+@keyframes pwStep { from { opacity: 0; } }
+/* odabrani element ostaje iste veličine (bez povećanja), ističe se samo sjajem */
+html .pw-card.sel, html .door-btn.picked, html .lnk-card.sel, html .risk-c.on { transform: none; }
+.pw-note { min-height: 44px; display: grid; place-items: center; }
+/* v170 Koje godine? rezultat na mobitelu: bez posebnog okvira s ukupnim bodovima (bodovi su uz svaki odgovor i na ploči ispod) */
+#app.phone .mg:has(.nm-sol) > .result { display: none; }
+/* v170 snijeg (i drugi sezonski ukrasi) ne nestaje naglo tijekom pitanja: pada i dalje, samo prigušen */
+html[data-ph="question"] #season-fx i, html[data-ph="fq"] #season-fx i, html[data-ph="fr"] #season-fx i, html[data-ph="duel"] #season-fx i { display: block; }
+#season-fx { transition: opacity 0.8s ease; }
+html[data-ph="question"] #season-fx, html[data-ph="fq"] #season-fx, html[data-ph="fr"] #season-fx, html[data-ph="duel"] #season-fx { opacity: 0.45; }
