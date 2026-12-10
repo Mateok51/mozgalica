@@ -42,14 +42,8 @@ function state(ph) {
     assert.ok(hit >= 44, 'dodirna površina izbornika premala: ' + Math.round(hit) + ' px');
     await page.locator('#meMenu').click();
     await page.waitForSelector('#gameMenuModal #gmLeave');
-    // Tema se može isključiti i iz igre (igrač koji se pridružio preko QR-a nema početni zaslon)
-    await page.locator('#gmTheme').click();
-    await page.waitForSelector('#seasonModal [data-season-pref="off"]');
-    assert.equal(await page.locator('#gameMenuModal').count(), 0, 'Izbornik se zatvara kad se otvori izbor teme');
-    await page.locator('#seasonClose').click();
-    assert.equal(await page.locator('#seasonModal').count(), 0);
-    assert.equal(await page.locator('#meMenu').count(), 1, 'ostaje u igri');
-    await page.locator('#meMenu').click();
+    // izbornik igre je kratak (odluka korisnika, v173): bez pomoći s vezom i bez teme; obje su u Postavkama na početnom ekranu
+    assert.deepEqual(await page.locator('#gameMenuModal button').evaluateAll((bs) => bs.map((b) => b.id)), ['gmLeave', 'gmMusic', 'gmClose']);
     await page.waitForSelector('#gameMenuModal #gmLeave');
     await page.locator('#gmClose').click();
     assert.equal(await page.locator('#gameMenuModal').count(), 0);
