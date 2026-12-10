@@ -1413,8 +1413,7 @@
     $app.className = 'screen phone';
     const name = store.get('mz_name') || '';
     $app.innerHTML = '<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
-      '<form class="form" id="hform" autocomplete="off">' + (hostErr ? '<div class="err">' + esc(hostErr) + '</div>' : '') +
-      '<div class="p-title" style="font-size:1.5rem">Nova igra</div>' +
+      '<form class="form pform" id="hform" autocomplete="off"><div class="p-title form-tt">Nova igra</div>' + (hostErr ? '<div class="err">' + esc(hostErr) + '</div>' : '') +
       '<div class="p-sub">Otvaraš sobu i igraš s ostalima, svatko na svom mobitelu.</div>' +
       '<div><label for="hname">Tvoje ime</label><input id="hname" maxlength="12" value="' + esc(name) + '" placeholder="npr. Mateo" autocomplete="off"></div>' +
       '<button class="btn" type="submit">Otvori sobu</button><button class="home-link" type="button" id="back">Natrag</button></form>';
@@ -2286,7 +2285,7 @@
     const name = pname || store.get('mz_name') || '';
     $app.innerHTML =
       '<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
-      '<form class="form" id="form" autocomplete="off">' + (perr ? '<div class="err">' + esc(perr) + '</div>' : '') +
+      '<form class="form pform" id="form" autocomplete="off"><div class="p-title form-tt">Pridruži se igri</div>' + (perr ? '<div class="err">' + esc(perr) + '</div>' : '') +
       '<div><label for="code">Kod sobe</label><input id="code" class="code" maxlength="4" value="' + esc(code) + '" autocapitalize="characters" autocomplete="off"></div>' +
       '<div><label for="name">Tvoje ime</label><input id="name" maxlength="12" value="' + esc(name) + '" placeholder="npr. Mateo" autocomplete="off"></div>' +
       '<button class="btn" type="submit">Uđi u igru</button><button class="home-link" type="button" id="back">Natrag</button></form>';
