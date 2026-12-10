@@ -32,7 +32,7 @@ const html = require('./page-source.cjs').replace(/<meta http-equiv="Content-Sec
         await p.keyboard.press('Escape'); assert.equal(await p.locator('#iosInstall').count(), 0, name + ': zatvaranje uputa');
       }
       await p.locator('#settings').click();
-      assert.deepEqual(await p.locator('.home-sec button').evaluateAll((bs) => bs.map((b) => b.id)), ['homeSeason', 'homeHaptics', 'homeDiagnostics'], name + ': postavke');
+      assert.deepEqual(await p.locator('.home-sec button').evaluateAll((bs) => bs.map((b) => b.id)), ['homeSeason', 'homeMusic', 'homeSound', 'homeHaptics', 'homeDiagnostics'], name + ': postavke');
       await p.locator('#homeBack').click(); await p.locator('#play').click(); await p.locator('#demo').waitFor();
       assert.equal(await p.locator('#hostp').count(), 1, name + ': otvori sobu');
       assert.equal(await p.locator('#join').count(), 1, name + ': pridruži se');
