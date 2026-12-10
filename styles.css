@@ -3925,3 +3925,30 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
   #app .pform .btn[type="submit"] { font-size: 1.05rem; white-space: nowrap; border-width: 0 26px 0 24px; border-image-width: 0 26px 0 24px; }
 }
 @media (orientation: portrait) and (max-height: 640px) { #app.home-screen .home:has(.home-sub) .logo:has(.lt) { width: min(56vw, 25svh); } }
+
+/* Prozori (Vibracija, Pomoć s vezom, Izbornik, iPhone, Tema, Kategorije, Mini igre) u stilu postavki sobe */
+.inv-modal .inv-card.diag-card, .inv-modal .inv-card.cat-card, .inv-modal .inv-card.season-card { box-sizing: border-box; width: min(92vw, 380px); border: 0 solid transparent; border-width: 18px 15px 14px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/set-panel.webp") 48 fill / 16px / 0 stretch; padding: 4px 12px 10px; gap: 10px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); color: #f3dfb6; }
+.inv-modal .inv-card.cat-card { width: min(94vw, 460px); }
+.inv-modal .diag-card h2, .inv-modal .season-card h2 { box-sizing: border-box; align-self: center; min-width: 200px; margin: 0 auto 2px; padding: 13px 10px 11px; border: 0 solid transparent; border-width: 0 30px;
+  border-image: url("ui/lob-title.webp") 0 100 0 100 fill / 0 30px / 0 stretch; font: 400 1.25rem/1 var(--font-display); text-transform: uppercase; text-align: center; white-space: nowrap; color: #fbecc8; text-shadow: 0 2px 0 #3a1e08, 0 0 2px #3a1e08; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+.inv-modal .diag-card p, .inv-modal .diag-card .p-sub, .inv-modal .diag-card .ios-steps { color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; }
+.inv-modal .diag-card .btn, .inv-modal .cat-card .lob-cta { box-sizing: border-box; width: 100%; min-height: 52px; border: 0 solid transparent; border-width: 0 30px 0 27px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/btn-green4.webp") 0 125 0 110 fill / 0 30px 0 27px / 0 stretch; font: 400 1.1rem/1 var(--font-display); color: #fbecc4; text-transform: uppercase; text-shadow: 0 2px 0 #20380e, 0 0 2px #20380e; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+.inv-modal .diag-card .btn.ghost, .inv-modal .cat-card .cat-bulk .btn { min-height: 46px; border-width: 0 12px; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; font-size: 1rem; }
+.inv-modal .diag-card #gmLeave, .inv-modal .diag-card #gmYes { border: 0; border-image: none; background: url("ui/btn-red4.webp") center / 100% 100% no-repeat; text-shadow: 0 2px 0 #4a0f08, 0 0 2px #4a0f08; }
+.inv-modal .diag-card .haptic-options { gap: 6px; }
+.inv-modal .diag-card .haptic-options .btn.ghost { flex: 1; min-width: 0; padding: 0 2px; font: 900 .82rem/1.1 var(--font-body); text-transform: none; outline: none; box-shadow: none; }
+.inv-modal .diag-card .btn.ghost[aria-pressed="true"], .inv-modal .season-card [aria-pressed="true"] { border-image-source: url("ui/chip-on.webp"); color: #fff3d6; filter: drop-shadow(0 0 4px rgba(255, 200, 80, .8)); outline: none; box-shadow: none; }
+.inv-modal .season-card .season-head { position: relative; display: flex; justify-content: center; }
+.inv-modal .season-card .season-x { position: absolute; right: -4px; top: 6px; }
+.inv-modal .season-card h3 { color: #f3c867; text-shadow: 0 1px 0 #2a1606; }
+.inv-modal .season-card .season-mode, .inv-modal .season-card .season-tile { border: 0 solid transparent; border-width: 0 10px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 10px / 0 stretch; color: #f3dfb6; padding-top: 6px; padding-bottom: 6px; }
+.inv-modal .season-card .season-note { color: #d7bd8c; }
+.inv-modal .cat-card .cat-top b { font: 400 1.15rem/1 var(--font-display); text-transform: uppercase; color: #fbecc8; text-shadow: 0 2px 0 #3a1e08; }
+.inv-modal .cat-card .cat-cnt { color: #f3c867; }
+.inv-modal .cat-card .cat-chip { border: 0 solid transparent; border-width: 0 9px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-on.webp") 0 40 0 40 fill / 0 9px / 0 stretch; padding: 7px 2px 8px; color: #fff3d6; text-shadow: 0 1px 0 #2a1606; font-weight: 800; }
+.inv-modal .cat-card .cat-chip:not(.on) { border-image-source: url("ui/chip-off.webp"); color: rgba(243, 223, 182, .55); }
+.inv-modal .cat-card .cat-chip { padding-left: 7px; padding-right: 7px; }
+.inv-modal .diag-card h2 { max-width: 100%; white-space: normal; line-height: 1.05; }
+@media (max-width: 360px) { .inv-modal .diag-card .btn { font-size: .95rem; white-space: nowrap; border-width: 0 24px 0 22px; border-image-width: 0 24px 0 22px; } .inv-modal .diag-card .btn.ghost { border-width: 0 10px; border-image-width: 0 10px; } .inv-modal .diag-card .haptic-options .btn.ghost { font-size: .74rem; } }
