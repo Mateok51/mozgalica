@@ -4295,7 +4295,7 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .daily-screen .dl-tabs button.on { border-image-source: url(ui/btn3-orange.webp); filter: drop-shadow(0 0 7px rgba(232, 170, 80, 0.5)); color: #fff4dc; }
 /* Početak uspona (v174): bez tablice; bodovi pod likovima odbrojavaju do nule, a lik tada skoči na svoju stepenicu */
 .phone .fs .phone-pyr.big .pyramid.intro { --H: clamp(30px, calc((100svh - 400px) / 9.5), 50px); padding-bottom: calc(var(--H) * 0.5); }
-.phone .fs .phone-pyr.big .pyramid.intro.expanded { --H: clamp(26px, calc((100svh - 360px) / 8.5), 52px); --ov: calc(var(--H) * 0.45); --climber: max(38px, calc(var(--H) * 0.95)); padding-top: calc(var(--H) * 0.9); }
+.phone .fs .phone-pyr.big .pyramid.intro.expanded { --H: clamp(26px, calc((100svh - 420px) / 9), 52px); --ov: calc(var(--H) * 0.45); padding-top: calc(var(--H) * 0.9); }
 .pyramid.intro .climber .fs-pt { position: absolute; left: 50%; top: 100%; z-index: 7; transform: translateX(-50%); margin-top: 1px; padding: 0 2px; white-space: nowrap; pointer-events: none;
   font: 900 max(11px, calc(var(--H) * 0.36))/1 var(--font-body); font-variant-numeric: tabular-nums; color: #ffe08a;
   text-shadow: 0 1px 0 #2a1606, 1px 0 0 #2a1606, -1px 0 0 #2a1606, 0 -1px 0 #2a1606, 0 0 6px rgba(0, 0, 0, 0.8);
@@ -4331,3 +4331,4 @@ html[data-season="winter"] .screen.phone > div.p-top:has(.p-me):first-of-type > 
 .phone .bar-row::before { content: ""; position: absolute; left: 0; right: 100px; top: calc(100% - 24px); height: 64px; z-index: -1; pointer-events: none;
   background: url("ui/shelf.webp") center top / 100% auto no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); }
 .phone .bar-row .bw .glow { display: none; }
+@media (max-height: 700px) { .phone .fs .phone-pyr.big .pyramid.intro.expanded { --H: clamp(22px, calc((100svh - 330px) / 8.5), 30px); --ov: calc(var(--H) * 0.55); padding-top: calc(var(--H) * 1.1); } }
