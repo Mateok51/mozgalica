@@ -25,7 +25,7 @@
     --ink-2: #cfc7f2;
     --good: #5dffa8;
     --edge: rgba(255, 255, 255, 0.14);
-    --font-display: "Fredoka", "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif;
+    --font-display: "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
     --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color-scheme: dark;
   }
@@ -300,7 +300,7 @@
   @keyframes castShake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }
   .cast-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
   .cast-banner { position: absolute; top: 2%; left: 50%; z-index: 4; transform: translateX(-50%) scale(0.6); opacity: 0; white-space: nowrap; max-width: 96%;
-    display: flex; align-items: center; gap: 0.45em; font: 700 clamp(15px, 2.8vw, 34px) 'Fredoka', system-ui, sans-serif; padding: 0.3em 1em;
+    display: flex; align-items: center; gap: 0.45em; font: 800 clamp(15px, 2.8vw, 34px) var(--font-display); padding: 0.3em 1em;
     transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.25s; }
   .cast-banner.on { opacity: 1; transform: translateX(-50%) scale(1); }
   .phone .cast-banner { font-size: 15px; white-space: normal; text-align: center; justify-content: center; flex-wrap: wrap; width: max-content; }
@@ -314,7 +314,7 @@
   .cact .cfig > * { width: 100%; height: 100%; }
   .cact .cfig.idle, .cact .cfig.lunge, .cact .cfig.jolt, .cact .cfig.cheer { animation: none; }
   .cact.slimed .cfig { filter: hue-rotate(-25deg) saturate(1.2) drop-shadow(0 0 8px #8be04a); }
-  .cnm { position: absolute; left: 50%; bottom: -14%; transform: translateX(-50%); z-index: 2; white-space: nowrap; font: 700 clamp(11px, 1.6vw, 20px) 'Fredoka', system-ui, sans-serif; padding: 1px 10px; }
+  .cnm { position: absolute; left: 50%; bottom: -14%; transform: translateX(-50%); z-index: 2; white-space: nowrap; font: 900 clamp(11px, 1.6vw, 20px) var(--font-body); padding: 1px 10px; }
   .cshield { position: absolute; inset: -8% -8% -2%; border-radius: 50% 50% 46% 46%; pointer-events: none; opacity: 0; transform: scale(0.2); z-index: 2;
     border: 3px solid rgba(124, 240, 200, 0.75);
     transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s; }
@@ -322,7 +322,7 @@
   .cshield.hit { animation: castShHit 0.45s; }
   @keyframes castShHit { 30% { transform: scale(0.92, 1.06); border-color: #fff; box-shadow: 0 0 60px #fff, inset 0 0 60px rgba(255,255,255,.7); } }
   .cbadges { position: absolute; left: 50%; top: -6%; transform: translateX(-50%); display: flex; gap: 4px; z-index: 4; }
-  .cbadge { font: 700 clamp(13px, 2vw, 26px) 'Fredoka', system-ui, sans-serif; padding: 0.1em 0.5em; border-radius: 12px; animation: castPop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+  .cbadge { font: 800 clamp(13px, 2vw, 26px) var(--font-display); padding: 0.1em 0.5em; border-radius: 12px; animation: castPop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
   @keyframes castPop { from { transform: scale(0) rotate(-20deg); } }
   .csplit { position: absolute; left: 50%; top: 8%; width: 30%; aspect-ratio: 3 / 4; transform: translateX(-50%); z-index: 4; pointer-events: none; }
   .csplit i { position: absolute; top: 0; bottom: 0; width: 50%; border: 2px solid #5ee7ff; }
@@ -362,7 +362,7 @@
     --velv-top: rgba(52, 40, 104, 0.92); --velv-bot: rgba(26, 20, 60, 0.94);
     --parch-ink: #3b2610;
     --leaf: #6fae3d;
-    --font-display: "Titan One", "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+    --font-display: "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
     --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.33'/></svg>");
     --woodgrain: repeating-linear-gradient(91deg, rgba(40, 18, 4, 0.18) 0 2px, transparent 2px 7px, rgba(255, 220, 170, 0.06) 7px 8px, transparent 8px 15px);
@@ -4290,3 +4290,6 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .daily-screen .dl-km .rank-row .nm { line-height: 1.15; align-self: center; }
 .daily-screen .dl-km .rank-row .nm small { margin-top: 1px; }
 .daily-screen .dl-km .rank-row .sc { justify-self: end; min-width: 1.4em; text-align: center; }
+/* v173: kartice dnevne ture (Moja krčma / Svi igrači) iste daske u oba stanja; neodabrana je samo zatamnjena */
+.daily-screen .dl-tabs button { border-image: url(ui/btn3-orange.webp) 44 52 fill / 9px 13px / 0 stretch; filter: brightness(0.55) saturate(0.75); color: #f3e3c4; }
+.daily-screen .dl-tabs button.on { border-image-source: url(ui/btn3-orange.webp); filter: drop-shadow(0 0 7px rgba(232, 170, 80, 0.5)); color: #fff4dc; }

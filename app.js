@@ -301,6 +301,9 @@
     };
   })();
   const AUDIO = SFX;
+  // svi oblici fontova odmah (i latin-ext za č, ć, š, ž): inače se deblji oblik učita tek na ekranu koji ga prvi koristi
+  // (npr. otkrivanje odgovora) i tekst se u prvoj sličici prelomi drukčije pa ekran poskoči
+  try { if (document.fonts && document.fonts.load) ['600', '800', '900'].forEach((w) => document.fonts.load(w + ' 16px Nunito', 'Aa čćšžđ ČĆŠŽĐ').catch(() => {})), document.fonts.load('800 16px Cinzel', 'Aa čćšžđ ČĆŠŽĐ').catch(() => {}); } catch (e) {}
   // ---------- optional Android capabilities: haptics, lifecycle and explicit sharing ----------
   // Invitations and anonymous reports are shared only on request; no arbitrary native/file calls.
   const ANDROID = (() => {
@@ -1134,7 +1137,7 @@
     const modal = document.createElement('div'); modal.id = 'gameMenuModal'; modal.className = 'inv-modal';
     modal.__returnFocus = document.activeElement;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izbornik igre');
-    const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button><button class="btn ghost" id="gmMusic" aria-pressed="' + (MUSIC.on ? 'true' : 'false') + '">Glazba: ' + (MUSIC.on ? 'uključena' : 'isključena') + '</button><button class="btn ghost" id="gmDiag">Pomoć s vezom</button>' + (window.MZ_SEASON ? '<button class="btn ghost" id="gmTheme">Izgled igre (tema)</button>' : '') + '<button class="btn ghost" id="gmClose">Natrag u igru</button></div>';
+    const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button><button class="btn ghost" id="gmMusic" aria-pressed="' + (MUSIC.on ? 'true' : 'false') + '">Glazba: ' + (MUSIC.on ? 'uključena' : 'isključena') + '</button><button class="btn ghost" id="gmClose">Natrag u igru</button></div>';
     const confirmHtml = '<div class="inv-card diag-card"><h2>' + (host ? 'Završiti igru za sve?' : 'Izaći iz igre?') + '</h2><p>' + (host ? 'Igra se prekida za sve igrače i ne može se nastaviti.' : 'Napuštaš ovu igru i vraćaš se na početni ekran. Na istu igru možeš se vratiti samo ponovnim pridruživanjem.') + '</p><button class="btn" id="gmYes">' + (host ? 'Završi igru' : 'Izađi') + '</button><button class="btn ghost" id="gmNo">Ostani u igri</button></div>';
     modal.innerHTML = menuHtml;
     document.body.appendChild(modal);
@@ -1142,8 +1145,6 @@
       const q = (id) => modal.querySelector(id);
       if (q('#gmClose')) q('#gmClose').onclick = closeGameMenu;
       if (q('#gmMusic')) q('#gmMusic').onclick = () => { MUSIC.toggle(); updMusic(); const m = q('#gmMusic'); m.textContent = 'Glazba: ' + (MUSIC.on ? 'uključena' : 'isključena'); m.setAttribute('aria-pressed', MUSIC.on ? 'true' : 'false'); };
-      if (q('#gmDiag')) q('#gmDiag').onclick = () => { closeGameMenu(); openDiagnostics(); };
-      if (q('#gmTheme')) q('#gmTheme').onclick = () => { closeGameMenu(); openSeasonSettings(); };
       if (q('#gmLeave')) q('#gmLeave').onclick = () => { modal.innerHTML = confirmHtml; wire(); q('#gmNo').focus(); };
       if (q('#gmNo')) q('#gmNo').onclick = () => { modal.innerHTML = menuHtml; wire(); q('#gmLeave').focus(); };
       if (q('#gmYes')) q('#gmYes').onclick = () => { modal.remove(); reset(); };
@@ -1588,7 +1589,8 @@
     return JSON.stringify(pv, (k, v) => k === 'progress' ? undefined : k === 'ms' ? Math.ceil(v / 1000) : v);
   }
   function phoneSig(d) {
-    const me = meOf(d) || null;
+    // na ploči bodova potvrda „spreman” (me.ok) ne crta ekran ponovno: tipka i broj spremnih mijenjaju se na mjestu (krLive)
+    const me0 = meOf(d) || null, me = me0 && d.ph === 'reveal' && d.rw ? Object.assign({}, me0, { ok: 0 }) : me0;
     const roster = (d.ph === 'lobby' || d.ph === 'power' || d.ph === 'final') ? d.P.map((p) => [p.id, p.n, p.a, p.c])
       : (d.ph === 'vote' || d.ph === 'voteResult') ? d.P.map((p) => [p.id, p.a, p.vt]) : ['question', 'fq', 'howto', 'fstart', 'tstart'].includes(d.ph) ? d.P.map((p) => [p.id, p.a, p.ok, p.c]) : null;
     return JSON.stringify([PV ? privateViewSig(PV) : 0, d.bt ? d.bt.id : 0, d.ph, d.s, me, d.cats, d.cw, d.q, d.so, d.li, d.cor, d.win, d.it, d.ev, roster, d.mo, d.du, d.ht, d.or, d.hl ? 1 : 0, d.bz ? 1 : 0, d.mj, d.ul, d.rw || 0, d.lc || 0, d.rp ? [d.rp.pa, d.rp.pb] : 0, d.readyIntro || false, d.opt || 0]);
@@ -2261,7 +2263,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v172</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v173</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -2413,7 +2415,8 @@
     return krChallenge(d, null) + (n ? '<div class="kr-wait tv" data-bk="krr" data-bv="' + r + '">Spremno <b>' + r + '/' + n + '</b></div>' : '');
   }
   function bindKr(d) {
-    bind('krok', () => { if (L.sent) return; L.sent = { ok: 1 }; sendInput({ ok: 1 }); phoneRender(false); });
+    // bez ponovnog crtanja ekrana: tipka se samo zatamni na istom mjestu (crtanje ispočetka na mobitelu trepne slikama)
+    bind('krok', () => { if (L.sent) return; L.sent = { ok: 1 }; sendInput({ ok: 1 }); const b = document.getElementById('krok'); if (b) { b.disabled = true; b.textContent = 'Čekamo ostale…'; } else phoneRender(false); });
   }
   // ----- izazov vođi: javni prijedlog na ploči -----
   function krChallenge(d, me) {
@@ -2597,10 +2600,10 @@
   }
   async function legCard(d) {
     const L0 = d.lg, W = 1080, H = 1920;
-    try { if (document.fonts) { await Promise.race([Promise.all([document.fonts.load('80px "Titan One"'), document.fonts.load('900 40px Nunito'), document.fonts.ready]), new Promise((r) => setTimeout(r, 1500))]); } } catch (e) {}
+    try { if (document.fonts) { await Promise.race([Promise.all([document.fonts.load('800 80px Cinzel'), document.fonts.load('900 40px Nunito'), document.fonts.ready]), new Promise((r) => setTimeout(r, 1500))]); } } catch (e) {}
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
-    const DISP = '"Titan One", "Fredoka", "Trebuchet MS", sans-serif', BODY = 'Nunito, system-ui, sans-serif';
+    const DISP = '"Cinzel", Georgia, serif', BODY = 'Nunito, system-ui, sans-serif';
     const spr = (p, pose) => p && AV[p.a] && AV[p.a].spr ? 'chars/' + AV[p.a].spr + '/' + pose + '.webp' : null;
     const rank = legRank(d), w = L0.w && legP(d, L0.w.pid);
     const aws = L0.aw.slice(0, 3);
@@ -2615,13 +2618,13 @@
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     // naslov
     c.fillStyle = '#ffe2a6'; c.font = '900 40px ' + BODY; c.fillText('🍻 TRIVIA TAVERN', W / 2, 110);
-    c.font = '84px ' + DISP; c.lineWidth = 10; c.strokeStyle = 'rgba(70, 36, 10, 0.95)'; c.strokeText('LEGENDE VEČERI', W / 2, 205);
+    c.font = '800 84px ' + DISP; c.lineWidth = 10; c.strokeStyle = 'rgba(70, 36, 10, 0.95)'; c.strokeText('LEGENDE VEČERI', W / 2, 205);
     c.fillStyle = '#ffcf6e'; c.fillText('LEGENDE VEČERI', W / 2, 205);
     // pobjednik
     let y = 250;
     legPanel(c, 70, y, W - 140, 430, true);
     if (imgs[1]) { const s = 300; c.drawImage(imgs[1], W / 2 - s / 2, y + 20, s, s); }
-    c.fillStyle = '#ffe2a0'; c.font = '64px ' + DISP; c.fillText('👑 ' + (w ? w.n : ''), W / 2, y + 372);
+    c.fillStyle = '#ffe2a0'; c.font = '800 64px ' + DISP; c.fillText('👑 ' + (w ? w.n : ''), W / 2, y + 372);
     c.fillStyle = '#f6ead0'; c.font = '800 34px ' + BODY; legWrap(c, L0.w ? L0.w.line : '', W / 2, y + 412, W - 220, 40, 1);
     // konačni poredak
     y += 460;
@@ -2643,7 +2646,7 @@
       if (ay + ah > H - 260) return;
       legPanel(c, 70, ay, W - 140, ah, false);
       const im = imgs[2 + rows.length + i]; if (im) c.drawImage(im, 100, ay + 20, 110, 110);
-      c.textAlign = 'left'; c.fillStyle = '#ffcf6e'; c.font = '44px ' + DISP; legWrap(c, x.ic + ' ' + x.t, 235, ay + 62, W - 360, 46, 1);
+      c.textAlign = 'left'; c.fillStyle = '#ffcf6e'; c.font = '800 44px ' + DISP; legWrap(c, x.ic + ' ' + x.t, 235, ay + 62, W - 360, 46, 1);
       c.fillStyle = '#f6ead0'; c.font = '800 32px ' + BODY; legWrap(c, x.who.map((id) => (legP(d, id) || {}).n || '?').join(' i ') + ' — ' + x.line, 235, ay + 108, W - 360, 36, 1);
       c.textAlign = 'center';
     });
