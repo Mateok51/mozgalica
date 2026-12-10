@@ -3401,7 +3401,7 @@
     const [title, body] = f();
     return '<div class="ht-demo" role="group" aria-label="Primjer"><div class="ht-demo-t">' + title + '</div><div class="ht-demo-b">' + body + '</div></div>';
   }
-  const HT_IC = { est: 'ladder', god: 'scroll', who: 'mask', uljez: 'mask', emoji: 'scroll', sort: 'scales', hilo: 'scales', link: 'rope', order: 'ladder', blitz: 'bolt', maj: 'crowd' };
+  const HT_IC = { est: 'ladder', god: 'calendar', who: 'mask', uljez: 'mask', emoji: 'scroll', sort: 'scales', hilo: 'dice', link: 'chain', order: 'ladder', blitz: 'bolt', maj: 'crowd' };
   function htMedal(h) {
     const n = HT_IC[h.k];
     if (!n) return '<div class="ht-i"><img src="ui/challenge-medal.webp" alt="" aria-hidden="true"></div>';
@@ -3626,7 +3626,7 @@
   function mgOvOpen() {
     if (!game || document.getElementById('mgOv')) return;
     const o = game.view().opt; if (!o || !o.mg) return;
-    const chip = (m) => '<button class="cat-chip" data-mg="' + esc(m[0]) + '" aria-pressed="true">' + m[1] + ' ' + esc(m[2]) + '</button>';
+    const chip = (m) => '<button class="cat-chip" data-mg="' + esc(m[0]) + '" aria-pressed="true">' + (HT_IC[m[0]] ? icImg(HT_IC[m[0]]) : m[1]) + ' ' + esc(m[2]) + '</button>';
     const ov = document.createElement('div'); ov.id = 'mgOv'; ov.className = 'inv-modal cat-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Odabir mini igara');
     ov.innerHTML = '<div class="inv-card cat-card"><div class="cat-top"><b>Mini igre</b><span class="cat-cnt"></span></div>' +
       '<div class="cat-bulk"><button class="btn ghost" data-mgall="1">Sve</button></div>' +
