@@ -4267,6 +4267,19 @@ html .copy-box .pw-ico { width: 76px; height: 76px; background: none; box-shadow
 html .copy-box .pw-ico .pw-img.pwm { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 /* v171: tko je odgovorio — oslikana kvačica (bez novčića) uz rame lika, ne ispod nogu */
 html .bar-row .bw .ok { background-image: url("ui/mark-ok.webp"); width: 18px; height: 18px; top: auto; bottom: 22px; left: auto; right: -5px; border-radius: 0; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 3px rgba(20, 10, 2, 0.6)); }
-/* v171: imena i nazivi moći na pozornici kao drvene pločice iz igre (ime: obična, moć: sa zlatnim rubom) */
-html .cnm { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; padding: 3px 4px 4px; }
+/* v171: ime na pozornici je čisti tekst s tamnim obrubom (bez pločice); naziv moći na pločici sa zlatnim rubom */
+html .cnm { border: 0; border-radius: 0; background: none; box-shadow: none; border-image: none; color: #fff1d2; padding: 0 2px; font-weight: 900; text-shadow: 0 0 2px #1e0f05, 0 0 3px #1e0f05, 0 1px 0 #1e0f05, 0 2px 4px rgba(0, 0, 0, 0.9); }
 html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { border: 0 solid transparent; border-width: 0 13px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-on.webp") 0 44 0 44 fill / 0 13px / 0 stretch; color: #ffd77a; text-shadow: 0 1px 0 #2a1606, 0 0 6px rgba(0, 0, 0, 0.5); padding: 0.22em 0.3em 0.26em; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+/* v171: titula na drvenoj ploči iz igre (kao naslovi faza), širina prema tekstu pa tekst nikad ne izlazi iz vrpce */
+.daily-screen .dl-ribbon, .dl-title .dl-ribbon { display: block; width: fit-content; max-width: 100%; min-width: 0; box-sizing: border-box; margin-inline: auto; background: none; border: 0 solid transparent; border-width: 6px 16px 8px; border-image: url("ui/sign3.webp") 50 60 fill / 12px 18px / 0 stretch; padding: 4px 12px 2px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+.dl-title .dl-ribbon span { display: block; color: #ffe9c0; text-shadow: 0 2px 0 #2a1606, 0 0 4px rgba(0, 0, 0, 0.6); white-space: normal; text-align: center; font-size: clamp(0.95rem, 4.6vw, 1.15rem); line-height: 1.15; }
+.dl-title.up .dl-ribbon { filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(255, 210, 110, 0.7)); }
+/* Moja krčma: svi retci iste visine i rasporeda (redni broj, medaljon, ime s titulom, bodovi), sadržaj okomito na sredini */
+.daily-screen .dl-km .rank-row, .daily-screen .dl-km .rank-row.me { display: grid; grid-template-columns: 1.9em 36px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; min-height: 56px; padding: 5px 10px 7px 4px; border-width: 0 12px 0 12px; box-sizing: border-box; }
+.daily-screen .dl-km .rank-row { border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 12px 0 12px / 0 stretch; }
+.daily-screen .dl-km .rank-row.me { border-image: url("ui/row-parch.webp") 0 40 0 34 fill / 0 12px 0 12px / 0 stretch; }
+.daily-screen .dl-km .rank-row .pos { justify-self: center; text-align: center; width: auto; }
+.daily-screen .dl-km .rank-row .mini.dl-em { width: 36px; height: 36px; display: grid; place-items: center; justify-self: center; }
+.daily-screen .dl-km .rank-row .nm { line-height: 1.15; align-self: center; }
+.daily-screen .dl-km .rank-row .nm small { margin-top: 1px; }
+.daily-screen .dl-km .rank-row .sc { justify-self: end; min-width: 1.4em; text-align: center; }

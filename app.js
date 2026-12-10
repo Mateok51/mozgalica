@@ -2232,6 +2232,8 @@
     const wasHome = $app.classList.contains('home-screen');
     const homeSeenBefore = homeSeen;
     $app.className = 'screen center home-screen' + (homeSeen ? '' : ' home-in');
+    // mjerilo prethodnog ekrana (npr. dnevne ture) ne smije ostati ni jednu sličicu na početnom ekranu
+    $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
     if (!homeSeen) { homeSeen = true; setTimeout(() => { if ($app.classList.contains('home-screen')) $app.classList.remove('home-in'); }, 2600); }
     const standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     // TV prikaz otvara se na TV-u ili računalu; na mobitelu (dodirni zaslon, uski prikaz) tipke nema
