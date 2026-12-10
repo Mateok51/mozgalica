@@ -3766,3 +3766,10 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
   #app.phone .lob.waiting-room .lob-row { border-width: 11px 10px 9px; border-image-width: 10px; }
   #app.phone .lob.waiting-room .lob-row .st { height: 17px; }
 }
+/* Soba: Promijeni lika i Postavke igre na drvenim pločama s ikonom u medaljonu */
+#app.phone .lob.waiting-room .lob-tools .btn#lobAvatar, #app.phone .lob.waiting-room .lob-tools .btn#lobSettings { min-height: 56px; border: 0 solid transparent; border-width: 0 16px 0 58px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/btn-avatar.webp") 0 56 0 182 fill / 0 17px 0 56px / 0 stretch; padding: 0 2px 0 6px; font: 400 .95rem/1.1 var(--font-display); color: #fff1d2; text-transform: uppercase; text-shadow: 0 2px 0 #3a1e08, 0 0 2px #3a1e08; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .lob.waiting-room .lob-tools .btn#lobSettings { border-image-source: url("ui/btn-settings.webp"); }
+#app.phone .lob.waiting-room .lob-tools .btn#lobAvatar::before, #app.phone .lob.waiting-room .lob-tools .btn#lobSettings::before, #app.phone .lob.waiting-room .lob-tools .btn#lobAvatar::after, #app.phone .lob.waiting-room .lob-tools .btn#lobSettings::after { content: none; }
+#app.phone .lob.waiting-room .lob-tools .btn[aria-expanded="true"] { filter: drop-shadow(0 0 6px rgba(240, 190, 90, .75)) drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+@media (max-height: 640px) { #app.phone .lob.waiting-room .lob-tools .btn#lobAvatar, #app.phone .lob.waiting-room .lob-tools .btn#lobSettings { min-height: 46px; border-width: 0 13px 0 47px; border-image-width: 0 14px 0 47px; font-size: .82rem; } }
