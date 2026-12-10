@@ -3773,3 +3773,12 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 #app.phone .lob.waiting-room .lob-tools .btn#lobAvatar::before, #app.phone .lob.waiting-room .lob-tools .btn#lobSettings::before, #app.phone .lob.waiting-room .lob-tools .btn#lobAvatar::after, #app.phone .lob.waiting-room .lob-tools .btn#lobSettings::after { content: none; }
 #app.phone .lob.waiting-room .lob-tools .btn[aria-expanded="true"] { filter: drop-shadow(0 0 6px rgba(240, 190, 90, .75)) drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
 @media (max-height: 640px) { #app.phone .lob.waiting-room .lob-tools .btn#lobAvatar, #app.phone .lob.waiting-room .lob-tools .btn#lobSettings { min-height: 46px; border-width: 0 13px 0 47px; border-image-width: 0 14px 0 47px; font-size: .82rem; } }
+/* Soba: Pozovi igrače na drvenoj ploči s ikonom u medaljonu */
+#app.phone .lob.waiting-room .btn.lob-toggle#lobInv { min-height: 58px; border: 0 solid transparent; border-width: 0 16px 0 60px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/btn-invite.webp") 0 56 0 182 fill / 0 17px 0 58px / 0 stretch; padding: 0 6px 0 10px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font: 400 1.05rem/1.1 var(--font-display); color: #fff1d2; text-transform: uppercase; text-shadow: 0 2px 0 #3a1e08, 0 0 2px #3a1e08; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .lob.waiting-room .btn.lob-toggle#lobInv::before, #app.phone .lob.waiting-room .btn.lob-toggle#lobInv::after { content: none; }
+#app.phone .lob.waiting-room .btn.lob-toggle#lobInv .lob-chip { padding: 3px 8px; border-radius: 6px; background: rgba(58, 30, 8, .55); box-shadow: inset 0 0 0 1px rgba(240, 198, 110, .6); font: 800 .8rem/1 var(--font-body); text-transform: none; text-shadow: none; color: #f6e2b8; }
+@media (max-height: 640px) { #app.phone .lob.waiting-room .btn.lob-toggle#lobInv { min-height: 46px; border-width: 0 13px 0 48px; border-image-width: 0 14px 0 47px; font-size: .9rem; } }
+#app.phone .lob.waiting-room .btn.lob-toggle#lobInv, #app.phone .lob.waiting-room .btn.lob-toggle#lobInv .lob-chip { white-space: nowrap; }
+@media (max-width: 360px) { #app.phone .lob.waiting-room .btn.lob-toggle#lobInv { font-size: .85rem; gap: 6px; } #app.phone .lob.waiting-room .btn.lob-toggle#lobInv .lob-chip { font-size: .7rem; padding: 2px 6px; } }
