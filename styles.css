@@ -4011,3 +4011,4 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
   html[data-season="autumn"] #app.home-screen .home::before, html[data-season="autumn"] #app.home-screen .home::after { background-image: url("ui/home-garl-autumn.webp"); }
   html[data-season="winter"] #app.home-screen .home::before, html[data-season="winter"] #app.home-screen .home::after { background-image: url("ui/home-garl-winter.webp"); }
 }
+@media (orientation: portrait) { html[data-season="christmas"] body { background-image: url("ui/bg-christmas.webp"); background-position: center bottom; } }
