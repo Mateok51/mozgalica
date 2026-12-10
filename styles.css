@@ -3952,3 +3952,27 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 .inv-modal .cat-card .cat-chip { padding-left: 7px; padding-right: 7px; }
 .inv-modal .diag-card h2 { max-width: 100%; white-space: normal; line-height: 1.05; }
 @media (max-width: 360px) { .inv-modal .diag-card .btn { font-size: .95rem; white-space: nowrap; border-width: 0 24px 0 22px; border-image-width: 0 24px 0 22px; } .inv-modal .diag-card .btn.ghost { border-width: 0 10px; border-image-width: 0 10px; } .inv-modal .diag-card .haptic-options .btn.ghost { font-size: .74rem; } }
+
+/* Mini igre: pitanje na pergamentu u okviru, mogućnosti na tamnim pločicama (kao postavke sobe) */
+#app.phone .mg-q:not(.mg-num .mg-q), #app.phone .mg-maj .mg-q { border: 0 solid transparent; border-width: 22px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/qframe.webp") 92 fill / 22px / 0 stretch;
+  padding: 2px 6px; color: #2e1c0c; text-shadow: none; font-family: var(--font-body); font-weight: 900; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
+#app.phone .mg-btn.mg-btn, #app.phone .ul-t.ul-t { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch;
+  color: #f3dfb6; text-shadow: 0 1px 0 #2a1606, 0 0 2px #2a1606; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+#app.phone .mg-btn.mg-btn .val { color: #e7cfa0; }
+#app.phone .mg-btn.mg-btn.set, #app.phone .ul-t.ul-t.on, #app.phone .ul-t.ul-t[aria-pressed="true"] { border-image-source: url("ui/chip-on.webp"); color: #fff3d6; filter: drop-shadow(0 0 4px rgba(255, 200, 80, .85)); }
+#app.phone .mg-btn.mg-btn.ok { border-image: url("ui/ans3-green.webp") 140 175 fill / 0 12px / 0 stretch; color: #fff; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+#app.phone .mg-btn.mg-btn.bad { border-image: url("ui/ans3-red.webp") 140 175 fill / 0 12px / 0 stretch; color: #fff; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+#app.phone .mg-btn.mg-btn:disabled:not(.set):not(.ok):not(.bad) { filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)) brightness(.9); }
+#app.phone .mg-row .btn.ghost { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; }
+#app.phone .mg .btn:not(.ghost):not(.p-opt):not(.mg-btn):not(.ul-t) { box-sizing: border-box; min-height: 54px; border: 0 solid transparent; border-width: 0 32px 0 28px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/btn-green4.webp") 0 125 0 110 fill / 0 32px 0 28px / 0 stretch; font: 400 1.1rem/1 var(--font-display); color: #fbecc4; text-transform: uppercase; text-shadow: 0 2px 0 #20380e, 0 0 2px #20380e; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .mg .btn:not(.ghost):not(.p-opt):not(.mg-btn):not(.ul-t):disabled { filter: grayscale(.6) brightness(.75) drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .ul-row.ul-row { border: 0 solid transparent; border-width: 0 14px 0 14px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 14px / 0 stretch;
+  color: #fbecc8; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+#app.phone button.ul-row.ul-row.set { box-shadow: none; filter: drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 8px rgba(255, 196, 70, .85)); }
+#app.phone .ul-row.ul-row.imp { box-shadow: none; filter: drop-shadow(0 0 3px #ff9a80) drop-shadow(0 0 8px rgba(220, 80, 50, .85)); }
+#app.phone .ul-role, #app.phone .mj-bar { border: 0 solid transparent; border-width: 14px 12px 11px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/set-panel.webp") 48 fill / 14px 12px 11px / 0 stretch; }
+#app.phone button.ul-row.ul-row { min-height: 52px; }
+#app.phone .ul-row.ul-row .ul-chip:not(.ok):not(.bad) { background: rgba(42, 20, 6, .6); color: #f3dfb6; }
+#app.phone .lnk-card.lnk-card:not(.paired), #app.phone .lnk-card.lnk-card.paired:is(.pc4, .pc5, .pc6, .pc7) { border-width: 0 12px; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; }
+#app.phone .sort-col.a, #app.phone .sort-col.b { border: 0 solid transparent; border-width: 14px 12px 11px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/set-panel.webp") 48 fill / 14px 12px 11px / 0 stretch; }
