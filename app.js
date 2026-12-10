@@ -2250,7 +2250,7 @@
         '<div class="home-try">' + (phoneScreen ? '' : '<button class="home-link" id="host">Prikaži igru na TV-u</button>') + '<button class="home-link" id="homeBack">Natrag</button></div></div>';
     else if (homeMenu === 'set') menu =
       '<div class="home-sub" role="group" aria-labelledby="homeSubT"><div class="home-sub-t" id="homeSubT">Postavke</div>' +
-        '<div class="home-sec">' + (window.MZ_SEASON ? '<button class="btn ghost" id="homeSeason">Tema</button>' : '') + '<button class="btn ghost" id="homeMusic" aria-pressed="' + MUSIC.on + '">Glazba: ' + (MUSIC.on ? 'uključena' : 'isključena') + '</button><button class="btn ghost" id="homeSound" aria-pressed="' + !SFX.muted + '">Zvuk: ' + (SFX.muted ? 'isključen' : 'uključen') + '</button><button class="btn ghost" id="homeHaptics">Vibracija</button><button class="btn ghost" id="homeDiagnostics">Pomoć s vezom</button></div>' +
+        '<div class="home-sec">' + (window.MZ_SEASON ? '<button class="btn ghost" id="homeSeason">Tema</button>' : '') + '<button class="btn ghost" id="homeHaptics">Vibracija</button><button class="btn ghost" id="homeDiagnostics">Pomoć s vezom</button></div>' +
         '<div class="home-try"><button class="home-link" id="homeBack">Natrag</button></div></div>';
     else menu =
       '<button class="btn home-cta" id="play"><span class="hb-t">Igraj s društvom</span></button>' +
@@ -2267,8 +2267,6 @@
     bind('homeBack', () => goMenu('', homeMenu === 'set' ? 'settings' : 'play'));
     bind('homeDiagnostics', openDiagnostics);
     bind('homeHaptics', openHapticSettings);
-    bind('homeMusic', () => { MUSIC.toggle(); updMusic(); homeV(); const b = document.getElementById('homeMusic'); if (b) b.focus(); });
-    bind('homeSound', () => { SFX.toggle(); updMute(); homeV(); const b = document.getElementById('homeSound'); if (b) b.focus(); });
     bind('homeSeason', openSeasonSettings);
     bind('host', startHost); bind('join', () => { mode = 'join'; render(); }); bind('demo', startDemo);
     bind('daily', () => { mode = 'daily'; render(); });

@@ -4222,7 +4222,3 @@ body:has(#app.phone .wsv2 .lg-open) #app.phone + .audio-controls { visibility: h
 #app .fx .fx-label { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; padding: 9px 14px; font-family: var(--font-display); font-weight: 700; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
 /* v169: božićna varijanta nove pozadine */
 @media (orientation: portrait) { html[data-season="christmas"] body { background-image: url("ui/bg-tavern-christmas.webp") !important; } }
-/* v169 početni ekran na mobitelu: bez okruglih tipki za glazbu i zvuk (oboje je u Postavkama) */
-@media (orientation: portrait) and (max-width: 700px) {
-  body:has(#app.home-screen) .audio-controls { visibility: hidden; }
-}
