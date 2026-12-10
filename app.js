@@ -37,7 +37,7 @@
     const SETS = {
       start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-wall', 'logo', 'menu-wide', 'menu-small', 'menu-round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
-      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'hang', 'qframe', 'ans-ok', 'ans-no', 'pw-card', 'btn3-wood', 'btn3-purple',
+      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'win-pod', 'win-title', 'btn-green4', 'row-parch', 'row-wood', 'rosette1', 'rosette2', 'rosette3', 'hang', 'qframe', 'ans-ok', 'ans-no', 'pw-card', 'btn3-wood', 'btn3-purple',
         'pw-led', 'pw-sluz', 'pw-grick', 'pw-bomba', 'pw-dupli', 'pw-pola', 'pw-stit'].map(W),
       finale: ['step'].map(W),
     };
@@ -3258,7 +3258,13 @@
     const lgo = d.lg && LEGV.open === d.lg.id ? legHtml(d, tv) : '';
     const klh = tv && d.lg && d.lg.kl ? '<div class="win-kl"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> ' + esc(d.lg.kl) + '</div>' : '';
     if (tv) return '<div class="winscr"><div class="win-t">Pobjednik!</div><div class="win-left">' + hero + name + '</div><div class="win-right">' + klh + board + '</div>' + act + '</div>' + lgo;
-    return '<div class="winscr"><div class="win-t">Pobjednik!</div>' + hero + name + klh + board + act + '</div>' + lgo;
+    // mobitel (mockup Pobjednik!): likovi na postolju s tri stupnja, imena na pločicama, podnaslov na vrpci
+    const pf = (p, c, pose) => p ? '<div class="win-fig wp-f ' + c + '" data-pose="' + pose + '"><span class="pic">' + avSvg(p.a, pose) + '</span></div>' : '';
+    const pn = (p, c) => p ? '<div class="wp-n ' + c + '"><span>' + esc(p.n) + '</span></div>' : '';
+    const psub = !tv && me && w.id === PID ? 'Tvoja je kruna!' : 'Vladar Trivia Taverna!';
+    const pod = '<div class="win-pod"><div class="wp-stage">' + pf(others[0], 'p2', 'idle') + pf(others[1], 'p3', 'idle') + pf(w, 'p1', 'victory') +
+      pn(w, 'n1') + pn(others[0], 'n2') + pn(others[1], 'n3') + '<div class="wp-sub"><span>' + psub + '</span></div></div></div>';
+    return '<div class="winscr wsv2"><div class="win-t"><span>Pobjednik!</span></div>' + pod + klh + board + act + '</div>' + lgo;
   }
   // ---------- Tavern Director ----------
   const pById = (d, id) => d.P.find((p) => p.id === id);

@@ -3591,3 +3591,72 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   #app.phone .winscr .mboard .rank-row .mini { width: 28px; height: 28px; }
   #app.phone .winscr .mboard .rank-row:nth-child(-n+3) .pos { width: 26px; height: 23px; }
 }
+
+/* Pobjednik v2 (mockup 1000078930): naslov na drvenoj ploči, likovi na postolju, poredak na pergamentu, zelena tipka */
+#app.phone .winscr.wsv2 { gap: 6px; }
+#app.phone .wsv2 .win-t { box-sizing: border-box; height: 64px; min-width: 250px; display: grid; place-items: center; padding: 0 0 8px; border: 0 solid transparent; border-width: 0 56px 0 52px;
+  border-image: url("ui/win-title.webp") 0 220 0 205 fill / 0 56px 0 52px / 0 stretch; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45)); animation: none; }
+#app.phone .wsv2 .win-t span { font: 400 clamp(1.7rem, 8.4vw, 2.2rem)/1 var(--font-display); letter-spacing: .03em; color: #fbe3a6; text-transform: uppercase;
+  text-shadow: 0 2px 0 #4a2608, 0 -1px 0 #4a2608, 1px 0 0 #4a2608, -1px 0 0 #4a2608, 0 3px 3px rgba(0,0,0,.4); }
+#app.phone .win-pod { width: 100%; max-width: 430px; padding-top: 25%; }
+#app.phone .wp-stage { position: relative; aspect-ratio: 900 / 364; background: url("ui/win-pod.webp") center / 100% 100% no-repeat; }
+#app.phone .wp-f { position: absolute; transform: translateX(-50%); aspect-ratio: 1; padding: 0; }
+#app.phone .wp-f .pic { width: 100%; height: 100%; }
+#app.phone .wp-f.p1 { left: 50%; bottom: 89%; width: 52%; }
+#app.phone .wp-f.p2 { left: 16.5%; bottom: 73%; width: 34%; }
+#app.phone .wp-f.p3 { left: 83%; bottom: 70%; width: 34%; }
+#app.phone .wp-n { position: absolute; display: grid; place-items: center; overflow: hidden; }
+#app.phone .wp-n span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 clamp(.85rem, 4.4vw, 1.2rem)/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 2px 0 #3a1e08, 0 0 2px #3a1e08; }
+#app.phone .wp-n.n1 { left: 37%; width: 26%; top: 56%; height: 17%; }
+#app.phone .wp-n.n1 span { color: #fbdf96; font-size: clamp(1rem, 5.2vw, 1.4rem); }
+#app.phone .wp-n.n2 { left: 9%; width: 18%; top: 64%; height: 16%; }
+#app.phone .wp-n.n2 span { color: #e6ecf0; }
+#app.phone .wp-n.n3 { left: 73.5%; width: 18%; top: 64%; height: 16%; }
+#app.phone .wp-n.n3 span { color: #f0b383; }
+#app.phone .wp-sub { position: absolute; left: 31%; width: 38%; top: 77%; height: 10.5%; display: grid; place-items: center; overflow: hidden; }
+#app.phone .wp-sub span { font: 800 clamp(.6rem, 3vw, .82rem)/1 var(--font-body); color: #4a2a10; white-space: nowrap; }
+/* poredak: prva tri na pergamentu s rozetom, ostali na drvenoj dasci */
+#app.phone .wsv2 .mboard .rank-row::before, #app.phone .wsv2 .mboard .rank-row:nth-child(n)::before { border-width: 0 12px 0 15px; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 12px 0 15px / 0 stretch; }
+#app.phone .wsv2 .mboard .rank-row:nth-child(-n+3)::before { border-width: 0 11px 0 9px; border-image: url("ui/row-parch.webp") 0 40 0 34 fill / 0 11px 0 9px / 0 stretch; }
+#app.phone .wsv2 .mboard .rank-row:nth-child(-n+3) .pos { width: 30px; height: 34px; background: url("ui/rosette1.webp") center / contain no-repeat; }
+#app.phone .wsv2 .mboard .rank-row:nth-child(2) .pos { background-image: url("ui/rosette2.webp"); }
+#app.phone .wsv2 .mboard .rank-row:nth-child(3) .pos { background-image: url("ui/rosette3.webp"); }
+#app.phone .wsv2 .mboard .rank-row:nth-child(-n+3) .nm, #app.phone .wsv2 .mboard .rank-row:nth-child(-n+3) .sc { color: #3a2410; text-shadow: none; }
+#app.phone .wsv2 .mboard .rank-row .nm, #app.phone .wsv2 .mboard .rank-row .sc { color: #fff1d2; text-shadow: 0 1.5px 0 #3a1e08, 0 0 2px #3a1e08; }
+/* tipke: zelena sa zlatnim kutovima */
+#app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 54px; border: 0 solid transparent; border-width: 0 34px 0 30px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/btn-green4.webp") 0 125 0 110 fill / 0 34px 0 30px / 0 stretch; font: 400 1.2rem/1 var(--font-display); color: #fbecc4; text-transform: uppercase; text-shadow: 0 2px 0 #20380e, 0 0 2px #20380e; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .wsv2 .win-act .btn#leave::before, #app.phone .wsv2 .win-act .btn#dagain::before, #app.phone .wsv2 .win-act .btn#leave::after, #app.phone .wsv2 .win-act .btn#dagain::after { content: none; }
+@media (max-height: 720px) {
+  #app.phone .wsv2 .win-t { height: 52px; border-width: 0 46px 0 42px; border-image-width: 0 46px 0 42px; }
+  #app.phone .wsv2 .win-t span { font-size: 1.6rem; }
+  #app.phone .win-pod { max-width: 330px; padding-top: 22%; }
+  #app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 46px; }
+}
+@media (max-height: 640px) { #app.phone .win-pod { max-width: 270px; } }
+.fresh .wsv2 .wp-f.p1 .pic > * { animation: winIn 0.9s cubic-bezier(0.25, 0.9, 0.3, 1) both 0.15s; }
+.fresh .wsv2 .wp-f.p2, .fresh .wsv2 .wp-f.p3, .fresh .wsv2 .wp-n, .fresh .wsv2 .wp-sub { animation: winFade 0.5s ease both 0.9s; }
+#app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 58px !important; font-size: 1.25rem !important; border-width: 0 36px 0 32px; border-image-width: 0 36px 0 32px; }
+#app.phone .win-pod { padding-top: 34%; }
+#app.phone .wp-f.p1 { width: 47%; }
+@media (max-height: 720px) { #app.phone .win-pod { padding-top: 30%; max-width: 300px; } #app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 50px !important; font-size: 1.1rem !important; } }
+@media (max-height: 640px) {
+  #app.phone .win-pod { max-width: 225px; padding-top: 28%; }
+  #app.phone .wsv2 .win-t { height: 44px; border-width: 0 40px 0 36px; border-image-width: 0 40px 0 36px; padding-bottom: 6px; }
+  #app.phone .wsv2 .win-t span { font-size: 1.35rem; }
+  #app.phone .wp-sub span { font-size: .55rem; }
+  #app.phone .wp-n span, #app.phone .wp-n.n1 span { font-size: .7rem; }
+}
+#app.phone .wp-n.n1 { left: 35.5%; width: 29%; }
+#app.phone .wp-sub { left: 29.5%; width: 41%; }
+@media (max-height: 720px) { #app.phone .wp-n.n1 span { font-size: 1rem; } #app.phone .wp-n span { font-size: .85rem; } #app.phone .wp-sub span { font-size: .62rem; } }
+@media (max-height: 640px) {
+  #app.phone .win-pod { padding-top: 24%; max-width: 215px; }
+  #app.phone .wp-n.n1 span { font-size: .72rem; } #app.phone .wp-n span { font-size: .62rem; } #app.phone .wp-sub span { font-size: .5rem; }
+  #app.phone .winscr.wsv2 { gap: 4px; }
+  #app.phone .wsv2 .mboard .rank-row, #app.phone .wsv2 .mboard .rank-row:first-child, #app.phone .wsv2 .mboard .rank-row.me { min-height: 33px; }
+  #app.phone .wsv2 .mboard .rank-row:nth-child(-n+3) .pos { width: 24px; height: 27px; }
+  #app.phone .wsv2 .mboard .rank-row .mini { width: 26px; height: 26px; }
+  #app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 44px !important; }
+}
+#app.phone .wp-stage { filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
