@@ -4000,14 +4000,21 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 @media (orientation: portrait) and (max-width: 700px) {
   html[data-season] #app.home-screen .home::before, html[data-season] #app.home-screen .home::after { display: none; } }
 /* Božić: pozadina u stilu igre (toplo drvo, svijeće na dnu) i božićna girlanda u kutovima početnog ekrana */
-@media (orientation: portrait) { html[data-season="christmas"] body { background: #120a06 url("ui/bg-christmas.webp") center bottom / cover fixed no-repeat; } }
+/* Božić, Nova godina i Valentinovo: pozadina u stilu igre (toplo drvo, ukrasi uz rubove) */
+@media (orientation: portrait) {
+  html[data-season="christmas"] body { background: #120a06 url("ui/bg-christmas.webp") center bottom / cover fixed no-repeat; }
+  html[data-season="newyear"] body { background: #120a06 url("ui/bg-newyear.webp") center bottom / cover fixed no-repeat; }
+  html[data-season="valentine"] body { background: #120a06 url("ui/bg-valentine.webp") center bottom / cover fixed no-repeat; } }
 @media (orientation: portrait) and (max-width: 700px) {
   html[data-season="christmas"] #app.home-screen .home::before, html[data-season="christmas"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-christmas.webp"); } }
-/* Božić: gornja traka pod snijegom, s ledenicama ispod donjeg ruba */
-html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type { position: relative;
-  background: url("ui/hdr-plain-christmas.webp") center bottom / 100% 58px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
-html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer) {
-  background: url("ui/hdr-christmas.webp") center bottom / 100% 86px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
-html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type::after { content: ""; position: absolute; left: 0; top: 100%; width: 100%; height: 28px; pointer-events: none;
-  background: url("ui/hdr-plain-ice-christmas.webp") center top / 100% 100% no-repeat; }
-html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer)::after { height: 29px; background-image: url("ui/hdr-ice-christmas.webp"); }
+/* gornja traka po temi: ukras strši iznad daske (preko drva sigurnog područja), a ispod donjeg ruba visi drugi dio (ledenice, srca, trake) */
+html[data-season="christmas"] { --hdr: url("ui/hdr-christmas.webp"); --hdr-hang: url("ui/hdr-hang-christmas.webp"); --hdr-plain: url("ui/hdr-plain-christmas.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-christmas.webp"); }
+html[data-season="newyear"] { --hdr: url("ui/hdr-newyear.webp"); --hdr-hang: url("ui/hdr-hang-newyear.webp"); --hdr-plain: url("ui/hdr-plain-newyear.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-newyear.webp"); }
+html[data-season="valentine"] { --hdr: url("ui/hdr-valentine.webp"); --hdr-hang: url("ui/hdr-hang-valentine.webp"); --hdr-plain: url("ui/hdr-plain-valentine.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-valentine.webp"); }
+html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"]) .screen.phone > div.p-top:has(.p-me):first-of-type { position: relative;
+  background: var(--hdr-plain) center bottom / 100% 94px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
+html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"]) .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer) {
+  background: var(--hdr) center bottom / 100% 111px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
+html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"]) .screen.phone > div.p-top:has(.p-me):first-of-type::after { content: ""; position: absolute; left: 0; top: 100%; width: 100%; height: 51px; pointer-events: none;
+  background: var(--hdr-plain-hang) center top / 100% 100% no-repeat; }
+html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"]) .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer)::after { height: 40px; background-image: var(--hdr-hang); }
