@@ -3051,7 +3051,7 @@
         if (mode === 'hostp') {
           const open = !!L.inv, qr = open ? qrSvg(appUrl() + joinHash(d.code)) : '';
           invite = '<button class="btn ghost lob-toggle" id="lobInv" aria-haspopup="dialog" aria-expanded="' + open + '">Pozovi igrače <span class="lob-chip">Kod <b class="lob-code">' + esc(d.code) + '</b></span></button>' +
-            (open ? '<div class="inv-modal" id="invModal" role="dialog" aria-modal="true" aria-label="Pozivnica"><div class="inv-card"><span class="lob-code-l">Kod sobe</span><span class="inv-code">' + esc(d.code) + '</span>' + (qr ? '<div class="lob-qr inv-qr">' + qr + '</div>' : '') +
+            (open ? '<div class="inv-modal" id="invModal" role="dialog" aria-modal="true" aria-label="Pozivnica"><div class="inv-card"><span class="inv-tt">Pozovi igrače</span><span class="lob-code-l">Kod sobe</span><span class="inv-code">' + esc(d.code) + '</span>' + (qr ? '<div class="lob-qr inv-qr">' + qr + '</div>' : '') +
               '<span class="lob-addr">Skeniraj QR ili otvori ' + esc(location.host + location.pathname.replace(/index\.html$/, '')) + ' i upiši kod.</span><button class="btn" id="shareInvite">Podijeli pozivnicu</button><input id="inviteLink" class="invite-link" readonly hidden aria-label="Poveznica za pridruživanje"><span class="p-sub" id="shareNotice" role="status"></span><button class="btn lob-cta" id="invClose">Zatvori</button></div></div>' : '');
           cta = lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Nema nikoga? <button class="btn ghost lob-addbots" data-botsset="3"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Igraj s 3 bota</button></div>' : '');
         } else if (mode === 'demo') {
@@ -3856,6 +3856,7 @@
             el.classList.add(cls);
           }
         }
+        if (players && players.onscroll) players.onscroll();
       }
       // Finalno pitanje: kad je pitanje dulje (širi font), odgovori se skrolaju unutar svog područja umjesto da se smanji cijeli ekran.
       const fqArea = S && S.ph === 'fq' && A.classList.contains('final-question') ? A.querySelector(':scope > .q-area') : null;
@@ -4407,7 +4408,7 @@
       if (ls) { const y = lobSetSc; const put = () => { if (ls.isConnected) ls.scrollTop = y; }; put(); requestAnimationFrame(put); setTimeout(put, 80); ls.onscroll = () => { lobSetSc = ls.scrollTop; }; } else lobSetSc = 0; }
     // predvorje: popis igrača se pomiče sam za sebe; pamti položaj i pokaži da ima još redova
     { const lp = $app.querySelector('.lob-players');
-      if (lp) { const upd = () => lp.classList.toggle('more', lp.scrollTop + lp.clientHeight < lp.scrollHeight - 4); lp.scrollTop = L.lobSc || 0; lp.onscroll = () => { L.lobSc = lp.scrollTop; upd(); }; upd(); } }
+      if (lp) { const upd = () => { lp.classList.toggle('more', lp.scrollTop + lp.clientHeight < lp.scrollHeight - 4); const vb = lp.getBoundingClientRect().top + lp.clientTop + lp.clientHeight; for (const r of lp.children) r.classList.toggle('hid', r.getBoundingClientRect().top > vb - 8); }; lp.scrollTop = L.lobSc || 0; lp.onscroll = () => { L.lobSc = lp.scrollTop; upd(); }; upd(); } }
     $app.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { if (!L.sent) { const o = { v: +b.dataset.v }; if (L.ppOn) o.pp = 1; sendInput(o); } }; });
     { const pb = document.getElementById('ppBtn'); if (pb) pb.onclick = () => { L.ppOn = !L.ppOn; AUDIO.play('tap'); phoneRender(true); }; }
     $app.querySelectorAll('[data-p]').forEach((b) => {

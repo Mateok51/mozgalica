@@ -3782,3 +3782,40 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 @media (max-height: 640px) { #app.phone .lob.waiting-room .btn.lob-toggle#lobInv { min-height: 46px; border-width: 0 13px 0 48px; border-image-width: 0 14px 0 47px; font-size: .9rem; } }
 #app.phone .lob.waiting-room .btn.lob-toggle#lobInv, #app.phone .lob.waiting-room .btn.lob-toggle#lobInv .lob-chip { white-space: nowrap; }
 @media (max-width: 360px) { #app.phone .lob.waiting-room .btn.lob-toggle#lobInv { font-size: .85rem; gap: 6px; } #app.phone .lob.waiting-room .btn.lob-toggle#lobInv .lob-chip { font-size: .7rem; padding: 2px 6px; } }
+
+/* Soba: izbornici (lik, postavke, pozivnica) u stilu kartica sobe */
+#app.phone .lob.waiting-room .av-grid { gap: 6px; }
+#app.phone .lob.waiting-room .av-pick, #app.phone .lob.waiting-room .av-pick.me { border: 0 solid transparent; border-width: 12px 10px 10px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/lob-card.webp") 48 fill / 12px 10px 10px / 0 stretch; padding: 0 0 2px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .lob.waiting-room .av-pick.me { filter: drop-shadow(0 0 5px rgba(255, 196, 80, .95)) drop-shadow(0 0 10px rgba(255, 170, 60, .6)); }
+#app.phone .lob.waiting-room .av-pick.me::after { top: -6px; right: -5px; }
+#app.phone .lob.waiting-room .av-pick .pick-nm { color: #fbecc8; text-shadow: 0 1px 0 #2a1606, 0 0 2px #2a1606; }
+#app.phone .lob.waiting-room .av-pick:disabled { filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .lob.waiting-room .av-pick:disabled .pick-img, #app.phone .lob.waiting-room .av-pick:disabled .pick-nm { filter: brightness(.55) saturate(.6); }
+#app.phone .lob.waiting-room .av-pick .pick-tk { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-8deg); box-sizing: border-box; padding: 4px 4px 5px; border: 0 solid transparent; border-width: 0 10px;
+  border-image: url("ui/tag-yellow.webp") 0 24 0 24 fill / 0 10px / 0 stretch; font: 900 .62rem/1 var(--font-body); color: #3a2410; text-transform: uppercase; white-space: nowrap; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+#app.phone .lob.waiting-room .lob-settings { border-width: 18px 15px 14px; border-image: url("ui/lob-card.webp") 48 fill / 16px / 0 stretch; padding: 2px 6px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+
+#invModal .inv-card { position: relative; width: min(92vw, 360px); margin-top: 30px; overflow: visible; background: none; box-shadow: none; border-radius: 0; border: 0 solid transparent;
+  border-width: 50px 22px 24px; border-image: url("ui/lob-frame.webp") 185 185 48 185 fill / 100px 100px 26px 100px / 0 stretch; padding: 2px 8px 6px; gap: 8px; }
+#invModal .inv-tt { position: absolute; left: 50%; top: -76px; transform: translateX(-50%); box-sizing: border-box; min-width: 230px; padding: 16px 10px 13px; border: 0 solid transparent; border-width: 0 34px;
+  border-image: url("ui/lob-title.webp") 0 100 0 100 fill / 0 34px / 0 stretch; font: 400 1.4rem/1 var(--font-display); text-transform: uppercase; color: #fbecc8; text-shadow: 0 2px 0 #3a1e08, 0 0 2px #3a1e08; white-space: nowrap; text-align: center; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45)); }
+#invModal .lob-code-l { margin-top: 4px; color: #f3dfb6; font-weight: 900; letter-spacing: .08em; }
+#invModal .inv-code { box-sizing: border-box; min-width: 170px; padding: 10px 22px 12px; border: 0 solid transparent; border-width: 0 16px; border-image: url("ui/code-plaque.webp") 0 44 0 44 fill / 0 16px / 0 stretch;
+  color: #3a2410; text-shadow: none; text-align: center; letter-spacing: .14em; font-size: 2rem; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#invModal .inv-qr { box-sizing: border-box; border: 0 solid transparent; border-width: 14px 12px 12px; border-image: url("ui/lob-card.webp") 48 fill / 14px 12px 12px / 0 stretch; border-radius: 0; background: none; padding: 4px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#invModal .inv-qr svg { display: block; width: 100%; height: auto; background: #fff8e8; border-radius: 4px; padding: 6px; box-sizing: border-box; }
+#invModal .lob-addr { color: #f3dfb6; }
+#invModal #shareInvite { box-sizing: border-box; width: 100%; min-height: 56px; border: 0 solid transparent; border-width: 0 34px 0 30px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/btn-green4.webp") 0 125 0 110 fill / 0 34px 0 30px / 0 stretch; font: 400 1.2rem/1 var(--font-display); color: #fbecc4; text-transform: uppercase; text-shadow: 0 2px 0 #20380e, 0 0 2px #20380e; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .lob.waiting-room .lob-row.hid::before { visibility: hidden; }
+#invModal #shareInvite { white-space: nowrap; font-size: 1.05rem; padding-inline: 0; }
+@media (max-width: 360px) { #invModal #shareInvite { font-size: .92rem; border-width: 0 26px 0 24px; border-image-width: 0 26px 0 24px; } }
+@media (max-height: 700px) {
+  #invModal .inv-card { gap: 5px; border-top-width: 42px; margin-top: 26px; }
+  #invModal .inv-tt { top: -66px; padding: 13px 10px 11px; font-size: 1.2rem; }
+  #invModal .inv-code { font-size: 1.6rem; padding: 8px 20px 9px; }
+  #invModal .inv-qr { width: min(60vw, 200px, 30dvh); border-width: 10px 9px 9px; border-image-width: 10px 9px 9px; padding: 2px; }
+  #invModal #shareInvite, #invModal #invClose { min-height: 46px; }
+}
+#app.phone .lob.waiting-room .lob-row.hid .mini { visibility: hidden; }
