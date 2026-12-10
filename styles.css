@@ -4290,3 +4290,6 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .daily-screen .dl-km .rank-row .nm { line-height: 1.15; align-self: center; }
 .daily-screen .dl-km .rank-row .nm small { margin-top: 1px; }
 .daily-screen .dl-km .rank-row .sc { justify-self: end; min-width: 1.4em; text-align: center; }
+/* v173: kartice dnevne ture (Moja krčma / Svi igrači) iste daske u oba stanja; neodabrana je samo zatamnjena */
+.daily-screen .dl-tabs button { border-image: url(ui/btn3-orange.webp) 44 52 fill / 9px 13px / 0 stretch; filter: brightness(0.55) saturate(0.75); color: #f3e3c4; }
+.daily-screen .dl-tabs button.on { border-image-source: url(ui/btn3-orange.webp); filter: drop-shadow(0 0 7px rgba(232, 170, 80, 0.5)); color: #fff4dc; }
