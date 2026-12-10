@@ -39,7 +39,7 @@
       start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-tavern', 'logo', 'home-plank', 'home-plank2', 'home-garl', 'menu-round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
       game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'win-pod', 'win-title', 'btn-green4', 'row-parch', 'row-wood', 'rosette1', 'rosette2', 'rosette3', 'lob-card', 'lob-ring', 'lob-title', 'tag-green', 'tag-yellow', 'code-plaque', 'lob-frame', 'btn-avatar', 'btn-settings', 'btn-invite', 'set-sign', 'set-panel', 'set-minus', 'set-plus', 'set-counter', 'bot-gold', 'bot-iron', 'set-rope', 'set-ribbon', 'set-orn-l', 'set-orn-r', 'btn-parch', 'btn-red4', 'ic-hourglass', 'ic-dice', 'ic-chain', 'ic-bolt2', 'ic-xswords', 'ic-crown2', 'ic-pyramid', 'chip-off', 'chip-on', 'tgl-off', 'tgl-on', 'hang', 'qframe', 'mark-ok', 'mark-no', 'pw-card', 'btn3-wood', 'btn3-purple',
-        'pwm-led', 'pwm-sluz', 'pwm-grick', 'pwm-bomba', 'pwm-dupli', 'pw-pola', 'pwm-stit'].map(W),
+        'pwm-led', 'pwm-sluz', 'pwm-grick', 'pwm-bomba', 'pwm-dupli', 'pwm-pola', 'pwm-stit'].map(W),
       finale: ['step'].map(W),
     };
     const done = {};
@@ -196,10 +196,9 @@
     avCache[k] = svg;
     return svg;
   }
-  // ---------- ikone moći: slike ui/pw-<moć>.webp ----------
+  // ---------- ikone moći: slike ui/pwm-<moć>.webp (okrugla pločica bez okvira) ----------
   const ICON = {};
-  const PWM = { sluz: 1, grick: 1, dupli: 1, led: 1, stit: 1, bomba: 1 };
-  for (const k in POWERS) ICON[k] = '<img class="ic pw-img' + (PWM[k] ? ' pwm' : '') + '" src="ui/' + (PWM[k] ? 'pwm-' : 'pw-') + k + '.webp" alt="" draggable="false">';
+  for (const k in POWERS) ICON[k] = '<img class="ic pw-img pwm" src="ui/pwm-' + k + '.webp" alt="" draggable="false">';
   const bugSvg = '<img src="ui/bug-effect.webp" alt="" aria-hidden="true" draggable="false">';
   const bombSvg = '<img src="ui/bomb-effect.webp" alt="" aria-hidden="true" draggable="false">';
 
@@ -2075,12 +2074,12 @@
           snd(SND[e.p]);
           if (e.p === 'stit') { fa.querySelector('.cshield').classList.add('on'); burst(core.x, core.y, 20, { color: COL.stit, v: 6, shape: 'spark' }); }
           if (e.p === 'dupli') { fa.classList.add('gold'); burst(core.x, core.y - 20 * S(), 26, { color: '#ffd23c', v: 6, up: 3, g: 0.12, shape: 'star' }); badge(fa, '×2', 'b-dupli'); }
-          if (e.p === 'utjeha') { burst(core.x, core.y - 20 * S(), 18, { color: '#ffd36a', v: 5, up: 2, g: 0.12, shape: 'star' }); badge(fa, 'UTJEHA', 'b-dupli'); fa.insertAdjacentHTML('beforeend', '<img class="ccoin" src="ui/pw-utjeha.webp" alt="" aria-hidden="true" draggable="false">'); const cc = fa.querySelector('.ccoin:last-of-type'); cc.addEventListener('animationend', () => cc.remove()); }
+          if (e.p === 'utjeha') { burst(core.x, core.y - 20 * S(), 18, { color: '#ffd36a', v: 5, up: 2, g: 0.12, shape: 'star' }); badge(fa, 'UTJEHA', 'b-dupli'); fa.insertAdjacentHTML('beforeend', '<img class="ccoin" src="ui/pwm-utjeha.webp" alt="" aria-hidden="true" draggable="false">'); const cc = fa.querySelector('.ccoin:last-of-type'); cc.addEventListener('animationend', () => cc.remove()); }
           if (e.p === 'oklada' || e.p === 'copy') {   // pomoći s metom: meta se ne otkriva, ali se vidi da je moć bačena
             const ok = e.p === 'oklada';
             burst(core.x, core.y - 20 * S(), ok ? 22 : 16, ok ? { color: '#ffd36a', v: 5, up: 2, g: 0.12, shape: 'star' } : { color: '#c8a8f0', v: 5, up: 1, shape: 'spark' });
             badge(fa, ok ? 'OKLADA' : 'COPY', ok ? 'b-dupli' : 'b-copy');
-            fa.insertAdjacentHTML('beforeend', '<img class="ccoin" src="ui/pw-' + e.p + '.webp" alt="" aria-hidden="true" draggable="false">'); const cc = fa.querySelector('.ccoin:last-of-type'); cc.addEventListener('animationend', () => cc.remove());
+            fa.insertAdjacentHTML('beforeend', '<img class="ccoin" src="ui/pwm-' + e.p + '.webp" alt="" aria-hidden="true" draggable="false">'); const cc = fa.querySelector('.ccoin:last-of-type'); cc.addEventListener('animationend', () => cc.remove());
           }
           if (e.p === 'pola') { burst(core.x, core.y - 30 * S(), 18, { color: '#f1dcb0', v: 5, shape: 'spark' }); badge(fa, '50:50', 'b-pola'); fa.insertAdjacentHTML('beforeend', '<span class="csplit"><i></i><i></i></span>'); }
           await sleep(per * 0.55); if (my !== run) return;
