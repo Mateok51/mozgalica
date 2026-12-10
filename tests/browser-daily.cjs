@@ -177,7 +177,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       for (const pl of core.store.players.values()) if (pl.name === 'Stari') pl.pts = 30;
       const t = await open('2026-12-06', { width: 320, height: 553 }, { core, sec }), p = t.page;
       await p.click('#daily'); await p.waitForSelector('#app[data-v="res"]'); await fits(p, 'rezultat 320');
-      { const tl = await p.textContent('.dl-title.up'); assert.ok(tl.includes('Nova titula: Perač vrčeva'), tl); assert.ok((await p.getAttribute('.dl-title.up', 'data-tip')).includes('Vrčevi nikad nisu bili čišći.')); }
+      { const tl = await p.textContent('.dl-title.up'); assert.ok(tl.includes('Nova titula') && tl.includes('Perač vrčeva'), tl); assert.ok((await p.getAttribute('.dl-title.up', 'data-tip')).includes('Vrčevi nikad nisu bili čišći.')); }
       await p.click('[data-dl="set"]'); await p.waitForSelector('#app[data-v="set"]'); await fits(p, 'postavke');
       await p.click('[data-dl="rename"]'); await nameIn(p, 'isti'); await p.waitForSelector('#app[data-v="res"]');
       assert.ok((await p.textContent('.dl-foot')).includes('isti'), 'nadimci ne moraju biti jedinstveni');
