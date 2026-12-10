@@ -3437,9 +3437,9 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none
 #app.phone .tvq-note { border-width: 22px; border-image: url("ui/qframe.webp") 92 fill / 22px / 0 stretch; padding: 4px 10px; min-height: 0; color: #2e1c0c; font-weight: 900; }
 /* otkrivanje: točno i moj krivi odgovor dobivaju značku desno */
 .phone .rv-opts .p-opt { position: relative; }
-html .phone .rv-opts .p-opt.rv-ok::after, html .phone .rv-opts .p-opt.rv-bad::after { content: ""; position: absolute; right: 6px; top: 50%; width: 46px; height: 38px; opacity: 1; border-radius: 0; box-shadow: none; transform: translateY(-50%); pointer-events: none; z-index: 3;
-  background: url("ui/ans-ok.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
-html .phone .rv-opts .p-opt.rv-bad::after { background-image: url("ui/ans-no.webp"); }
+html .phone .rv-opts .p-opt.rv-ok::after, html .phone .rv-opts .p-opt.rv-bad::after { content: ""; position: absolute; right: 6px; top: 50%; width: 36px; height: 36px; opacity: 1; border-radius: 0; box-shadow: none; transform: translateY(-50%); pointer-events: none; z-index: 3;
+  background: url("ui/mark-ok.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+html .phone .rv-opts .p-opt.rv-bad::after { background-image: url("ui/mark-no.webp"); }
 .phone .rv-opts .p-opt.rv-ok { filter: drop-shadow(0 0 2px #f0c66e) drop-shadow(0 0 10px rgba(240,198,110,.8)); }
 /* U igri: izbornik uvijek dolje lijevo, zvuk dolje desno (kao na glasanju) */
 body:has(#app.phone #meMenu) #app.phone + .audio-controls { left: max(16px, env(safe-area-inset-left, 0px)); justify-content: space-between; pointer-events: none; }
@@ -4163,3 +4163,16 @@ body:has(#app.phone .lg-wrap) #app.phone + .audio-controls { visibility: hidden;
 @media (orientation: portrait) and (max-width: 700px) {
   #app.home-screen .home-actions { min-height: min(290px, 44svh); justify-content: flex-start; }
 }
+/* v169: postavke sobe kao prozor (kao Kategorije i Mini igre): soba ostaje vidljiva bez listanja */
+.lob-set-ov.inv-modal { z-index: 66; }
+.inv-modal .inv-card.lob-set-card { max-height: calc(100svh - 40px); max-height: calc(100dvh - 40px); }
+.lob-set-card .lob-set-t { box-sizing: border-box; align-self: center; min-width: 220px; margin: 0 auto 2px; padding: 13px 10px 11px; border: 0 solid transparent; border-width: 0 30px;
+  border-image: url("ui/lob-title.webp") 0 100 0 100 fill / 0 30px / 0 stretch; font: 400 1.25rem/1 var(--font-display); text-transform: uppercase; text-align: center; white-space: nowrap; color: #fbecc8; text-shadow: 0 2px 0 #3a1e08, 0 0 2px #3a1e08; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+#app.phone .lob.waiting-room .lob-set-card .lob-settings, #app .lob-set-card .lob-settings { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain; border: 0; border-image: none; background: none; filter: none; padding: 0 2px; }
+body:has(#app .lob-set-ov) .audio-controls { visibility: hidden; }
+/* v169: u sobi lik u kružiću odzumiran (glava i ramena umjesto samo lica) */
+.phone .lob-row .mini .av { --zo: 1.75; width: calc(100% / (var(--hs, 1) * var(--zo))); left: calc(50% - var(--hx, 0.5) * 100% / (var(--hs, 1) * var(--zo))); top: calc(50% - (var(--hy, 0.5) + 0.13) * 100% / (var(--hs, 1) * var(--zo))); }
+/* v169: na otkrivanju ploča ostaje s kategorijom (bez natpisa „Rezultat”) */
+.phone .pill.pl-sw .pl-a { animation: none; }
+/* v169: kad si među prva tri, broj mjesta ne smije prekriti medalju */
+#app.phone .rv-b .mboard .rank-row.me:nth-child(-n+3) .pos, #app.phone .winscr .mboard .rank-row.me:nth-child(-n+3) .pos { color: transparent; text-shadow: none; }
