@@ -4113,3 +4113,11 @@ html .swp-card[data-dir="a"]::after, html .swp-card[data-dir="b"]::after { inset
 #app.phone .lob.waiting-room .lob-row { border-image-source: url("ui/lob-card2.webp"); }
 /* najave između rundi (dvoboj, Krčma pamti…) na mobitelu bez tamnog sloja preko cijelog zaslona: ista pozadina i gornja traka kao ostali ekrani */
 #app.phone .tm::before { content: none; }
+/* poredak: redni brojevi kao zlatne brojke u fontu naslova, bez krugova (kao u pravilima Prijestolja) */
+#app.phone .mg-btn.mg-btn .n, #app.phone .mg-list.or-mine .mg-btn.mg-btn.set .n { display: block; width: 1.6em; height: auto; line-height: 1; border-radius: 0; background: none; box-shadow: none;
+  font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; color: #f0c66e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); text-align: center; }
+#app.phone .mg-btn.mg-btn .n:not(:empty)::after { content: "."; }
+/* rješenje „Spoji parove”: parovi u istoj drvenoj ploči kao rješenje razvrstavanja */
+#app.phone .result ~ .pairs, #app.phone .score-detail + .pairs { box-sizing: border-box; padding: 14px 16px 16px; border: 0 solid transparent; border-image: url(ui/frame3.webp) 140 fill / 26px stretch; }
+#app.phone .mg-list:not(.or-mine) div.mg-btn.mg-btn.set { display: flex; align-items: center; }
+#app.phone .lob.waiting-room .av-pick, #app.phone .lob.waiting-room .av-pick.me { border-image-source: url("ui/lob-card2.webp"); }
