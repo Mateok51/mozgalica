@@ -4121,3 +4121,11 @@ html .swp-card[data-dir="a"]::after, html .swp-card[data-dir="b"]::after { inset
 #app.phone .result ~ .pairs, #app.phone .score-detail + .pairs { box-sizing: border-box; padding: 14px 16px 16px; border: 0 solid transparent; border-image: url(ui/frame3.webp) 140 fill / 26px stretch; }
 #app.phone .mg-list:not(.or-mine) div.mg-btn.mg-btn.set { display: flex; align-items: center; }
 #app.phone .lob.waiting-room .av-pick, #app.phone .lob.waiting-room .av-pick.me { border-image-source: url("ui/lob-card2.webp"); }
+/* rješenje parova: pojmovi na istim drvenim pločicama kao u igri „Spoji parove”, ne svijetle CSS kutije */
+#app.phone .pair > span:not(.arrow) { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4));
+  border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; min-height: 46px; display: flex; align-items: center; justify-content: center; padding: 4px 6px; }
+#app.phone .pair > .arrow { color: #f0c66e; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+#app.phone .srt-grp b { border: 0 solid transparent; border-width: 0 9px; border-radius: 0; background: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 9px / 0 stretch;
+  min-height: 30px; display: inline-flex; align-items: center; padding: 0 4px; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+#app.phone .score-detail:has(+ .pairs:not(.lnk)) { display: none; }
+#app.phone .score-detail + .pairs:not(.lnk)::before { content: "Točno rješenje"; display: block; margin-bottom: 4px; text-align: center; font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; color: #f0c46e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
