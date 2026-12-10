@@ -4111,3 +4111,5 @@ html .swp-card[data-dir="a"]::after, html .swp-card[data-dir="b"]::after { inset
 #app.phone .p-opts.two.fin2 .p-opt .otxt { white-space: normal; overflow-wrap: break-word; }
 /* kartice igrača bez vlastitih metalnih kutova: metal ima samo veliki okvir oko njih */
 #app.phone .lob.waiting-room .lob-row { border-image-source: url("ui/lob-card2.webp"); }
+/* najave između rundi (dvoboj, Krčma pamti…) na mobitelu bez tamnog sloja preko cijelog zaslona: ista pozadina i gornja traka kao ostali ekrani */
+#app.phone .tm::before { content: none; }
