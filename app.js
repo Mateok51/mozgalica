@@ -3069,7 +3069,7 @@
           '<div class="lob-tools"><button class="btn ghost" id="lobAvatar" aria-expanded="' + (L.lobPanel === 'avatar') + '">Promijeni lika</button>' +
           (settings ? '<button class="btn ghost" id="lobSettings" aria-expanded="' + (L.lobPanel === 'settings') + '">Postavke igre</button>' : '') + '</div>' +
           (L.lobPanel === 'avatar' ? '<div class="av-grid">' + grid + '</div>' : '') +
-          (L.lobPanel === 'settings' ? '<div class="lob-set-ov inv-modal" id="lobSetOv" role="dialog" aria-modal="true" aria-label="Postavke igre"><div class="inv-card cat-card lob-set-card"><div class="lob-set-t">Postavke igre</div><div class="lob-settings">' + settings + (mode === 'demo' ? '' : '<div class="lob-links"><button class="home-link" id="lobbyDiagnostics">Pomoć s vezom</button></div>') + '</div><button class="btn lob-cta" id="lobSetDone">Gotovo</button></div></div>' : '') +
+          (L.lobPanel === 'settings' ? '<div class="lob-set-ov inv-modal' + (document.getElementById('lobSetOv') ? ' again' : '') + '" id="lobSetOv" role="dialog" aria-modal="true" aria-label="Postavke igre"><div class="inv-card cat-card lob-set-card"><div class="lob-set-t">Postavke igre</div><div class="lob-settings">' + settings + (mode === 'demo' ? '' : '<div class="lob-links"><button class="home-link" id="lobbyDiagnostics">Pomoć s vezom</button></div>') + '</div><button class="btn lob-cta" id="lobSetDone">Gotovo</button></div></div>' : '') +
           actions + '<button class="home-link" id="leave">Izađi</button></div>';
         break;
       }

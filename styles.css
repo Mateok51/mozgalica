@@ -4169,7 +4169,7 @@ body:has(#app.phone .lg-wrap) #app.phone + .audio-controls { visibility: hidden;
 #app.phone .lob.waiting-room .lob-set-card .lob-settings, #app .lob-set-card .lob-settings { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain; border: 0; border-image: none; background: none; filter: none; padding: 0 2px; }
 body:has(#app .lob-set-ov) .audio-controls { visibility: hidden; }
 /* v169: u sobi lik u kružiću odzumiran (glava i ramena umjesto samo lica) */
-.phone .lob-row .mini .av { --zo: 1.75; width: calc(100% / (var(--hs, 1) * var(--zo))); left: calc(50% - var(--hx, 0.5) * 100% / (var(--hs, 1) * var(--zo))); top: calc(50% - (var(--hy, 0.5) + 0.13) * 100% / (var(--hs, 1) * var(--zo))); }
+.p-top .p-me .mini .av, .phone .rv-b .rank-row .mini .av, .phone .winscr .rank-row .mini .av, .phone .lob-row .mini .av { --zo: 1.75; width: calc(100% / (var(--hs, 1) * var(--zo))); left: calc(50% - var(--hx, 0.5) * 100% / (var(--hs, 1) * var(--zo))); top: calc(50% - (var(--hy, 0.5) + 0.13) * 100% / (var(--hs, 1) * var(--zo))); }
 /* v169: na otkrivanju ploča ostaje s kategorijom (bez natpisa „Rezultat”) */
 .phone .pill.pl-sw .pl-a { animation: none; }
 /* v169: kad si među prva tri, broj mjesta ne smije prekriti medalju */
@@ -4246,3 +4246,5 @@ body:has(#app.phone .wsv2 .lg-open) #app.phone + .audio-controls { visibility: h
 .daily-screen .dl-km .rank-row.me .nm small { color: #6b4a26; }
 .daily-screen .dl-km .rank-row .mini.dl-em { width: 34px; height: 34px; border-radius: 0; box-shadow: none; background: url("ui/mg-medal.webp") center / contain no-repeat; font-size: 1rem; }
 .daily-screen .dl-km .rank-row .you { box-shadow: none; padding: 0; border-radius: 0; font-size: 0.78rem; color: inherit; opacity: 0.75; }
+/* v170: ponovno iscrtavanje otvorenog prozora postavki (npr. + i − za botove) bez ulazne animacije, inače ekran na tren potamni */
+.lob-set-ov.again, .lob-set-ov.again .inv-card { animation: none; }

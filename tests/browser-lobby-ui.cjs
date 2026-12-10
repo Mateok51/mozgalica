@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
 // Test uses the real demo game, switching its rendering to host mode for invitation controls.
 const html = require('./page-source.cjs')
@@ -22,6 +22,7 @@ const html = require('./page-source.cjs')
       const base = await p.locator('#dstart').boundingBox();
       await p.locator('#lobSettings').click(); await p.waitForTimeout(350); const botIcon=p.locator('.lob-bots .tavern-bot');if(!(await botIcon.count())||!(await botIcon.evaluate(e=>e.complete&&e.naturalWidth>0)))throw Error('Bot icon missing');
       for (let i = 0; i < 3; i++) { const add = p.locator('[data-bots="1"]'); if (await add.isDisabled()) break; await add.click(); await p.waitForTimeout(100); }
+      if (await p.locator('#lobSetOv').count()) assert.equal(await p.$eval('#lobSetOv', (e) => getComputedStyle(e).animationName), 'none', 'promjena broja botova ne ponavlja ulaz prozora (ekran ne potamni)');
       for (const label of await p.locator('.len-label').all()) {
         if (await label.evaluate(e => e.scrollWidth > e.clientWidth + 1)) throw Error('Duration label clipped');
       }
