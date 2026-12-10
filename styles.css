@@ -4003,3 +4003,11 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 @media (orientation: portrait) { html[data-season="christmas"] body { background: #120a06 url("ui/bg-christmas.webp") center bottom / cover fixed no-repeat; } }
 @media (orientation: portrait) and (max-width: 700px) {
   html[data-season="christmas"] #app.home-screen .home::before, html[data-season="christmas"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-christmas.webp"); } }
+/* Božić: gornja traka pod snijegom, s ledenicama ispod donjeg ruba */
+html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type { position: relative;
+  background: url("ui/hdr-plain-christmas.webp") center bottom / 100% 58px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
+html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer) {
+  background: url("ui/hdr-christmas.webp") center bottom / 100% 86px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
+html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type::after { content: ""; position: absolute; left: 0; top: 100%; width: 100%; height: 28px; pointer-events: none;
+  background: url("ui/hdr-plain-ice-christmas.webp") center top / 100% 100% no-repeat; }
+html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer)::after { height: 29px; background-image: url("ui/hdr-ice-christmas.webp"); }
