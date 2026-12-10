@@ -3887,3 +3887,4 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
   #app.phone .waiting-room .set-len .len-c { border-width: 0 8px; border-image-width: 0 8px; }
   #app.phone .waiting-room .set-len .len-n { font-size: .7rem; }
 }
+#app.phone .lob.waiting-room .lob-settings { border-image-source: url("ui/set-panel.webp"); }
