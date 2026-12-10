@@ -3222,8 +3222,6 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 /* v167: odgovori na novim obojenim daskama (ui/ans3) debelim slovima, kao natpisi na vratima */
 .opt, .p-opt, .opt.opt .txt, .p-opt.p-opt .otxt, .p-opt.p-opt > span, .p-opt.p-opt > span:last-child, .p-opts.two .p-opt, .rv-opts.two .p-opt, .mg-tf .p-opt { font-family: var(--font-body); font-weight: 900; letter-spacing: 0.01em; font-variant: normal; }
 /* početni ekran: bogatiji gumbi s mjedenim okovom i zakovicama, oslikani u stilu vrata (ui/menu-*) */
-.home .btn, .home #host, .home #join, .home #hostp, .home #demo { border-image: url("ui/menu-wide.webp") 120 130 fill / 20px 22px / 0 stretch; }
-.home .home-link:not(.home-foot .home-link) { border-image: url("ui/menu-small.webp") 110 120 fill / 14px 15px / 0 stretch; }
 /* v167: tamni okviri (brojčani prikaz, uloga u Uljezu, rezultat, „Pitanje je na TV-u”) u drvenom okviru s metalnim kutovima (ui/frame3),
    krem pitanje mini igara na krem ploči (ui/qpanel3) */
 #app .nm-disp, #app .ul-role, #app .tvq-note, #app .result.result { border: 0 solid transparent; border-width: 14px; border-radius: 0;
@@ -3888,3 +3886,17 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
   #app.phone .waiting-room .set-len .len-n { font-size: .7rem; }
 }
 #app.phone .lob.waiting-room .lob-settings { border-image-source: url("ui/set-panel.webp"); }
+
+/* Početni ekran po mockupu: vijenci u kutovima, crvene daske sa zlatnim okovima, veći logo, zvuk u sredini */
+.home .btn, .home #host, .home #join, .home #hostp, .home #demo { border-image: url("ui/home-plank.webp") 72 74 fill / 20px 21px / 0 stretch; }
+.home .home-link:not(.home-foot .home-link) { border-image: url("ui/home-plank2.webp") 62 64 fill / 15px 16px / 0 stretch; }
+.home .btn .hb-t, .home .home-link:not(.home-foot .home-link) { color: #fbecc8; text-shadow: 0 2px 0 #4a1a08, 0 0 2px #4a1a08; }
+.home .btn .hb-s { color: #f6dcb0; text-shadow: 0 1px 0 #4a1a08; }
+@media (orientation: portrait) and (max-width: 700px) {
+  #app.home-screen .home::before, #app.home-screen .home::after { content: ""; position: fixed; top: 0; left: 0; z-index: 0; width: min(44vw, 30svh, 240px); aspect-ratio: 1; background: url("ui/home-garl.webp") left top / contain no-repeat; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
+  #app.home-screen .home::after { left: auto; right: 0; transform: scaleX(-1); }
+  #app.home-screen .home > * { position: relative; z-index: 1; }
+  #app.home-screen .home .logo:has(.lt) { width: min(84vw, 42svh, 430px); }
+  body:has(#app.home-screen) .audio-controls { position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: row-reverse; justify-content: center; gap: 22px; z-index: 60; }
+  body:has(#app.home-screen) .audio-controls #mute, body:has(#app.home-screen) .audio-controls #music { position: relative; inset: auto; width: 48px; height: 48px; flex: 0 0 48px; }
+}
