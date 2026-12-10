@@ -3488,3 +3488,11 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   #app.phone .rv-b .mboard .rank-row:nth-child(-n+3) .pos { width: 28px; height: 25px; }
   #app.phone .rv-b .mboard .rank-row .nm, #app.phone .rv-b .mboard .rank-row .gain { font-size: 0.88rem; }
 }
+
+/* Procjena / Koje godine (mockup Brojčana procjena): tipke s zlatnim kutovima, tipkovnica na drvenoj ploči, pitanje u okviru */
+#app .mg-num .nm-k { min-height: 52px; border-width: 15px; border-image: url("ui/key3.webp") 62 fill / 15px / 0 stretch; color: #fff1d2;
+  font: 900 1.45rem/1 var(--font-body); text-shadow: 0 2px 0 #3a1e08, 0 0 3px rgba(58,30,8,.7); filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); }
+#app .mg-num .nm-k.nm-del { font-size: 1.3rem; filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)) brightness(0.9); }
+#app .mg-num .nm-pad { gap: 8px; padding: 6px; border: 18px solid transparent; border-image: url("ui/frame3.webp") 110 fill / 18px / 0 stretch; }
+#app .mg-num .mg-q.mg-q.mg-q { border-width: 24px; border-image: url("ui/qframe.webp") 92 fill / 24px / 0 stretch; padding: 4px 6px; }
+@media (max-height: 700px) { #app .mg-num .nm-k { min-height: 42px; border-width: 12px; border-image-width: 12px; font-size: 1.2rem; } #app .mg-num .nm-pad { border-width: 14px; border-image-width: 14px; padding: 3px; gap: 5px; } #app .mg-num .mg-q.mg-q.mg-q { border-width: 18px; border-image-width: 18px; } }
