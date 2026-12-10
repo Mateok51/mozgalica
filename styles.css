@@ -4156,3 +4156,7 @@ html .swp-card[data-dir="a"]::after, html .swp-card[data-dir="b"]::after { inset
 .btn.btn:focus-visible, .p-opt.p-opt:focus-visible, .cat-chip.cat-chip:focus-visible { outline: none; box-shadow: none; filter: drop-shadow(0 0 2px #ffe3a0) drop-shadow(0 0 7px rgba(255, 196, 80, 0.85)); }
 /* Legende: glazba i zvuk ne prekrivaju tekst dok se lista */
 body:has(#app.phone .lg-wrap) #app.phone + .audio-controls { visibility: hidden; }
+/* v168: srednje visoki ekrani (iPhone Pro Max u Safariju, 739 px): pergament pitanja malo tanji da sve stane bez smanjivanja */
+@media (min-height: 721px) and (max-height: 760px) {
+  #app.phone .p-q { border-width: 24px; border-image-width: 24px; padding: 4px 7px; min-height: 0; }
+}
