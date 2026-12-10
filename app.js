@@ -2600,10 +2600,10 @@
   }
   async function legCard(d) {
     const L0 = d.lg, W = 1080, H = 1920;
-    try { if (document.fonts) { await Promise.race([Promise.all([document.fonts.load('80px "Titan One"'), document.fonts.load('900 40px Nunito'), document.fonts.ready]), new Promise((r) => setTimeout(r, 1500))]); } } catch (e) {}
+    try { if (document.fonts) { await Promise.race([Promise.all([document.fonts.load('800 80px Cinzel'), document.fonts.load('900 40px Nunito'), document.fonts.ready]), new Promise((r) => setTimeout(r, 1500))]); } } catch (e) {}
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
-    const DISP = '"Titan One", "Fredoka", "Trebuchet MS", sans-serif', BODY = 'Nunito, system-ui, sans-serif';
+    const DISP = '"Cinzel", Georgia, serif', BODY = 'Nunito, system-ui, sans-serif';
     const spr = (p, pose) => p && AV[p.a] && AV[p.a].spr ? 'chars/' + AV[p.a].spr + '/' + pose + '.webp' : null;
     const rank = legRank(d), w = L0.w && legP(d, L0.w.pid);
     const aws = L0.aw.slice(0, 3);
@@ -2618,13 +2618,13 @@
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     // naslov
     c.fillStyle = '#ffe2a6'; c.font = '900 40px ' + BODY; c.fillText('🍻 TRIVIA TAVERN', W / 2, 110);
-    c.font = '84px ' + DISP; c.lineWidth = 10; c.strokeStyle = 'rgba(70, 36, 10, 0.95)'; c.strokeText('LEGENDE VEČERI', W / 2, 205);
+    c.font = '800 84px ' + DISP; c.lineWidth = 10; c.strokeStyle = 'rgba(70, 36, 10, 0.95)'; c.strokeText('LEGENDE VEČERI', W / 2, 205);
     c.fillStyle = '#ffcf6e'; c.fillText('LEGENDE VEČERI', W / 2, 205);
     // pobjednik
     let y = 250;
     legPanel(c, 70, y, W - 140, 430, true);
     if (imgs[1]) { const s = 300; c.drawImage(imgs[1], W / 2 - s / 2, y + 20, s, s); }
-    c.fillStyle = '#ffe2a0'; c.font = '64px ' + DISP; c.fillText('👑 ' + (w ? w.n : ''), W / 2, y + 372);
+    c.fillStyle = '#ffe2a0'; c.font = '800 64px ' + DISP; c.fillText('👑 ' + (w ? w.n : ''), W / 2, y + 372);
     c.fillStyle = '#f6ead0'; c.font = '800 34px ' + BODY; legWrap(c, L0.w ? L0.w.line : '', W / 2, y + 412, W - 220, 40, 1);
     // konačni poredak
     y += 460;
@@ -2646,7 +2646,7 @@
       if (ay + ah > H - 260) return;
       legPanel(c, 70, ay, W - 140, ah, false);
       const im = imgs[2 + rows.length + i]; if (im) c.drawImage(im, 100, ay + 20, 110, 110);
-      c.textAlign = 'left'; c.fillStyle = '#ffcf6e'; c.font = '44px ' + DISP; legWrap(c, x.ic + ' ' + x.t, 235, ay + 62, W - 360, 46, 1);
+      c.textAlign = 'left'; c.fillStyle = '#ffcf6e'; c.font = '800 44px ' + DISP; legWrap(c, x.ic + ' ' + x.t, 235, ay + 62, W - 360, 46, 1);
       c.fillStyle = '#f6ead0'; c.font = '800 32px ' + BODY; legWrap(c, x.who.map((id) => (legP(d, id) || {}).n || '?').join(' i ') + ' — ' + x.line, 235, ay + 108, W - 360, 36, 1);
       c.textAlign = 'center';
     });
