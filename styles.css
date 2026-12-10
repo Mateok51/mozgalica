@@ -3660,3 +3660,15 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   #app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 44px !important; }
 }
 #app.phone .wp-stage { filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
+/* ekran pobjednika: tipke na dnu u istim kutovima kao u igri (lijevo glazba umjesto izbornika, desno zvuk) */
+body:has(#app.phone .winscr) #app.phone + .audio-controls { left: max(16px, env(safe-area-inset-left, 0px)); justify-content: space-between; pointer-events: none; }
+body:has(#app.phone .winscr) #app.phone + .audio-controls > * { pointer-events: auto; }
+/* ekran pobjednika: glavne tipke na dnu između okruglih tipki u kutovima (kao u mockupu) */
+#app.phone .winscr.wsv2 { padding-bottom: calc(66px + max(8px, env(safe-area-inset-bottom, 0px))); }
+#app.phone .wsv2 .win-act.win-row { position: fixed; z-index: 61; left: max(68px, calc(env(safe-area-inset-left, 0px) + 52px)); right: max(68px, calc(env(safe-area-inset-right, 0px) + 52px));
+  bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) - 6px)); width: auto; max-width: none; margin: 0 auto; flex-wrap: nowrap; gap: 6px; animation: none; }
+#app.phone .wsv2 .win-act.win-row .btn { flex: 1 1 0; min-width: 0; }
+#app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 56px !important; font-size: 1.15rem !important; padding-inline: 0; }
+#app.phone .wsv2 .win-act.win-row:has(#dagain) .btn#leave { flex: 0 1 34%; font-size: .9rem !important; border-width: 0 22px 0 20px; border-image-width: 0 22px 0 20px; }
+#app.phone .wsv2 .win-act.win-row:has(#dagain) .btn#dagain { flex: 1 1 66%; font-size: 1rem !important; }
+@media (max-height: 720px) { #app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 52px !important; } #app.phone .winscr.wsv2 { padding-bottom: 60px; } }
