@@ -4088,9 +4088,9 @@ html .swp-side .swp-arr { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
 /* brojevi u pravilima: urezane zlatne brojke u fontu naslova, bez žutih krugova */
 #app.phone .th-rules .th-steps li::before, .th-steps li::before { content: counter(ths) "."; width: 1.1em; height: auto; display: inline-block; border-radius: 0; background: none; box-shadow: none;
   font-family: var(--font-display); font-size: 1.1em; color: #f0c66e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); text-align: right; }
-/* soba: bez vanjskog okvira s metalnim kutovima (kartice igrača imaju svoje), naslov ne prelazi preko kartica */
-#app.phone .lob.waiting-room .lob-players, #app.phone .lob.waiting-room .lob-players[class] { border: 0; border-image: none; padding: 4px 0 0; }
-#app.phone .lob.waiting-room .lob-title { margin-bottom: 6px; }
+/* soba: naslov stoji iznad okvira s likovima, ne prekriva napola njegove gornje metalne kutove */
+#app.phone .lob.waiting-room .lob-title { margin-bottom: 2px; }
+#app.phone .lob.waiting-room .lob-players { border-top-width: 24px; }
 #app.phone .ht li b { width: auto; min-width: 1.1em; height: auto; border-radius: 0; background: none; box-shadow: none; font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; color: #f0c66e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 /* razvrstavanje: pojam na istom pergamentu s metalnim kutovima kao pitanja */
 html .swp-card:not(.swp-peek) { border: 0 solid transparent; border-width: 16px 18px; border-radius: 0; border-image: url("ui/qpanel3.webp") 60 64 fill / 16px 18px / 0 stretch; background: none; box-shadow: none;
