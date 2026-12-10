@@ -242,7 +242,7 @@
     // bez teksta ispod trake: dodir na titulu kaže što traka znači
     const why = 'Titula raste s bodovima iz dnevnih tura. Imaš ' + pts + ' ' + bodova(pts) + (nx ? '; još ' + left + ' do ' + GEN[i + 1] + '.' : '. Ovo je najviša titula u krčmi.');
     return '<button type="button" class="dl-title' + (levelUp ? ' up' : '') + '" data-dl="tip" data-tip="' + esc((levelUp ? '„' + TITLES[i][2] + '” ' : '') + why) + '" aria-label="' + esc(TITLES[i][1] + '. ' + why) + '">' +
-      '<span class="dl-ribbon"><span>' + (levelUp ? 'Nova titula: ' : '') + esc(TITLES[i][1]) + '</span></span>' +
+      '<small class="dl-tk">' + (levelUp ? 'Nova titula' : 'Tvoja titula') + '</small><span class="dl-ribbon"><span>' + esc(TITLES[i][1]) + '</span></span>' +
       '<span class="dl-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(fr * 100) + '"><i style="width:' + (fr * 100).toFixed(1) + '%"></i></span></button>';
   }
   const MIC = { who: 'ic-mask', link: 'ic-rope', order: 'ic-ladder', ulj: 'ic-scales', kr: 'ic-crown' };

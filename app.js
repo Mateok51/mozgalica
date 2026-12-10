@@ -6,7 +6,7 @@
   const IC_MAP = { '⚔️': 'swords', '⚔': 'swords', '🛡️': 'shield', '👑': 'crown', '📜': 'scroll', '🏆': 'trophy', '📅': 'calendar', '🍺': 'crowd', '🍻': 'crowd', '⚡': 'bolt',
     '🕵️': 'mask', '🎭': 'mask', '⚖️': 'scales', '🪢': 'rope', '🔗': 'rope', '🪜': 'ladder', '✔︎': 'check', '✓': 'check' };
   // oslikana ikona umjesto emojija; emoji bez oslikane ikone se izostavlja (sistemski emojiji ne pristaju stilu)
-  const mkImg = (ok) => '<img class="ic mk" src="ui/ans-' + (ok ? 'ok' : 'no') + '.webp" alt="' + (ok ? 'točno' : 'netočno') + '" draggable="false">';
+  const mkImg = (ok) => '<img class="ic mk" src="ui/mark-' + (ok ? 'ok' : 'no') + '.webp" alt="' + (ok ? 'točno' : 'netočno') + '" draggable="false">';
   const icImg = (n) => '<img class="ic" src="ui/ic-' + n + '.webp" alt="" draggable="false">';
   const icx = (h, fb) => { const r = String(h).replace(/([\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B50])[\uFE0E\uFE0F]?(\s?)/gu, (e, c, sp) => { const n = IC_MAP[c + '\uFE0F'] || IC_MAP[c + '\uFE0E'] || IC_MAP[c]; return n ? icImg(n) + sp : ''; }).trim(); return r || (fb ? icImg(fb) : ''); };
   const store = {
@@ -2232,6 +2232,8 @@
     const wasHome = $app.classList.contains('home-screen');
     const homeSeenBefore = homeSeen;
     $app.className = 'screen center home-screen' + (homeSeen ? '' : ' home-in');
+    // mjerilo prethodnog ekrana (npr. dnevne ture) ne smije ostati ni jednu sličicu na početnom ekranu
+    $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
     if (!homeSeen) { homeSeen = true; setTimeout(() => { if ($app.classList.contains('home-screen')) $app.classList.remove('home-in'); }, 2600); }
     const standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     // TV prikaz otvara se na TV-u ili računalu; na mobitelu (dodirni zaslon, uski prikaz) tipke nema
@@ -2259,7 +2261,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v170</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v171</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -2400,8 +2402,8 @@
     if (!d.rw || !me) return '';
     const [r, n] = krReadyCount(d), mine = me.ok || (L && L.sent);
     const ph0 = '', block = !!(d.lc && d.lc.st === 'o' && d.lc.a === me.id);   // tko odlučuje o izazovu, prvo odlučuje
-    const go = mine ? '<div class="kr-wait">Čekamo ostale… <b class="kr-cnt">' + r + '/' + n + '</b></div>'
-      : block ? '' : '<button class="btn win-cta kr-go" id="krok">Nastavi</button>' + (n > 1 ? '<div class="kr-wait">Spremno <b class="kr-cnt">' + r + '/' + n + '</b></div>' : '');
+    // nakon potvrde tipka ostaje na istom mjestu (samo zatamnjena), da se ekran ne pomakne ni ne promijeni veličinu
+    const go = block ? '' : (mine ? '<button class="btn win-cta kr-go" id="krok" disabled>Čekamo ostale…</button>' : '<button class="btn win-cta kr-go" id="krok">Nastavi</button>') + (n > 1 ? '<div class="kr-wait">Spremno <b class="kr-cnt">' + r + '/' + n + '</b></div>' : '');
     const dev = PV && PV.bs && game && mode !== 'player' ? (sfDev() ? sfScn(d) : '<button class="kr-dev" data-sfdev="1" aria-label="Testni način"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"></button>') : '';
     return '<div class="kr-box">' + krChallenge(d, me) + ph0 + go + dev + '</div>';
   }
@@ -3150,7 +3152,7 @@
         if (d.ph === 'linkReveal' && sol) personal = true;
         if (!sol && d.ph === 'linkReveal') sol = '<div class="pairs" style="width:100%">' + d.li.L.map((l, i) => '<div class="pair" style="font-size:1rem"><span>' + esc(l) + '</span><span class="arrow">→</span><span>' + esc(d.li.R[d.li.key[i]]) + '</span></div>').join('') + '</div>';
         h = head + '<div class="result ' + (me.k ? 'ok' : 'none') + '"><div class="p-title">Točno ' + (me.k || 0) + ' od ' + tot + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + (me.k || 0) + ' × ' + (d.ph === 'sortReveal' ? 150 : 200) + ' bodova</div></div>' +
-          (d.ph === 'linkReveal' ? '<div class="score-detail">' + (personal ? 'Tvoji odabiri: ' + mkImg(1) + ' točno · ' + mkImg(0) + ' netočno' : 'Točno rješenje') + '</div>' : '') + sol + (d.ntv ? miniBoard(d, true) : rankStat(d, me)) + tdLine(d);
+          (d.ph === 'linkReveal' && !personal ? '<div class="score-detail">Točno rješenje</div>' : '') + sol + (d.ntv ? miniBoard(d, true) : rankStat(d, me)) + tdLine(d);
         if (!d.ntv) h = center(h);
         break;
       }
