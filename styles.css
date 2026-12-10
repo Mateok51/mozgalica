@@ -4134,3 +4134,10 @@ html .swp-card[data-dir="a"]::after, html .swp-card[data-dir="b"]::after { inset
 #app.phone .srt-grp b { border-width: 0 14px; border-image: url("ui/code-plaque.webp") 0 66 0 60 fill / 0 14px / 0 stretch; color: #3a2410; text-shadow: none; padding: 0; }
 /* bodovi: oslikani zlatnik (isti kao u gornjoj traci) umjesto CSS kugle */
 #app .statline .stat + .stat::before { width: 32px; height: 32px; margin-bottom: 2px; background: url("ui/coin3.webp") center / contain no-repeat; border-radius: 0; box-shadow: none; }
+/* rješenje razvrstavanja: ravnomjerni razmaci, grupe jasno odvojene, pločice ne dodiruju rub ploče */
+#app.phone .srt-res { gap: 10px; padding: 16px 18px 22px; }
+#app.phone .srt-res h4 { margin-bottom: 2px; }
+#app.phone .srt-grp { gap: 6px; }
+#app.phone .srt-grp > span { font-family: var(--font-display); font-weight: 400; font-size: 0.95rem; letter-spacing: 0.04em; color: #f6e6c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+#app.phone .srt-grp > div { gap: 6px 8px; }
+#app.phone .srt-grp + .srt-grp { padding-top: 8px; border-top: 1px solid rgba(240, 196, 110, 0.22); }
