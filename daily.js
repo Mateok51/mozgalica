@@ -247,6 +247,8 @@
   }
   const MIC = { who: 'ic-mask', link: 'ic-rope', order: 'ic-ladder', ulj: 'ic-scales', kr: 'ic-crown' };
   // Rezultat ture: pet drvenih medaljona (ikona zadatka, oznaka uspjeha)
+  // ikona zadatka kao u medaljonima (slika iz igre ili „?”), da redovi i medaljoni izgledaju isto
+  function tIco(t) { const m = MIC[t.kr ? 'kr' : t.k]; return m ? '<img class="ic" src="ui/' + m + '.webp" alt="" draggable="false">' : t.k === 'q' ? '<i class="q">?</i>' : '<i>' + (ICON[t.k] || '?') + '</i>'; }
   function medals(res) {
     const w = res.filter((x) => x === 2).length;
     const pts = V.run && V.run.pts || 0;
@@ -285,8 +287,8 @@
     const rev = B.rev || [];
     const row = (t, i) => { const rv = rev[i], ok = res[i] === 2, part = res[i] === 1, p = d.pct[i];
       const tipText = rv ? rv.q + '\n✓ ' + rv.a + (rv.x ? '\n' + rv.x : '') : 'Pitanje i odgovor vidiš kad završiš turu.';
-      return '<button type="button" class="dl-pr" data-dl="tip" data-tip="' + esc(tipText) + '"><i class="dl-pr-bar" aria-hidden="true"><i style="width:' + (p || 0) + '%"></i></i><span class="dl-pr-m ' + (ok ? 'ok' : part ? 'half' : 'no') + '">' + (ok ? '✓' : part ? '½' : '✗') + '</span>' +
-        '<span class="dl-pr-i" aria-hidden="true">' + (t.kr ? '👑' : ICON[t.k]) + '</span><span class="dl-pr-n">' + esc(t.kr ? 'Pitanje za krunu' : t.k === 'q' && t.c ? t.c : NAME[t.k]) + '</span><span class="dl-pr-p">' + (p == null ? '—' : p + ' %') + '</span></button>'; };
+      return '<button type="button" class="dl-pr" data-dl="tip" data-tip="' + esc(tipText) + '"><i class="dl-pr-bar" aria-hidden="true"><i style="width:' + (p || 0) + '%"></i></i><span class="dl-pr-m ' + (ok ? 'ok' : part ? 'half' : 'no') + '">' + (part ? '½' : '<img src="ui/' + (ok ? 'mark-ok' : 'mark-no') + '.webp" alt="' + (ok ? 'točno' : 'netočno') + '" draggable="false">') + '</span>' +
+        '<span class="dl-pr-i" aria-hidden="true">' + tIco(t) + '</span><span class="dl-pr-n">' + esc(t.kr ? 'Pitanje za krunu' : t.k === 'q' && t.c ? t.c : NAME[t.k]) + '</span><span class="dl-pr-p">' + (p == null ? '—' : p + ' %') + '</span></button>'; };
     // na računalu su položaj i postoci jedno do drugog (CSS .dl-all), na mobitelu jedno ispod drugog
     return '<div class="dl-all"><div class="dl-all-a"><div class="dl-h">Tvoje mjesto među svim igračima</div><div class="dl-stats">' + stat(d.rank, 'Danas') + stat(B.week.rank, 'Tjedan') + stat(B.all.rank, 'Ukupno') + '</div></div>' +
       '<div class="dl-all-b"><div class="dl-h">Koliko je igrača znalo</div><div class="dl-prs">' + V.plan.map(row).join('') + '</div>' +
@@ -306,7 +308,8 @@
   function boardHtml() {
     const tabs = [['krcma', 'Moja krčma'], ['all', 'Svi igrači']], res = view === 'res';
     return '<div class="dl-board">' + (res ? '<div class="dl-tabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" class="' + (tab === k ? 'on' : '') + '" data-dl="tab" data-k="' + k + '">' + l + '</button>').join('') + '</div>' : '') +
-      '<div class="dl-panel" role="tabpanel">' + (!res || tab === 'krcma' ? krcmaPanel() : allPanel()) + '</div>' +
+      (res ? '<div class="dl-panes">' + [['krcma', krcmaPanel], ['all', allPanel]].map(([k, f]) => '<div class="dl-panel" role="tabpanel" data-p="' + k + '"' + (tab === k ? '' : ' aria-hidden="true" inert') + '>' + f() + '</div>').join('') + '</div>'
+        : '<div class="dl-panel" role="tabpanel">' + krcmaPanel() + '</div>') +
       (invOpen ? '' : (note ? '<div class="dl-note" role="status">' + esc(note) + '</div>' : '') + msgV()) + '</div>';
   }
   function refreshBoard() {
