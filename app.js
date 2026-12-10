@@ -3234,7 +3234,9 @@
   // ilustracije kategorija na vratima (ui/cat/<naziv>.webp); kategorija bez slike ima prazna vrata
   const CAT_ILL = new Set(['kemija', 'kuhinje-svijeta', 'moda', 'videoigre', 'geografija', 'povijest', 'znanost', 'sport', 'film-i-tv', 'glazba', 'hrana-i-pice', 'zivotinje', 'hrvatska', 'opcenito', 'svemir', 'ljudsko-tijelo', 'matematika-i-brojevi', 'knjizevnost', 'umjetnost', 'mitologija', 'jezici-i-rijeci', 'drevne-civilizacije', 'nogomet', 'olimpijske-igre', 'automobili-i-promet', 'crtani-filmovi', 'superjunaci-i-stripovi', 'tehnologija-i-internet', 'hrvatski-gradovi-i-otoci', 'hrvatski-obicaji-i-bastina', 'europa', 'zastave-i-glavni-gradovi', 'serije', 'bajke-i-djecje-price', 'drustvene-igre-i-igracke', 'vrijeme-i-klima', 'more-i-oceani', 'biljke-i-priroda', 'rekordi-i-superlativi', 'izumi-i-otkrica', 'brendovi-i-logotipi', 'eurosong', 'dinosauri-i-prapovijest', 'reklame-i-slogani', 'internet-i-memovi', 'bozic-i-blagdani', 'slavni-parovi-i-obitelji', 'anime', 'estrada-i-slavne-osobe']);
   function catSlug(c) { return String(c).toLowerCase().replace(/[čć]/g, 'c').replace(/đ/g, 'd').replace(/š/g, 's').replace(/ž/g, 'z').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function catIll(c) { const k = catSlug(c); return CAT_ILL.has(k) ? '<img class="dill" src="ui/cat/' + k + '.webp" alt="" draggable="false">' : ''; }
+  function catIll(c) { const k = catSlug(c); return CAT_ILL.has(k) ? '<img class="dill" src="ui/cat/' + (CAT_FILE[k] || k) + '.webp" alt="" draggable="false">' : ''; }
+  // zamijenjene slike dobivaju novo ime datoteke, da service worker ne posluži staru iz predmemorije
+  const CAT_FILE = { anime: 'anime-v2' };
   function voterFaces(list, maxN) {
     const show = list.length > maxN ? list.slice(0, maxN - 1) : list;
     return show.map((p) => '<span class="vface" title="' + esc(p.n) + '">' + avSvg(p.a, 'idle') + '</span>').join('') + (list.length > show.length ? '<span class="vface more">+' + (list.length - show.length) + '</span>' : '');
