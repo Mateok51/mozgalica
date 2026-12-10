@@ -77,7 +77,7 @@ const css = `  /* season-art:start (generirano: node tools/season-art.cjs) */
     var(--sc-tint) fixed, var(--sc-base) fixed, var(--sc-wood) center / cover fixed no-repeat var(--abyss); }
   html[data-season] { --sc-wood: url("ui/bg-p.webp"); }
   @media (orientation: landscape) { html[data-season] { --sc-wood: url("ui/bg-l.webp"); } }
-  @media (orientation: portrait) { html[data-season] { --sc-wood: url("ui/bg-wall.webp"); } }
+  @media (orientation: portrait) { html[data-season] { --sc-wood: url("ui/bg-tavern.webp"); } }
   /* tijekom igre vrh je zauzet gornjom trakom (igrač, runda, bodovi): bez vijenca i lampica */
   html[data-season][data-ph]:not([data-ph="lobby"]):not(:has(#app .home)) { --sc-top: none; }
   html[data-season][data-ph]:not([data-ph="lobby"]):not(:has(#app .home)) .season-lights { display: none; }
