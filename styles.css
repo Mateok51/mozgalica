@@ -4307,3 +4307,4 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .pyramid.intro .pstep .here { left: 0 !important; right: 0 !important; }
 .pyramid.intro .pstep .here .climber { position: absolute; left: var(--lx); bottom: 0; margin: 0 0 0 calc(var(--H) * -0.575); }
 .pyramid.intro .pstep.base .here { bottom: calc(var(--H) * 0.64 - var(--H) * 0.25); }
+.vote-head .p-sub .vh-hold { visibility: hidden; }
