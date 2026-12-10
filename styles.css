@@ -4032,3 +4032,17 @@ html[data-season] .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .time
 html[data-season] .screen.phone > div.p-top:has(.p-me):first-of-type::after { content: ""; position: absolute; left: 0; top: 100%; width: 100%; height: 51px; pointer-events: none;
   background: var(--hdr-plain-hang) center top / 100% 100% no-repeat; }
 html[data-season] .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer)::after { height: 40px; background-image: var(--hdr-hang); }
+/* ekran pobjednika kod domaćina: „Igraj ponovno” u svom redu preko cijele širine, ispod Legende (samo ikona) i Početna, između okruglih tipki */
+#app.phone .wsv2 .win-act.win-row:has(#dagain) { flex-wrap: wrap; row-gap: 4px; }
+#app.phone .wsv2 .win-act.win-row:has(#dagain) .btn#dagain { flex: 1 1 100%; font-size: 1.1rem !important; }
+#app.phone .wsv2 .win-act.win-row:has(#dagain) .btn#leave { flex: 1 1 0; font-size: 1rem !important; border-width: 0 34px 0 30px; border-image-width: 0 34px 0 30px; }
+#app.phone .wsv2 .win-act.win-row .btn.lg-open { flex: 0 0 56px; min-height: 52px !important; padding: 0; font-size: 0 !important; display: grid; place-items: center; }
+#app.phone .wsv2 .win-act.win-row .btn.lg-open .ic { width: 28px; height: 28px; }
+#app.phone .winscr.wsv2:has(#dagain) { padding-bottom: calc(126px + max(8px, env(safe-area-inset-bottom, 0px))); }
+#app.phone .wsv2 .win-act.win-row .btn.lg-open { border-width: 0 12px; border-image-width: 0 12px; }
+@media (max-width: 359px) {
+  #app.phone .wsv2 .win-act.win-row:has(#dagain) .btn#dagain { font-size: .92rem !important; border-width: 0 26px 0 24px; border-image-width: 0 26px 0 24px; }
+  #app.phone .wsv2 .win-act.win-row:has(#dagain) .btn#leave { font-size: .85rem !important; border-width: 0 24px 0 22px; border-image-width: 0 24px 0 22px; } }
+/* oznaka verzije na mobitelu: u donjem desnom kutu, ne između okruglih tipki za glazbu i zvuk */
+@media (orientation: portrait) and (max-width: 700px) {
+  #app.home-screen .home-ver { position: fixed; right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(4px, calc(env(safe-area-inset-bottom, 0px) - 18px)); z-index: 1; } }
