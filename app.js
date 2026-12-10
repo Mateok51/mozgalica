@@ -2263,7 +2263,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v173</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v174</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -3476,7 +3476,7 @@
     }
     const x = list[st.i], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', nm.k === 'god' ? '' : '000', '0', 'b'];
     const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši"><span>⌫</span></button>' : !k ? '<span class="nm-k nm-gap" aria-hidden="true"></span>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
-    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span><small class="mg-ts">' + (nm.k === 'god' ? 'Upiši točnu godinu' : 'Upiši točan broj') + '</small></div>' + (function () { const ago = st.fl ? Date.now() - st.fl.t : 1e9; return ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status"><img class="ic" src="ui/mark-ok.webp" alt="" draggable="false"> Spremljeno: ' + esc(numFmt(+st.fl.v, nm.k)) + '</div>' : '<div class="nm-qbox">'; })() + '<span class="nm-tab">Pitanje ' + (st.i + 1) + '/' + list.length + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
+    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span></div>' + (function () { const ago = st.fl ? Date.now() - st.fl.t : 1e9; return ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status"><img class="ic" src="ui/mark-ok.webp" alt="" draggable="false"> Spremljeno: ' + esc(numFmt(+st.fl.v, nm.k)) + '</div>' : '<div class="nm-qbox">'; })() + '<span class="nm-tab">Pitanje ' + (st.i + 1) + '/' + list.length + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
       '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div></div><div class="nm-pad">' + keys.map(key).join('') + '</div>' +
       '<button class="p-opt o3 nm-ok" data-nk="ok"' + (st.buf ? '' : ' disabled') + '><span class="otxt">' + (st.i + 1 < list.length ? 'Dalje' : 'Pošalji') + '</span></button></div>';
   }
