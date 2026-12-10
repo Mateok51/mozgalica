@@ -4293,3 +4293,17 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 /* v173: kartice dnevne ture (Moja krčma / Svi igrači) iste daske u oba stanja; neodabrana je samo zatamnjena */
 .daily-screen .dl-tabs button { border-image: url(ui/btn3-orange.webp) 44 52 fill / 9px 13px / 0 stretch; filter: brightness(0.55) saturate(0.75); color: #f3e3c4; }
 .daily-screen .dl-tabs button.on { border-image-source: url(ui/btn3-orange.webp); filter: drop-shadow(0 0 7px rgba(232, 170, 80, 0.5)); color: #fff4dc; }
+/* Početak uspona (v174): bez tablice; bodovi pod likovima odbrojavaju do nule, a lik tada skoči na svoju stepenicu */
+.phone .fs .phone-pyr.big .pyramid.intro { --H: clamp(30px, calc((100svh - 400px) / 9.5), 50px); padding-bottom: calc(var(--H) * 0.5); }
+.phone .fs .phone-pyr.big .pyramid.intro.expanded { --H: clamp(26px, calc((100svh - 360px) / 8.5), 52px); --ov: calc(var(--H) * 0.45); --climber: max(38px, calc(var(--H) * 0.95)); padding-top: calc(var(--H) * 0.9); }
+.pyramid.intro .climber .fs-pt { position: absolute; left: 50%; top: 100%; z-index: 7; transform: translateX(-50%); margin-top: 1px; padding: 0 2px; white-space: nowrap; pointer-events: none;
+  font: 900 max(11px, calc(var(--H) * 0.36))/1 var(--font-body); font-variant-numeric: tabular-nums; color: #ffe08a;
+  text-shadow: 0 1px 0 #2a1606, 1px 0 0 #2a1606, -1px 0 0 #2a1606, 0 -1px 0 #2a1606, 0 0 6px rgba(0, 0, 0, 0.8);
+  animation: fsPtOut 0.3s ease-in both; animation-delay: calc(var(--cd) - var(--el)); }
+.pyramid.intro .climber.me .fs-pt { color: #fff4dc; }
+@keyframes fsPtOut { 0% { opacity: 1; transform: translateX(-50%) scale(1); } 40% { opacity: 1; transform: translateX(-50%) scale(1.25); } 100% { opacity: 0; transform: translateX(-50%) scale(0.6); } }
+.tv .pyramid.intro .climber .fs-pt { display: none; }
+@media (prefers-reduced-motion: reduce) { .pyramid.intro .climber .fs-pt { display: none; } }
+.pyramid.intro .pstep .here { left: 0 !important; right: 0 !important; }
+.pyramid.intro .pstep .here .climber { position: absolute; left: var(--lx); bottom: 0; margin: 0 0 0 calc(var(--H) * -0.575); }
+.pyramid.intro .pstep.base .here { bottom: calc(var(--H) * 0.64 - var(--H) * 0.25); }

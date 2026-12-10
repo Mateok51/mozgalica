@@ -986,7 +986,7 @@ function createGame(o) {
   function numPts(k, a, x) {
     if (x === null || x === undefined) return 0;
     const d = Math.abs(x - a);
-    if (k === 'god') return d === 0 ? 200 : d <= 3 ? 100 : 0;
+    if (k === 'god') return d === 0 ? 200 : d <= 2 ? 150 : d <= 5 ? 100 : d <= 10 ? 50 : 0;
     return d <= a * 0.1 ? 200 : d <= a * 0.25 ? 100 : 0;
   }
   function startNum(k) {
