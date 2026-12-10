@@ -3919,12 +3919,10 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
   font: 400 1.05rem/1 var(--font-display); text-transform: uppercase; text-decoration: none; color: #fbecc8; text-shadow: 0 2px 0 #4a0f08, 0 0 2px #4a0f08; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
 .home .home-sub-t { align-self: center; box-sizing: border-box; min-width: 150px; padding: 8px 8px 10px; border: 0 solid transparent; border-width: 0 22px; border-image: url("ui/set-sign.webp") 0 64 0 64 fill / 0 22px / 0 stretch;
   color: #fbecc8; text-shadow: 0 2px 0 #3a1e08, 0 0 2px #3a1e08; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
-@media (orientation: portrait) and (max-width: 700px) { #app.home-screen .home:has(.home-sub) .logo:has(.lt) { width: min(66vw, 30svh, 340px); } }
 @media (max-width: 360px) {
   #app .pform .form-tt { min-width: 0; font-size: 1.1rem !important; border-width: 0 26px; border-image-width: 0 26px; padding: 13px 6px 11px; }
   #app .pform .btn[type="submit"] { font-size: 1.05rem; white-space: nowrap; border-width: 0 26px 0 24px; border-image-width: 0 26px 0 24px; }
 }
-@media (orientation: portrait) and (max-height: 640px) { #app.home-screen .home:has(.home-sub) .logo:has(.lt) { width: min(56vw, 25svh); } }
 
 /* Prozori (Vibracija, Pomoć s vezom, Izbornik, iPhone, Tema, Kategorije, Mini igre) u stilu postavki sobe */
 .inv-modal .inv-card.diag-card, .inv-modal .inv-card.cat-card, .inv-modal .inv-card.season-card { box-sizing: border-box; width: min(92vw, 380px); border: 0 solid transparent; border-width: 18px 15px 14px; border-radius: 0; background: none; box-shadow: none;
@@ -4159,4 +4157,9 @@ body:has(#app.phone .lg-wrap) #app.phone + .audio-controls { visibility: hidden;
 /* v168: srednje visoki ekrani (iPhone Pro Max u Safariju, 739 px): pergament pitanja malo tanji da sve stane bez smanjivanja */
 @media (min-height: 721px) and (max-height: 760px) {
   #app.phone .p-q { border-width: 24px; border-image-width: 24px; padding: 4px 7px; min-height: 0; }
+}
+/* v169: podizbornik bez natpisa koji izgleda kao tipka (ostaje za čitače zaslona); logo iste veličine i na istom mjestu kao na glavnom izborniku */
+#app .home .home-sub-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; border: 0; }
+@media (orientation: portrait) and (max-width: 700px) {
+  #app.home-screen .home-actions { min-height: min(290px, 44svh); justify-content: flex-start; }
 }
