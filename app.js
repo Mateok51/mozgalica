@@ -3852,7 +3852,10 @@
           el.style.maxHeight = ''; el.classList.remove(cls);
           const over = measure(1) - available;
           if (over > 1) {
-            el.style.maxHeight = Math.max(minH, Math.floor(el.getBoundingClientRect().height - over - 4)) + 'px';
+            // okvir igrača uvijek pokazuje barem jedan cijeli red kartica
+            const r0 = el === players && innerHeight >= 700 && el.firstElementChild, eb = el.getBoundingClientRect(), cs = getComputedStyle(el);
+            const minFit = r0 ? Math.ceil(r0.getBoundingClientRect().bottom - eb.top + parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth) + 2) : minH;
+            el.style.maxHeight = Math.max(minH, minFit, Math.floor(eb.height - over - 4)) + 'px';
             el.classList.add(cls);
           }
         }
