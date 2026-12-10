@@ -4000,21 +4000,25 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 @media (orientation: portrait) and (max-width: 700px) {
   html[data-season] #app.home-screen .home::before, html[data-season] #app.home-screen .home::after { display: none; } }
 /* Božić: pozadina u stilu igre (toplo drvo, svijeće na dnu) i božićna girlanda u kutovima početnog ekrana */
-/* Božić, Nova godina i Valentinovo: pozadina u stilu igre (toplo drvo, ukrasi uz rubove) */
+/* teme u novom stilu: pozadina u stilu igre (toplo drvo, ukrasi uz rubove) */
 @media (orientation: portrait) {
   html[data-season="christmas"] body { background: #120a06 url("ui/bg-christmas.webp") center bottom / cover fixed no-repeat; }
   html[data-season="newyear"] body { background: #120a06 url("ui/bg-newyear.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="valentine"] body { background: #120a06 url("ui/bg-valentine.webp") center bottom / cover fixed no-repeat; } }
+  html[data-season="valentine"] body { background: #120a06 url("ui/bg-valentine.webp") center bottom / cover fixed no-repeat; }
+  html[data-season="carnival"] body { background: #120a06 url("ui/bg-carnival.webp") center bottom / cover fixed no-repeat; }
+  html[data-season="easter"] body { background: #120a06 url("ui/bg-easter.webp") center bottom / cover fixed no-repeat; } }
 @media (orientation: portrait) and (max-width: 700px) {
   html[data-season="christmas"] #app.home-screen .home::before, html[data-season="christmas"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-christmas.webp"); } }
 /* gornja traka po temi: ukras strši iznad daske (preko drva sigurnog područja), a ispod donjeg ruba visi drugi dio (ledenice, srca, trake) */
 html[data-season="christmas"] { --hdr: url("ui/hdr-christmas.webp"); --hdr-hang: url("ui/hdr-hang-christmas.webp"); --hdr-plain: url("ui/hdr-plain-christmas.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-christmas.webp"); }
 html[data-season="newyear"] { --hdr: url("ui/hdr-newyear.webp"); --hdr-hang: url("ui/hdr-hang-newyear.webp"); --hdr-plain: url("ui/hdr-plain-newyear.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-newyear.webp"); }
 html[data-season="valentine"] { --hdr: url("ui/hdr-valentine.webp"); --hdr-hang: url("ui/hdr-hang-valentine.webp"); --hdr-plain: url("ui/hdr-plain-valentine.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-valentine.webp"); }
-html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"]) .screen.phone > div.p-top:has(.p-me):first-of-type { position: relative;
+html[data-season="carnival"] { --hdr: url("ui/hdr-carnival.webp"); --hdr-hang: url("ui/hdr-hang-carnival.webp"); --hdr-plain: url("ui/hdr-plain-carnival.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-carnival.webp"); }
+html[data-season="easter"] { --hdr: url("ui/hdr-easter.webp"); --hdr-hang: url("ui/hdr-hang-easter.webp"); --hdr-plain: url("ui/hdr-plain-easter.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-easter.webp"); }
+html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"], [data-season="carnival"], [data-season="easter"]) .screen.phone > div.p-top:has(.p-me):first-of-type { position: relative;
   background: var(--hdr-plain) center bottom / 100% 94px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
-html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"]) .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer) {
-  background: var(--hdr) center bottom / 100% 111px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
-html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"]) .screen.phone > div.p-top:has(.p-me):first-of-type::after { content: ""; position: absolute; left: 0; top: 100%; width: 100%; height: 51px; pointer-events: none;
+html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"], [data-season="carnival"], [data-season="easter"]) .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer) {
+  background: var(--hdr) center bottom / 100% 120px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; }
+html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"], [data-season="carnival"], [data-season="easter"]) .screen.phone > div.p-top:has(.p-me):first-of-type::after { content: ""; position: absolute; left: 0; top: 100%; width: 100%; height: 51px; pointer-events: none;
   background: var(--hdr-plain-hang) center top / 100% 100% no-repeat; }
-html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"]) .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer)::after { height: 40px; background-image: var(--hdr-hang); }
+html:is([data-season="christmas"], [data-season="newyear"], [data-season="valentine"], [data-season="carnival"], [data-season="easter"]) .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .timer)::after { height: 40px; background-image: var(--hdr-hang); }
