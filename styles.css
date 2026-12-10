@@ -4044,9 +4044,7 @@ html[data-season] .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .time
 /* oznaka verzije na mobitelu: u donjem desnom kutu, ne između okruglih tipki za glazbu i zvuk */
 @media (orientation: portrait) and (max-width: 700px) {
   #app.home-screen .home-ver { position: fixed; right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(4px, calc(env(safe-area-inset-bottom, 0px) - 18px)); z-index: 1; } }
-/* v168 manje „AI” ukrasa: bez vijenca hmelja u kutovima (logo već ima hmelj i svijeće) i bez bijelog sjaja preko loga */
-#app.home-screen .home::before, #app.home-screen .home::after,
-html[data-season] #app.home-screen .home::before, html[data-season] #app.home-screen .home::after { display: none !important; }
+/* v168 bez bijelog sjaja preko loga; v169 vijenci u kutovima (posebni asseti, i po temi) su vraćeni */
 .home .logo:has(.lt)::after { content: none; animation: none; }
 /* glavni naslovi ekrana na istoj drvenoj ploči kao „Odaberi kategoriju” */
 #app.phone :is(.pw-head, .srt-head, .th-intro, .fs) > .p-title,
