@@ -3744,3 +3744,25 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 #app.phone .lob.waiting-room .lob-players:has(.lob-row:nth-child(5)) .lob-row .st { border-width: 0 6px; border-image-width: 0 6px; font-size: .48rem; }
 #app.phone .lob.waiting-room .lob-cta#dstart { white-space: nowrap; padding-inline: 0; }
 @media (max-width: 360px) { #app.phone .lob.waiting-room .lob-cta#dstart { font-size: .98rem; } }
+/* Soba v2: novi asseti (okvir s lukom, ploča s čavlima, kartica, daščice stanja, pergament s čavlima) */
+#app.phone .lob.waiting-room .lob-title { position: relative; z-index: 2; min-width: 270px; min-height: 76px; padding: 12px 4px 16px; margin-bottom: -28px; border-width: 0 40px; border-image: url("ui/lob-title.webp") 0 100 0 100 fill / 0 40px / 0 stretch; }
+#app.phone .lob.waiting-room .lob-players { border-width: 46px 22px 24px; border-image: url("ui/lob-frame.webp") 185 185 48 185 fill / 100px 100px 26px 100px / 0 stretch; padding: 8px 6px 4px; }
+#app.phone .lob.waiting-room .lob-row { border-width: 18px 15px 14px; border-image: url("ui/lob-card.webp") 48 fill / 16px / 0 stretch; padding: 0 2px 2px; }
+#app.phone .lob.waiting-room .lob-row .st { height: 26px; border-width: 0 9px; border-image: url("ui/tag-green.webp") 0 24 0 24 fill / 0 9px / 0 stretch; min-width: 88%; }
+#app.phone .lob.waiting-room .lob-row .st.off { border-image-source: url("ui/tag-yellow.webp"); }
+#app.phone .lob.waiting-room .lob-codepl { padding: 14px 20px; border-width: 0 16px; border-image: url("ui/code-plaque.webp") 0 44 0 44 fill / 0 16px / 0 stretch; }
+#app.phone .lob.waiting-room .lob-players:has(.lob-row:nth-child(5)) .lob-row { border-width: 14px 11px 11px; border-image-width: 12px; }
+#app.phone .lob.waiting-room .lob-players:has(.lob-row:nth-child(5)) .lob-row .st { border-width: 0 5px; border-image-width: 0 5px; height: 21px; }
+@media (max-height: 720px) {
+  #app.phone .lob.waiting-room .lob-title { min-height: 60px; padding: 8px 4px 12px; margin-bottom: -22px; border-width: 0 32px; border-image-width: 0 32px; }
+  #app.phone .lob.waiting-room .lob-players { border-width: 36px 16px 18px; border-image-width: 78px 78px 20px 78px; }
+  #app.phone .lob.waiting-room .lob-row { border-width: 14px 12px 11px; border-image-width: 12px; }
+  #app.phone .lob.waiting-room .lob-row .st { height: 20px; }
+  #app.phone .lob.waiting-room .lob-codepl { padding: 10px 16px; }
+}
+@media (max-height: 640px) {
+  #app.phone .lob.waiting-room .lob-title { min-height: 52px; margin-bottom: -18px; }
+  #app.phone .lob.waiting-room .lob-players { border-width: 30px 14px 16px; border-image-width: 64px 64px 18px 64px; }
+  #app.phone .lob.waiting-room .lob-row { border-width: 11px 10px 9px; border-image-width: 10px; }
+  #app.phone .lob.waiting-room .lob-row .st { height: 17px; }
+}
