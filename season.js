@@ -6,16 +6,16 @@
   'use strict';
   // kind: holiday (ukrasne lampice + gušće čestice) ili season (samo blage čestice)
   var SEASONS = {
-    novagodina: { cls: 'newyear', kind: 'holiday', label: 'Nova godina', icon: '🎆', flakes: ['✨', '🎆', '🥂', '✦', '🎉'], motion: 'fall', n: 1, theme: '#7a4a26' },
-    bozic: { cls: 'christmas', kind: 'holiday', label: 'Božić', icon: '🎄', flakes: ['❄', '❅', '❆', '✦'], motion: 'fall', n: 1, theme: '#7a4a26' },
-    valentinovo: { cls: 'valentine', kind: 'holiday', label: 'Valentinovo', icon: '💖', flakes: ['💖', '💗', '❤', '✦'], motion: 'rise', n: 0.8, theme: '#7a4a26' },
-    fasnik: { cls: 'carnival', kind: 'holiday', label: 'Fašnik', icon: '🎭', flakes: ['🎉', '🎊', '🎭', '✦'], motion: 'fall', n: 1, theme: '#7a4a26' },
-    uskrs: { cls: 'easter', kind: 'holiday', label: 'Uskrs', icon: '🐣', flakes: ['🌷', '🐣', '🥚', '✿'], motion: 'fall', n: 0.9, theme: '#7a4a26' },
-    vjestice: { cls: 'halloween', kind: 'holiday', label: 'Noć vještica', icon: '🎃', flakes: ['🎃', '🦇', '🕸', '✦'], motion: 'fall', n: 0.9, theme: '#7a4a26' },
-    proljece: { cls: 'spring', kind: 'season', label: 'Proljeće', icon: '🌸', flakes: ['🌸', '🌷', '🍃', '✿'], motion: 'fall', n: 0.55, theme: '#7a4a26' },
-    ljeto: { cls: 'summer', kind: 'season', label: 'Ljeto', icon: '☀️', flakes: ['☀️', '🌴', '🐚', '🫧'], motion: 'rise', n: 0.45, theme: '#7a4a26' },
-    jesen: { cls: 'autumn', kind: 'season', label: 'Jesen', icon: '🍂', flakes: ['🍂', '🍁', '🍃'], motion: 'fall', n: 0.55, theme: '#7a4a26' },
-    zima: { cls: 'winter', kind: 'season', label: 'Zima', icon: '⛄', flakes: ['❄', '❅', '❆'], motion: 'fall', n: 0.55, theme: '#7a4a26' }
+    novagodina: { cls: 'newyear', kind: 'holiday', label: 'Nova godina', icon: '🎆', flakes: ['✨', '🎆', '🥂', '✦', '🎉'], motion: 'fall', n: 1, theme: '#000000' },
+    bozic: { cls: 'christmas', kind: 'holiday', label: 'Božić', icon: '🎄', flakes: ['❄', '❅', '❆', '✦'], motion: 'fall', n: 1, theme: '#000000' },
+    valentinovo: { cls: 'valentine', kind: 'holiday', label: 'Valentinovo', icon: '💖', flakes: ['💖', '💗', '❤', '✦'], motion: 'rise', n: 0.8, theme: '#000000' },
+    fasnik: { cls: 'carnival', kind: 'holiday', label: 'Fašnik', icon: '🎭', flakes: ['🎉', '🎊', '🎭', '✦'], motion: 'fall', n: 1, theme: '#000000' },
+    uskrs: { cls: 'easter', kind: 'holiday', label: 'Uskrs', icon: '🐣', flakes: ['🌷', '🐣', '🥚', '✿'], motion: 'fall', n: 0.9, theme: '#000000' },
+    vjestice: { cls: 'halloween', kind: 'holiday', label: 'Noć vještica', icon: '🎃', flakes: ['🎃', '🦇', '🕸', '✦'], motion: 'fall', n: 0.9, theme: '#000000' },
+    proljece: { cls: 'spring', kind: 'season', label: 'Proljeće', icon: '🌸', flakes: ['🌸', '🌷', '🍃', '✿'], motion: 'fall', n: 0.55, theme: '#000000' },
+    ljeto: { cls: 'summer', kind: 'season', label: 'Ljeto', icon: '☀️', flakes: ['☀️', '🌴', '🐚', '🫧'], motion: 'rise', n: 0.45, theme: '#000000' },
+    jesen: { cls: 'autumn', kind: 'season', label: 'Jesen', icon: '🍂', flakes: ['🍂', '🍁', '🍃'], motion: 'fall', n: 0.55, theme: '#000000' },
+    zima: { cls: 'winter', kind: 'season', label: 'Zima', icon: '⛄', flakes: ['❄', '❅', '❆'], motion: 'fall', n: 0.55, theme: '#000000' }
   };
   var ORDER = ['novagodina', 'bozic', 'valentinovo', 'fasnik', 'uskrs', 'vjestice', 'proljece', 'ljeto', 'jesen', 'zima'];
 
