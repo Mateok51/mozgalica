@@ -6,6 +6,7 @@
   const IC_MAP = { '⚔️': 'swords', '⚔': 'swords', '🛡️': 'shield', '👑': 'crown', '📜': 'scroll', '🏆': 'trophy', '📅': 'calendar', '🍺': 'crowd', '🍻': 'crowd', '⚡': 'bolt',
     '🕵️': 'mask', '🎭': 'mask', '⚖️': 'scales', '🪢': 'rope', '🔗': 'rope', '🪜': 'ladder', '✔︎': 'check', '✓': 'check' };
   // oslikana ikona umjesto emojija; emoji bez oslikane ikone se izostavlja (sistemski emojiji ne pristaju stilu)
+  const mkImg = (ok) => '<img class="ic mk" src="ui/ans-' + (ok ? 'ok' : 'no') + '.webp" alt="' + (ok ? 'točno' : 'netočno') + '" draggable="false">';
   const icImg = (n) => '<img class="ic" src="ui/ic-' + n + '.webp" alt="" draggable="false">';
   const icx = (h, fb) => { const r = String(h).replace(/([\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B50])[\uFE0E\uFE0F]?(\s?)/gu, (e, c, sp) => { const n = IC_MAP[c + '\uFE0F'] || IC_MAP[c + '\uFE0E'] || IC_MAP[c]; return n ? icImg(n) + sp : ''; }).trim(); return r || (fb ? icImg(fb) : ''); };
   const store = {
@@ -3117,7 +3118,7 @@
       case 'maj': h = head + timerHtml() + majPhone(d, me); break;
       case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', orderSolution(d, L.sent && L.sent.r), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
       case 'hiloReveal': h = head + chalReveal(d, me, 'Više ili manje', '', 'Niz: ' + (me.k || 0) + ' točnih', (me.k || 0) + ' × 120' + (d.hl && me.k === d.hl.list.length && me.k > 0 ? ' + 200 bonus' : '')); break;
-      case 'blitzReveal': h = head + chalReveal(d, me, 'Munjeviti krug', '', '✓ ' + (me.k || 0) + ' · ✗ ' + (me.x || 0), (me.k || 0) + ' × 100 − ' + (me.x || 0) + ' × 50' + ((me.k || 0) * 100 - (me.x || 0) * 50 < 0 ? ' · najmanje 0' : '')); break;
+      case 'blitzReveal': h = head + chalReveal(d, me, 'Munjeviti krug', '', mkImg(1) + ' ' + (me.k || 0) + ' · ' + mkImg(0) + ' ' + (me.x || 0), (me.k || 0) + ' × 100 − ' + (me.x || 0) + ' × 50' + ((me.k || 0) * 100 - (me.x || 0) * 50 < 0 ? ' · najmanje 0' : '')); break;
       case 'majReveal': {
         const inW = d.mj.win.includes(me.mv), none = !d.mj.win.length;
         h = head + '<div class="mg mg-maj' + (d.mj.last ? ' last' : '') + '"><div class="mg-t">Što misli većina?</div><div class="mg-q">' + esc(d.mj.q.q) + '</div>' + majBars(d, me.mv) +
@@ -3149,7 +3150,7 @@
         if (d.ph === 'linkReveal' && sol) personal = true;
         if (!sol && d.ph === 'linkReveal') sol = '<div class="pairs" style="width:100%">' + d.li.L.map((l, i) => '<div class="pair" style="font-size:1rem"><span>' + esc(l) + '</span><span class="arrow">→</span><span>' + esc(d.li.R[d.li.key[i]]) + '</span></div>').join('') + '</div>';
         h = head + '<div class="result ' + (me.k ? 'ok' : 'none') + '"><div class="p-title">Točno ' + (me.k || 0) + ' od ' + tot + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + (me.k || 0) + ' × ' + (d.ph === 'sortReveal' ? 150 : 200) + ' bodova</div></div>' +
-          (d.ph === 'linkReveal' ? '<div class="score-detail">' + (personal ? 'Tvoji odabiri: zeleno ✓ točno · crveno ✕ netočno' : 'Točno rješenje') + '</div>' : '') + sol + (d.ntv ? miniBoard(d, true) : rankStat(d, me)) + tdLine(d);
+          (d.ph === 'linkReveal' ? '<div class="score-detail">' + (personal ? 'Tvoji odabiri: ' + mkImg(1) + ' točno · ' + mkImg(0) + ' netočno' : 'Točno rješenje') + '</div>' : '') + sol + (d.ntv ? miniBoard(d, true) : rankStat(d, me)) + tdLine(d);
         if (!d.ntv) h = center(h);
         break;
       }
@@ -3444,7 +3445,7 @@
     return '<div class="mg-list' + (has ? ' or-mine' : '') + '">' + orderRanks(o).map((i, r) => {
       const ok = has && mine[i] === r;
       return '<div class="mg-btn set' + (has ? (ok ? ' ok' : ' bad') : '') + '"><span class="n">' + (r + 1) + '</span>' + esc(o.it[i]) +
-        (o.v ? '<span class="val">' + esc(o.v[i]) + '</span>' : '') + (has ? '<span class="or-mk" aria-label="' + (ok ? 'točno' : 'netočno') + '">' + (ok ? '✓' : '✗') + '</span>' : '') + '</div>';
+        (o.v ? '<span class="val">' + esc(o.v[i]) + '</span>' : '') + (has ? '<span class="or-mk" aria-label="' + (ok ? 'točno' : 'netočno') + '">' + mkImg(ok) + '</span>' : '') + '</div>';
     }).join('') + '</div>';
   }
   function hiloPhone(d, me) {
@@ -3489,7 +3490,7 @@
   function blitzPhone(d, me) {
     const list = d.bz.list, st = L.bz || (L.bz = { i: 0, r: [], ok: 0, bad: 0, fb: '', last: 1 });
     const fb = st.fb ? '<div class="mg-fb ' + (st.last ? 'ok' : 'bad') + ' pop">' + esc(st.fb) + '</div>' : '<div class="mg-fb"></div>';
-    const cnt = '<div class="mg-s">✓ <b>' + st.ok + '</b> · ✗ <b>' + st.bad + '</b> · bodovi <b>' + Math.max(0, st.ok * 100 - st.bad * 50) + '</b></div>';
+    const cnt = '<div class="mg-s">' + mkImg(1) + ' <b>' + st.ok + '</b> · ' + mkImg(0) + ' <b>' + st.bad + '</b> · bodovi <b>' + Math.max(0, st.ok * 100 - st.bad * 50) + '</b></div>';
     if (L.sent || me.ok || st.i >= list.length) return '<div class="mg"><div class="mg-t">Munjeviti krug</div>' + cnt + '<div class="waiting">Gotovo! Čekamo kraj kruga…</div></div>';
     return '<div class="mg"><div class="mg-t">Munjeviti krug</div><div class="mg-s">Što više odgovora u 30 sekundi.</div>' + cnt + '<div class="mg-q">' + esc(list[st.i][0]) + '</div><div class="mg-tf"><button class="p-opt o3" data-bz="1"><span class="otxt">Točno</span></button><button class="p-opt o0" data-bz="0"><span class="otxt">Netočno</span></button></div>' + fb + '</div>';
   }
