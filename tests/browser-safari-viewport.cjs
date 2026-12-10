@@ -62,7 +62,8 @@ function state(ph) {
         controls.style.bottom='420px';
         window.dispatchEvent(new Event('resize'));
       });
-      await page.waitForTimeout(300);
+      // Prilagodba kreće nakon 120 ms i ponavlja se nakon 480 ms; pod opterećenjem CI-ja fiksnih 300 ms bilo je utrka.
+      await page.waitForFunction(z=>(+document.querySelector('#app').style.zoom||1)<z-0.1,baseline.zoom,{timeout:2500,polling:50}).catch(()=>{});
       const compressed=await measure();
       assert.ok(compressed.zoom<baseline.zoom-0.1,`${engine} ${ph}: fixture must create a real transient small fit (${compressed.zoom})`);
       assert.equal(compressed.width,baseline.width);assert.equal(compressed.height,baseline.height);
@@ -71,7 +72,7 @@ function state(ph) {
         // No window resize here: this is the event missing in the old code.
         window.visualViewport.dispatchEvent(new Event('resize'));
       });
-      await page.waitForTimeout(500);
+      await page.waitForFunction(z=>(+document.querySelector('#app').style.zoom||1)>=z-0.015,baseline.zoom,{timeout:2500,polling:50}).catch(()=>{});
       const recovered=await measure();
       assert.ok(recovered.zoom>=baseline.zoom-0.015,
         `${engine} ${ph}: same phase stayed compressed after a visualViewport-only recovery (${compressed.zoom} -> ${recovered.zoom}, baseline ${baseline.zoom})`);

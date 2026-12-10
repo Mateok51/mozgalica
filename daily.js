@@ -136,7 +136,7 @@
     drawInv();
   }
   const msgV = () => (msg ? '<div class="dl-msg" role="alert">' + esc(msg) + '</div>' : '');
-  function errV() { return '<div class="dl-head"><div class="dl-t">Dnevna tura</div></div><div class="dl-sub">' + esc(msg || 'Dnevna tura treba internet. Provjeri vezu i pokušaj ponovno.') + '</div><div class="dl-act"><button class="btn home-cta dl-go" data-dl="retry"><span class="hb-t">Pokušaj ponovno</span></button><button class="btn ghost" data-dl="home">Početni ekran</button></div>'; }
+  function errV() { return '<div class="dl-head dl-err-h"><div class="dl-t">Dnevna tura</div></div><div class="dl-sub">' + esc(msg || 'Dnevna tura treba internet. Provjeri vezu i pokušaj ponovno.') + '</div><div class="dl-act"><button class="btn home-cta dl-go" data-dl="retry"><span class="hb-t">Pokušaj ponovno</span></button><button class="btn ghost" data-dl="home">Početni ekran</button></div>'; }
   function head(n, extra) { return '<div class="dl-head"><div class="dl-t">Dnevna tura <b>#' + n + '</b></div>' + (extra || '') + '</div>'; }
   function label(t) { return t.kr ? '👑 Pitanje za krunu' : ICON[t.k] + ' ' + NAME[t.k]; }
   function dani(k) { return k % 10 === 1 && k % 100 !== 11 ? 'dan' : 'dana'; }

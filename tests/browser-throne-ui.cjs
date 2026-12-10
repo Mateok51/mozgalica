@@ -21,7 +21,7 @@ await p.goto('http://game.test/');
 await p.locator('#play').click();await p.locator('#homeBack').click();if(!(await p.locator('.home-actions.home-anim').count()))throw Error('Back to the main menu has no entry animation');
 const show=async(k,ms)=>{const d=structuredClone(S[k]);d.ms=ms==null?d.dur:ms;await p.evaluate(d=>T.show(d),d);await p.waitForTimeout(3200);};
 await show('tstart');if(await p.locator('.th-steps li').count()!==4||await p.locator('.th-goal').count()||!/^\d+ pitanja/.test(await p.locator('.th-steps li').first().innerText()))throw Error('Throne intro should be four short steps starting with the question count');
-await show('tbet');if(!(await p.locator('.risk-cat').innerText()).trim()||!/Tema 1\. pitanja od \d/i.test(await p.locator('.risk-theme small').innerText()))throw Error('Stake screen lacks the theme ribbon');const planks=await p.locator('.risk-c').evaluateAll(a=>a.map(e=>getComputedStyle(e).borderImageSource));if(planks.length!==4||!planks.every(s=>/ans2-/.test(s)))throw Error('Stake choices are not answer planks '+planks);
+await show('tbet');if(!(await p.locator('.risk-cat').innerText()).trim()||!/Tema 1\. pitanja od \d/i.test(await p.locator('.risk-theme small').innerText()))throw Error('Stake screen lacks the theme ribbon');const planks=await p.locator('.risk-c').evaluateAll(a=>a.map(e=>getComputedStyle(e).borderImageSource));if(planks.length!==4||!planks.every(s=>/ans3-|bet-/.test(s)))throw Error('Stake choices are not answer planks '+planks);
 await show('reveal+mo',300);const mo=S['reveal+mo'].mo;
 if(await p.locator('#app .tdl').count())throw Error('Phone still shows the large commentary card');
 const rival=/^RIVAL/.test(mo.k);

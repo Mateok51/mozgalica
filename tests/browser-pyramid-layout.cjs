@@ -42,7 +42,7 @@ const screens=[['narrow',320,553,false],['SE',375,553,false],['iPhone',390,664,f
     const d=state(ph,positions,options);await page.evaluate(([d,tv])=>testPyramid(d,tv),[d,tv]);await page.waitForTimeout(250);
     const m=await page.evaluate(()=>{
      const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
-     const pyramid=document.querySelector('#app .pyramid'),controls=[...document.querySelectorAll('#mute,#music')].map(rect);
+     const pyramid=document.querySelector('#app .pyramid'),controls=[...document.querySelectorAll('#mute,#music,#gmBtn')].map(rect);
      const buttons=[...document.querySelectorAll('#app button')].filter(e=>!e.closest('.q-area')&&e.getBoundingClientRect().width>0).map(rect);
      return{zoom:+document.querySelector('#app').style.zoom||1,scroll:document.documentElement.scrollHeight>innerHeight+1,wide:document.documentElement.scrollWidth>innerWidth+1,rows:pyramid?.querySelectorAll('.pstep').length,figures:pyramid?[...pyramid.querySelectorAll('.climber')].map(rect):[],controls,buttons,prog:document.querySelector('.fin-prog')?.textContent,note:document.querySelector('.fin-note')?.textContent,text:document.querySelector('#app').textContent};
     });

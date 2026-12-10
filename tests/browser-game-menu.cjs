@@ -75,7 +75,7 @@ function state(ph) {
     await page.waitForSelector('#meMenu');
     await page.locator('#meMenu').click();
     await page.waitForSelector('#gameMenuModal #gmLeave');
-    assert.match(await page.locator('#gmLeave').innerText(), /Završi/);
+    assert.match(await page.locator('#gmLeave').textContent(), /Završi/);
     await page.locator('#gmClose').click();
     assert.deepEqual(errors, []);
     await context.close();

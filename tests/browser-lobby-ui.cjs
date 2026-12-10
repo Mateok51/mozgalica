@@ -34,12 +34,15 @@ const html = require('./page-source.cjs')
         }
         const data = await p.evaluate(() => {
           const rect = e => e.getBoundingClientRect(); const app = document.querySelector('#app');
-          const controls = ['#lobInv','#lobAvatar','#lobSettings','#dstart','#leave'].map(s => rect(document.querySelector(s)));
-          return { zoom: +app.style.zoom, controls: controls.map(r => [r.top,r.bottom]), viewport: innerHeight, page: document.documentElement.scrollHeight, soundTop: rect(document.querySelector('#mute')).top };
+          const controls = ['#lobInv','#lobAvatar','#lobSettings','#leave'].map(s => rect(document.querySelector(s)));
+          // „Započni igru” stoji na dnu između okruglih tipki (glazba lijevo, zvuk desno) i ne smije ih prekriti
+          const st = rect(document.querySelector('#dstart')), round = ['#mute','#music'].map(s => rect(document.querySelector(s)));
+          const startOk = st.top >= 0 && st.bottom <= innerHeight && round.every(r => st.right <= r.left || st.left >= r.right);
+          return { zoom: +app.style.zoom, controls: controls.map(r => [r.top,r.bottom]), startOk, viewport: innerHeight, page: document.documentElement.scrollHeight, soundTop: rect(document.querySelector('#mute')).top };
         });
         const start = await p.locator('#dstart').boundingBox();
         if (Math.abs(start.height - base.height) > 1.5 || data.zoom < .995) throw Error(`Lobby controls resized: ${width} ${state} ${JSON.stringify(data)}`);
-        if (data.page > height || data.controls.some(([t,b]) => t < 0 || b > data.soundTop + 1)) throw Error(`Lobby controls offscreen: ${width} ${state}`);
+        if (data.page > height || !data.startOk || data.controls.some(([t,b]) => t < 0 || b > data.soundTop + 1)) throw Error(`Lobby controls offscreen: ${width} ${state}`);
       }
       console.log(width, 'lobby controls and invitation OK'); await p.close();
     }
