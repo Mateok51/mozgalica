@@ -3372,57 +3372,57 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none
 .screen.phone > div.p-top:has(.p-me):first-of-type .p-me .mini > * { transform: none; }
 
 /* Kadriranje lica u malom krugu (gornja traka): središte i veličina glave po liku i pozi */
-.p-top .p-me .mini .spr-kovac.m-idle, .phone .rv-b .rank-row .mini .spr-kovac.m-idle { --hx: 0.56; --hy: 0.22; --hs: 0.42; }
-.p-top .p-me .mini .spr-kovac.m-happy, .phone .rv-b .rank-row .mini .spr-kovac.m-happy { --hx: 0.54; --hy: 0.36; --hs: 0.38; }
-.p-top .p-me .mini .spr-kovac.m-sad, .phone .rv-b .rank-row .mini .spr-kovac.m-sad { --hx: 0.52; --hy: 0.38; --hs: 0.38; }
-.p-top .p-me .mini .spr-kovac.m-shocked, .phone .rv-b .rank-row .mini .spr-kovac.m-shocked { --hx: 0.56; --hy: 0.28; --hs: 0.38; }
-.p-top .p-me .mini .spr-kovac.m-attack, .phone .rv-b .rank-row .mini .spr-kovac.m-attack { --hx: 0.4; --hy: 0.27; --hs: 0.4; }
-.p-top .p-me .mini .spr-kovac.m-victory, .phone .rv-b .rank-row .mini .spr-kovac.m-victory { --hx: 0.55; --hy: 0.31; --hs: 0.38; }
-.p-top .p-me .mini .spr-kuhar.m-idle, .phone .rv-b .rank-row .mini .spr-kuhar.m-idle { --hx: 0.45; --hy: 0.21; --hs: 0.42; }
-.p-top .p-me .mini .spr-kuhar.m-happy, .phone .rv-b .rank-row .mini .spr-kuhar.m-happy { --hx: 0.47; --hy: 0.2; --hs: 0.42; }
-.p-top .p-me .mini .spr-kuhar.m-sad, .phone .rv-b .rank-row .mini .spr-kuhar.m-sad { --hx: 0.47; --hy: 0.21; --hs: 0.4; }
-.p-top .p-me .mini .spr-kuhar.m-shocked, .phone .rv-b .rank-row .mini .spr-kuhar.m-shocked { --hx: 0.31; --hy: 0.22; --hs: 0.42; }
-.p-top .p-me .mini .spr-kuhar.m-attack, .phone .rv-b .rank-row .mini .spr-kuhar.m-attack { --hx: 0.42; --hy: 0.25; --hs: 0.42; }
-.p-top .p-me .mini .spr-kuhar.m-victory, .phone .rv-b .rank-row .mini .spr-kuhar.m-victory { --hx: 0.5; --hy: 0.2; --hs: 0.42; }
-.p-top .p-me .mini .spr-macak.m-idle, .phone .rv-b .rank-row .mini .spr-macak.m-idle { --hx: 0.55; --hy: 0.38; --hs: 0.38; }
-.p-top .p-me .mini .spr-macak.m-happy, .phone .rv-b .rank-row .mini .spr-macak.m-happy { --hx: 0.53; --hy: 0.4; --hs: 0.36; }
-.p-top .p-me .mini .spr-macak.m-sad, .phone .rv-b .rank-row .mini .spr-macak.m-sad { --hx: 0.5; --hy: 0.57; --hs: 0.36; }
-.p-top .p-me .mini .spr-macak.m-shocked, .phone .rv-b .rank-row .mini .spr-macak.m-shocked { --hx: 0.5; --hy: 0.5; --hs: 0.36; }
-.p-top .p-me .mini .spr-macak.m-attack, .phone .rv-b .rank-row .mini .spr-macak.m-attack { --hx: 0.5; --hy: 0.47; --hs: 0.36; }
-.p-top .p-me .mini .spr-macak.m-victory, .phone .rv-b .rank-row .mini .spr-macak.m-victory { --hx: 0.53; --hy: 0.4; --hs: 0.36; }
-.p-top .p-me .mini .spr-njusko.m-idle, .phone .rv-b .rank-row .mini .spr-njusko.m-idle { --hx: 0.71; --hy: 0.26; --hs: 0.5; }
-.p-top .p-me .mini .spr-njusko.m-happy, .phone .rv-b .rank-row .mini .spr-njusko.m-happy { --hx: 0.53; --hy: 0.25; --hs: 0.48; }
-.p-top .p-me .mini .spr-njusko.m-sad, .phone .rv-b .rank-row .mini .spr-njusko.m-sad { --hx: 0.52; --hy: 0.74; --hs: 0.5; }
-.p-top .p-me .mini .spr-njusko.m-shocked, .phone .rv-b .rank-row .mini .spr-njusko.m-shocked { --hx: 0.55; --hy: 0.28; --hs: 0.48; }
-.p-top .p-me .mini .spr-njusko.m-attack, .phone .rv-b .rank-row .mini .spr-njusko.m-attack { --hx: 0.62; --hy: 0.43; --hs: 0.5; }
-.p-top .p-me .mini .spr-njusko.m-victory, .phone .rv-b .rank-row .mini .spr-njusko.m-victory { --hx: 0.48; --hy: 0.26; --hs: 0.54; }
-.p-top .p-me .mini .spr-sjena.m-idle, .phone .rv-b .rank-row .mini .spr-sjena.m-idle { --hx: 0.5; --hy: 0.3; --hs: 0.34; }
-.p-top .p-me .mini .spr-sjena.m-happy, .phone .rv-b .rank-row .mini .spr-sjena.m-happy { --hx: 0.55; --hy: 0.3; --hs: 0.34; }
-.p-top .p-me .mini .spr-sjena.m-sad, .phone .rv-b .rank-row .mini .spr-sjena.m-sad { --hx: 0.6; --hy: 0.52; --hs: 0.34; }
-.p-top .p-me .mini .spr-sjena.m-shocked, .phone .rv-b .rank-row .mini .spr-sjena.m-shocked { --hx: 0.5; --hy: 0.33; --hs: 0.34; }
-.p-top .p-me .mini .spr-sjena.m-attack, .phone .rv-b .rank-row .mini .spr-sjena.m-attack { --hx: 0.5; --hy: 0.45; --hs: 0.34; }
-.p-top .p-me .mini .spr-sjena.m-victory, .phone .rv-b .rank-row .mini .spr-sjena.m-victory { --hx: 0.47; --hy: 0.3; --hs: 0.34; }
-.p-top .p-me .mini .spr-sova.m-idle, .phone .rv-b .rank-row .mini .spr-sova.m-idle { --hx: 0.43; --hy: 0.3; --hs: 0.42; }
-.p-top .p-me .mini .spr-sova.m-happy, .phone .rv-b .rank-row .mini .spr-sova.m-happy { --hx: 0.5; --hy: 0.3; --hs: 0.4; }
-.p-top .p-me .mini .spr-sova.m-sad, .phone .rv-b .rank-row .mini .spr-sova.m-sad { --hx: 0.45; --hy: 0.55; --hs: 0.38; }
-.p-top .p-me .mini .spr-sova.m-shocked, .phone .rv-b .rank-row .mini .spr-sova.m-shocked { --hx: 0.5; --hy: 0.28; --hs: 0.42; }
-.p-top .p-me .mini .spr-sova.m-attack, .phone .rv-b .rank-row .mini .spr-sova.m-attack { --hx: 0.5; --hy: 0.42; --hs: 0.36; }
-.p-top .p-me .mini .spr-sova.m-victory, .phone .rv-b .rank-row .mini .spr-sova.m-victory { --hx: 0.45; --hy: 0.3; --hs: 0.4; }
-.p-top .p-me .mini .spr-zar.m-idle, .phone .rv-b .rank-row .mini .spr-zar.m-idle { --hx: 0.52; --hy: 0.19; --hs: 0.4; }
-.p-top .p-me .mini .spr-zar.m-happy, .phone .rv-b .rank-row .mini .spr-zar.m-happy { --hx: 0.6; --hy: 0.22; --hs: 0.42; }
-.p-top .p-me .mini .spr-zar.m-sad, .phone .rv-b .rank-row .mini .spr-zar.m-sad { --hx: 0.58; --hy: 0.38; --hs: 0.42; }
-.p-top .p-me .mini .spr-zar.m-shocked, .phone .rv-b .rank-row .mini .spr-zar.m-shocked { --hx: 0.4; --hy: 0.19; --hs: 0.42; }
-.p-top .p-me .mini .spr-zar.m-attack, .phone .rv-b .rank-row .mini .spr-zar.m-attack { --hx: 0.48; --hy: 0.25; --hs: 0.42; }
-.p-top .p-me .mini .spr-zar.m-victory, .phone .rv-b .rank-row .mini .spr-zar.m-victory { --hx: 0.61; --hy: 0.22; --hs: 0.5; }
-.p-top .p-me .mini .spr-zlata.m-idle, .phone .rv-b .rank-row .mini .spr-zlata.m-idle { --hx: 0.45; --hy: 0.18; --hs: 0.34; }
-.p-top .p-me .mini .spr-zlata.m-happy, .phone .rv-b .rank-row .mini .spr-zlata.m-happy { --hx: 0.5; --hy: 0.25; --hs: 0.32; }
-.p-top .p-me .mini .spr-zlata.m-sad, .phone .rv-b .rank-row .mini .spr-zlata.m-sad { --hx: 0.47; --hy: 0.47; --hs: 0.34; }
-.p-top .p-me .mini .spr-zlata.m-shocked, .phone .rv-b .rank-row .mini .spr-zlata.m-shocked { --hx: 0.43; --hy: 0.21; --hs: 0.34; }
-.p-top .p-me .mini .spr-zlata.m-attack, .phone .rv-b .rank-row .mini .spr-zlata.m-attack { --hx: 0.47; --hy: 0.2; --hs: 0.34; }
-.p-top .p-me .mini .spr-zlata.m-victory, .phone .rv-b .rank-row .mini .spr-zlata.m-victory { --hx: 0.43; --hy: 0.21; --hs: 0.34; }
-.p-top .p-me .mini, .phone .rv-b .rank-row .mini { position: relative; }
-.p-top .p-me .mini > .character-frame, .phone .rv-b .rank-row .mini > .character-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transform: none; }
-.p-top .p-me .mini .av, .phone .rv-b .rank-row .mini .av { position: absolute; max-width: none; width: calc(100% / var(--hs, 1)); height: auto; aspect-ratio: 1; left: calc(50% - var(--hx, 0.5) * 100% / var(--hs, 1)); top: calc(50% - var(--hy, 0.5) * 100% / var(--hs, 1)); transform: none; animation: none; object-fit: contain; }
+.p-top .p-me .mini .spr-kovac.m-idle, .phone .rv-b .rank-row .mini .spr-kovac.m-idle, .phone .winscr .rank-row .mini .spr-kovac.m-idle { --hx: 0.56; --hy: 0.22; --hs: 0.42; }
+.p-top .p-me .mini .spr-kovac.m-happy, .phone .rv-b .rank-row .mini .spr-kovac.m-happy, .phone .winscr .rank-row .mini .spr-kovac.m-happy { --hx: 0.54; --hy: 0.36; --hs: 0.38; }
+.p-top .p-me .mini .spr-kovac.m-sad, .phone .rv-b .rank-row .mini .spr-kovac.m-sad, .phone .winscr .rank-row .mini .spr-kovac.m-sad { --hx: 0.52; --hy: 0.38; --hs: 0.38; }
+.p-top .p-me .mini .spr-kovac.m-shocked, .phone .rv-b .rank-row .mini .spr-kovac.m-shocked, .phone .winscr .rank-row .mini .spr-kovac.m-shocked { --hx: 0.56; --hy: 0.28; --hs: 0.38; }
+.p-top .p-me .mini .spr-kovac.m-attack, .phone .rv-b .rank-row .mini .spr-kovac.m-attack, .phone .winscr .rank-row .mini .spr-kovac.m-attack { --hx: 0.4; --hy: 0.27; --hs: 0.4; }
+.p-top .p-me .mini .spr-kovac.m-victory, .phone .rv-b .rank-row .mini .spr-kovac.m-victory, .phone .winscr .rank-row .mini .spr-kovac.m-victory { --hx: 0.55; --hy: 0.31; --hs: 0.38; }
+.p-top .p-me .mini .spr-kuhar.m-idle, .phone .rv-b .rank-row .mini .spr-kuhar.m-idle, .phone .winscr .rank-row .mini .spr-kuhar.m-idle { --hx: 0.45; --hy: 0.21; --hs: 0.42; }
+.p-top .p-me .mini .spr-kuhar.m-happy, .phone .rv-b .rank-row .mini .spr-kuhar.m-happy, .phone .winscr .rank-row .mini .spr-kuhar.m-happy { --hx: 0.47; --hy: 0.2; --hs: 0.42; }
+.p-top .p-me .mini .spr-kuhar.m-sad, .phone .rv-b .rank-row .mini .spr-kuhar.m-sad, .phone .winscr .rank-row .mini .spr-kuhar.m-sad { --hx: 0.47; --hy: 0.21; --hs: 0.4; }
+.p-top .p-me .mini .spr-kuhar.m-shocked, .phone .rv-b .rank-row .mini .spr-kuhar.m-shocked, .phone .winscr .rank-row .mini .spr-kuhar.m-shocked { --hx: 0.31; --hy: 0.22; --hs: 0.42; }
+.p-top .p-me .mini .spr-kuhar.m-attack, .phone .rv-b .rank-row .mini .spr-kuhar.m-attack, .phone .winscr .rank-row .mini .spr-kuhar.m-attack { --hx: 0.42; --hy: 0.25; --hs: 0.42; }
+.p-top .p-me .mini .spr-kuhar.m-victory, .phone .rv-b .rank-row .mini .spr-kuhar.m-victory, .phone .winscr .rank-row .mini .spr-kuhar.m-victory { --hx: 0.5; --hy: 0.2; --hs: 0.42; }
+.p-top .p-me .mini .spr-macak.m-idle, .phone .rv-b .rank-row .mini .spr-macak.m-idle, .phone .winscr .rank-row .mini .spr-macak.m-idle { --hx: 0.55; --hy: 0.38; --hs: 0.38; }
+.p-top .p-me .mini .spr-macak.m-happy, .phone .rv-b .rank-row .mini .spr-macak.m-happy, .phone .winscr .rank-row .mini .spr-macak.m-happy { --hx: 0.53; --hy: 0.4; --hs: 0.36; }
+.p-top .p-me .mini .spr-macak.m-sad, .phone .rv-b .rank-row .mini .spr-macak.m-sad, .phone .winscr .rank-row .mini .spr-macak.m-sad { --hx: 0.5; --hy: 0.57; --hs: 0.36; }
+.p-top .p-me .mini .spr-macak.m-shocked, .phone .rv-b .rank-row .mini .spr-macak.m-shocked, .phone .winscr .rank-row .mini .spr-macak.m-shocked { --hx: 0.5; --hy: 0.5; --hs: 0.36; }
+.p-top .p-me .mini .spr-macak.m-attack, .phone .rv-b .rank-row .mini .spr-macak.m-attack, .phone .winscr .rank-row .mini .spr-macak.m-attack { --hx: 0.5; --hy: 0.47; --hs: 0.36; }
+.p-top .p-me .mini .spr-macak.m-victory, .phone .rv-b .rank-row .mini .spr-macak.m-victory, .phone .winscr .rank-row .mini .spr-macak.m-victory { --hx: 0.53; --hy: 0.4; --hs: 0.36; }
+.p-top .p-me .mini .spr-njusko.m-idle, .phone .rv-b .rank-row .mini .spr-njusko.m-idle, .phone .winscr .rank-row .mini .spr-njusko.m-idle { --hx: 0.71; --hy: 0.26; --hs: 0.5; }
+.p-top .p-me .mini .spr-njusko.m-happy, .phone .rv-b .rank-row .mini .spr-njusko.m-happy, .phone .winscr .rank-row .mini .spr-njusko.m-happy { --hx: 0.53; --hy: 0.25; --hs: 0.48; }
+.p-top .p-me .mini .spr-njusko.m-sad, .phone .rv-b .rank-row .mini .spr-njusko.m-sad, .phone .winscr .rank-row .mini .spr-njusko.m-sad { --hx: 0.52; --hy: 0.74; --hs: 0.5; }
+.p-top .p-me .mini .spr-njusko.m-shocked, .phone .rv-b .rank-row .mini .spr-njusko.m-shocked, .phone .winscr .rank-row .mini .spr-njusko.m-shocked { --hx: 0.55; --hy: 0.28; --hs: 0.48; }
+.p-top .p-me .mini .spr-njusko.m-attack, .phone .rv-b .rank-row .mini .spr-njusko.m-attack, .phone .winscr .rank-row .mini .spr-njusko.m-attack { --hx: 0.62; --hy: 0.43; --hs: 0.5; }
+.p-top .p-me .mini .spr-njusko.m-victory, .phone .rv-b .rank-row .mini .spr-njusko.m-victory, .phone .winscr .rank-row .mini .spr-njusko.m-victory { --hx: 0.48; --hy: 0.26; --hs: 0.54; }
+.p-top .p-me .mini .spr-sjena.m-idle, .phone .rv-b .rank-row .mini .spr-sjena.m-idle, .phone .winscr .rank-row .mini .spr-sjena.m-idle { --hx: 0.5; --hy: 0.3; --hs: 0.34; }
+.p-top .p-me .mini .spr-sjena.m-happy, .phone .rv-b .rank-row .mini .spr-sjena.m-happy, .phone .winscr .rank-row .mini .spr-sjena.m-happy { --hx: 0.55; --hy: 0.3; --hs: 0.34; }
+.p-top .p-me .mini .spr-sjena.m-sad, .phone .rv-b .rank-row .mini .spr-sjena.m-sad, .phone .winscr .rank-row .mini .spr-sjena.m-sad { --hx: 0.6; --hy: 0.52; --hs: 0.34; }
+.p-top .p-me .mini .spr-sjena.m-shocked, .phone .rv-b .rank-row .mini .spr-sjena.m-shocked, .phone .winscr .rank-row .mini .spr-sjena.m-shocked { --hx: 0.5; --hy: 0.33; --hs: 0.34; }
+.p-top .p-me .mini .spr-sjena.m-attack, .phone .rv-b .rank-row .mini .spr-sjena.m-attack, .phone .winscr .rank-row .mini .spr-sjena.m-attack { --hx: 0.5; --hy: 0.45; --hs: 0.34; }
+.p-top .p-me .mini .spr-sjena.m-victory, .phone .rv-b .rank-row .mini .spr-sjena.m-victory, .phone .winscr .rank-row .mini .spr-sjena.m-victory { --hx: 0.47; --hy: 0.3; --hs: 0.34; }
+.p-top .p-me .mini .spr-sova.m-idle, .phone .rv-b .rank-row .mini .spr-sova.m-idle, .phone .winscr .rank-row .mini .spr-sova.m-idle { --hx: 0.43; --hy: 0.3; --hs: 0.42; }
+.p-top .p-me .mini .spr-sova.m-happy, .phone .rv-b .rank-row .mini .spr-sova.m-happy, .phone .winscr .rank-row .mini .spr-sova.m-happy { --hx: 0.5; --hy: 0.3; --hs: 0.4; }
+.p-top .p-me .mini .spr-sova.m-sad, .phone .rv-b .rank-row .mini .spr-sova.m-sad, .phone .winscr .rank-row .mini .spr-sova.m-sad { --hx: 0.45; --hy: 0.55; --hs: 0.38; }
+.p-top .p-me .mini .spr-sova.m-shocked, .phone .rv-b .rank-row .mini .spr-sova.m-shocked, .phone .winscr .rank-row .mini .spr-sova.m-shocked { --hx: 0.5; --hy: 0.28; --hs: 0.42; }
+.p-top .p-me .mini .spr-sova.m-attack, .phone .rv-b .rank-row .mini .spr-sova.m-attack, .phone .winscr .rank-row .mini .spr-sova.m-attack { --hx: 0.5; --hy: 0.42; --hs: 0.36; }
+.p-top .p-me .mini .spr-sova.m-victory, .phone .rv-b .rank-row .mini .spr-sova.m-victory, .phone .winscr .rank-row .mini .spr-sova.m-victory { --hx: 0.45; --hy: 0.3; --hs: 0.4; }
+.p-top .p-me .mini .spr-zar.m-idle, .phone .rv-b .rank-row .mini .spr-zar.m-idle, .phone .winscr .rank-row .mini .spr-zar.m-idle { --hx: 0.52; --hy: 0.19; --hs: 0.4; }
+.p-top .p-me .mini .spr-zar.m-happy, .phone .rv-b .rank-row .mini .spr-zar.m-happy, .phone .winscr .rank-row .mini .spr-zar.m-happy { --hx: 0.6; --hy: 0.22; --hs: 0.42; }
+.p-top .p-me .mini .spr-zar.m-sad, .phone .rv-b .rank-row .mini .spr-zar.m-sad, .phone .winscr .rank-row .mini .spr-zar.m-sad { --hx: 0.58; --hy: 0.38; --hs: 0.42; }
+.p-top .p-me .mini .spr-zar.m-shocked, .phone .rv-b .rank-row .mini .spr-zar.m-shocked, .phone .winscr .rank-row .mini .spr-zar.m-shocked { --hx: 0.4; --hy: 0.19; --hs: 0.42; }
+.p-top .p-me .mini .spr-zar.m-attack, .phone .rv-b .rank-row .mini .spr-zar.m-attack, .phone .winscr .rank-row .mini .spr-zar.m-attack { --hx: 0.48; --hy: 0.25; --hs: 0.42; }
+.p-top .p-me .mini .spr-zar.m-victory, .phone .rv-b .rank-row .mini .spr-zar.m-victory, .phone .winscr .rank-row .mini .spr-zar.m-victory { --hx: 0.61; --hy: 0.22; --hs: 0.5; }
+.p-top .p-me .mini .spr-zlata.m-idle, .phone .rv-b .rank-row .mini .spr-zlata.m-idle, .phone .winscr .rank-row .mini .spr-zlata.m-idle { --hx: 0.45; --hy: 0.18; --hs: 0.34; }
+.p-top .p-me .mini .spr-zlata.m-happy, .phone .rv-b .rank-row .mini .spr-zlata.m-happy, .phone .winscr .rank-row .mini .spr-zlata.m-happy { --hx: 0.5; --hy: 0.25; --hs: 0.32; }
+.p-top .p-me .mini .spr-zlata.m-sad, .phone .rv-b .rank-row .mini .spr-zlata.m-sad, .phone .winscr .rank-row .mini .spr-zlata.m-sad { --hx: 0.47; --hy: 0.47; --hs: 0.34; }
+.p-top .p-me .mini .spr-zlata.m-shocked, .phone .rv-b .rank-row .mini .spr-zlata.m-shocked, .phone .winscr .rank-row .mini .spr-zlata.m-shocked { --hx: 0.43; --hy: 0.21; --hs: 0.34; }
+.p-top .p-me .mini .spr-zlata.m-attack, .phone .rv-b .rank-row .mini .spr-zlata.m-attack, .phone .winscr .rank-row .mini .spr-zlata.m-attack { --hx: 0.47; --hy: 0.2; --hs: 0.34; }
+.p-top .p-me .mini .spr-zlata.m-victory, .phone .rv-b .rank-row .mini .spr-zlata.m-victory, .phone .winscr .rank-row .mini .spr-zlata.m-victory { --hx: 0.43; --hy: 0.21; --hs: 0.34; }
+.p-top .p-me .mini, .phone .rv-b .rank-row .mini, .phone .winscr .rank-row .mini { position: relative; }
+.p-top .p-me .mini > .character-frame, .phone .rv-b .rank-row .mini > .character-frame, .phone .winscr .rank-row .mini > .character-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transform: none; }
+.p-top .p-me .mini .av, .phone .rv-b .rank-row .mini .av, .phone .winscr .rank-row .mini .av { position: absolute; max-width: none; width: calc(100% / var(--hs, 1)); height: auto; aspect-ratio: 1; left: calc(50% - var(--hx, 0.5) * 100% / var(--hs, 1)); top: calc(50% - var(--hy, 0.5) * 100% / var(--hs, 1)); transform: none; animation: none; object-fit: contain; }
 
 /* Ekran pitanja (mockup 1000078922): kategorija na visećoj pločici, pitanje u drvenom okviru s metalnim kutovima, otkrivanje s kvačicom i križićem */
 .phone .p-top:not(:has(.p-me)):has(> .pill) { justify-content: center; position: relative; z-index: 0; margin-top: -26px; }
@@ -3557,3 +3557,37 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
 #app .mg-num .mg-t .arc { transform: translateY(-3px); }
 #app .mg-num .mg-ts { font: 800 0.72rem/1.1 var(--font-body); color: #f3dfb6; text-shadow: 0 1px 0 #3a1e08; transform: rotate(0deg); margin-top: 2px; }
 @media (max-height: 700px) { #app .mg-num .mg-t { padding: 9px 24px 15px; font-size: 1.15rem; width: min(80%, 250px); } #app .mg-num .mg-ts { font-size: .62rem; } }
+
+/* Ekran pobjednika (mockup Pobjednik!): poredak na zlatnoj, srebrnoj i brončanoj dasci u drvenom okviru s metalnim kutovima */
+#app.phone .winscr .mboard { box-sizing: border-box; width: 100%; max-width: 420px; border: 22px solid transparent; border-image: url("ui/frame3.webp") 140 fill / 22px / 0 stretch; padding: 2px; display: flex; flex-direction: column; gap: 7px; background: none; box-shadow: none; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
+#app.phone .winscr .mboard .rank-row, #app.phone .winscr .mboard .rank-row:first-child, #app.phone .winscr .mboard .rank-row.me {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
+  min-height: 52px; padding: 4px 16px 4px 10px; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+#app.phone .winscr .mboard .rank-row::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent; border-width: 12px 14px; border-image: url("ui/btn3-wood.webp") 40 60 fill / 12px 14px / 0 stretch; }
+#app.phone .winscr .mboard .rank-row:nth-child(1)::before { border-image: url("ui/bet-gold.webp") 52 fill / 12px 14px / 0 stretch; }
+#app.phone .winscr .mboard .rank-row:nth-child(2)::before { border-image: url("ui/bet-silver.webp") 52 fill / 12px 14px / 0 stretch; }
+#app.phone .winscr .mboard .rank-row:nth-child(3)::before { border-image: url("ui/bet-bronze.webp") 52 fill / 12px 14px / 0 stretch; }
+#app.phone .winscr .mboard .rank-row .pos { justify-self: center; font: 900 1.05rem/1 var(--font-body); color: #f3e3c4; text-shadow: 0 1.5px 0 #3a1e08; }
+#app.phone .winscr .mboard .rank-row:nth-child(-n+3) .pos { width: 34px; height: 31px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
+#app.phone .winscr .mboard .rank-row:nth-child(2) .pos { background-image: url("ui/medal2.webp"); }
+#app.phone .winscr .mboard .rank-row:nth-child(3) .pos { background-image: url("ui/medal3.webp"); }
+#app.phone .winscr .mboard .rank-row .pos::after { content: none; }
+#app.phone .winscr .mboard .rank-row .mini { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #6b3d1c; box-shadow: 0 0 0 2px #c9933f, 0 0 0 3.5px rgba(42, 22, 8, 0.85); }
+#app.phone .winscr .mboard .rank-row .nm { font: 900 1.05rem/1.15 var(--font-body); color: #fff4dc; text-shadow: 0 1.5px 0 #3a1e08; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app.phone .winscr .mboard .rank-row .sc { font: 900 1rem/1 var(--font-body); color: #fff1d2; text-shadow: 0 1.5px 0 #3a1e08; }
+#app.phone .winscr .mboard .rank-row:nth-child(-n+3) .nm, #app.phone .winscr .mboard .rank-row:nth-child(-n+3) .sc { text-shadow: 0 1.5px 0 rgba(40,20,6,.9), 0 0 3px rgba(40,20,6,.6); }
+@media (max-height: 720px) {
+  #app.phone .winscr .mboard { border-width: 16px; border-image-width: 16px; gap: 4px; }
+  #app.phone .winscr .mboard .rank-row, #app.phone .winscr .mboard .rank-row:first-child, #app.phone .winscr .mboard .rank-row.me { min-height: 40px; grid-template-columns: 28px 32px minmax(0, 1fr) auto; padding-block: 2px; }
+  #app.phone .winscr .mboard .rank-row .mini { width: 32px; height: 32px; }
+  #app.phone .winscr .mboard .rank-row:nth-child(-n+3) .pos { width: 28px; height: 25px; }
+  #app.phone .winscr .mboard .rank-row .nm, #app.phone .winscr .mboard .rank-row .sc { font-size: .9rem; }
+}
+@media (max-height: 640px) {
+  #app.phone .winscr .win-sub { display: none; }
+  #app.phone .winscr .mboard { border-width: 14px; border-image-width: 14px; gap: 4px; padding: 0; }
+  #app.phone .winscr .mboard .rank-row, #app.phone .winscr .mboard .rank-row:first-child, #app.phone .winscr .mboard .rank-row.me { min-height: 36px; padding: 1px 12px 1px 6px; }
+  #app.phone .winscr .mboard .rank-row::before { border-width: 9px 11px; border-image-width: 9px 11px; }
+  #app.phone .winscr .mboard .rank-row .mini { width: 28px; height: 28px; }
+  #app.phone .winscr .mboard .rank-row:nth-child(-n+3) .pos { width: 26px; height: 23px; }
+}
