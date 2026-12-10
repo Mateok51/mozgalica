@@ -21,7 +21,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     t = await open('?sezona=bozic');
     assert.equal(await t.page.evaluate(() => document.documentElement.dataset.season), 'christmas');
     assert.ok(await t.page.locator('#season-fx i').count() >= 10, 'pahulje');
-    assert.ok((await t.page.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes('ui/bg-tavern.webp'), 'Nova pozadina krčme i u temi (portret), dok ne stignu tematske varijante');
+    assert.ok((await t.page.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes('ui/bg-tavern-christmas.webp'), 'Božićna varijanta nove pozadine (portret)');
     assert.ok((await t.page.evaluate(() => getComputedStyle(document.querySelector('.logo')).backgroundImage)).includes('logo-christmas.webp'), 'Božićni logotip');
     assert.equal(await t.page.evaluate(() => getComputedStyle(document.getElementById('season-fx')).pointerEvents), 'none', await t.page.evaluate(() => JSON.stringify([getComputedStyle(document.getElementById("season-fx")).position, document.styleSheets.length, document.getElementById("season-fx").className])));
     assert.equal(await t.page.evaluate(() => document.querySelector('meta[name="theme-color"]').content), '#7a4a26');

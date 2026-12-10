@@ -39,7 +39,7 @@
       start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-tavern', 'logo', 'home-plank', 'home-plank2', 'home-garl', 'menu-round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
       game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'win-pod', 'win-title', 'btn-green4', 'row-parch', 'row-wood', 'rosette1', 'rosette2', 'rosette3', 'lob-card', 'lob-ring', 'lob-title', 'tag-green', 'tag-yellow', 'code-plaque', 'lob-frame', 'btn-avatar', 'btn-settings', 'btn-invite', 'set-sign', 'set-panel', 'set-minus', 'set-plus', 'set-counter', 'bot-gold', 'bot-iron', 'set-rope', 'set-ribbon', 'set-orn-l', 'set-orn-r', 'btn-parch', 'btn-red4', 'ic-hourglass', 'ic-dice', 'ic-chain', 'ic-bolt2', 'ic-xswords', 'ic-crown2', 'ic-pyramid', 'chip-off', 'chip-on', 'tgl-off', 'tgl-on', 'hang', 'qframe', 'mark-ok', 'mark-no', 'pw-card', 'btn3-wood', 'btn3-purple',
-        'pw-led', 'pw-sluz', 'pw-grick', 'pw-bomba', 'pw-dupli', 'pw-pola', 'pw-stit'].map(W),
+        'pwm-led', 'pwm-sluz', 'pwm-grick', 'pwm-bomba', 'pwm-dupli', 'pw-pola', 'pwm-stit'].map(W),
       finale: ['step'].map(W),
     };
     const done = {};
@@ -198,7 +198,8 @@
   }
   // ---------- ikone moći: slike ui/pw-<moć>.webp ----------
   const ICON = {};
-  for (const k in POWERS) ICON[k] = '<img class="ic pw-img" src="ui/pw-' + k + '.webp" alt="" draggable="false">';
+  const PWM = { sluz: 1, grick: 1, dupli: 1, led: 1, stit: 1, bomba: 1 };
+  for (const k in POWERS) ICON[k] = '<img class="ic pw-img' + (PWM[k] ? ' pwm' : '') + '" src="ui/' + (PWM[k] ? 'pwm-' : 'pw-') + k + '.webp" alt="" draggable="false">';
   const bugSvg = '<img src="ui/bug-effect.webp" alt="" aria-hidden="true" draggable="false">';
   const bombSvg = '<img src="ui/bomb-effect.webp" alt="" aria-hidden="true" draggable="false">';
 
@@ -1700,7 +1701,7 @@
     }
     if (fx.k === 'sluz') {
       let cells = '';
-      fx.cells.forEach((on) => { cells += '<div class="cell' + (on ? '' : ' gone') + '"></div>'; });
+      fx.cells.forEach((on, i) => { cells += '<div class="cell' + (on ? '' : ' gone') + '" style="background-position:' + (i % 6) * 20 + '% ' + ((i / 6 | 0) * 100 / 7).toFixed(2) + '%;--d:' + (i / 6 | 0) * 40 + 'ms"></div>'; });
       return '<div class="fx fx-sluz" id="fx" style="grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(8,1fr)">' + label + cells + '</div>';
     }
     if (fx.k === 'grick') {
