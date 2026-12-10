@@ -36,9 +36,9 @@ const html = require('./page-source.cjs')
         const data = await p.evaluate(() => {
           const rect = e => e.getBoundingClientRect(); const app = document.querySelector('#app');
           const controls = ['#lobInv','#lobAvatar','#lobSettings','#leave'].map(s => rect(document.querySelector(s)));
-          // „Započni igru” stoji na dnu između okruglih tipki (glazba lijevo, zvuk desno) i ne smije ih prekriti
+          // „Započni igru” stoji u toku ekrana ispod alata predvorja i ne smije prekriti okrugle tipke (glazba lijevo, zvuk desno)
           const st = rect(document.querySelector('#dstart')), round = ['#mute','#music'].map(s => rect(document.querySelector(s)));
-          const startOk = st.top >= 0 && st.bottom <= innerHeight && round.every(r => st.right <= r.left || st.left >= r.right);
+          const startOk = st.top >= 0 && st.bottom <= innerHeight && round.every(r => st.right <= r.left || st.left >= r.right || st.bottom <= r.top || st.top >= r.bottom);
           return { zoom: +app.style.zoom, controls: controls.map(r => [r.top,r.bottom]), startOk, viewport: innerHeight, page: document.documentElement.scrollHeight, soundTop: rect(document.querySelector('#mute')).top };
         });
         const start = await p.locator('#dstart').boundingBox();

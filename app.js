@@ -2261,7 +2261,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v171</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v172</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -4026,7 +4026,8 @@
   function powerPhone(d, me) {
     const offers = me.of || [];
     const card = (k, cls, tag) => '<' + tag + ' class="pw-card ' + (POWERS[k].atk ? 'atk' : 'buff') + (cls || '') + '" data-bk="pw' + k + '" data-bv="' + (cls || '') + '"' + (/sel/.test(cls || '') ? ' data-ba="pickIn"' : /dim/.test(cls || '') ? ' data-ba="dimIn"' : '') + (tag === 'button' ? ' data-p="' + k + '"' : '') + '><span class="pw-ico">' + ICON[k] + '</span><span><b>' + POWERS[k].n + '</b><span>' + pwDesc(k, d) + '<small class="pw-action"' + (tag === 'button' ? '' : ' aria-hidden="true" style="visibility:hidden"') + '>' + (POWERS[k].atk || POWERS[k].tg ? 'Zatim odaberi igrača' : 'Aktiviraj za sebe') + '</small>' + '</span></span></' + tag + '>';
-    const headH = (t, sub) => '<i hidden data-bk="pwss" data-bv="' + t + '" data-ba="subIn" data-bt="app"></i><div class="pw-head"><div class="p-title">' + t + '</div>' + (sub ? '<div class="p-sub">' + sub + '</div>' : '') + '</div>';
+    // bez izblijeđivanja cijelog ekrana pri promjeni naslova (odabir moći, mete, natrag): to je izgledalo kao osvježavanje stranice
+    const headH = (t, sub) => '<div class="pw-head"><div class="p-title">' + t + '</div>' + (sub ? '<div class="p-sub">' + sub + '</div>' : '') + '</div>';
     if (L.sent || me.ok) {
       const k = L.sent && L.sent.p;
       const note = !L.sent ? 'Odabir zaprimljen · čekamo ostale…' : !k ? 'Bez moći u ovom pitanju · čekamo ostale…'

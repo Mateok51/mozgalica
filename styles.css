@@ -3733,10 +3733,14 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 #app.phone .lob.waiting-room .lob-row .st i { font-style: normal; }
 #app.phone .lob.waiting-room .lob-players:has(.lob-row:nth-child(5)) .lob-row .st { min-width: 0; width: calc(100% + 16px); margin-inline: -8px; font-size: .5rem; letter-spacing: 0; padding: 0 2px; }
 #app.phone .lob.waiting-room .lob-players:has(.lob-row:nth-child(5)) .lob-row .st .ck, #app.phone .lob.waiting-room .lob-players:has(.lob-row:nth-child(5)) .lob-row .st .tavern-bot { display: none; }
-/* domaćin: „Započni igru” na dnu između okruglih tipki u kutovima */
-#app.phone .lob.waiting-room .lob-cta#dstart { position: fixed; z-index: 61; left: max(68px, calc(env(safe-area-inset-left, 0px) + 52px)); right: max(68px, calc(env(safe-area-inset-right, 0px) + 52px));
-  bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) - 6px)); width: auto; margin: 0; min-height: 56px; font-size: 1.15rem; }
-#app.phone > .lob.waiting-room:has(#dstart) { padding-bottom: calc(64px + max(8px, env(safe-area-inset-bottom, 0px))); }
+/* domaćin: „Započni igru” u toku ekrana, odmah ispod alata predvorja (na dohvat palca), „Izađi” ispod nje */
+#app.phone .lob.waiting-room .lob-cta#dstart { position: relative; z-index: 1; width: min(100%, 340px); margin: 6px auto 2px; min-height: 58px; font-size: 1.2rem; }
+/* niski ekrani (do 700 px): nema mjesta u toku, tipka ostaje na dnu između okruglih tipki */
+@media (max-height: 700px) {
+  #app.phone .lob.waiting-room .lob-cta#dstart { position: fixed; z-index: 61; left: max(68px, calc(env(safe-area-inset-left, 0px) + 52px)); right: max(68px, calc(env(safe-area-inset-right, 0px) + 52px));
+    bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) - 6px)); width: auto; margin: 0; min-height: 52px; font-size: 1.15rem; }
+  #app.phone > .lob.waiting-room:has(#dstart) { padding-bottom: calc(64px + max(8px, env(safe-area-inset-bottom, 0px))); }
+}
 @media (max-height: 720px) { #app.phone .lob.waiting-room .lob-cta#dstart { min-height: 52px; } }
 #app.phone .lob.waiting-room .lob-row .st { display: flex; align-items: center; justify-content: center; gap: 2px; }
 #app.phone .lob.waiting-room .lob-players:has(.lob-row:nth-child(5)) .lob-row .st { border-width: 0 6px; border-image-width: 0 6px; font-size: .48rem; }
