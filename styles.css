@@ -4046,3 +4046,54 @@ html[data-season] .screen.phone > div.p-top:has(.p-me):first-of-type:has(+ .time
 /* oznaka verzije na mobitelu: u donjem desnom kutu, ne između okruglih tipki za glazbu i zvuk */
 @media (orientation: portrait) and (max-width: 700px) {
   #app.home-screen .home-ver { position: fixed; right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(4px, calc(env(safe-area-inset-bottom, 0px) - 18px)); z-index: 1; } }
+/* v168 manje „AI” ukrasa: bez vijenca hmelja u kutovima (logo već ima hmelj i svijeće) i bez bijelog sjaja preko loga */
+#app.home-screen .home::before, #app.home-screen .home::after,
+html[data-season] #app.home-screen .home::before, html[data-season] #app.home-screen .home::after { display: none !important; }
+.home .logo:has(.lt)::after { content: none; animation: none; }
+/* glavni naslovi ekrana na istoj drvenoj ploči kao „Odaberi kategoriju” */
+#app.phone :is(.pw-head, .srt-head, .th-intro, .fs) > .p-title,
+#app.phone .p-title:has(+ .cast),
+#app.phone .mg:not(.mg-num, .mg-maj, .rope-mg) > .mg-t {
+  width: fit-content; max-width: 100%; margin-inline: auto; box-sizing: border-box; border: 0 solid transparent; border-width: 6px 16px 8px;
+  border-image: url("ui/sign3.webp") 50 60 fill / 12px 18px / 0 stretch; padding: 2px 8px 1px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(1.05rem, 5.2vw, 1.45rem); line-height: 1.1; letter-spacing: 0.02em; text-transform: none;
+  color: #fff3d8; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); }
+#app.phone :is(.pw-head, .srt-head, .th-intro, .fs) > .p-title + .p-sub, #app.phone .mg > .mg-t + .mg-s { margin-top: 6px; }
+/* „Tko sam ja? · lik”: svijetli natpis kao ostali podnaslovi, ne narančasti */
+#app.phone .whoq-k { font-family: var(--font-body); font-weight: 900; font-size: 0.95rem; letter-spacing: 0.06em; color: #f3e3c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+/* natpis u sredini gornje trake: svugdje isti (velika podebljana slova) */
+.p-top:has(.p-me) > span:nth-child(2) { font-family: var(--font-body); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: #fff0cc; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* razvrstavanje: košare na istim pločama kao odgovori (A plava, B crvena) */
+html .swp-side { border-radius: 0; border: 15px solid transparent; border-width: 12px 15px; border-image: url("ui/ans3-blue.webp") 140 175 fill / 12px 15px / 0 stretch; padding: 2px 4px; box-shadow: none; }
+html .swp-side.a { background: none; border-image-source: url("ui/ans3-blue.webp"); }
+html .swp-side.b { background: none; border-image-source: url("ui/ans3-red.webp"); }
+html .swp-side b { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+html .swp-side .swp-arr { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+/* najava runde: drvena ploča umjesto sjajne crvene vrpce, podnaslov čitljiv */
+.ann .ann-t { border-width: 0.3em 0.5em 0.36em; border-image: url("ui/sign3.webp") 50 60 fill / 0.3em 0.5em 0.36em / 0 stretch; padding: 0.22em 0.5em 0.12em;
+  font-size: min(9vw, calc(90vw / (var(--n, 7) * 0.7 + 2)), 5.5rem); color: #fff3d8; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55)); }
+.ann.fin .ann-t { color: #ffe2a6; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85); }
+.ann-s { color: #f3e3c4; text-shadow: 0 1px 2px #000, 0 2px 8px rgba(0, 0, 0, 0.8); margin-top: 0.5em; }
+/* uvod izazova: naziv na istoj drvenoj ploči kao ostali naslovi */
+#app.phone .ht .ht-t { width: fit-content; max-width: 100%; margin: 2px auto 0; box-sizing: border-box; border: 0 solid transparent; border-width: 6px 16px 8px;
+  border-image: url("ui/sign3.webp") 50 60 fill / 12px 18px / 0 stretch; padding: 2px 10px 1px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+  font-size: clamp(1.3rem, 7vw, 1.9rem); line-height: 1.1; text-transform: none; color: #fff3d8; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); }
+#app.phone .ht .ht-k { color: #f0c66e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+/* tipke: glavna radnja uvijek zelena ploča, sporedna (Preskoči, Poništi zadnje) manja tamna pločica */
+#app.phone .btn.ht-ok, #app.phone .btn#srtDone, #app.phone .btn#lnkDone, #app.phone .btn#ulOk { box-sizing: border-box; min-height: 56px; border: 0 solid transparent; border-width: 0 32px 0 28px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/btn-green4.webp") 0 125 0 110 fill / 0 32px 0 28px / 0 stretch; font: 400 1.1rem/1 var(--font-display); color: #fbecc4; text-transform: uppercase; text-shadow: 0 2px 0 #20380e, 0 0 2px #20380e; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .btn#srtDone:disabled, #app.phone .btn#lnkDone:disabled, #app.phone .btn#ulOk:disabled { opacity: 1; filter: grayscale(0.6) brightness(0.75) drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+#app.phone .btn#nopw, #app.phone .btn#ordUndo { align-self: center; width: auto; min-width: 150px; min-height: 44px; margin-inline: auto; padding: 0 14px; border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; font: 400 1rem/1 var(--font-display); color: #f3dfb6; text-transform: uppercase; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+/* brojevi u pravilima: urezane zlatne brojke u fontu naslova, bez žutih krugova */
+#app.phone .th-rules .th-steps li::before, .th-steps li::before { content: counter(ths) "."; width: 1.1em; height: auto; display: inline-block; border-radius: 0; background: none; box-shadow: none;
+  font-family: var(--font-display); font-size: 1.1em; color: #f0c66e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); text-align: right; }
+/* soba: bez vanjskog okvira s metalnim kutovima (kartice igrača imaju svoje), naslov ne prelazi preko kartica */
+#app.phone .lob.waiting-room .lob-players, #app.phone .lob.waiting-room .lob-players[class] { border: 0; border-image: none; padding: 4px 0 0; }
+#app.phone .lob.waiting-room .lob-title { margin-bottom: 6px; }
+#app.phone .ht li b { width: auto; min-width: 1.1em; height: auto; border-radius: 0; background: none; box-shadow: none; font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; color: #f0c66e; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+/* razvrstavanje: pojam na istom pergamentu s metalnim kutovima kao pitanja */
+html .swp-card:not(.swp-peek) { border: 0 solid transparent; border-width: 16px 18px; border-radius: 0; border-image: url("ui/qpanel3.webp") 60 64 fill / 16px 18px / 0 stretch; background: none; box-shadow: none;
+  color: #3a2410; text-shadow: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
+html .swp-card.swp-peek { border: 0 solid transparent; border-width: 16px 18px; border-radius: 0; border-image: url("ui/qpanel3.webp") 60 64 fill / 16px 18px / 0 stretch; background: none; color: transparent; filter: brightness(0.6); }
+html .swp-card[data-dir="a"]::after, html .swp-card[data-dir="b"]::after { inset: -16px -18px; border-radius: 0; }
