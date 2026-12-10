@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 (async () => {
   const browser = await pw[engine].launch(engine === 'chromium' ? { executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] } : {});
   try {
-    const logoBox = async (page) => { let prev = '', cur = ''; for (let i = 0; i < 60; i++) { cur = JSON.stringify(await page.evaluate(() => { const r = document.querySelector('.logo').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; })); if (cur === prev) break; prev = cur; await page.waitForTimeout(150); } return JSON.parse(cur); };
+    const logoBox = async (page) => { await page.waitForFunction(() => { const l = document.querySelector('.logo'); return l && l.getAnimations({ subtree: true }).every((a) => a.playState !== 'running' && a.playState !== 'pending'); }, {}, { timeout: 8000 }).catch(() => {}); let prev = '', cur = ''; for (let i = 0; i < 60; i++) { cur = JSON.stringify(await page.evaluate(() => { const r = document.querySelector('.logo').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; })); if (cur === prev) break; prev = cur; await page.waitForTimeout(150); } return JSON.parse(cur); };
     const open = async (query, opts = {}) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, ...opts }), page = await ctx.newPage(), errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
