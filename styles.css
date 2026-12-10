@@ -4222,3 +4222,27 @@ body:has(#app.phone .wsv2 .lg-open) #app.phone + .audio-controls { visibility: h
 #app .fx .fx-label { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; padding: 9px 14px; font-family: var(--font-display); font-weight: 700; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
 /* v169: božićna varijanta nove pozadine */
 @media (orientation: portrait) { html[data-season="christmas"] body { background-image: url("ui/bg-tavern-christmas.webp") !important; } }
+/* v170 dnevna tura: obje kartice ploče u istoj ćeliji, pa ploča (i zum ekrana) ostaje iste visine pri promjeni kartice */
+.dl-panes { display: grid; }
+.dl-panes > .dl-panel { grid-area: 1 / 1; min-width: 0; }
+.dl-panes > .dl-panel[inert] { visibility: hidden; }
+/* v170 dnevna tura u stilu igre: redovi su drvene daske, ikone zadataka iste kao medaljoni, kvačica i križić su slike */
+.daily-screen .dl-pr { border: 0 solid transparent; border-width: 0 12px 0 15px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 12px 0 15px / 0 stretch; padding: 4px 4px 7px 0; color: #fff1d2; text-shadow: 0 1.5px 0 #3a1e08, 0 0 2px #3a1e08; }
+.daily-screen .dl-pr-i { width: 30px; height: 30px; display: grid; place-items: center; background: url("ui/mg-medal.webp") center / contain no-repeat; font: 400 1rem var(--font-display); color: #ffe2a6; }
+.daily-screen .dl-pr-i img.ic { width: 17px; height: 17px; }
+.daily-screen .dl-pr-i i { font-style: normal; }
+.daily-screen .dl-pr-m { order: 3; width: 22px; }
+.daily-screen .dl-pr-m img { width: 22px; height: 22px; display: block; }
+.daily-screen .dl-pr-p { order: 4; }
+.daily-screen .dl-pr-bar { left: 4px; right: 4px; bottom: 4px; }
+/* razdoblja (Danas, Tjedan, Ukupno) kao male daske, kao i ostali izbori */
+.daily-screen .dl-per { gap: 6px; }
+.daily-screen .dl-per button { flex: 1; min-height: 34px; border: 0 solid transparent; border-width: 0 10px; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 10px / 0 stretch; color: #f3dfb6; font: 800 0.86rem var(--font-body); text-shadow: 0 1px 0 #2a1606; padding: 0 4px; }
+.daily-screen .dl-per button.on { border-image-source: url("ui/chip-on.webp"); color: #fff4dc; }
+/* Moja krčma: redovi kao ploča bodova u igri (pergament za mene, drvo za prijatelje), titula u medaljonu, „ti” bez okvira */
+.daily-screen .dl-km .rank-row { border: 0 solid transparent; border-width: 0 12px 0 15px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 12px 0 15px / 0 stretch; color: #fff1d2; }
+.daily-screen .dl-km .rank-row.me { border-width: 0 11px 0 9px; border-image: url("ui/row-parch.webp") 0 40 0 34 fill / 0 11px 0 9px / 0 stretch; }
+.daily-screen .dl-km .rank-row.me .nm, .daily-screen .dl-km .rank-row.me .sc, .daily-screen .dl-km .rank-row.me .pos { color: #3a2410; text-shadow: none; }
+.daily-screen .dl-km .rank-row.me .nm small { color: #6b4a26; }
+.daily-screen .dl-km .rank-row .mini.dl-em { width: 34px; height: 34px; border-radius: 0; box-shadow: none; background: url("ui/mg-medal.webp") center / contain no-repeat; font-size: 1rem; }
+.daily-screen .dl-km .rank-row .you { box-shadow: none; padding: 0; border-radius: 0; font-size: 0.78rem; color: inherit; opacity: 0.75; }
