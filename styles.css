@@ -4097,3 +4097,17 @@ html .swp-card:not(.swp-peek) { border: 0 solid transparent; border-width: 16px 
   color: #3a2410; text-shadow: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
 html .swp-card.swp-peek { border: 0 solid transparent; border-width: 16px 18px; border-radius: 0; border-image: url("ui/qpanel3.webp") 60 64 fill / 16px 18px / 0 stretch; background: none; color: transparent; filter: brightness(0.6); }
 html .swp-card[data-dir="a"]::after, html .swp-card[data-dir="b"]::after { inset: -16px -18px; border-radius: 0; }
+/* naslovi dvoboja i konopa, „Što misli većina?”, najave (trenuci) i dnevna tura bez veze: ista drvena ploča kao ostali naslovi */
+#app.phone .du-k, #app.phone .mg-maj > .mg-t, #app.phone .tm-t, .dl-err-h .dl-t {
+  width: fit-content; max-width: 100%; margin-inline: auto; box-sizing: border-box; border: 0 solid transparent; border-width: 6px 16px 8px;
+  border-image: url("ui/sign3.webp") 50 60 fill / 12px 18px / 0 stretch; padding: 2px 10px 1px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(1.05rem, 5.2vw, 1.45rem); line-height: 1.1; letter-spacing: 0.02em; text-transform: none;
+  color: #fff3d8; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); }
+#app.phone .du-k .ic, #app.phone .tm-t .ic { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
+#app.phone .tm-t { font-size: clamp(1.3rem, 7vw, 1.9rem); }
+/* finale: dva odgovora kao široke ploče jedna ispod druge (kao A–D), dulji tekst ide u dva retka */
+#app.phone .p-opts.two.fin2 { grid-template-columns: 1fr; gap: 10px; }
+#app.phone .p-opts.two.fin2 .p-opt { min-height: 64px; font-size: clamp(1rem, 4.8vw, 1.2rem); padding-inline: 10px; }
+#app.phone .p-opts.two.fin2 .p-opt .otxt { white-space: normal; overflow-wrap: break-word; }
+/* kartice igrača bez vlastitih metalnih kutova: metal ima samo veliki okvir oko njih */
+#app.phone .lob.waiting-room .lob-row { border-image-source: url("ui/lob-card2.webp"); }
