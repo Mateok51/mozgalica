@@ -4200,3 +4200,5 @@ body:has(#app .lob-set-ov) .audio-controls { visibility: hidden; }
 #app .mg-num .nm-qbox .nm-disp i { white-space: nowrap; font-size: 1.15rem; }
 #app.phone .nm-sol .nm-q small.nm-me { display: block; margin-top: 3px; font: 800 0.9rem/1.2 var(--font-body); color: #f3dfb6; opacity: 1; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
 #app.phone .nm-sol .nm-q small.nm-me b { color: #9be07a; }
+/* v169: Prijestolje: „Tema N. pitanja od 5” na mobitelu se ne ponavlja (gornja traka već piše Prijestolje N/5) */
+#app.phone .risk-theme > small { display: none; }
