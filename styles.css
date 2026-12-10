@@ -4308,3 +4308,26 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .pyramid.intro .pstep .here .climber { position: absolute; left: var(--lx); bottom: 0; margin: 0 0 0 calc(var(--H) * -0.575); }
 .pyramid.intro .pstep.base .here { bottom: calc(var(--H) * 0.64 - var(--H) * 0.25); }
 .vote-head .p-sub .vh-hold { visibility: hidden; }
+/* Prijestolje (v174): naslikani tron umjesto CSS crteža; vođa sjedi na jastuku */
+.th-seat { width: calc(var(--TH) * 0.74); height: calc(var(--TH) * 1.05); }
+.th-seat .th-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 calc(var(--TH) * 0.03) calc(var(--TH) * 0.06) rgba(0, 0, 0, 0.6)); pointer-events: none; }
+.th-seat .th-king { bottom: 27%; width: 82%; }
+.th-seat .th-crown { top: -16%; }
+.th-seat .th-crown { background: none; clip-path: none; width: 44%; height: auto; aspect-ratio: 1; top: -24%; }
+.th-seat .th-crown img { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* Božić i zima (v174): naslikani snijeg s ledenicama leži na vrhu gornje daske */
+html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type::before,
+html[data-season="winter"] .screen.phone > div.p-top:has(.p-me):first-of-type::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1400 / 169; transform: translateY(-14%); pointer-events: none; z-index: 0;
+  background: url("ui/snow-bar.webp") center top / 100% 100% no-repeat; }
+html[data-season="christmas"] .screen.phone > div.p-top:has(.p-me):first-of-type > *,
+html[data-season="winter"] .screen.phone > div.p-top:has(.p-me):first-of-type > * { position: relative; z-index: 1; }
+/* ime vođe ispod trona: čisti tekst (zlatno ime + bodovi), bez okvira */
+.th-name { background: none; box-shadow: none; padding: 0; border-radius: 0; gap: 10px; margin-top: 2px;
+  text-shadow: 0 2px 0 #2a1606, 1px 0 0 #2a1606, -1px 0 0 #2a1606, 0 -1px 0 #2a1606, 0 0 10px rgba(0, 0, 0, 0.7); }
+.th-name b { font-size: 1.35em; color: #ffd36a; text-shadow: 0 2px 0 #2a1606, 1px 0 0 #2a1606, -1px 0 0 #2a1606, 0 -1px 0 #2a1606, 0 0 12px rgba(255, 190, 80, 0.45); }
+.th-name span { color: #fff1d6; }
+/* likovi na dnu stoje na naslikanoj polici (v174) */
+.phone .bar-row::before { content: ""; position: absolute; left: 0; right: 100px; top: calc(100% - 24px); height: 64px; z-index: -1; pointer-events: none;
+  background: url("ui/shelf.webp") center top / 100% auto no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); }
+.phone .bar-row .bw .glow { display: none; }
