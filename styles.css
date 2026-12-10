@@ -3996,9 +3996,6 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 @media (max-height: 640px) { #app.phone .th-rules { border-width: 10px 10px 8px; border-image-width: 10px 10px 8px; padding: 0 4px; } }
 /* Bacanje moći: natpis tko je na koga bacio moć je drvena pločica kao ostali natpisi */
 #app.phone .cast-banner { border: 0 solid transparent; border-width: 0 40px; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; border-radius: 0; background: none; box-shadow: none; padding: 9px 6px 10px; color: #fbecc8; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
-/* blagdanske girlande u kutovima početnog ekrana (teme bez svoje girlande zadržavaju hmelj krčme) */
+/* teme imaju naslikan ukras uz rub pozadine, pa im hmelj krčme na početnom ekranu ne treba */
 @media (orientation: portrait) and (max-width: 700px) {
-  html[data-season="christmas"] #app.home-screen .home::before, html[data-season="christmas"] #app.home-screen .home::after { background-image: url("ui/home-garl-christmas.webp"); } }
-/* ostale teme već imaju naslikan ukras uz rub pozadine, pa im hmelj krčme ne treba */
-@media (orientation: portrait) and (max-width: 700px) {
-  html[data-season]:not([data-season="christmas"]) #app.home-screen .home::before, html[data-season]:not([data-season="christmas"]) #app.home-screen .home::after { display: none; } }
+  html[data-season] #app.home-screen .home::before, html[data-season] #app.home-screen .home::after { display: none; } }
