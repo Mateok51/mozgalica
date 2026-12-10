@@ -37,7 +37,7 @@
     const SETS = {
       start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-wall', 'logo', 'menu-wide', 'menu-small', 'menu-round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-l')]),
-      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key3', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'hang', 'qframe', 'ans-ok', 'ans-no', 'pw-card', 'btn3-wood', 'btn3-purple',
+      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'hang', 'qframe', 'ans-ok', 'ans-no', 'pw-card', 'btn3-wood', 'btn3-purple',
         'pw-led', 'pw-sluz', 'pw-grick', 'pw-bomba', 'pw-dupli', 'pw-pola', 'pw-stit'].map(W),
       finale: ['step'].map(W),
     };
@@ -3464,7 +3464,7 @@
     }
     const x = list[st.i], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', nm.k === 'god' ? '' : '000', '0', 'b'];
     const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši"><span>⌫</span></button>' : !k ? '<span class="nm-k nm-gap" aria-hidden="true"></span>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
-    return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-s">Pitanje ' + (st.i + 1) + '/' + list.length + ' · ' + (nm.k === 'god' ? 'točna godina +200, do 3 godine +100' : 'do 10 % +200, do 25 % +100') + '</div><div class="nm-qbox"><div class="mg-q">' + esc(x.q) + '</div>' +
+    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span><small class="mg-ts">' + (nm.k === 'god' ? 'Upiši točnu godinu' : 'Upiši točan broj') + '</small></div><div class="nm-qbox"><span class="nm-tab">Pitanje ' + (st.i + 1) + '/' + list.length + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
       '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div></div><div class="nm-pad">' + keys.map(key).join('') + '</div>' +
       '<button class="p-opt o3 nm-ok" data-nk="ok"' + (st.buf ? '' : ' disabled') + '><span class="otxt">' + (st.i + 1 < list.length ? 'Dalje' : 'Pošalji') + '</span></button></div>';
   }

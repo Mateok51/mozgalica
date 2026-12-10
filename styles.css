@@ -3490,11 +3490,11 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
 }
 
 /* Procjena / Koje godine (mockup Brojčana procjena): tipke s zlatnim kutovima, tipkovnica na drvenoj ploči, pitanje u okviru */
-#app .mg-num .nm-k { min-height: 52px; border-width: 15px; border-image: url("ui/key3.webp") 62 fill / 15px / 0 stretch; color: #fff1d2;
-  font: 900 1.45rem/1 var(--font-body); text-shadow: 0 2px 0 #3a1e08, 0 0 3px rgba(58,30,8,.7); filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); }
+#app .mg-num .nm-k { min-height: 52px; border-width: 15px; border-image: url("ui/key4.webp") 34 fill / 12px / 0 stretch; color: #4a2810;
+  font: 900 1.55rem/1 var(--font-body); text-shadow: 0 1px 0 rgba(255, 236, 200, 0.55); filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)); }
 #app .mg-num .nm-k.nm-del { font-size: 1.3rem; filter: drop-shadow(0 3px 2px rgba(40, 18, 4, 0.55)) brightness(0.9); }
-#app .mg-num .nm-pad { gap: 8px; padding: 6px; border: 18px solid transparent; border-image: url("ui/frame3.webp") 110 fill / 18px / 0 stretch; }
-@media (max-height: 700px) { #app .mg-num .nm-k { min-height: 42px; border-width: 12px; border-image-width: 12px; font-size: 1.2rem; } #app .mg-num .nm-pad { border-width: 14px; border-image-width: 14px; padding: 3px; gap: 5px; } }
+#app .mg-num .nm-pad { gap: 8px; padding: 6px; border: 22px solid transparent; border-image: url("ui/pad4.webp") 70 fill / 22px / 0 stretch; }
+@media (max-height: 700px) { #app .mg-num .nm-k { min-height: 42px; border-width: 10px; border-image-width: 10px; font-size: 1.25rem; } #app .mg-num .nm-pad { border-width: 16px; border-image-width: 16px; padding: 3px; gap: 5px; } }
 
 /* Procjena: pitanje i upisani broj u jednom drvenom okviru s metalnim kutovima, naslov na drvenoj ploči */
 #app .mg-num .mg-t { align-self: center; padding: 14px 34px 18px; background: url("ui/sign-arc.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45)); color: #fff1d2; text-shadow: 0 2px 0 #3a1e08; }
@@ -3517,7 +3517,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
 #app.phone .risk-c.r3 { border-image-source: url("ui/bet-red.webp"); }
 @media (max-height: 700px) { #app.phone .risk-box { border-width: 18px; border-image-width: 18px; gap: 5px; } #app.phone .risk-c, #app.phone .risk-c.r1, #app.phone .risk-c.r2, #app.phone .risk-c.r3 { min-height: 48px; border-width: 11px 13px; border-image-width: 11px 13px; } #app.phone .risk-cat { height: 53px; min-width: 100px; padding-top: 20px; } }
 /* tipke zadržavaju omjer pločice; tipkovnica se suzi kad nema visine */
-#app .mg-num .nm-k, #app .mg-num .nm-k.nm-gap { min-height: 0; aspect-ratio: 1.55; height: auto; }
+#app .mg-num .nm-k, #app .mg-num .nm-k.nm-gap { min-height: 0; aspect-ratio: 1.8; height: auto; }
 #app .mg-num .nm-pad { width: 100%; max-width: min(100%, calc((100dvh - 330px) * 0.98)); margin-inline: auto; box-sizing: border-box; }
 @media (max-height: 700px) { #app .mg-num .nm-k, #app .mg-num .nm-k.nm-gap { min-height: 0; } }
 @media (max-height: 640px) {
@@ -3527,3 +3527,33 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   #app.phone .risk-cat { height: 46px; min-width: 88px; padding-top: 17px; }
   #app.phone .risk-cat span { font-size: 0.7rem; }
 }
+/* Procjena: pitanje i upisani broj u jednom okviru (ui/qnum: pergament s jezičcem za redni broj, drvena traka s udubljenom pločicom za broj) */
+#app .mg-num .nm-qbox { --k: 0.5; display: block; position: relative; box-sizing: border-box; min-height: calc(445px * var(--k));
+  border: 0 solid transparent; border-width: calc(100px * var(--k)) calc(92px * var(--k)) calc(170px * var(--k));
+  border-image: url("ui/qnum.webp") 100 210 170 fill / calc(100px * var(--k)) calc(210px * var(--k)) calc(170px * var(--k)) / 0 stretch;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.45)); }
+#app .mg-num .nm-qbox .mg-q.mg-q.mg-q { border: 0; border-image: none; background: none; filter: none; padding: 2px 0 6px; color: #3a2410; }
+#app .mg-num .nm-qbox .mg-q.mg-q.mg-q { display: flex; align-items: center; justify-content: center; min-height: calc(175px * var(--k)); box-sizing: border-box; }
+#app .mg-num .nm-tab { position: absolute; top: calc(-48px * var(--k)); left: calc(118px * var(--k)); right: calc(118px * var(--k)); height: calc(43px * var(--k));
+  display: grid; place-items: center; font: 900 0.72rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .04em; color: #6a4320; }
+#app .mg-num .nm-qbox .nm-disp { position: absolute; left: calc(86px * var(--k)); right: calc(84px * var(--k)); bottom: calc(-108px * var(--k)); height: calc(86px * var(--k));
+  min-height: 0; padding: 0 10px; border: 0; border-image: none; background: none; box-shadow: none; filter: none; box-sizing: border-box; }
+#app .mg-num .nm-qbox .nm-disp b { color: #3a2410; text-shadow: 0 1px 0 rgba(255, 245, 220, 0.7); font-size: 1.9rem; line-height: 1; }
+#app .mg-num .nm-qbox .nm-disp small { color: #7a5430; }
+#app .mg-num .nm-qbox .nm-disp i { color: rgba(90, 60, 30, 0.45); }
+@media (max-height: 700px) { #app .mg-num .nm-qbox { --k: 0.4; } #app .mg-num .nm-qbox .nm-disp b { font-size: 1.5rem; } #app .mg-num .nm-tab { font-size: .62rem; } }
+/* broj točno na sredini pločice; jedinica uz desni rub ne pomiče broj */
+#app .mg-num .nm-qbox .nm-disp { display: flex; align-items: center; justify-content: center; padding: 0 44px; }
+#app .mg-num .nm-qbox .nm-disp small { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); }
+#app .mg-num .nm-qbox .nm-disp b { display: block; transform: translateY(1px); }
+#app .mg-num .nm-qbox .nm-disp { padding: 0 34px; }
+#app .mg-num .nm-qbox .nm-disp b { font-size: 1.65rem; white-space: nowrap; }
+#app .mg-num .nm-qbox .nm-disp small { right: 8px; font-size: .85rem; }
+#app .mg-num .nm-pad { border-width: 30px; border-image-width: 30px; padding: 0; }
+#app .mg-num .nm-k { font-size: 1.7rem; }
+@media (max-height: 700px) { #app .mg-num .nm-pad { border-width: 20px; border-image-width: 20px; } #app .mg-num .nm-k { font-size: 1.3rem; } #app .mg-num .nm-qbox .nm-disp b { font-size: 1.35rem; } }
+/* naslov procjene savijen po luku ploče, podnaslov na ploči (kao „Odaberi kategoriju”) */
+#app .mg-num .mg-t { display: flex; flex-direction: column; align-items: center; gap: 0; width: min(88%, 300px); box-sizing: border-box; padding: 13px 26px 20px; font-size: clamp(1.25rem, 6vw, 1.6rem); line-height: 1.05; }
+#app .mg-num .mg-t .arc { transform: translateY(-3px); }
+#app .mg-num .mg-ts { font: 800 0.72rem/1.1 var(--font-body); color: #f3dfb6; text-shadow: 0 1px 0 #3a1e08; transform: rotate(0deg); margin-top: 2px; }
+@media (max-height: 700px) { #app .mg-num .mg-t { padding: 9px 24px 15px; font-size: 1.15rem; width: min(80%, 250px); } #app .mg-num .mg-ts { font-size: .62rem; } }
