@@ -21,10 +21,10 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     t = await open('?sezona=bozic');
     assert.equal(await t.page.evaluate(() => document.documentElement.dataset.season), 'christmas');
     assert.ok(await t.page.locator('#season-fx i').count() >= 10, 'pahulje');
-    assert.ok((await t.page.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes('ui/bg-christmas.webp'), 'Božićna pozadina u stilu igre (portret)');
+    assert.ok((await t.page.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes('ui/bg-tavern-christmas.webp'), 'Božićna varijanta nove pozadine (portret)');
     assert.ok((await t.page.evaluate(() => getComputedStyle(document.querySelector('.logo')).backgroundImage)).includes('logo-christmas.webp'), 'Božićni logotip');
     assert.equal(await t.page.evaluate(() => getComputedStyle(document.getElementById('season-fx')).pointerEvents), 'none', await t.page.evaluate(() => JSON.stringify([getComputedStyle(document.getElementById("season-fx")).position, document.styleSheets.length, document.getElementById("season-fx").className])));
-    assert.equal(await t.page.evaluate(() => document.querySelector('meta[name="theme-color"]').content), '#1b0d0f');
+    assert.equal(await t.page.evaluate(() => document.querySelector('meta[name="theme-color"]').content), '#7a4a26');
     const top = await logoBox(t.page);
     assert.ok(top.every((v, k) => Math.abs(v - base[k]) <= 3), 'Tema ne smije pomaknuti raspored ' + JSON.stringify([top, base]));
     // dodir prolazi kroz ukrase do gumba ispod
