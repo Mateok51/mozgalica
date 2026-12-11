@@ -4357,3 +4357,5 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .tvlob-slot .pick-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tvlob-slot.empty .pick-img { align-items: center; }
 .tvlob-free { text-align: center; font-family: var(--font-display); font-size: clamp(0.8rem, 1.2vw, 1.2rem); color: rgba(251, 233, 196, 0.6); padding: 0 4px; }
+/* TV: natpis uloge iste širine za sva imena i moći (sadržaj centriran), ne skače između dviju uloga */
+.tv .cast-banner, #app:not(.phone) .cast-banner { min-width: min(96%, 17em); box-sizing: border-box; justify-content: center; }
