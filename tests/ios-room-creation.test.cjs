@@ -36,7 +36,7 @@ function fixture(storage = new Map(), options = {}) {
       removeItem: name => options.tabStorage.delete(name),
     } } : {}),
     location: { hash: '' }, document: { hidden: false, documentElement: { dataset: {} }, getElementById: name => elements.get(name) },
-    $app: screen, bind: (name, callback) => bindings.set(name, callback), esc: String,
+    $app: screen, SCENE: { swap: (html) => { screen.innerHTML = html; } }, bind: (name, callback) => bindings.set(name, callback), esc: String,
     store: { get: name => name === 'mz_name' ? 'Ana' : storage.get(name), set: (name, value) => storage.set(name, value) },
     cloudEnabled: () => true, okRS: value => typeof value === 'string' && /^[A-Za-z0-9_-]{22}$/.test(value),
     freshLocal: s => ({ s }), rememberRS() {}, render() {}, keepAwake() {}, phoneShown: () => false,

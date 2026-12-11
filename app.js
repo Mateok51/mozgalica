@@ -1057,9 +1057,9 @@
     if (!cloudRetry || !hostErr) return false;
     const retry = cloudRetry;
     $app.className = 'screen center';
-    $app.innerHTML = '<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
+    SCENE.swap('<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
       '<div class="p-title">Soba ' + esc(cloudRetry.code) + '</div><div class="err">' + esc(hostErr) + '</div>' +
-      '<button class="btn" id="retryRoom">Pokušaj ponovno</button><button class="btn ghost" id="retryNew">Nova igra</button>';
+      '<button class="btn" id="retryRoom">Pokušaj ponovno</button><button class="btn ghost" id="retryNew">Nova igra</button>', true, 'retry');
     // This explicit button names the confirmed room held by this tab. It must
     // not depend on a successful storage write or target another saved room.
     bind('retryRoom', () => { if (cloudRetry === retry) restoreMemoryOwner(); });
@@ -1414,11 +1414,11 @@
     if (cloudRetryV()) return;
     $app.className = 'screen phone';
     const name = store.get('mz_name') || '';
-    $app.innerHTML = '<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
+    SCENE.swap('<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
       '<form class="form pform" id="hform" autocomplete="off"><div class="p-title form-tt">Nova igra</div>' + (hostErr ? '<div class="err">' + esc(hostErr) + '</div>' : '') +
       '<div class="p-sub">Otvaraš sobu i igraš s ostalima, svatko na svom mobitelu.</div>' +
       '<div><label for="hname">Tvoje ime</label><input id="hname" maxlength="12" value="' + esc(name) + '" placeholder="npr. Mateo" autocomplete="off"></div>' +
-      '<button class="btn" type="submit">Otvori sobu</button><button class="home-link" type="button" id="back">Natrag</button></form>';
+      '<button class="btn" type="submit">Otvori sobu</button><button class="home-link" type="button" id="back">Natrag</button></form>', true, 'hostform');
     document.getElementById('hform').onsubmit = (e) => {
       e.preventDefault();
       const n = document.getElementById('hname').value.trim();
@@ -2190,7 +2190,7 @@
     syncTitle();
     try {
       if (mode === 'superseded') return supersededV();
-      if (mode === 'home') { tvStep = -1; phoneStep = -1; SCENE.reset(); return homeV(); }
+      if (mode === 'home') { tvStep = -1; phoneStep = -1; return homeV(); }
       if (mode === 'join') return joinV();
       if (mode === 'daily') return dailyV();
       if (mode === 'player') return phoneRender(true);
@@ -2202,14 +2202,14 @@
   }
   function supersededV() {
     $app.className = 'screen center';
-    $app.innerHTML = '<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
+    SCENE.swap('<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
       '<div class="p-title">Igra je otvorena u drugoj kartici.</div><div class="p-sub">Ondje možeš nastaviti igrati ili prebaciti igru ovamo.</div>' +
-      '<button class="btn" id="resumeHere">Nastavi ovdje</button>';
+      '<button class="btn" id="resumeHere">Nastavi ovdje</button>', true, 'superseded');
     bind('resumeHere', () => { const retry = cloudTakeover; if (retry) connectCloud(retry.credentials, retry.noTv, true); });
   }
   function crash(e) {
     $app.className = 'screen center';
-    $app.innerHTML = '<div class="err">Nešto je pošlo po krivu: ' + esc(e && e.message) + '</div><button class="btn" id="home">Početna</button>';
+    SCENE.swap('<div class="err">Nešto je pošlo po krivu: ' + esc(e && e.message) + '</div><button class="btn" id="home">Početna</button>', true, 'crash');
     bind('home', reset);
   }
 
@@ -2236,7 +2236,6 @@
     const homeSeenBefore = homeSeen;
     $app.className = 'screen center home-screen' + (homeSeen ? '' : ' home-in');
     // mjerilo prethodnog ekrana (npr. dnevne ture) ne smije ostati ni jednu sličicu na početnom ekranu
-    $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
     if (!homeSeen) { homeSeen = true; setTimeout(() => { if ($app.classList.contains('home-screen')) $app.classList.remove('home-in'); }, 2600); }
     const standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     // TV prikaz otvara se na TV-u ili računalu; na mobitelu (dodirni zaslon, uski prikaz) tipke nema
@@ -2260,12 +2259,13 @@
     else menu =
       '<button class="btn home-cta" id="play"><span class="hb-t">Igraj s društvom</span></button>' +
       dailyBtn() + '<div class="home-try home-low">' + install + '<button class="home-link" id="settings">Postavke</button></div>';
-    $app.innerHTML =
-      '<div class="home">' +
+    SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v178</span></div>' +
-      '</div>';
+        '<div class="home-foot"><span class="home-ver">v179</span></div>' +
+      '</div>', true, 'home:' + homeMenu);
+    // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
+    $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
     bind('settings', () => goMenu('set', 'homeSeason'));
@@ -2289,12 +2289,11 @@
     const m = (location.hash || '').match(/^#?([A-Za-z]{4})(?:-[A-Za-z0-9_-]{22})?$/);
     const code = pcode || (m ? m[1].toUpperCase() : '');
     const name = pname || store.get('mz_name') || '';
-    $app.innerHTML =
-      '<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
+    SCENE.swap('<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div>' +
       '<form class="form pform" id="form" autocomplete="off"><div class="p-title form-tt">Pridruži se igri</div>' + (perr ? '<div class="err">' + esc(perr) + '</div>' : '') +
       '<div><label for="code">Kod sobe</label><input id="code" class="code" maxlength="4" value="' + esc(code) + '" autocapitalize="characters" autocomplete="off"></div>' +
       '<div><label for="name">Tvoje ime</label><input id="name" maxlength="12" value="' + esc(name) + '" placeholder="npr. Mateo" autocomplete="off"></div>' +
-      '<button class="btn" type="submit">Uđi u igru</button><button class="home-link" type="button" id="back">Natrag</button></form>';
+      '<button class="btn" type="submit">Uđi u igru</button><button class="home-link" type="button" id="back">Natrag</button></form>', true, 'join');
     document.getElementById('form').onsubmit = (e) => {
       e.preventDefault();
       const c = document.getElementById('code').value.trim().toUpperCase();
@@ -2310,10 +2309,10 @@
     if (cloudRetryV()) return;
     if (hostErr) {
       $app.className = 'screen center';
-      $app.innerHTML = '<div class="err">' + esc(hostErr) + '</div><button class="home-link" id="home">Natrag</button>';
+      SCENE.swap('<div class="err">' + esc(hostErr) + '</div><button class="home-link" id="home">Natrag</button>', true, 'hosterr');
       return bind('home', reset);
     }
-    if (!game) { $app.className = 'screen center'; $app.innerHTML = '<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div><div class="note">Otvaram sobu…</div>'; return; }
+    if (!game) { $app.className = 'screen center'; SCENE.swap('<div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div><div class="note">Otvaram sobu…</div>', true, 'opening'); return; }
     tvV(game.view());
   }
 
@@ -2751,35 +2750,136 @@
     return { grab, put };
   })();
   const SCENE = (() => {
-    let ph0 = null, t0 = 0, tIn = -1e9, cls0 = '';
-
+    // Prijelaz scena: stara scena ostaje iznad nove kao „duh” (isti izgled i mjerilo) i polako izblijedi, a nova se ispod nje
+    // pojavi. Oboje kreće tek kad je nova scena stvarno nacrtana (dvije sličice), jer prvo iscrtavanje teške scene zna trajati
+    // i 200 ms; prije se cijelo pretapanje potrošilo za to vrijeme pa se vidio samo skok. Dijelovi koji su isti na oba ekrana
+    // (logo, ploča, HUD) ne trepnu: nova scena brzo dođe do pune vidljivosti dok je duh još gotovo neproziran.
+    const OUT = 340, IN = 220;
+    let ph0 = null, t0 = 0, tIn = -1e9, cls0 = '', hold = false, ghostCss = false, keep = [], curBox = null;
+    // pravila „#app …” vrijede i za duha (inače bi stara scena u prijelazu izgubila dio izgleda)
+    function cloneCss() {
+      ghostCss = true;
+      const out = [];
+      // dio selektora: „#app …” na početku → duh; ostale oznake (#back …) → kopije oznaka u duhu (g-…); #app negdje u sredini (body:has(#app…)) ne
+      const part = (sel) => {
+        if (/#app[^\s,]*\s*[+~]/.test(sel)) return null;
+        let o = sel;
+        if (/^([^:(]*\s)?#app(?![\w-])/.test(o)) o = o.replace(/#app(?![\w-])/, ':is(#scene-ghost,#modal-ghost)');
+        else if (/#app(?![\w-])/.test(o)) return null;
+        o = o.replace(/#(?!app(?![\w-]))([A-Za-z][\w-]*)/g, (m, id) => (id === 'scene-ghost' || id === 'modal-ghost' ? m : '#g-' + id));
+        return o === sel ? null : o;
+      };
+      const walk = (rules, wrap) => {
+        for (const r of rules) {
+          if (r.cssRules && !r.selectorText) { if (/^@(media|supports|container|layer)/.test(r.cssText)) { const c = r.cssText.slice(0, r.cssText.indexOf('{')); walk(r.cssRules, (t) => wrap(c + '{' + t + '}')); } continue; }
+          if (!r.selectorText || r.selectorText.indexOf('#') < 0) continue;
+          const sels = r.selectorText.split(/,(?![^(]*\))/).map((x) => part(x.trim())).filter(Boolean);
+          if (sels.length) out.push(wrap(sels.join(',') + '{' + r.style.cssText + '}'));
+        }
+      };
+      for (const sh of document.styleSheets) { try { walk(sh.cssRules, (t) => t); } catch (e) {} }
+      const st = document.createElement('style'); st.id = 'ghost-css'; st.textContent = out.join('\n'); document.head.appendChild(st);
+    }
+    function start(box) {
+      if (!hold || box !== curBox) return;
+      if (window.__sceneFreeze) { setTimeout(() => start(box), 100); return; }   // samo alat tools/scene-ghost.cjs
+      hold = false; tIn = performance.now();
+      $app.classList.remove('scene-hold'); $app.classList.add('scene-in'); $app.style.setProperty('--sid', '0ms');
+      const rm = () => { box.remove(); if (box._bg) box._bg.remove(); };
+      try {
+        if (box._bg) box._bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OUT, easing: 'ease-in-out', fill: 'forwards' });
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // samo opacity: transform bi fixed slojeve stare scene (zatamnjenje, najava) stisnuo u okvir scene
+        const a = box.animate([{ opacity: 1 }, { opacity: 0.9, offset: 0.35 }, { opacity: 0 }],
+          { duration: calm ? 200 : OUT, easing: 'cubic-bezier(0.45, 0, 0.7, 1)', fill: 'forwards' });
+        a.onfinish = rm; a.oncancel = rm;
+      } catch (e) { rm(); }
+      setTimeout(rm, OUT + 400);
+    }
     function swap(html, fresh, ph) {
       const now = performance.now();
       const cont = fresh && ph0 !== null && !!CONT[ph0 + '>' + ph];
       const changed = !cont && fresh && ph0 !== null && ph !== ph0 && !!$app.firstElementChild;
       if (fresh) t0 = now;
       if (changed) {
-        const r = $app.getBoundingClientRect();
+        if (!ghostCss) cloneCss();
+        // prethodni duh koji još čeka (dva prijelaza zaredom) brzo izblijedi; onaj koji već blijedi završi sam
+        if (hold && curBox) { const o = curBox, ob = o._bg, orm = () => { o.remove(); if (ob) ob.remove(); }; try { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }).onfinish = orm; } catch (e) { orm(); } setTimeout(orm, 400); }
+        // mjeri staru scenu s njezinom klasom (pozivatelj je već postavio klasu nove scene)
+        const cur = $app.className; $app.className = cls0;
+        const r = $app.getBoundingClientRect(), bs = getComputedStyle(document.body), bg0 = [bs.backgroundColor, bs.backgroundImage, bs.backgroundSize, bs.backgroundPosition, bs.backgroundRepeat];
+        $app.className = cur;
+        // pozadina stranice ovisi o vrsti ekrana (npr. stol ↔ krčma za TV): i ona se pretapa
+        let bgBox = null;
+        if (bs.backgroundImage !== bg0[1] || bs.backgroundColor !== bg0[0]) {
+          bgBox = document.createElement('div'); bgBox.className = 'scene-bg-ghost'; bgBox.setAttribute('aria-hidden', 'true');
+          bgBox.style.cssText = 'position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:' + bg0[0] + ';background-image:' + bg0[1] + ';background-size:' + bg0[2] + ';background-position:' + bg0[3] + ';background-repeat:' + bg0[4];
+          document.body.insertBefore(bgBox, document.body.firstChild);
+        }
+        const box = document.createElement('div');
+        box.className = 'scene-ghost-box'; box.setAttribute('aria-hidden', 'true');
+        box.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0;z-index:5;pointer-events:none';
         const g = document.createElement('div');
-        g.className = cls0.replace(/\b(fresh|scene-in)\b/g, '') + ' scene-ghost';
-        g.setAttribute('aria-hidden', 'true');
-        g.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0;box-sizing:border-box;z-index:5;pointer-events:none;overflow:hidden';
+        g.id = 'scene-ghost';
+        g.className = cls0.replace(/\bscene-hold\b/g, '') + ' scene-ghost';
+        g.style.cssText = $app.style.cssText; g.style.margin = '0';
+        // premještanje u duha pokrenulo bi CSS animacije ispočetka (ulazne kreću od nevidljivog): zapamti gdje su stale
+        const frozen = new Map();
+        try { for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; if (a.animationName && t && $app.contains(t)) frozen.set(t, (frozen.get(t) || []).concat([[a.effect.pseudoElement || '', a.animationName, a.currentTime || 0]])); } } catch (e) {}
         while ($app.firstChild) g.appendChild($app.firstChild);
-        g.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+        g.querySelectorAll('[id]').forEach((e) => { e.id = 'g-' + e.id; });   // pravila po oznaci vrijede i za duha (cloneCss)
         // traka na vrhu (HUD, demo) ostaje mirna: ne blijedi ako postoji i u novoj sceni
-        ['demo-bar', 'p-top'].forEach((c) => { if (html.indexOf('class="' + c) >= 0) g.querySelectorAll(':scope > .' + c).forEach((e) => { e.style.visibility = 'hidden'; }); });
-        document.body.appendChild(g);
-        setTimeout(() => g.remove(), 260);
-        tIn = now;
+        // traka na vrhu (HUD, demo) ostaje mirna ako je ima i stara i nova scena; inače se pretapa s ostatkom
+        keep = ['demo-bar', 'p-top'].filter((c) => html.indexOf('class="' + c) >= 0 && g.querySelector(':scope > .' + c));
+        keep.forEach((c) => g.querySelectorAll(':scope > .' + c).forEach((e) => { e.style.visibility = 'hidden'; }));
+        box.appendChild(g); document.body.appendChild(box); curBox = box; box._bg = bgBox;
+        try {
+          for (const a of document.getAnimations()) {
+            const t = a.effect && a.effect.target; if (!a.animationName || !t || !g.contains(t)) continue;
+            const f = (frozen.get(t) || []).find((x) => x[0] === (a.effect.pseudoElement || '') && x[1] === a.animationName);
+            a.currentTime = f ? f[2] : 1e7; a.pause();
+          }
+        } catch (e) {}
+        hold = true;
+        let rafs = 0; const tick = () => { if (++rafs >= 2) start(box); else requestAnimationFrame(tick); };
+        requestAnimationFrame(tick); setTimeout(() => start(box), 250);   // skrivena kartica nema sličica
       }
       $app.innerHTML = html;
       if (cont) $app.classList.remove('fresh');
       $app.style.setProperty('--pel', Math.round(now - t0) + 'ms');
-      if (now - tIn < 300) $app.classList.add('scene-in');
+      // ponovno iscrtavanje tijekom prijelaza nastavlja isti ulazak (pozivatelj je možda zamijenio klase)
+      if (hold || now - tIn < IN + 60) keep.forEach((c) => $app.querySelectorAll(':scope > .' + c).forEach((e) => e.classList.add('scene-keep')));
+      if (hold) $app.classList.add('scene-hold');
+      else if (now - tIn < IN + 60) { $app.classList.add('scene-in'); $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
+      else $app.classList.remove('scene-in');
       ph0 = ph; cls0 = $app.className;
       PRELOAD.on(ph);
     }
     function reset() { ph0 = null; }
+    // zatvoreni prozor (.inv-modal) ne nestaje odjednom: kratko izblijedi
+    new MutationObserver((recs) => {
+      for (const rec of recs) for (const n0 of rec.removedNodes) {
+        if (n0.nodeType !== 1 || n0.isConnected || n0.id === 'modal-ghost' || n0.classList.contains('scene-ghost-box')) continue;
+        const n = n0.classList.contains('inv-modal') ? n0 : n0.querySelector('.inv-modal');
+        if (!n || (n.id && document.getElementById(n.id))) continue;
+        if (document.getElementById('modal-ghost') || matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+        const w = document.createElement('div');
+        w.id = 'modal-ghost'; w.className = (rec.target === $app || $app.contains(rec.target) ? cls0.replace(/\b(fresh|scene-in|scene-hold)\b/g, '') : '') + ' modal-ghost';
+        w.setAttribute('aria-hidden', 'true'); w.style.cssText = 'position:fixed;inset:0;margin:0;padding:0;width:auto;height:auto;min-height:0;z-index:80;pointer-events:none;overflow:visible';
+        n.querySelectorAll('[id]').forEach((e) => { e.id = 'g-' + e.id; }); if (n.id) n.id = 'g-' + n.id;
+        n.style.animation = 'none'; w.appendChild(n); document.body.appendChild(w);
+        const rm = () => w.remove();
+        try {
+          // premješteni prozor ne smije ponoviti svoj ulazak: CSS animacije u njemu stoje na kraju
+          for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; if (a.animationName && t && n.contains(t)) { a.currentTime = 1e7; a.pause(); } }
+          const an = [n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' })];
+          const card = n.firstElementChild; if (card) an.push(card.animate([{ transform: 'none' }, { transform: 'scale(0.96) translateY(6px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }));
+          an[0].onfinish = rm;
+          if (window.__sceneFreeze) { an.forEach((a) => a.pause()); const iv = setInterval(() => { if (!window.__sceneFreeze) { clearInterval(iv); an.forEach((a) => a.play()); } }, 100); }   // samo alat tools/scene-ghost.cjs
+          else setTimeout(rm, 600);
+        } catch (e) { rm(); }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
     return { swap, reset };
   })();
 
@@ -2799,7 +2899,7 @@
     let h = '';
     const demoBar = mode === 'demo' && /demotv/.test(location.search) ? '<div class="demo-bar"><button class="btn ghost" id="toPhone">Mobitel</button></div>' : '';
     switch (d.ph) {
-      case 'lobby': return tvLobby(d, demoBar);
+      case 'lobby': return tvLobby(d, demoBar, fresh);
       case 'intro':
         h = annHtml(d);
         break;
@@ -3007,7 +3107,7 @@
     ], { duration: 180, easing: 'ease-out' });
   }
 
-  function tvLobby(d, demoBar) {
+  function tvLobby(d, demoBar, fresh) {
     const addr = esc(location.host + location.pathname.replace(/index\.html$/, ''));
     const svg = mode === 'demo' ? '' : qrSvg(appUrl() + joinHash(d.code));
     const inv = mode === 'demo'
@@ -3018,10 +3118,10 @@
     let slots = d.P.map((p) => '<div class="tvlob-slot' + (p.c ? '' : ' off') + '" data-player-id="' + esc(p.id) + '" data-a="' + p.a + '"' + (p.b ? ' data-bot="1"' : '') + '><span class="pick-img">' + avSvg(p.a, 'idle') + '</span><span class="pick-nm">' + esc(p.n) + '</span>' + (p.b ? '<span class="pick-bot">BOT</span>' : '') + '</div>').join('');
     for (let k = d.P.length; k < d.max; k++) slots += '<div class="tvlob-slot empty"><span class="pick-img"><span class="tvlob-free">Slobodno mjesto</span></span><span class="pick-nm" aria-hidden="true">&nbsp;</span></div>';
     const fsBtn = mode !== 'demo' && document.fullscreenEnabled && !document.fullscreenElement ? '<button class="btn ghost" id="fs">Cijeli zaslon</button>' : '';
-    $app.innerHTML = demoBar +
+    SCENE.swap(demoBar +
       '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + tvqToggle(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d, 1) : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
       '<div class="tvlob-grid">' + slots + '</div>' +
-      '<div class="tvlob-act"><button class="btn lob-cta" id="start"' + (on < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + fsBtn + '<button class="home-link" id="quit">Odustani</button></div></div></div>';
+      '<div class="tvlob-act"><button class="btn lob-cta" id="start"' + (on < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + fsBtn + '<button class="home-link" id="quit">Odustani</button></div></div></div>', fresh, 't:lobby');
     bind('tvSettings', () => lobbyChange('tvSettings', () => { L.tvSettings = !L.tvSettings; render(); }, L.tvSettings ? '.tvlob-act' : '.tvlob-side'));
     bind('lobDev', () => lobbyChange('lobDev', () => { L.lobDev = !L.lobDev; render(); }, '.tvlob-side'));
     bind('start', () => game.start());
@@ -3045,7 +3145,7 @@
     if (d && d.ph === 'cast' && d.ntv && !freshP && document.getElementById('castStage')) return;
     clearInputBindings();
     $app.className = 'screen phone' + (freshP ? ' fresh' : '');
-    if (!d) { $app.className = 'screen phone center'; $app.innerHTML = '<div class="logo" style="font-size:2.4rem"><span class="lt">Trivia</span><span class="lt">Tavern</span></div><div class="p-title">Spajam se…</div><div class="p-sub">Soba ' + esc(pcode) + '</div><button class="btn ghost" id="leave" style="margin-top:18px">Odustani i vrati se na početnu</button><button class="home-link" id="connectionDiagnostics">Pomoć s vezom</button>'; bind('leave', reset); bind('connectionDiagnostics', openDiagnostics); return; }
+    if (!d) { $app.className = 'screen phone center'; SCENE.swap('<div class="logo" style="font-size:2.4rem"><span class="lt">Trivia</span><span class="lt">Tavern</span></div><div class="p-title">Spajam se…</div><div class="p-sub">Soba ' + esc(pcode) + '</div><button class="btn ghost" id="leave" style="margin-top:18px">Odustani i vrati se na početnu</button><button class="home-link" id="connectionDiagnostics">Pomoć s vezom</button>', true, 'connecting'); bind('leave', reset); bind('connectionDiagnostics', openDiagnostics); return; }
     const me = meOf(d);
     const demoBar = (mode === 'demo' && /demotv/.test(location.search) ? '<div class="demo-bar"><button class="btn ghost" id="toTv">TV</button></div>' : '') +
       (netNote ? '<div class="err net-reconnecting" role="status" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + esc(netNote) + '<button class="home-link" id="connectionDiagnostics">Pomoć</button><button class="btn ghost" id="leave2">Izađi</button></div>' : '');

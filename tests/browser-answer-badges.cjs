@@ -35,7 +35,7 @@ hashes.forEach((h, i) => html = html.replace(h, 'sha256-' + crypto.createHash('s
         const app = document.querySelector('#app'), q = document.querySelector('.p-q');
         const opts = [...document.querySelectorAll('.p-opts .p-opt')];
         return { zoom: parseFloat(app.style.zoom), question: rect(q), options: opts.map(e => ({ box: rect(e), text: rect(e.querySelector('.otxt')) })),
-          players: [...document.querySelectorAll('.bar-row .bw')].map(e => ({ box: rect(e), avatar: rect(e.querySelector('.av')), badge: e.querySelector('.ok') ? rect(e.querySelector('.ok')) : null })),
+          players: [...document.querySelectorAll('#app .bar-row .bw')].map(e => ({ box: rect(e), avatar: rect(e.querySelector('.av')), badge: e.querySelector('.ok') ? rect(e.querySelector('.ok')) : null })),
           overflow: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight };
       };
       const before = await page.evaluate(measure);
