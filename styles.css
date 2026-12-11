@@ -1176,6 +1176,8 @@
   /* stara scena kratko izblijedi iznad nove; nova se odmah iscrta ispod i lagano uđe (samo opacity, da fixed slojevi ostanu na mjestu) */
   /* duh stare scene (app.js SCENE) izblijedi preko nove; nova je skrivena dok se ne nacrta, zatim brzo uđe (samo opacity, da fixed slojevi ostanu na mjestu) */
   .scene-ghost-box { will-change: opacity; }
+  /* kopija stare scene i zatvorenog prozora nikad ne prima dodir (gumbi u njoj inače imaju pointer-events: auto) */
+  .scene-ghost-box, .scene-ghost-box *, #modal-ghost, #modal-ghost * { pointer-events: none !important; }
   #app.scene-hold > :not(.scene-keep) { opacity: 0; }
   #app.scene-in > :not(.scene-keep) { animation: sceneIn 220ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: var(--sid, 0ms); }
   @keyframes sceneIn { from { opacity: 0; } }

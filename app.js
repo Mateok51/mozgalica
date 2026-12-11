@@ -2817,7 +2817,7 @@
           document.body.insertBefore(bgBox, document.body.firstChild);
         }
         const box = document.createElement('div');
-        box.className = 'scene-ghost-box'; box.setAttribute('aria-hidden', 'true');
+        box.className = 'scene-ghost-box'; box.setAttribute('aria-hidden', 'true'); box.inert = true;
         box.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0;z-index:5;pointer-events:none';
         const g = document.createElement('div');
         g.id = 'scene-ghost';
@@ -2864,7 +2864,7 @@
         if (!n || (n.id && document.getElementById(n.id))) continue;
         if (document.getElementById('modal-ghost') || matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
         const w = document.createElement('div');
-        w.id = 'modal-ghost'; w.className = (rec.target === $app || $app.contains(rec.target) ? cls0.replace(/\b(fresh|scene-in|scene-hold)\b/g, '') : '') + ' modal-ghost';
+        w.id = 'modal-ghost'; w.inert = true; w.className = (rec.target === $app || $app.contains(rec.target) ? cls0.replace(/\b(fresh|scene-in|scene-hold)\b/g, '') : '') + ' modal-ghost';
         w.setAttribute('aria-hidden', 'true'); w.style.cssText = 'position:fixed;inset:0;margin:0;padding:0;width:auto;height:auto;min-height:0;z-index:80;pointer-events:none;overflow:visible';
         n.querySelectorAll('[id]').forEach((e) => { e.id = 'g-' + e.id; }); if (n.id) n.id = 'g-' + n.id;
         n.style.animation = 'none'; w.appendChild(n); document.body.appendChild(w);
