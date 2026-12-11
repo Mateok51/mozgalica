@@ -2264,7 +2264,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v174</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v176</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -2340,6 +2340,8 @@
       // brojanje: početak se pamti po fazi i ključu, pa novo iscrtavanje nastavlja gdje je stalo
       document.querySelectorAll('#app [data-cu]').forEach((e, k) => {
         const key = e.dataset.ck || (e.dataset.ck = 'c' + k);
+        // mjesto za najdulji broj rezervirano je odmah: brojanje ne smije širiti stupac ni gurati susjede
+        if (!e.style.minWidth) { const n = Math.max(String(Math.round(+e.dataset.cu)).length, String(Math.round(+e.dataset.to)).length) + (e.dataset.pre || '').length + (e.dataset.suf || '').length; const cm = getComputedStyle(e).minWidth; e.style.minWidth = /^[1-9][\d.]*px$/.test(cm) ? 'max(' + n + 'ch, ' + cm + ')' : n + 'ch'; e.style.fontVariantNumeric = 'tabular-nums'; if (getComputedStyle(e).display === 'inline') e.style.display = 'inline-block'; }
         if (reduceMotion || +e.dataset.cu === +e.dataset.to) { starts.delete(key); return; }
         if (!starts.has(key)) starts.set(key, now + (+(e.dataset.cud || 0)));
       });
@@ -2406,7 +2408,8 @@
     const [r, n] = krReadyCount(d), mine = me.ok || (L && L.sent);
     const ph0 = '', block = !!(d.lc && d.lc.st === 'o' && d.lc.a === me.id);   // tko odlučuje o izazovu, prvo odlučuje
     // nakon potvrde tipka ostaje na istom mjestu (samo zatamnjena), da se ekran ne pomakne ni ne promijeni veličinu
-    const go = block ? '' : (mine ? '<button class="btn win-cta kr-go" id="krok" disabled>Čekamo ostale…</button>' : '<button class="btn win-cta kr-go" id="krok">Nastavi</button>') + (n > 1 ? '<div class="kr-wait">Spremno <b class="kr-cnt">' + r + '/' + n + '</b></div>' : '');
+    // dok se odlučuje o izazovu, tipka postoji ali je nevidljiva: drži mjesto, pa se nakon odluke ploča ne stisne
+    const go = block ? '<button class="btn win-cta kr-go kr-hold" disabled tabindex="-1" aria-hidden="true">Nastavi</button>' + (n > 1 ? '<div class="kr-wait kr-hold" aria-hidden="true">Spremno <b>' + r + '/' + n + '</b></div>' : '') : (mine ? '<button class="btn win-cta kr-go" id="krok" disabled>Čekamo ostale…</button>' : '<button class="btn win-cta kr-go" id="krok">Nastavi</button>') + (n > 1 ? '<div class="kr-wait">Spremno <b class="kr-cnt">' + r + '/' + n + '</b></div>' : '');
     const dev = PV && PV.bs && game && mode !== 'player' ? (sfDev() ? sfScn(d) : '<button class="kr-dev" data-sfdev="1" aria-label="Testni način"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"></button>') : '';
     return '<div class="kr-box">' + krChallenge(d, me) + ph0 + go + dev + '</div>';
   }
@@ -2425,9 +2428,12 @@
     const A = pById(d, o.a), B = pById(d, o.b), mine = me && me.id === o.a;
     const head = '<div class="pk-inv kr-card kr-ch"><div class="pk-inv-h"><span class="mini">' + (A ? avSvg(A.a, 'attack') : '') + '</span><b><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> ' + esc(A ? A.n : '?') + ', izazivaš li vođu ' + esc(B ? B.n : '?') + '?</b></div>' +
       '<div class="pk-inv-s">Točno vuče konop, netočno vraća. Pobjeda izazivača: uzima do ' + fmtN(o.sb) + ' od vođe. Pobjeda vođe: uzima do ' + fmtN(o.sa) + ' i bonus ' + fmtN(o.g) + '. Neriješeno: bez prijenosa.</div>';
-    if (o.st === 'o') return head + (mine ? '<div class="pk-row"><button class="btn pk-acc" data-krc="1">Izazovi</button><button class="btn ghost pk-dec" data-krc="0">Ne ovaj put</button></div>' : '<div class="kr-note">' + esc(A ? A.n : '?') + ' odlučuje…</div>') + '</div>';
-    if (o.st === 'y') return head + '<div class="kr-note"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Izazov prihvaćen! Dvoboj kreće nakon ploče.</div></div>';
-    return head + '<div class="kr-note"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Možda drugi put…</div></div>';
+    // gumbi i poruka dijele isto mjesto (grid): nakon odluke gumbi ostaju nevidljivi i drže visinu, pa kartica ne skoči
+    const row = (on) => '<div class="pk-row' + (on ? '' : ' kr-hold') + '" aria-hidden="' + (on ? 'false' : 'true') + '"><button class="btn pk-acc" data-krc="1"' + (on ? '' : ' disabled tabindex="-1"') + '>Izazovi</button><button class="btn ghost pk-dec" data-krc="0"' + (on ? '' : ' disabled tabindex="-1"') + '>Ne ovaj put</button></div>';
+    const note = o.st === 'o' ? (mine ? '' : '<div class="kr-note">' + esc(A ? A.n : '?') + ' odlučuje…</div>')
+      : o.st === 'y' ? '<div class="kr-note"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Izazov prihvaćen! Dvoboj kreće nakon ploče.</div>'
+      : '<div class="kr-note"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Možda drugi put…</div>';
+    return head + '<div class="kr-act">' + (mine ? row(o.st === 'o') : '') + note + '</div></div>';
   }
   // ----- nadvlačenje konopa -----
   function ropeBar(d) {
@@ -3191,7 +3197,7 @@
         break;
     }
     if (freshP && me) { phoneStep = L.s; phoneSound(d, me); }
-    if (me && (!d.ntv || d.ph !== 'fq') && (d.ph === 'power' || d.ph === 'question' || d.ph === 'reveal' || d.ph === 'fq')) h += barRow(d);
+    if (me && (!d.ntv || d.ph !== 'fq') && (d.ph === 'power' || d.ph === 'question' || d.ph === 'reveal' || d.ph === 'fq') && !(d.ph === 'power' && L.pw && !L.sent && !me.ok)) h += barRow(d); // odabir mete: igrači su već na pločicama, bez police
     KEEP.grab(freshP);
     SCENE.swap(demoBar + h, freshP, 'p:' + d.ph);
     $app.classList.toggle('lobfit', !!d && d.ph === 'lobby');
@@ -4099,7 +4105,7 @@
   }
   // nakon otkrivanja: "+N" se odvoji od broja bodova i odleti u HUD, HUD se kratko "primi"
   // za automatske testove (ne utječe na igru)
-  window.__dbg = { get L() { return L; }, makeFx: (k) => makeFx(k), phoneRender: (f) => phoneRender(f) };
+  window.__dbg = { get L() { return L; }, get S() { return S; }, makeFx: (k) => makeFx(k), phoneRender: (f) => phoneRender(f) };
   // Dnevna tura (daily.js) crta se istim dijelovima kao glavna igra: prijelazi scena, poskoci, ploča s konopima, prilagodba veličine, vibracija.
   window.MZ_UI = {
     swap(html, fresh, key) { $app.dataset.fk = key || ''; SCENE.swap(html, fresh, key); $app.classList.toggle('fresh', !!fresh); fitScreen(); MOTION.after(key); drawLinks(); },

@@ -145,7 +145,9 @@
     let pre = ''; try { pre = rename ? V.me.name : localStorage.getItem('mz_name') || ''; } catch (e) {}
     return head(n) + '<form class="dl-name" id="dlform" autocomplete="off"><label for="dlname">' + (rename ? 'Novi nadimak' : 'Tvoj nadimak') + '</label>' +
       '<input id="dlname" maxlength="16" value="' + esc(pre) + '" placeholder="npr. Mateo" autocomplete="off" autocapitalize="words" spellcheck="false">' +
-      '<div class="dl-rules"><p>Nadimak vide samo prijatelji u tvojoj krčmi.</p><p>Računa nema: igra te prepoznaje po ovom uređaju.</p></div>' + msgV() +
+      '<div class="dl-rules"><p>Nadimak vide samo prijatelji u tvojoj krčmi.</p><p>Računa nema: igra te prepoznaje po ovom uređaju.</p></div>' +
+      // poruka o grešci ima stalno mjesto, pa obrazac i tipke ne skaču kad se pojavi
+      '<div class="dl-msg dl-msg-slot"' + (msg ? ' role="alert">' + esc(msg) : ' aria-hidden="true">&nbsp;') + '</div>' +
       '<div class="dl-act"><button class="btn home-cta dl-go" type="submit"' + (busy ? ' disabled' : '') + '><span class="hb-t">' + (rename ? 'Spremi' : 'Dalje') + '</span></button><button class="home-link" type="button" data-dl="' + (rename ? 'back' : 'home') + '">Natrag</button></div></form>';
   }
   function introV(n) {
@@ -180,12 +182,14 @@
   function revHtml(o, a, pick) {
     return '<div class="rv-opts">' + o.map((x, i) => '<div class="p-opt o' + (i % 4) + (i === a ? ' rv-ok' + (pick === i ? ' mine' : '') : pick === i ? ' rv-bad' : ' rv-dim') + '"><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + esc(x) + '</span></div>').join('') + '</div>';
   }
-  function whoHtml(t, cl, upto) { return '<div class="whoq all"><div class="whoq-k">Tko sam ja? · ' + esc(t.c) + '</div><ol>' + cl.map((c, i) => '<li data-bk="dlcl' + i + '"' + (upto != null && i >= upto ? ' class="more"' : '') + '><i>' + (i + 1) + '.</i>' + esc(c) + '</li>').join('') + '</ol></div>'; }
+  function whoHtml(t, cl, upto, hold) { return '<div class="whoq all"><div class="whoq-k">Tko sam ja? · ' + esc(t.c) + '</div><ol>' + cl.map((c, i) => '<li data-bk="dlcl' + i + '"' + (upto != null && i >= upto ? ' class="more"' : '') + '><i>' + (i + 1) + '.</i>' + esc(c) + '</li>').join('') +
+    // na zadatku sva četiri traga imaju mjesto od početka: novi trag ne mijenja veličinu ni položaj ostatka ekrana
+    (hold ? [0, 1, 2, 3].slice(cl.length).map((i) => '<li class="hold" aria-hidden="true"><i>' + (i + 1) + '.</i>&nbsp;</li>').join('') : '') + '</ol></div>'; }
   function taskV() {
     const t = T, s = S, dis = busy ? ' disabled' : '';
     const top = hud(t.i) + timer();
     if (t.k === 'who') {
-      return top + whoHtml(t, t.cl) + optsHtml(t.o) +
+      return top + whoHtml(t, t.cl, null, true) + optsHtml(t.o) +
         '<div class="mg-row"><button class="btn ghost" data-dl="clue"' + (t.cl.length >= 4 || busy ? ' disabled' : '') + '>Još jedan trag (' + t.cl.length + '/4)</button></div>' +
         '<div class="waiting q-hint">Pogodak iz 1. ili 2. traga je 🟩, iz 3. ili 4. je 🟨.</div>' + msgV();
     }
