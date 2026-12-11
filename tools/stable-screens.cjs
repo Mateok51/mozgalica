@@ -61,7 +61,7 @@ const IGNORE = /^(timer|tfill|tbar|fill|cd-|countdown|snowflake|sfx|ptoast|confe
   }, [IGNORE.source, !!process.env.DETAIL]);
 
   const issues = new Map(); // ključ: faza|element
-  let cur = null, base = null, t0 = 0, nPh = 0;
+  let cur = null, base = null, t0 = 0, nPh = 0; const shot = new Set(); // SHOTS=dir: jedna slika po vrsti ekrana
   const total = MINUTES * 60 * 1000;
   for (let t = 0; t < total; t += STEP_MS) {
     await page.clock.runFor(STEP_MS);
@@ -74,6 +74,8 @@ const IGNORE = /^(timer|tfill|tbar|fill|cd-|countdown|snowflake|sfx|ptoast|confe
     const s = await snap(); if (!s) continue;
     if (!cur || s.key !== cur) { cur = s.key; base = null; t0 = t; nPh++; continue; }
     if (t - t0 < SETTLE_MS) continue;
+    // SHOTS=dir: jedna slika po vrsti ekrana (faza, bez broja runde), za pregled izgleda
+    if (process.env.SHOTS) { const sk = s.key.replace(/^\d+:/, ''); if (!shot.has(sk)) { shot.add(sk); await page.screenshot({ path: path.join(process.env.SHOTS, String(nPh).padStart(3, '0') + '-' + sk.replace(/[^a-z0-9]+/gi, '_') + '.png') }); } }
     if (!base) { if (!s.busy) base = s; continue; }
     if (s.zoom !== base.zoom) { const k = s.ph + '|#app zoom'; if (!issues.has(k)) issues.set(k, base.zoom + ' → ' + s.zoom); base.zoom = s.zoom; }
     for (const [k, v] of Object.entries(s.out)) {
