@@ -37,14 +37,14 @@ const games = new Map(['ABCD', 'WXYZ'].map(code => [code, box.make({ code, noTv:
     assert.equal(await page.locator('#code').inputValue(), 'ABCD');
     await page.locator('#name').fill('Ana');
     await page.locator('#form button[type=submit]').click();
-    await page.locator('.lob-row').waitFor();
+    await page.locator('#app .lob-row').waitFor();
     const pid = await page.evaluate(() => localStorage.getItem('mz_pid'));
     await page.goto(origin + '/#abcd-' + first);
-    assert.equal(await page.locator('.lob-row').count(), 1, 'Room-code case must preserve the active session');
+    assert.equal(await page.locator('#app .lob-row').count(), 1, 'Room-code case must preserve the active session');
     await page.goto(origin + '/#ABCD');
-    assert.equal(await page.locator('.lob-row').count(), 1, 'A code-only invitation to the same room must preserve the active session');
+    assert.equal(await page.locator('#app .lob-row').count(), 1, 'A code-only invitation to the same room must preserve the active session');
     await page.goto(origin + '/#ABCD-invalid');
-    assert.equal(await page.locator('.lob-row').count(), 1, 'Malformed hashes cannot leave the active session');
+    assert.equal(await page.locator('#app .lob-row').count(), 1, 'Malformed hashes cannot leave the active session');
     assert.equal(hellos.length, 1, 'Same-room and invalid fragment navigation must not reconnect');
     const response = await page.goto(origin + '/#WXYZ-' + second);
     assert.equal(response, null, 'Fixture must exercise fragment navigation, not reload');
@@ -53,7 +53,7 @@ const games = new Map(['ABCD', 'WXYZ'].map(code => [code, box.make({ code, noTv:
     assert.equal(await page.evaluate(() => localStorage.getItem('mz_cloud_resume_v1')), null, 'An explicit new room clears the former recovery target');
     assert(closed.includes('ABCD'), 'Changing rooms must close the old authenticated socket');
     await page.locator('#form button[type=submit]').click();
-    await page.locator('.lob-row').waitFor();
+    await page.locator('#app .lob-row').waitFor();
     assert.equal(hellos.length, 2);
     assert.equal(hellos[1].code, 'WXYZ');
     assert.equal(hellos[1].secret, second, 'The new invitation must use its own secret');
