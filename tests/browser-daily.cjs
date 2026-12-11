@@ -57,7 +57,9 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       const t = page.__core.tasksFor(n)[i], rv = srv.reveal(t, n, i);
       if (t.k === 'who') { for (let c = 2; c <= 4; c++) { await page.click('[data-dl="clue"]'); await page.waitForSelector('.whoq li:nth-child(' + c + ')'); } }
       await fits(page, t.k);
-      if (t.k === 'link') { for (let l = 0; l < 4; l++) { await page.click('[data-ll="' + l + '"]'); await page.click('[data-lr="' + rv.R[l] + '"]'); } await page.click('[data-dl="check"]'); }
+      // mjerilo se ne nasljeđuje sa sitnije povratne informacije (Safari bez focusout-a na dodir gumba ostajao je na ~0,44)
+      if (t.k === 'link') { const z = await page.evaluate(() => parseFloat(document.getElementById('app').style.zoom || '1')); assert.ok(z > 0.7, 'Poveži nije smanjen zbog prethodnog ekrana: ' + z);
+        for (let l = 0; l < 4; l++) { await page.click('[data-ll="' + l + '"]'); await page.click('[data-lr="' + rv.R[l] + '"]'); } await page.click('[data-dl="check"]'); }
       else if (t.k === 'order') { for (const j of rv.seq) await page.click('[data-dl="ord"][data-i="' + j + '"]'); await page.click('[data-dl="check"]'); }
       else await page.click('[data-dl="opt"][data-i="' + rv.a + '"]');
       await page.waitForSelector('#app[data-v="fb"]'); await fits(page, 'povratna informacija ' + t.k);

@@ -2230,6 +2230,7 @@
   }
   let homeSeen = false, homeMenu = '', lobSetSc = 0, homeAnimNext = false;
   function homeV() {
+    delete $app.dataset.fk; phaseFit = null; // ključ ekrana dnevne ture ne smije ostati na početnom ekranu
     // ulazna koreografija samo pri prvom prikazu; kasnija iscrtavanja (npr. ponuda instalacije) ne ponavljaju je
     const wasHome = $app.classList.contains('home-screen');
     const homeSeenBefore = homeSeen;
@@ -2263,7 +2264,7 @@
       '<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v173</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v174</span></div>' +
       '</div>';
     const goMenu = (m, focus) => { homeMenu = m; homeAnimNext = true; homeV(); const el = document.getElementById(focus); if (el && keyNav) el.focus({ preventScroll: true }); };
     bind('play', () => goMenu('play', 'hostp'));
@@ -2328,7 +2329,7 @@
         const st = starts.get(e.dataset.ck); if (st === undefined) return;
         const to = +e.dataset.to, from = +e.dataset.cu, dur = +(e.dataset.cdur || 800);
         const x = Math.max(0, Math.min(1, (now - st) / dur));
-        e.textContent = (e.dataset.pre || '') + Math.round(from + (to - from) * ease(x)) + (e.dataset.suf || '');
+        e.textContent = (e.dataset.pre || '') + Math.round(from + (to - from) * (e.dataset.ce === 'lin' ? x : ease(x))) + (e.dataset.suf || '');
         if (x < 1) more = true; else if (!e.dataset.cdone) { e.dataset.cdone = '1'; e.classList.add('bump'); }
       });
       if (more) raf = requestAnimationFrame(tick);
@@ -2821,7 +2822,7 @@
       case 'orderReveal': h = tvTop(d, 'Točan poredak') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div>' + orderSolution(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'hilo': h = tvTop(d, 'Igrajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Prva greška prekida niz. Tko će imati najdulji niz?</div></div></div>' + lineup(d, { check: true }); break;
       case 'hiloReveal': h = tvTop(d, 'Rezultati') + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-list">' + d.hl.list.slice(0, 4).map((x) => '<div class="mg-q">' + esc(x.q) + ' <b>' + esc(x.a[x.w]) + '</b>' + (x.v ? ' (' + esc(x.v[x.w]) + ')' : '') + '</div>').join('') + '</div>' + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
-      case 'num': h = tvTop(d, 'Upišite na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div><div class="mg-s">' + (d.nm.k === 'god' ? 'Točna godina +200, do 3 godine razlike +100' : 'Unutar 10 % +200, unutar 25 % +100') + '</div><div class="mg-list">' + d.nm.list.map((x, i) => '<div class="mg-btn"><span class="n">' + (i + 1) + '</span>' + esc(x.q) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
+      case 'num': h = tvTop(d, 'Upišite na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div><div class="mg-s">' + (d.nm.k === 'god' ? 'Točno +200, do 2 godine +150, do 5 +100, do 10 +50' : 'Unutar 10 % +200, unutar 25 % +100') + '</div><div class="mg-list">' + d.nm.list.map((x, i) => '<div class="mg-btn"><span class="n">' + (i + 1) + '</span>' + esc(x.q) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'numReveal': h = tvTop(d, 'Točni odgovori') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div>' + numSolution(d, null) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'blitz': h = tvTop(d, 'Igrajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Munjeviti krug</div><div class="mg-s">Točno ili netočno – što brže! Točno +100, netočno −50.</div></div></div>' + lineup(d, { check: true }); break;
       case 'blitzReveal': h = tvTop(d, 'Rezultati') + '<div class="tv-mid"><div class="mg"><div class="mg-t">Munjeviti krug</div>' + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
@@ -2934,6 +2935,8 @@
     const el = Math.max(0, d.dur - d.ms), base = o.delay || 0, intro = d.ph === 'fstart';
     const BN = { d: '✖︎2' };
     let rows = '', idx = 0;
+    // uvod: svaki lik ima svoju stazu (od najmanje do najviše bodova), pa se u podnožju ne preklapaju
+    const lane = intro ? d.P.slice().sort((a, b) => (a.fsc || 0) - (b.fsc || 0) || (a.n < b.n ? -1 : 1)).map((p) => p.id) : null;
     for (let s = d.steps; s >= 0; s--) {
       const w = s === 0 ? 100 : 100 - (s - 1) * ((d.steps > 8 ? 39 : 59) / Math.max(1, d.steps - 1));
       const here = d.P.filter((p) => (p.st || 0) === s).map((p) => {
@@ -2948,9 +2951,12 @@
         const badge = !kind ? '' : kind === 'win' ? '<span class="pb pb-win"><img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"></span>' : kind === 'lvl' ? '<span class="pb pb-lvl">+' + ug + '<i>⬆︎</i>' + bn + '</span>'
           : kind === 'cmiss' ? '<span class="pb pb-cmiss"><img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">✗</span>' : '<span class="pb pb-miss">✗</span>';
         const cls = 'climber' + (go ? ' go' + (intro ? ' walk' : mv > 1 ? ' multi m' + Math.min(mv, 8) : '') : '') + (kind ? ' k-' + kind : '') + (p.top ? ' ontop' : '') + (p.id === PID ? ' me' : '');
-        return '<span class="' + cls + '" data-player-id="' + esc(p.id) + '" style="--mv:' + (mv || 0) + ';--cd:' + cd + 'ms;--el:' + (rev || intro ? el : 0) + 'ms">' +
+        const lx = lane ? 10 + lane.indexOf(p.id) * 80 / Math.max(1, lane.length - 1) : 0;
+        return '<span class="' + cls + '" data-player-id="' + esc(p.id) + '" style="--mv:' + (mv || 0) + ';--cd:' + cd + 'ms;--el:' + (rev || intro ? el : 0) + 'ms' + (lane ? ';--lx:' + ((lx - (100 - w) / 2) / w * 100).toFixed(1) + '%' : '') + '">' +
           badge + (o.you && p.id === PID && !kind ? '<span class="tag-you">Ti</span>' : '') +
-          avSvg(p.a, mood) + '<span class="cn">' + esc(p.n) + '</span></span>';
+          avSvg(p.a, mood) + '<span class="cn">' + esc(p.n) + '</span>' +
+          // uvod: bodovi pod likom odbrojavaju do nule; tko prvi dođe do nule, prvi skoči na svoju stepenicu
+          (intro ? '<span class="fs-pt"><span data-ck="fp' + esc(p.id) + '" data-cu="' + (p.fsc || 0) + '" data-to="0" data-ce="lin" data-cud="' + Math.round(150 - el) + '" data-cdur="' + Math.max(1, cd - 150) + '">' + (p.fsc || 0) + '</span></span>' : '') + '</span>';
       }).join('');
       rows += '<div class="pstep' + (s === 0 ? ' base' : '') + (s === d.steps ? ' top crown' : '') + (s === d.steps - 1 ? ' summit' : '') + '" data-level="' + s + '" style="width:' + w.toFixed(1) + '%"><span class="lv">' + (s === d.steps ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : s) + '</span><span class="here">' + here + '</span></div>';
     }
@@ -3101,7 +3107,7 @@
         }).join('');
         const cwN = d.cats[d.cw] || '', resT = '<span class="vc' + (cwN.length > 18 ? ' long' : '') + '" style="color:var(--gold)">' + arcText(cwN) + '</span>';
         h = (rl ? '<style>' + rl.css + '</style>' : '') + head + (res ? '<div class="timer spent" aria-hidden="true"><div></div></div>' : timerHtml()) + '<div class="vote-head"><div class="p-title">' + (res ? (rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">' + arcText('Ždrijeb bira…') + '</span><span class="rl-post" style="--rd:' + rl.R + 'ms">' + resT + '</span>' : resT) : arcText(d.ir ? 'Pitanje sa slikom' : 'Odaberi kategoriju')) + '</div>' +
-          '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>' + arcText('Neriješeno! Odlučio je ždrijeb.', 0.6) + '</span>' : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) : arcText('Kreće pitanje…', 0.6)) : '') + '</div></div>' +
+          '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>' + arcText('Neriješeno! Odlučio je ždrijeb.', 0.6) + '</span>' : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) : arcText('Kreće pitanje…', 0.6)) : '<span class="vh-hold" aria-hidden="true">' + arcText('Kreće pitanje…', 0.6) + '</span>') + '</div></div>' +
           '<div class="door-btns">' + doorBtns + '</div>' + ppBar +
 
           '';
@@ -3163,7 +3169,7 @@
       case 'tbet': h = head + stakePhone(d, me); break;
       case 'fstart': {
         const el = Math.max(0, d.dur - d.ms);
-        h = head + '<div class="fs" style="--el:' + el + 'ms;--fe:' + fsEnd(d, me) + 'ms"><div class="p-title">' + ('Početak uspona') + '</div>' + fsRows(d) +
+        h = head + '<div class="fs" style="--el:' + el + 'ms;--fe:' + fsEnd(d, me) + 'ms"><div class="p-title">' + ('Početak uspona') + '</div>' +
           '<div class="fs-me">Krećeš s: <b>' + esc(fsLabel(me)) + '</b></div><div class="p-sub fs-rule">' + 'Točno +1, dupli +2, netočno 0. Na vrhu: pitanje za krunu.' + '</div><div class="phone-pyr big">' + pyramidHtml(d, false, { you: true }) + '</div>' + (d.readyIntro ? howtoReady(d) : '') + '</div>';
         break;
       }
@@ -3397,7 +3403,7 @@
       who: () => ['Tko sam ja?', step(1, chip('Rođen sam 1856. u Lici.')) + step(2, chip('Razvio sam izmjeničnu struju.')) + step(3, chip('Nikola Tesla', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Tragovi stižu jedan po jedan; što ranije pogodiš, više bodova.'],
       emoji: () => ['Koji je film?', '<div class="ht-big">🦁👑</div><div class="ht-two">' + chip('Kralj lavova', 'ok tap', 1) + chip('Madagaskar', '', 1) + '</div>', 'Emojiji opisuju naslov.'],
       est: () => ['Koliko je visok Eiffelov toranj?', '<div class="ht-two">' + chip('Tvoj odgovor: 300 m', 'tap', 1) + chip('Točno: 330 m', 'ok', 2) + '</div>', 'Razlika je 9 %, dakle unutar 10 %: +200.'],
-      god: () => ['Pad Berlinskog zida', '<div class="ht-two">' + chip('Tvoj odgovor: 1991.', 'tap', 1) + chip('Točno: 1989.', 'ok', 2) + '</div>', 'Promašaj od 2 godine: +100. Točna godina: +200.'],
+      god: () => ['Pad Berlinskog zida', '<div class="ht-two">' + chip('Tvoj odgovor: 1991.', 'tap', 1) + chip('Točno: 1989.', 'ok', 2) + '</div>', 'Točno +200, do 2 godine +150, do 5 +100, do 10 +50.'],
       uljez: () => ['Tema: voće', '<div class="ht-two">' + chip('Znaš temu: jabuka', 'ok') + chip('Uljez ne zna temu', '') + '</div>', 'Uljez nagađa i pokušava se uklopiti; ostali ga traže.']
     };
   })();
@@ -3476,7 +3482,7 @@
     }
     const x = list[st.i], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', nm.k === 'god' ? '' : '000', '0', 'b'];
     const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši"><span>⌫</span></button>' : !k ? '<span class="nm-k nm-gap" aria-hidden="true"></span>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
-    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span><small class="mg-ts">' + (nm.k === 'god' ? 'Upiši točnu godinu' : 'Upiši točan broj') + '</small></div>' + (function () { const ago = st.fl ? Date.now() - st.fl.t : 1e9; return ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status"><img class="ic" src="ui/mark-ok.webp" alt="" draggable="false"> Spremljeno: ' + esc(numFmt(+st.fl.v, nm.k)) + '</div>' : '<div class="nm-qbox">'; })() + '<span class="nm-tab">Pitanje ' + (st.i + 1) + '/' + list.length + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
+    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span></div>' + (function () { const ago = st.fl ? Date.now() - st.fl.t : 1e9; return ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status"><img class="ic" src="ui/mark-ok.webp" alt="" draggable="false"> Spremljeno: ' + esc(numFmt(+st.fl.v, nm.k)) + '</div>' : '<div class="nm-qbox">'; })() + '<span class="nm-tab">Pitanje ' + (st.i + 1) + '/' + list.length + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
       '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div></div><div class="nm-pad">' + keys.map(key).join('') + '</div>' +
       '<button class="p-opt o3 nm-ok" data-nk="ok"' + (st.buf ? '' : ' disabled') + '><span class="otxt">' + (st.i + 1 < list.length ? 'Dalje' : 'Pošalji') + '</span></button></div>';
   }
@@ -3490,7 +3496,7 @@
       return b;
     });
     return '<div class="mg-list nm-sol">' + nm.list.map((x, i) => '<div class="mg-btn' + (!mine || pts[i] ? ' set' : '') + '"><span class="n">' + (i + 1) + '</span><span class="nm-q">' + esc(x.q) +
-      (mine ? '<small class="nm-me">' + (mine[i] == null ? '' : mkImg(!!pts[i]) + ' ') + 'Ti: ' + numFmt(mine[i], nm.k) + (mine[i] == null ? '' : numUnit(x, nm.k)) + (pts[i] ? ' · <b>+' + pts[i] + '</b>' : '') + '</small>' : best[i] ? '<small>Najbliže: ' + esc(best[i].n) + ' (' + numFmt(best[i].v, nm.k) + ')</small>' : '') +
+      (mine ? '<small class="nm-me">' + (mine[i] == null ? '' : mkImg(!!pts[i]) + ' ') + 'Ti: ' + numFmt(mine[i], nm.k) + (mine[i] == null ? '' : numUnit(x, nm.k)) + (nm.k === 'god' && mine[i] != null && mine[i] !== x.a ? ' (' + Math.abs(mine[i] - x.a) + ' god. razlike)' : '') + (pts[i] ? ' · <b>+' + pts[i] + '</b>' : '') + '</small>' : best[i] ? '<small>Najbliže: ' + esc(best[i].n) + ' (' + numFmt(best[i].v, nm.k) + ')</small>' : '') +
       '</span><span class="val">' + numFmt(x.a, nm.k) + '<small class="nm-u">' + numUnit(x, nm.k) + '</small></span></div>').join('') + '</div>';
   }
   function blitzPhone(d, me) {
@@ -3564,8 +3570,8 @@
     const courtH = '<div class="th-court">' + court.map((p, i) => '<div class="th-ch' + (p.id === PID ? ' me' : '') + (chg && th.ch.from === p.id ? ' th-old' : '') + '" style="--i:' + i + '"><span class="th-av">' + avSvg(p.a, chg && th.ch.from === p.id ? 'sad' : 'idle') + '</span><b>' + esc(p.n) + '</b><span>' + fmtN(p.sc) + '</span></div>').join('') + '</div>';
     const left = th.n ? Math.max(0, th.n - (th.q || 0)) : 0;
     const qH = o.noq ? '' : '<div class="th-q">' + (th.tie ? 'Izjednačenje!' : d.ph === 'final' ? 'Kraj' : (th.q || 0) === 0 ? 'Sad na prijestolju' : 'Pitanje ' + th.q + '/' + th.n + (left ? ' · još ' + left : '')) + '</div>';
-    return '<div class="throne-hall' + (o.mini ? ' mini' : '') + '"><div class="th-stage"><div class="th-glow"></div><div class="th-seat"><div class="th-back"></div><div class="th-arm l"></div><div class="th-arm r"></div><div class="th-base"></div>' +
-      '<div class="th-crown' + (chg ? ' th-drop' : '') + '"><i></i></div>' + kingH + '</div>' + nm + '</div>' + qH + (o.mini ? '' : courtH) + '</div>';
+    return '<div class="throne-hall' + (o.mini ? ' mini' : '') + '"><div class="th-stage"><div class="th-glow"></div><div class="th-seat"><img class="th-img" src="ui/throne.webp" alt="" draggable="false">' +
+      '<div class="th-crown' + (chg ? ' th-drop' : '') + '"><img src="ui/ic-crown.webp" alt="" draggable="false"></div>' + kingH + '</div>' + nm + '</div>' + qH + (o.mini ? '' : courtH) + '</div>';
   }
   // odabir završetka u postavkama predvorja (samo domaćin; ostali vide odabrani)
   const END_UI = { pyr: ['<img class="ic" src="ui/ic-pyramid.webp" alt="" draggable="false">', 'Piramida', 'Utrka do vrha'], throne: ['<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">', 'Krčmarovo prijestolje', 'Pet pitanja i tajni ulog'] };
@@ -3849,13 +3855,15 @@
     };
     const geometry = [innerWidth, innerHeight, Math.round(width), Math.round(available)].join(':');
     const key = phone && S && S.q ? [S.code, S.q.n, geometry].join(':') : null;
-    const pk = S ? [S.s, S.ph, S.ph === 'power' ? (L.pw || '') : S.ph === 'lobby' ? (L.lobPanel || '') : '', geometry].join(':') : null;
+    // dnevna tura nema stanje igre: faza je njezin ekran (MZ_UI.swap ključ, npr. d:task:3). Bez toga bi u Safariju, gdje dodir na gumb
+    // ne daje focusout pa se phaseFit ne poništi, najmanje mjerilo (npr. 0,44 s povratne informacije) ostalo na svim sljedećim ekranima.
+    const pk = S ? [S.s, S.ph, S.ph === 'power' ? (L.pw || '') : S.ph === 'lobby' ? (L.lobPanel || '') : '', geometry].join(':') : $app.dataset.fk ? $app.dataset.fk + ':' + geometry : null;
     const finish = (scale) => {
       // Mobitel u pejzažu (visina oko 340 px): ekran se ne smije smanjiti do nečitljivosti (gumbi odgovora bili su visoki 9 px); ispod praga se ekran pomiče.
       let floored = false;
       if (phone && innerWidth > innerHeight && scale < 0.72) { scale = 0.72; floored = true; }
       // ista faza: ne raste natrag, a sitna razlika (do 3 %) ne mijenja mjerilo; jače smanjenje samo ako sadržaj stvarno ne stane
-      if (phaseFit && phaseFit.key === pk) scale = scale >= phaseFit.scale * 0.97 ? phaseFit.scale : scale;
+      if (phaseFit && pk !== null && phaseFit.key === pk) scale = scale >= phaseFit.scale * 0.97 ? phaseFit.scale : scale;
       if (phone && S && S.ph === 'reveal' && questionFit && questionFit.key === key) scale = scale >= questionFit.scale * 0.98 ? questionFit.scale : Math.min(scale, questionFit.scale);
       measure(scale);
       if (floored) { A.style.height = Math.floor(available / scale) + 'px'; A.style.overflowY = 'auto'; A.classList.add('land-scroll'); }
@@ -4094,7 +4102,7 @@
   window.__dbg = { get L() { return L; }, makeFx: (k) => makeFx(k), phoneRender: (f) => phoneRender(f) };
   // Dnevna tura (daily.js) crta se istim dijelovima kao glavna igra: prijelazi scena, poskoci, ploča s konopima, prilagodba veličine, vibracija.
   window.MZ_UI = {
-    swap(html, fresh, key) { SCENE.swap(html, fresh, key); $app.classList.toggle('fresh', !!fresh); fitScreen(); MOTION.after(key); drawLinks(); },
+    swap(html, fresh, key) { $app.dataset.fk = key || ''; SCENE.swap(html, fresh, key); $app.classList.toggle('fresh', !!fresh); fitScreen(); MOTION.after(key); drawLinks(); },
     lnk(Lt, Rt, pairs, key, sel) { return lnkBoard({ li: { L: Lt, R: Rt } }, pairs, key, sel).replace('<div class="lnk-board">', '<div class="lnk-board" data-pairs="' + pairs.join(',') + '">'); },
     haptic(k) { try { if (HAPTIC[k]) HAPTIC[k](); } catch (e) {} },
     fit() { fitScreen(); },

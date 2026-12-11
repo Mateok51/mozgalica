@@ -51,7 +51,7 @@ test('est: within 10 % = 200, within 25 % = 100, further = 0; answers hidden unt
   } finally { s.game.stop(); }
 });
 
-test('god: exact year 200, up to 3 years 100; partial answers count on timeout', () => {
+test('god: graded points (0:200, 2:150, 5:100, 10:50, 11:0); partial answers count on timeout', () => {
   const s = session('god');
   try {
     const a = s.game._G.nm.list.map((x) => x.a);
@@ -61,6 +61,15 @@ test('god: exact year 200, up to 3 years 100; partial answers count on timeout',
     assert.equal(s.game._p('one').gained, 300);
     assert.equal(s.game._p('one').cnt, 1);
   } finally { s.game.stop(); }
+  for (const [off, pts] of [[0, 200], [-2, 150], [2, 150], [3, 100], [-5, 100], [6, 50], [-10, 50], [11, 0]]) {
+    const t = session('god');
+    try {
+      const a = t.game._G.nm.list.map((x) => x.a);
+      assert.equal(t.input('one', { r: [a[0] + off], p: 1 }), true);
+      t.timeout();
+      assert.equal(t.game._p('one').gained, pts, 'pomak ' + off);
+    } finally { t.game.stop(); }
+  }
 });
 
 test('num: invalid input is rejected', () => {
