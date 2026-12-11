@@ -2230,6 +2230,7 @@
   }
   let homeSeen = false, homeMenu = '', lobSetSc = 0, homeAnimNext = false;
   function homeV() {
+    delete $app.dataset.fk; phaseFit = null; // ključ ekrana dnevne ture ne smije ostati na početnom ekranu
     // ulazna koreografija samo pri prvom prikazu; kasnija iscrtavanja (npr. ponuda instalacije) ne ponavljaju je
     const wasHome = $app.classList.contains('home-screen');
     const homeSeenBefore = homeSeen;
@@ -3854,13 +3855,15 @@
     };
     const geometry = [innerWidth, innerHeight, Math.round(width), Math.round(available)].join(':');
     const key = phone && S && S.q ? [S.code, S.q.n, geometry].join(':') : null;
-    const pk = S ? [S.s, S.ph, S.ph === 'power' ? (L.pw || '') : S.ph === 'lobby' ? (L.lobPanel || '') : '', geometry].join(':') : null;
+    // dnevna tura nema stanje igre: faza je njezin ekran (MZ_UI.swap ključ, npr. d:task:3). Bez toga bi u Safariju, gdje dodir na gumb
+    // ne daje focusout pa se phaseFit ne poništi, najmanje mjerilo (npr. 0,44 s povratne informacije) ostalo na svim sljedećim ekranima.
+    const pk = S ? [S.s, S.ph, S.ph === 'power' ? (L.pw || '') : S.ph === 'lobby' ? (L.lobPanel || '') : '', geometry].join(':') : $app.dataset.fk ? $app.dataset.fk + ':' + geometry : null;
     const finish = (scale) => {
       // Mobitel u pejzažu (visina oko 340 px): ekran se ne smije smanjiti do nečitljivosti (gumbi odgovora bili su visoki 9 px); ispod praga se ekran pomiče.
       let floored = false;
       if (phone && innerWidth > innerHeight && scale < 0.72) { scale = 0.72; floored = true; }
       // ista faza: ne raste natrag, a sitna razlika (do 3 %) ne mijenja mjerilo; jače smanjenje samo ako sadržaj stvarno ne stane
-      if (phaseFit && phaseFit.key === pk) scale = scale >= phaseFit.scale * 0.97 ? phaseFit.scale : scale;
+      if (phaseFit && pk !== null && phaseFit.key === pk) scale = scale >= phaseFit.scale * 0.97 ? phaseFit.scale : scale;
       if (phone && S && S.ph === 'reveal' && questionFit && questionFit.key === key) scale = scale >= questionFit.scale * 0.98 ? questionFit.scale : Math.min(scale, questionFit.scale);
       measure(scale);
       if (floored) { A.style.height = Math.floor(available / scale) + 'px'; A.style.overflowY = 'auto'; A.classList.add('land-scroll'); }
@@ -4099,7 +4102,7 @@
   window.__dbg = { get L() { return L; }, makeFx: (k) => makeFx(k), phoneRender: (f) => phoneRender(f) };
   // Dnevna tura (daily.js) crta se istim dijelovima kao glavna igra: prijelazi scena, poskoci, ploča s konopima, prilagodba veličine, vibracija.
   window.MZ_UI = {
-    swap(html, fresh, key) { SCENE.swap(html, fresh, key); $app.classList.toggle('fresh', !!fresh); fitScreen(); MOTION.after(key); drawLinks(); },
+    swap(html, fresh, key) { $app.dataset.fk = key || ''; SCENE.swap(html, fresh, key); $app.classList.toggle('fresh', !!fresh); fitScreen(); MOTION.after(key); drawLinks(); },
     lnk(Lt, Rt, pairs, key, sel) { return lnkBoard({ li: { L: Lt, R: Rt } }, pairs, key, sel).replace('<div class="lnk-board">', '<div class="lnk-board" data-pairs="' + pairs.join(',') + '">'); },
     haptic(k) { try { if (HAPTIC[k]) HAPTIC[k](); } catch (e) {} },
     fit() { fitScreen(); },
