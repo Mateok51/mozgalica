@@ -29,7 +29,9 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
           if (net.down) return route.abort();
           const head = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST' };
           if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: head });
-          const action = u.pathname.split('/').pop(), t = await page.evaluate(() => Date.now());
+          // zahtjev koji stigne dok se stranica zatvara (kraj scenarija) samo se prekida, ne ruši test
+          let t; try { t = await page.evaluate(() => Date.now()); } catch (e) { if (page.isClosed() || /closed/i.test(String(e && e.message))) return route.abort().catch(() => {}); throw e; }
+          const action = u.pathname.split('/').pop();
           core.now = () => t; net.calls.push(action);
           const r = await core.handle(action, JSON.parse(req.postData() || '{}'));
           return route.fulfill({ status: r.status, headers: head, contentType: 'application/json', body: JSON.stringify(r.value) });
