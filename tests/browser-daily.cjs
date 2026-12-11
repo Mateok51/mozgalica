@@ -29,7 +29,9 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
           if (net.down) return route.abort();
           const head = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST' };
           if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: head });
-          const action = u.pathname.split('/').pop(), t = await page.evaluate(() => Date.now());
+          // zahtjev koji stigne dok se stranica zatvara (kraj scenarija) samo se prekida, ne ruši test
+          let t; try { t = await page.evaluate(() => Date.now()); } catch (e) { if (page.isClosed() || /closed/i.test(String(e && e.message))) return route.abort().catch(() => {}); throw e; }
+          const action = u.pathname.split('/').pop();
           core.now = () => t; net.calls.push(action);
           const r = await core.handle(action, JSON.parse(req.postData() || '{}'));
           return route.fulfill({ status: r.status, headers: head, contentType: 'application/json', body: JSON.stringify(r.value) });
@@ -55,7 +57,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
     // Rješenje za test čita se iz serverske jezgre (igraču zadatak dolazi bez odgovora)
     const solve = async (page, n, i) => {
       const t = page.__core.tasksFor(n)[i], rv = srv.reveal(t, n, i);
-      if (t.k === 'who') { for (let c = 2; c <= 4; c++) { await page.click('[data-dl="clue"]'); await page.waitForSelector('.whoq li:nth-child(' + c + ')'); } }
+      if (t.k === 'who') { for (let c = 2; c <= 4; c++) { await page.click('[data-dl="clue"]'); await page.waitForSelector('.whoq li:nth-child(' + c + '):not(.hold)'); } }
       await fits(page, t.k);
       // mjerilo se ne nasljeđuje sa sitnije povratne informacije (Safari bez focusout-a na dodir gumba ostajao je na ~0,44)
       if (t.k === 'link') { const z = await page.evaluate(() => parseFloat(document.getElementById('app').style.zoom || '1')); assert.ok(z > 0.7, 'Poveži nije smanjen zbog prethodnog ekrana: ' + z);

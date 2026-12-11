@@ -4334,7 +4334,7 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .kr-ch .kr-act { display: grid; align-items: center; justify-items: stretch; }
 .kr-ch .kr-act > * { grid-area: 1 / 1; }
 .kr-ch .kr-act .kr-hold { visibility: hidden; pointer-events: none; }
-.kr-ch .kr-act .kr-note { justify-self: center; text-align: center; }
+.kr-ch .kr-act .kr-note { justify-self: stretch; text-align: center; }
 /* pozornica moći: natpis uvijek visok za dva retka */
 .phone .cast-banner { min-height: 70px; align-content: center; }
 .kr-box .kr-hold { visibility: hidden; pointer-events: none; }
@@ -4351,3 +4351,11 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .dl-msg-slot { line-height: 1.3; min-height: 2lh; display: flex; align-items: center; justify-content: center; }
 @media (max-height: 820px) and (max-width: 640px) { .dl-game .whoq li { min-height: calc(2 * 1.225rem + 2 * 5px); } .dl-game .whoq ol { min-height: calc(4 * (2 * 1.225rem + 10px) + 3 * 4px + 1.225rem); } }
 /* Poveži: rub kartice zauzima isto mjesto prije i nakon spajanja (crta se samo slika ruba), pa se kartica ne poveća kad dobije par */
+
+/* TV predvorje: prazno i zauzeto mjesto iste su visine (isti raspored: slika pa jedan redak imena), pa novi igrač ne povećava red */
+.tvlob-slot.empty { aspect-ratio: auto; }
+.tvlob-slot .pick-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvlob-slot.empty .pick-img { align-items: center; }
+.tvlob-free { text-align: center; font-family: var(--font-display); font-size: clamp(0.8rem, 1.2vw, 1.2rem); color: rgba(251, 233, 196, 0.6); padding: 0 4px; }
+/* TV: natpis uloge iste širine za sva imena i moći (sadržaj centriran), ne skače između dviju uloga */
+.tv .cast-banner, #app:not(.phone) .cast-banner { min-width: min(96%, 17em); min-height: 2.3em; box-sizing: border-box; justify-content: center; }

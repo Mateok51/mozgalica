@@ -26,7 +26,9 @@ const IGNORE = /^(timer|tfill|tbar|fill|cd-|countdown|snowflake|sfx|ptoast|confe
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e).slice(0, 160)));
   await page.clock.install({ time: 0 });
-  await page.goto('http://game.test/' + (process.env.SEAS ? '?sezona=' + process.env.SEAS : ''));
+  // TV=1: isti demo, ali prikaz kao na TV-u (domaćinov veliki ekran)
+  const qs = [process.env.SEAS ? 'sezona=' + process.env.SEAS : '', process.env.TV ? 'demotv' : ''].filter(Boolean).join('&');
+  await page.goto('http://game.test/' + (qs ? '?' + qs : ''));
   await page.waitForSelector('#play');
   await page.locator('#play').dispatchEvent('click'); await page.locator('#demo').dispatchEvent('click');
 
@@ -64,6 +66,7 @@ const IGNORE = /^(timer|tfill|tbar|fill|cd-|countdown|snowflake|sfx|ptoast|confe
   for (let t = 0; t < total; t += STEP_MS) {
     await page.clock.runFor(STEP_MS);
     if (t % 2500 === 0) await page.evaluate(() => {
+      const tv = document.getElementById('toTv'); if (tv) { tv.click(); return; }
       const st = document.querySelector('#dstart:not([disabled]), #start:not([disabled])'); if (st) { st.click(); return; }
       const b = document.querySelector('[data-c]:not([disabled]), .door-btn:not([disabled]), .pw-card:not([disabled]), .target, [data-nk]'); if (b && Math.random() < 0.6) { b.click(); return; }
       const ok = document.querySelector('#ready, [data-ready], .kr-go:not([disabled]), #krok:not([disabled]), .sf-ok, [data-kr="ok"]'); if (ok) ok.click();
