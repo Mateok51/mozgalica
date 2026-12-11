@@ -4398,10 +4398,11 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .step-meter i:not(.crown) { height: 14px; border-radius: 0; clip-path: none; background: none; box-shadow: none; border-style: solid; border-width: 0 10px; border-color: transparent;
   border-image: url("ui/step.webp") 0 260 fill / 0 10px / 0 stretch; filter: brightness(0.4) saturate(0.5); }
 .step-meter i.on:not(.crown) { background: none; filter: drop-shadow(0 0 4px rgba(255, 200, 80, .6)); }
-/* Nadvlačenje konopa: oslikani konop i rozeta kao oznaka položaja (umjesto CSS crte i kuglice) */
-.rope-line { height: 14px; border-radius: 0; background: url("ui/set-rope.webp") center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
-.rope-k { width: 30px; height: 30px; border-radius: 0; background: url("ui/rosette.webp") center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-.tv .rope-line { height: 22px; } .tv .rope-k { width: 48px; height: 48px; }
+/* Nadvlačenje konopa: oslikano uže i crveni čvor koji pokazuje tko vuče */
+.rope-line { height: 24px; border-radius: 0; background: url("ui/rope-plain.webp") center / auto 100% no-repeat; box-shadow: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.rope-mid { opacity: .55; }
+.rope-k { width: 58px; height: 49px; border-radius: 0; background: url("ui/rope-bow.webp") center / contain no-repeat; box-shadow: none; transform: translate(-50%, -23.3%); top: 50%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); z-index: 1; }
+.tv .rope-line { height: 32px; } .tv .rope-k { width: 77px; height: 66px; }
 /* Novo vodstvo: žuta oslikana oznaka */
 .rv-lead { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/tag-yellow.webp") 0 24 0 24 fill / 0 12px / 0 stretch; padding: 4px 4px; color: #3a2410; }
 /* Razvrstaj: Poništi zadnje kao drvena tipka */
