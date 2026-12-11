@@ -2262,7 +2262,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v179</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v180</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2754,7 +2754,7 @@
     // pojavi. Oboje kreće tek kad je nova scena stvarno nacrtana (dvije sličice), jer prvo iscrtavanje teške scene zna trajati
     // i 200 ms; prije se cijelo pretapanje potrošilo za to vrijeme pa se vidio samo skok. Dijelovi koji su isti na oba ekrana
     // (logo, ploča, HUD) ne trepnu: nova scena brzo dođe do pune vidljivosti dok je duh još gotovo neproziran.
-    const OUT = 340, IN = 220;
+    const OUT = 220, IN = 150;
     let ph0 = null, t0 = 0, tIn = -1e9, cls0 = '', hold = false, ghostCss = false, keep = [], curBox = null;
     // pravila „#app …” vrijede i za duha (inače bi stara scena u prijelazu izgubila dio izgleda)
     function cloneCss() {
@@ -2790,8 +2790,8 @@
         if (box._bg) box._bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OUT, easing: 'ease-in-out', fill: 'forwards' });
         const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         // samo opacity: transform bi fixed slojeve stare scene (zatamnjenje, najava) stisnuo u okvir scene
-        const a = box.animate([{ opacity: 1 }, { opacity: 0.9, offset: 0.35 }, { opacity: 0 }],
-          { duration: calm ? 200 : OUT, easing: 'cubic-bezier(0.45, 0, 0.7, 1)', fill: 'forwards' });
+        const a = box.animate([{ opacity: 1 }, { opacity: 0.8, offset: 0.25 }, { opacity: 0 }],
+          { duration: calm ? 160 : OUT, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' });
         a.onfinish = rm; a.oncancel = rm;
       } catch (e) { rm(); }
       setTimeout(rm, OUT + 400);
@@ -2872,8 +2872,8 @@
         try {
           // premješteni prozor ne smije ponoviti svoj ulazak: CSS animacije u njemu stoje na kraju
           for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; if (a.animationName && t && n.contains(t)) { a.currentTime = 1e7; a.pause(); } }
-          const an = [n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' })];
-          const card = n.firstElementChild; if (card) an.push(card.animate([{ transform: 'none' }, { transform: 'scale(0.96) translateY(6px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }));
+          const an = [n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' })];
+          const card = n.firstElementChild; if (card) an.push(card.animate([{ transform: 'none' }, { transform: 'scale(0.97) translateY(4px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }));
           an[0].onfinish = rm;
           if (window.__sceneFreeze) { an.forEach((a) => a.pause()); const iv = setInterval(() => { if (!window.__sceneFreeze) { clearInterval(iv); an.forEach((a) => a.play()); } }, 100); }   // samo alat tools/scene-ghost.cjs
           else setTimeout(rm, 600);
