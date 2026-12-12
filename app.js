@@ -2783,8 +2783,7 @@
     function start(box) {
       if (!hold || box !== curBox) return;
       if (window.__sceneFreeze) { setTimeout(() => start(box), 100); return; }   // samo alat tools/scene-ghost.cjs
-      hold = false; tIn = performance.now();
-      $app.classList.remove('scene-hold'); $app.classList.add('scene-in'); $app.style.setProperty('--sid', '0ms');
+      hold = false;
       // CSS animacija (kao prije v179): Web Animations i čekanje na requestAnimationFrame zaglavljivali su WebKit u dnevnoj turi
       box.classList.add('go'); if (box._bg) box._bg.classList.add('go');
       setTimeout(() => { box.remove(); if (box._bg) box._bg.remove(); }, OUT + 60);
@@ -2833,7 +2832,7 @@
             a.currentTime = f ? f[2] : 1e7; a.pause();
           }
         } catch (e) {}
-        hold = true;
+        hold = true; tIn = now;
         // blijeđenje kreće u sljedećem zadatku, nakon što preglednik nacrta novu scenu (prvo iscrtavanje zna trajati i 200 ms;
         // CSS animacija pokrenuta odmah potrošila bi se za to vrijeme pa bi se vidio samo skok)
         { const bx = box; setTimeout(() => start(bx), 20); }
@@ -2843,8 +2842,8 @@
       $app.style.setProperty('--pel', Math.round(now - t0) + 'ms');
       // ponovno iscrtavanje tijekom prijelaza nastavlja isti ulazak (pozivatelj je možda zamijenio klase)
       if (hold || now - tIn < IN + 60) keep.forEach((c) => $app.querySelectorAll(':scope > .' + c).forEach((e) => e.classList.add('scene-keep')));
-      if (hold) $app.classList.add('scene-hold');
-      else if (now - tIn < IN + 60) { $app.classList.add('scene-in'); $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
+      // nova scena odmah počinje ulazak ispod duha (bez skrivanja klasom scene-hold: WebKit je s njom zaglavljivao dnevnu turu)
+      if (now - tIn < IN + 60) { $app.classList.add('scene-in'); $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
       else $app.classList.remove('scene-in');
       ph0 = ph; cls0 = $app.className;
       PRELOAD.on(ph);
