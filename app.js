@@ -2783,7 +2783,7 @@
     function start(box) {
       if (!hold || box !== curBox) return;
       if (window.__sceneFreeze) { setTimeout(() => start(box), 100); return; }   // samo alat tools/scene-ghost.cjs
-      hold = false;
+      hold = false; $app.classList.remove('scene-frz');
       // CSS animacija (kao prije v179): Web Animations i čekanje na requestAnimationFrame zaglavljivali su WebKit u dnevnoj turi
       box.classList.add('go'); if (box._bg) box._bg.classList.add('go');
       setTimeout(() => { box.remove(); if (box._bg) box._bg.remove(); }, OUT + 60);
@@ -2813,7 +2813,7 @@
         box.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0;z-index:5;pointer-events:none';
         const g = document.createElement('div');
         g.id = 'scene-ghost';
-        g.className = cls0.replace(/\bscene-hold\b/g, '') + ' scene-ghost';
+        g.className = cls0.replace(/\bscene-frz\b/g, '') + ' scene-ghost';
         g.style.cssText = $app.style.cssText; g.style.margin = '0';
         // premještanje u duha pokrenulo bi CSS animacije ispočetka (ulazne kreću od nevidljivog): zapamti gdje su stale
         const frozen = new Map();
@@ -2845,6 +2845,7 @@
       // nova scena odmah počinje ulazak ispod duha (bez skrivanja klasom scene-hold: WebKit je s njom zaglavljivao dnevnu turu)
       if (now - tIn < IN + 60) { $app.classList.add('scene-in'); $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
       else $app.classList.remove('scene-in');
+      if (hold && window.__sceneFreeze) $app.classList.add('scene-frz');   // samo alat tools/scene-ghost.cjs: i ulazak nove scene stoji
       ph0 = ph; cls0 = $app.className;
       PRELOAD.on(ph);
     }
@@ -2857,7 +2858,7 @@
         if (!n || (n.id && document.getElementById(n.id))) continue;
         if (document.getElementById('modal-ghost') || matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
         const w = document.createElement('div');
-        w.id = 'modal-ghost'; w.inert = true; w.className = (rec.target === $app || $app.contains(rec.target) ? cls0.replace(/\b(fresh|scene-in|scene-hold)\b/g, '') : '') + ' modal-ghost';
+        w.id = 'modal-ghost'; w.inert = true; w.className = (rec.target === $app || $app.contains(rec.target) ? cls0.replace(/\b(fresh|scene-in|scene-frz)\b/g, '') : '') + ' modal-ghost';
         w.setAttribute('aria-hidden', 'true'); w.style.cssText = 'position:fixed;inset:0;margin:0;padding:0;width:auto;height:auto;min-height:0;z-index:80;pointer-events:none;overflow:visible';
         n.querySelectorAll('[id]').forEach((e) => { e.id = 'g-' + e.id; }); if (n.id) n.id = 'g-' + n.id;
         n.style.animation = 'none'; w.appendChild(n); document.body.appendChild(w);
