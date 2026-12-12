@@ -253,9 +253,9 @@
   /* ulazi pri novoj fazi (samo kad se faza promijeni) */
   .fresh .q-text, .fresh .p-q { animation: qIn 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
   .fresh .opt, .fresh .p-opt, .fresh .door, .fresh .door-btn { animation: optIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
-  .fresh .opt:nth-child(2), .fresh .p-opt:nth-child(2), .fresh .door:nth-child(2), .fresh .door-btn:nth-child(2) { animation-delay: 0.08s; }
-  .fresh .opt:nth-child(3), .fresh .p-opt:nth-child(3), .fresh .door:nth-child(3), .fresh .door-btn:nth-child(3) { animation-delay: 0.16s; }
-  .fresh .opt:nth-child(4), .fresh .p-opt:nth-child(4), .fresh .door:nth-child(4), .fresh .door-btn:nth-child(4) { animation-delay: 0.24s; }
+  .fresh .opt:nth-child(2), .fresh .p-opt:nth-child(2), .fresh .door:nth-child(2), .fresh .door-btn:nth-child(2) { animation-delay: 0.05s; }
+  .fresh .opt:nth-child(3), .fresh .p-opt:nth-child(3), .fresh .door:nth-child(3), .fresh .door-btn:nth-child(3) { animation-delay: 0.1s; }
+  .fresh .opt:nth-child(4), .fresh .p-opt:nth-child(4), .fresh .door:nth-child(4), .fresh .door-btn:nth-child(4) { animation-delay: 0.15s; }
   @keyframes qIn { from { transform: translateY(-20px) scale(0.94); opacity: 0; filter: blur(6px); } to { transform: none; opacity: 1; filter: none; } }
   @keyframes optIn { from { transform: translateY(40px) scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -1192,7 +1192,8 @@
   .scene-ghost-box, .scene-ghost-box *, #modal-ghost, #modal-ghost * { pointer-events: none !important; }
   #app.scene-in > :not(.scene-keep) { animation: sceneIn 150ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: var(--sid, 0ms); }
   @keyframes sceneIn { from { opacity: 0; } }
-  #app.scene-frz.scene-in > :not(.scene-keep) { animation-play-state: paused; }
+  /* samo alat tools/scene-ghost.cjs (window.__sceneFreeze): dok duh stoji, stoje i animacije nove scene */
+  #app.scene-frz.scene-in > :not(.scene-keep), #app.scene-frz.scene-in > :not(.scene-keep) *, #app.scene-frz.scene-in > :not(.scene-keep) *::before, #app.scene-frz.scene-in > :not(.scene-keep) *::after { animation-play-state: paused !important; }
   /* ulaz elemenata nove scene: kratko i bez odskakivanja */
   .fresh .opt, .fresh .p-opt, .fresh .door, .fresh .door-btn { animation-name: softIn; animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
   .fresh .q-text, .fresh .p-q { animation-name: softIn; animation-duration: 0.3s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
