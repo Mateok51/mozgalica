@@ -2307,7 +2307,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v187</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v188</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -3385,8 +3385,14 @@
     return '<div class="ann' + (fin ? ' fin' : '') + '" style="--dur:' + Math.max(800, d.dur) + 'ms;--el:' + Math.max(0, d.dur - d.ms) + 'ms"><div class="ann-t" style="--n:' + Math.max(4, t.length) + '">' + esc(t) + '</div><div class="ann-s">' + esc((/^Runda \d+$/.test(t) && t !== 'Runda 1' ? (t === 'Runda ' + (d.nr || 3) ? 'Još samo jedna runda.' : 'Vrijeme je za novu rundu.') : ANN_SUB[t]) || d.it.sub || '') + '</div></div>';
   }
   // ilustracije kategorija na vratima (ui/cat/<naziv>.webp); kategorija bez slike ima prazna vrata
-  const CAT_ILL = new Set(['kemija', 'kuhinje-svijeta', 'moda', 'videoigre', 'geografija', 'povijest', 'znanost', 'sport', 'film-i-tv', 'glazba', 'hrana-i-pice', 'zivotinje', 'hrvatska', 'opcenito', 'svemir', 'ljudsko-tijelo', 'matematika-i-brojevi', 'knjizevnost', 'umjetnost', 'mitologija', 'jezici-i-rijeci', 'drevne-civilizacije', 'nogomet', 'olimpijske-igre', 'automobili-i-promet', 'crtani-filmovi', 'superjunaci-i-stripovi', 'tehnologija-i-internet', 'hrvatski-gradovi-i-otoci', 'hrvatski-obicaji-i-bastina', 'europa', 'zastave-i-glavni-gradovi', 'serije', 'bajke-i-djecje-price', 'drustvene-igre-i-igracke', 'vrijeme-i-klima', 'more-i-oceani', 'biljke-i-priroda', 'rekordi-i-superlativi', 'izumi-i-otkrica', 'brendovi-i-logotipi', 'eurosong', 'dinosauri-i-prapovijest', 'reklame-i-slogani', 'internet-i-memovi', 'bozic-i-blagdani', 'slavni-parovi-i-obitelji', 'anime', 'estrada-i-slavne-osobe']);
+  const CAT_ILL = new Set(['kemija', 'kuhinje-svijeta', 'moda', 'videoigre', 'geografija', 'povijest', 'znanost', 'sport', 'film-i-tv', 'glazba', 'hrana-i-pice', 'zivotinje', 'hrvatska', 'opcenito', 'svemir', 'ljudsko-tijelo', 'matematika-i-brojevi', 'knjizevnost', 'umjetnost', 'mitologija', 'jezici-i-rijeci', 'drevne-civilizacije', 'nogomet', 'olimpijske-igre', 'automobili-i-promet', 'crtani-filmovi', 'superjunaci-i-stripovi', 'tehnologija-i-internet', 'hrvatski-gradovi-i-otoci', 'hrvatski-obicaji-i-bastina', 'europa', 'zastave-i-glavni-gradovi', 'serije', 'prijatelji', 'bajke-i-djecje-price', 'drustvene-igre-i-igracke', 'vrijeme-i-klima', 'more-i-oceani', 'biljke-i-priroda', 'rekordi-i-superlativi', 'izumi-i-otkrica', 'brendovi-i-logotipi', 'eurosong', 'dinosauri-i-prapovijest', 'reklame-i-slogani', 'internet-i-memovi', 'bozic-i-blagdani', 'slavni-parovi-i-obitelji', 'anime', 'estrada-i-slavne-osobe']);
   function catSlug(c) { return String(c).toLowerCase().replace(/[čć]/g, 'c').replace(/đ/g, 'd').replace(/š/g, 's').replace(/ž/g, 'z').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function avStrip(el) {
+    const mine = el.querySelector('.av-pick.me');
+    if (mine && mine.offsetLeft + mine.offsetWidth > el.clientWidth) el.scrollLeft = mine.offsetLeft - 6;
+    el.onscroll = () => { el.classList.toggle('more-l', el.scrollLeft > 2); el.classList.toggle('more-r', el.scrollLeft + el.clientWidth < el.scrollWidth - 2); };
+    el.onscroll();
+  }
   function catIll(c) { const k = catSlug(c); return CAT_ILL.has(k) ? '<img class="dill" src="ui/cat/' + (CAT_FILE[k] || k) + '.webp" alt="" draggable="false">' : ''; }
   // zamijenjene slike dobivaju novo ime datoteke, da service worker ne posluži staru iz predmemorije
   const CAT_FILE = { anime: 'anime-v2' };
@@ -4037,6 +4043,11 @@
         for (const [el, minH, cls] of [[players, 60, 'lob-scroll'], [panel, 96, 'lob-panel-scroll']]) {
           if (!el) continue;
           el.style.maxHeight = ''; el.classList.remove(cls);
+          // likovi koji ne stanu: jedan red koji se vuče vodoravno, a sljedeći lik viri s desne strane
+          if (el !== players && el.classList.contains('av-grid')) {
+            el.classList.remove('av-strip', 'more-l', 'more-r'); el.onscroll = null;
+            if (measure(1) - available > 1) { el.classList.add('av-strip'); avStrip(el); }
+          }
           const over = measure(1) - available;
           if (over > 1) {
             // okvir igrača uvijek pokazuje barem jedan cijeli red kartica
