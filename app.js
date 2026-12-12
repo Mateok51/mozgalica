@@ -1527,13 +1527,15 @@
   window.addEventListener('pageshow', resumeConnection);
   window.addEventListener('pagehide', () => { clearInputBindings(); saveGuestRecovery(); });
 
-  function sendInput(inp) {
+  // keep = ekran se ne crta ponovno (pozivatelj sam mijenja što treba na mjestu, npr. „Nastavi” na ploči bodova)
+  function sendInput(inp, keep) {
     AUDIO.play('confirm');
     inp.s = L.s;
     L.sent = inp; L.sentAt = Date.now(); L.lastRetryAt = L.sentAt; L.receiptRetries = 0;
     if (Number.isInteger(inp.c)) diagnostic('answer_sent');
     if (isLocalHost()) game.setInput(PID, inp);
     else netSend({ t: 'in', in: inp });
+    if (keep && S) { lastSig = phoneSig(S); return; }
     phoneRender(true);
   }
   function pactSend(a) {
@@ -2304,7 +2306,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v184</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v185</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2461,7 +2463,7 @@
   }
   function bindKr(d) {
     // bez ponovnog crtanja ekrana: tipka se samo zatamni na istom mjestu (crtanje ispočetka na mobitelu trepne slikama)
-    bind('krok', () => { if (L.sent) return; L.sent = { ok: 1 }; sendInput({ ok: 1 }); const b = document.getElementById('krok'); if (b) { b.disabled = true; b.textContent = 'Čekamo ostale…'; } else phoneRender(false); });
+    bind('krok', () => { if (L.sent) return; const b = document.getElementById('krok'); L.sent = { ok: 1 }; sendInput({ ok: 1 }, !!b); if (b) { b.disabled = true; b.textContent = 'Čekamo ostale…'; } else phoneRender(false); });
   }
   // ----- izazov vođi: javni prijedlog na ploči -----
   function krChallenge(d, me) {
@@ -3957,6 +3959,7 @@
       w.style.animation = an;
       const dx = (br.left + br.width / 2 - (wr.left + wr.width / 2)) / z, dy = (br.bottom - wr.bottom) / z;
       w.style.setProperty('--wx', Math.round(dx) + 'px'); w.style.setProperty('--wy', Math.round(dy) + 'px'); w.style.setProperty('--wo', '1');
+      const wi = w.querySelector('.av, svg'); if (wi && wi.getBoundingClientRect().height > 0) w.style.setProperty('--ws', (br.height / wi.getBoundingClientRect().height).toFixed(3));
     });
   }
   // Mjeri puni sadržaj prije prilagodbe; kontrole zvuka imaju vlastiti prostor.
@@ -4152,12 +4155,20 @@
     }
     return { css, steps, D, spot: (i) => '<i class="spot whs" style="animation:wh' + d.s + 'x' + i + ' ' + D + 'ms linear both;animation-delay:calc(' + T.walk + 'ms - var(--el, 0ms))"></i>' };
   }
+  // hod sa police mjeri se od prvog prikaza otkrivanja na ovom uređaju (kašnjenje mreže ne preskače hod);
+  // stvarno kasni ulazak (ponovno učitavanje usred otkrivanja) i dalje preskače na kraj
+  const walkT0 = new Map();
+  function walkEl(d) {
+    const key = d.s + '|' + (d.q && d.q.t), now = performance.now();
+    if (!walkT0.has(key)) { if (walkT0.size > 30) walkT0.clear(); const el = Math.max(0, d.dur - d.ms); walkT0.set(key, now - (el > 900 ? el : 0)); }
+    return Math.round(now - walkT0.get(key));
+  }
   function walkers(d, i, tv) {
     const who = d.P.filter((p) => p.ch === i);
     if (!who.length) return '';
     return '<span class="rv-who">' + who.map((p) => {
       const k = d.P.indexOf(p), wx = Math.round((k - (d.P.length - 1) / 2) * (tv ? 140 : 60));
-      return '<span class="walker' + (p.id === PID ? ' me' : '') + '" data-pid="' + esc(p.id) + '" title="' + esc(p.n) + '" style="--wx:' + wx + 'px;--wd:' + (k * 90) + 'ms"><span class="wbob">' + characterFrame(d, p) + '</span></span>';
+      return '<span class="walker' + (p.id === PID ? ' me' : '') + '" data-pid="' + esc(p.id) + '" title="' + esc(p.n) + '" style="--wx:' + wx + 'px;--wd:' + (k * 60) + 'ms;--wel:' + walkEl(d) + 'ms"><span class="wbob">' + characterFrame(d, p) + '</span></span>';
     }).join('') + '</span>';
   }
   let wheelStep = -1;

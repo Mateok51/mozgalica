@@ -4441,3 +4441,10 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .phone .bar-row .bw { width: min(20%, 56px); }
 .phone .bar-row .bw > .character-frame { height: auto; aspect-ratio: 40 / 46; margin-top: -18px; }   /* veća figurica bez višeg reda (ekran se ne smanjuje) */
 .phone .bar-row .bw > .character-frame > .av { object-position: 50% 100%; }
+
+/* hod sa police na odgovor (v185): likovi čekaju na polici dok kopija prethodnog ekrana ne izblijedi (~280 ms), pa idu
+   ravnomjerno (polagan polazak i slijetanje) i putem se smanje s veličine na polici; --wel = vrijeme od prikaza na uređaju */
+.walker { animation-duration: 0.95s; animation-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1); animation-delay: calc(var(--wd) + 280ms - var(--wel, var(--el, 0ms))); transform-origin: 50% 100%; }
+.rv.wheel .rv-bad .walker, .rv.wheel .rv-dim .walker { animation: walkIn 0.95s cubic-bezier(0.45, 0.05, 0.3, 1) both, droop 0.5s ease both;
+  animation-delay: calc(var(--wd) + 280ms - var(--wel, var(--el, 0ms))), calc(var(--rvo) - var(--el, 0ms)); }
+@keyframes walkIn { from { transform: translate(var(--wx), var(--wy, 70vh)) scale(var(--ws, 1)); opacity: var(--wo, 0); } 12% { opacity: 1; } }

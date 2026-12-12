@@ -91,8 +91,11 @@
   // isti ekran s pločom krčme: osvježi samo ploču (vrh se ne animira ponovno)
   function redraw(v0) { if (view === v0 && (view === 'res' || view === 'krcma')) refreshBoard(); else draw(); }
   let boardBusy = false;
-  async function loadBoard() { if (boardBusy) return; boardBusy = true; try { B = await call('board'); } catch (e) { B = { err: 1 }; } boardBusy = false; if (view === 'res' || view === 'krcma') refreshBoard(); else if (view === 'set') draw(); }
-  function open() { view = 'load'; V = null; B = null; T = null; last = null; msg = ''; confirmForget = false; unf = ''; draw(); act('state', {}, (v) => { apply(v); if (pend && v.me) setTimeout(peek, 0); }); }
+  // pri ulasku ekran s pločom čeka i ploču (hold), da se ne pokaže prazan pa popuni
+  let hold = null;
+  function release() { if (view === 'load' && hold) { view = hold; hold = null; draw(); return true; } hold = null; return false; }
+  async function loadBoard() { if (boardBusy) return; boardBusy = true; try { B = await call('board'); } catch (e) { B = { err: 1 }; } boardBusy = false; if (release()) return; if (view === 'res' || view === 'krcma') refreshBoard(); else if (view === 'set') draw(); }
+  function open() { hold = null; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; confirmForget = false; unf = ''; draw(); act('state', {}, (v) => { apply(v); if ((view === 'res' || view === 'krcma') && !B && boardBusy) { hold = view; view = 'load'; setTimeout(release, 3000); } if (pend && v.me) setTimeout(peek, 0); }); }
   // Pozivnica u krčmu: prvo pokaži čija je, prihvaća se tek na potvrdu
   function peek(code) {
     code = typeof code === 'string' ? code : pend; pend = null;
@@ -530,7 +533,7 @@
     },
     // Poveznica #krcma-KOD (app.js): pozivnica čeka dok igrač nema nadimak, zatim se pokaže na potvrdu
     invite(code) { code = String(code || '').toUpperCase(); if (INV_RE.test(code)) pend = code; },
-    leave() { hideTip(); invOpen = false; drawInv(); stopClock(); pend = null; inv = null; lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
+    leave() { hideTip(); invOpen = false; drawInv(); stopClock(); pend = null; inv = null; hold = null; lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
     // Za gumb na početnom ekranu (bez mreže; iz lokalne kopije zadnjeg odgovora servera)
     homeInfo() {
       const s = load(), n = dayNo(), h = s.h[n];
