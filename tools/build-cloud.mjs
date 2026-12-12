@@ -30,6 +30,16 @@ await writeFile(path.join(out, '_headers'), `/*
 const swPath = path.join(out, 'sw.js'), sw = await readFile(swPath, 'utf8');
 if (!sw.includes("const LAZY = ['./data/questions.js'];")) throw new Error('sw.js LAZY changed');
 await writeFile(swPath, sw.replace("const LAZY = ['./data/questions.js'];", 'const LAZY = [];'));
+// Brže prvo otvaranje: kod i stil u dist/ su smanjeni (oko 25 % manje i nakon Brotli kompresije).
+// Bez spajanja datoteka i bez preimenovanja globalnih imena: skripte i dalje dijele globalni opseg kao i izvor.
+// Izvor ostaje čitljiv; testovi u pregledniku rade na izvoru, a smanjeni dist/ provjerava CI posao cloud (pravi Worker).
+const { transform } = await import('esbuild');
+for (const f of ['styles.css', 'app.js', 'engine.js', 'diagnostics.js', 'season.js', 'daily.js', 'cloud-transport.js', 'sw-register.js', 'vendor/qrcode.js']) {
+  const p = path.join(out, f), src = await readFile(p, 'utf8');
+  const { code } = await transform(src, { loader: f.endsWith('.css') ? 'css' : 'js', minify: true, target: 'esnext', legalComments: 'none' });
+  if (code.length < 0.25 * src.length) throw new Error('Minified output suspiciously small: ' + f);
+  await writeFile(p, code);
+}
 let index = await readFile(path.join(out, 'index.html'), 'utf8');
 index = index.replace(/connect-src [^;]+;/, "connect-src 'self' wss://*.workers.dev;");
 await writeFile(path.join(out, 'index.html'), index);
