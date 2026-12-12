@@ -119,7 +119,10 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
         // jedan pokušaj: nakon osvježavanja ostaje rezultat, nema ponovne igre
         await p.reload(); await p.waitForSelector('#daily');
         assert.ok((await p.textContent('#daily')).includes('Danas '), 'početni gumb pokazuje odigranu turu');
-        await p.click('#daily'); await p.waitForSelector('#app[data-v="res"]');
+        // ulazak: ekran rezultata ne smije se pokazati s praznom krčmom pa popuniti (čeka se ploča)
+        await p.evaluate(() => { window.__emptyBoard = 0; new MutationObserver(() => { if (document.querySelector('#app .dl-empty') && /Učitavam/.test(document.querySelector('#app .dl-empty').textContent)) window.__emptyBoard++; }).observe(document.body, { subtree: true, childList: true }); });
+        await p.click('#daily'); await p.waitForSelector('#app[data-v="res"]'); await p.waitForSelector('#app .dl-km');
+        assert.equal(await p.evaluate(() => window.__emptyBoard), 0, 'krčma se pokazala prazna pa popunila');
         assert.equal(await p.locator('[data-dl="go"]').count(), 0);
         assert.equal(t.errors.length, 0, t.errors.join('|'));
         await t.ctx.close();
