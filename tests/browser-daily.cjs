@@ -187,7 +187,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       assert.ok((await p.textContent('.dl-foot')).includes('isti'), 'nadimci ne moraju biti jedinstveni');
       await p.click('[data-dl="set"]'); await p.click('[data-dl="rename"]'); await nameIn(p, 'Novi'); await p.waitForSelector('#app[data-v="res"]');
       assert.ok((await p.textContent('.dl-foot')).includes('Novi'));
-      await p.click('[data-dl="set"]'); await p.click('[data-dl="forget"]'); await p.click('[data-dl="forget2"]'); await p.waitForSelector('#daily');
+      await p.click('[data-dl="set"]'); await p.click('[data-dl="forget"]'); await p.click('[data-dl="forget0"]'); await p.waitForSelector('#app [data-dl="forget"]'); await p.click('[data-dl="forget"]'); await p.click('[data-dl="forget2"]'); await p.waitForSelector('#daily');
       assert.equal(await p.evaluate(() => localStorage.getItem('mz_daily_sec')), null);
       assert.ok(![...core.store.players.values()].some((r) => r.name === 'Novi'), 'igrač je obrisan sa servera');
       assert.equal(t.errors.length, 0, t.errors.join('|'));
