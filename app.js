@@ -1527,15 +1527,16 @@
   window.addEventListener('pageshow', resumeConnection);
   window.addEventListener('pagehide', () => { clearInputBindings(); saveGuestRecovery(); });
 
-  // keep = ekran se ne crta ponovno (pozivatelj sam mijenja što treba na mjestu, npr. „Nastavi” na ploči bodova)
-  function sendInput(inp, keep) {
+  // keepDraw: ekran se ne crta ponovno (pozivatelj sam mijenja što treba na mjestu, npr. „Nastavi” na ploči bodova)
+  let keepDraw = false;
+  function sendInput(inp) {
     AUDIO.play('confirm');
     inp.s = L.s;
     L.sent = inp; L.sentAt = Date.now(); L.lastRetryAt = L.sentAt; L.receiptRetries = 0;
     if (Number.isInteger(inp.c)) diagnostic('answer_sent');
     if (isLocalHost()) game.setInput(PID, inp);
     else netSend({ t: 'in', in: inp });
-    if (keep && S) { lastSig = phoneSig(S); return; }
+    if (keepDraw && S) { lastSig = phoneSig(S); return; }
     phoneRender(true);
   }
   function pactSend(a) {
@@ -2463,7 +2464,7 @@
   }
   function bindKr(d) {
     // bez ponovnog crtanja ekrana: tipka se samo zatamni na istom mjestu (crtanje ispočetka na mobitelu trepne slikama)
-    bind('krok', () => { if (L.sent) return; const b = document.getElementById('krok'); L.sent = { ok: 1 }; sendInput({ ok: 1 }, !!b); if (b) { b.disabled = true; b.textContent = 'Čekamo ostale…'; } else phoneRender(false); });
+    bind('krok', () => { if (L.sent) return; const b = document.getElementById('krok'); L.sent = { ok: 1 }; keepDraw = !!b; try { sendInput({ ok: 1 }); } finally { keepDraw = false; } if (b) { b.disabled = true; b.textContent = 'Čekamo ostale…'; } else phoneRender(false); });
   }
   // ----- izazov vođi: javni prijedlog na ploči -----
   function krChallenge(d, me) {
