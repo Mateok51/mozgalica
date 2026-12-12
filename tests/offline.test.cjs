@@ -142,3 +142,58 @@ test('requests to other origins and non-GET requests are left alone', async () =
   assert.equal(await w.dispatch({ ...w.request('/x.webp'), url: 'https://other.example/x.webp' }), 'NOT-HANDLED');
   assert.equal(await w.dispatch({ ...w.request('/x.webp'), method: 'POST' }), 'NOT-HANDLED');
 });
+
+// Lažne predmemorije s ETagom i server koji odgovara 304 kad se datoteka nije promijenila.
+function releaseWorker({ caches: start, server = {}, offline = false, version = 'mozgalica-v5' }) {
+  const O = 'https://example.test/', added = [], fetched = [];
+  const abs = (r) => new URL(typeof r === 'string' ? r : r.url, O).href;
+  const res = (body, etag) => ({ body, status: 200, ok: true, headers: { get: (k) => (k === 'etag' ? etag : null) } });
+  const mk = (entries) => { const m = new Map(Object.entries(entries).map(([u, [b, t]]) => [abs(u), res(b, t)])); return {
+    m, keys: async () => [...m.keys()].map((url) => ({ url })), match: async (r) => m.get(abs(r)),
+    put: async (r, v) => { m.set(abs(r), v); },
+    addAll: async (us) => { added.push(...us); us.forEach((u) => m.set(abs(u), res('net', null))); } }; };
+  const all = Object.fromEntries(Object.entries(start).map(([k, v]) => [k, mk(v)]));
+  const handlers = {};
+  const ctx = vm.createContext({
+    self: { addEventListener: (n, f) => { handlers[n] = f; }, location: { origin: O.slice(0, -1) }, skipWaiting() {}, clients: { claim() {} } },
+    caches: { open: async (k) => (all[k] = all[k] || mk({})), keys: async () => Object.keys(all), match: async () => undefined, delete: async () => true },
+    fetch: async (u, opt) => {
+      fetched.push(u); if (offline) throw new Error('offline');
+      const cur = server[new URL(u).pathname.slice(1)] || ['?', 'etag-new'];
+      return opt && opt.headers && opt.headers['If-None-Match'] === cur[1] ? { status: 304, ok: false } : res(cur[0], cur[1]);
+    },
+    URL, Promise, console,
+  });
+  vm.runInContext(sw.replace(/const CACHE = '[^']+'/, "const CACHE = '" + version + "'"), ctx);
+  return { run: async () => { let done; handlers.install({ waitUntil: (p) => { done = p; } }); await done; return { fresh: all[version].m, added, fetched }; }, O };
+}
+
+test('a new release reuses unchanged images, sounds and fonts from the newest older cache, checked against the server', async () => {
+  const fonts = CORE.filter((u) => /\.woff2$/.test(u));
+  const old = Object.fromEntries(fonts.map((u) => [u, ['font-old', 'f-' + u]]));
+  const w = releaseWorker({
+    caches: {
+      'mozgalica-v3': { './ui/logo.webp': ['logo-v3', 'e-logo-3'], './audio/tap.mp3': ['tap-v3', 'e-tap'] },
+      'mozgalica-v4': { './ui/logo.webp': ['logo-v4', 'e-logo-4'], './app.js': ['app-v4', 'e-app'], './ui/sluz.webp': ['sluz-old', 'e-sluz-old'], ...old },
+      'mozgalica-v9': { './ui/novo.webp': ['iz-novije', 'e-novo'] },
+      'drugo': { './ui/x.webp': ['x', 'e-x'] },
+    },
+    server: { 'ui/logo.webp': ['logo-v4', 'e-logo-4'], 'audio/tap.mp3': ['tap-v3', 'e-tap'], 'ui/sluz.webp': ['sluz-nova', 'e-sluz-new'], ...Object.fromEntries(fonts.map((u) => [u.slice(2), ['font-old', 'f-' + u]])) },
+  });
+  const { fresh, added } = await w.run(); const O = w.O;
+  assert.equal(fresh.get(O + 'ui/logo.webp').body, 'logo-v4', 'the newest older cache wins');
+  assert.equal(fresh.get(O + 'audio/tap.mp3').body, 'tap-v3', 'a file only in an older cache is still reused');
+  assert.equal(fresh.get(O + 'ui/sluz.webp').body, 'sluz-nova', 'a file changed under the same name is downloaded again');
+  assert.notEqual((fresh.get(O + 'app.js') || {}).body, 'app-v4', 'code is never carried over: it always comes from the new release');
+  assert.ok(!fresh.has(O + 'ui/novo.webp'), 'a newer cache (rollback) is not used');
+  assert.ok(!fresh.has(O + 'ui/x.webp'), 'only caches of this game are reused');
+  assert.ok(fonts.length && fonts.every((u) => !added.includes(u)), 'fonts already carried over are not downloaded again');
+  assert.ok(added.includes('./index.html') && added.includes('./styles.css'), 'code of the new release is downloaded at install');
+});
+
+test('without network the old copy is kept, and a file without an ETag is never carried over', async () => {
+  const w = releaseWorker({ offline: true, caches: { 'mozgalica-v4': { './ui/logo.webp': ['logo-v4', 'e-logo'], './ui/bez.webp': ['bez', null] } } });
+  const { fresh } = await w.run();
+  assert.equal(fresh.get(w.O + 'ui/logo.webp').body, 'logo-v4');
+  assert.ok(!fresh.has(w.O + 'ui/bez.webp'));
+});
