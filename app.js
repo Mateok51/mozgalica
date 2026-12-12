@@ -2783,8 +2783,8 @@
     function start(box) {
       if (!hold || box !== curBox) return;
       if (window.__sceneFreeze) { setTimeout(() => start(box), 100); return; }   // samo alat tools/scene-ghost.cjs
-      hold = false; tIn = performance.now(); $app.classList.remove('scene-frz');
-      // CSS animacija; nova scena dotad stoji (scene-frz pauzira njezine animacije, i ulazak i unutarnje)
+      hold = false; $app.classList.remove('scene-frz');
+      // CSS animacija. Nova scena se ne skriva dok duh čeka: WebKit je i sa skrivanjem (opacity, pauzirane animacije) zaglavljivao dnevnu turu
       box.classList.add('go'); if (box._bg) box._bg.classList.add('go');
       setTimeout(() => { box.remove(); if (box._bg) box._bg.remove(); }, OUT + 60);
     }
@@ -2843,10 +2843,10 @@
       $app.style.setProperty('--pel', Math.round(now - t0) + 'ms');
       // ponovno iscrtavanje tijekom prijelaza nastavlja isti ulazak (pozivatelj je možda zamijenio klase)
       if (hold || now - tIn < IN + 60) keep.forEach((c) => $app.querySelectorAll(':scope > .' + c).forEach((e) => e.classList.add('scene-keep')));
-      // ulazak nove scene: dok duh čeka (hold) stoji na početku (scene-frz), a ponovni crtež nakon toga nastavlja gdje je stao
-      if (now - tIn < IN + 60) { $app.classList.add('scene-in'); if (!hold) $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
+      // nova scena odmah počinje ulazak ispod duha; ponovni crtež tijekom prijelaza nastavlja gdje je stao
+      if (now - tIn < IN + 60) { $app.classList.add('scene-in'); if (!(hold && window.__sceneFreeze)) $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
       else $app.classList.remove('scene-in');
-      if (hold) $app.classList.add('scene-frz');
+      if (hold && window.__sceneFreeze) $app.classList.add('scene-frz');   // samo alat tools/scene-ghost.cjs: i ulazak nove scene stoji
       ph0 = ph; cls0 = $app.className;
       PRELOAD.on(ph);
     }
