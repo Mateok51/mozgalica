@@ -4,7 +4,7 @@ const root = path.join(__dirname, '..');
 // Test uses the real demo game, switching its rendering to host mode for invitation controls.
 const html = require('./page-source.cjs')
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '')
-  .replace('  setInterval(tick, 100);', '  setInterval(tick, 100); window.reviewHost=()=>{mode="hostp";phoneRender(true)};');
+  .replace('  setInterval(tick, 100);', '  setInterval(tick, 100); window.reviewHost=(solo)=>{mode="hostp";if(solo&&S){window.fullP=window.fullP||S.P;S.P=solo>0?S.P.slice(0,1):window.fullP;}phoneRender(true)};');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   try {
@@ -20,6 +20,19 @@ const html = require('./page-source.cjs')
       await p.evaluate(() => reviewHost());
       await p.locator('#lobInv').click(); await p.locator('#invModal').waitFor(); await p.locator('#invClose').click();
       const base = await p.locator('#dstart').boundingBox();
+      // sam u sobi (kao kad domaćin tek otvori sobu): kad svi likovi ne stanu, jedan od skrivenih mora vidljivo viriti
+      await p.evaluate(() => reviewHost(1)); await p.locator('#lobAvatar').click(); await p.waitForTimeout(350);
+      {
+          const peek = await p.evaluate(() => {
+            const g = document.querySelector('#app .av-grid'), b = g.getBoundingClientRect();
+            const vis = [...g.querySelectorAll('.av-pick')].map((c) => { const r = c.getBoundingClientRect();
+              const w = Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left)), h = Math.max(0, Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top));
+              return (w * h) / (r.width * r.height); });
+            return { hidden: vis.filter((v) => v < 0.98).length, peek: vis.some((v) => v > 0.2 && v < 0.98) };
+          });
+          if (peek.hidden && !peek.peek) throw Error(`More avatars exist but none peeks at ${width}x${height}: ${JSON.stringify(peek)}`);
+      }
+      await p.locator('#lobAvatar').click(); await p.waitForTimeout(350); await p.evaluate(() => reviewHost(-1));
       await p.locator('#lobSettings').click(); await p.waitForTimeout(350); const botIcon=p.locator('.lob-bots .tavern-bot');if(!(await botIcon.count())||!(await botIcon.evaluate(e=>e.complete&&e.naturalWidth>0)))throw Error('Bot icon missing');
       for (let i = 0; i < 3; i++) { const add = p.locator('[data-bots="1"]'); if (await add.isDisabled()) break; await add.click(); await p.waitForTimeout(100); }
       if (await p.locator('#lobSetOv').count()) assert.equal(await p.$eval('#lobSetOv', (e) => getComputedStyle(e).animationName), 'none', 'promjena broja botova ne ponavlja ulaz prozora (ekran ne potamni)');

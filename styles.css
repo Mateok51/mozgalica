@@ -4451,3 +4451,11 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 
 /* pozornica moći (v186): niži i uži natpis; dva retka i dalje stanu */
 #app.phone .cast-banner { width: min(84%, 290px); min-height: 54px; font-size: 14px; line-height: 1.2; padding: 6px 4px 7px; border-left-width: 16px; border-right-width: 16px; column-gap: 0.35em; }
+
+/* Odabir lika kad nema mjesta za dva reda: jedan red koji se vuče vodoravno; sljedeći lik viri, a rub blijedi. */
+#app.lobfit .waiting-room .av-grid.av-strip { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+#app.lobfit .waiting-room .av-grid.av-strip::-webkit-scrollbar { display: none; }
+#app.lobfit .waiting-room .av-grid.av-strip > .av-pick { flex: 0 0 calc((100% - 24px) / 4.45); scroll-snap-align: start; }
+#app.lobfit .waiting-room .av-grid.av-strip.more-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+#app.lobfit .waiting-room .av-grid.av-strip.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px); mask-image: linear-gradient(90deg, transparent, #000 26px); }
+#app.lobfit .waiting-room .av-grid.av-strip.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent); }
