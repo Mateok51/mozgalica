@@ -37,7 +37,7 @@ function diff(a, b) { const A = png(a), B = png(b); let n = 0, tot = 0; for (let
   await page.evaluate(() => { window.__sceneFreeze = true; });
   const go = () => page.evaluate(() => { window.__sceneFreeze = false; });
   const stop = () => page.evaluate(() => { window.__sceneFreeze = true; });
-  const res = []; let prev = null;
+  const res = [], fades = []; let prev = null;
   // beskonačne animacije (svjećice, sjaj) stoje, da se razlikuje samo ono što prijelaz mijenja; duh ih preuzme zaustavljene
   // traka na vrhu (HUD) namjerno ostaje mirna i samo osvježi brojke: ne uspoređuje se
   const shot = async () => { await page.evaluate(() => { if (!document.getElementById('sg-hide')) document.head.insertAdjacentHTML('beforeend', '<style id="sg-hide">.p-top, .demo-bar { visibility: hidden !important; }</style>'); for (const a of document.getAnimations()) if (a.effect && a.effect.getComputedTiming().iterations === Infinity && a.playState === 'running') { a.currentTime = 0; a.pause(); } }); return page.screenshot({ caret: 'hide' }); };
@@ -45,7 +45,10 @@ function diff(a, b) { const A = png(a), B = png(b); let n = 0, tot = 0; for (let
   let nd = 0; const dump = (name, a, b) => { if (!process.env.DUMP) return; const f = path.join(process.env.DUMP, String(nd++).padStart(3, '0') + '-' + name.replace(/[^a-z0-9]+/gi, '_')); fs.writeFileSync(f + '-a.png', a); fs.writeFileSync(f + '-b.png', b); };
   const cmp = async (name) => { const g = await shot(); const d = diff(prev, g); if (d > LIMIT) dump(name, prev, g); res.push([name, d]); };
   const check = async (name) => { for (let i = 0; i < 20 && !(await ghost()); i++) await page.clock.runFor(50);   // npr. demo se otvara asinkrono
-    if (!(await ghost())) { res.push([name, null]); return; } await cmp(name); await go(); await page.clock.runFor(1200); await stop(); };
+    // otvoreni prozor (.inv-modal) nema duha: mora imati vlastiti ulazak iz prozirnog (npr. invIn)
+    if (!(await ghost())) { const m = await page.evaluate(() => { const el = [...document.querySelectorAll('.inv-modal')].pop(); if (!el) return null;
+      const a = el.getAnimations().find((x) => { const k = x.effect.getKeyframes(); return k.length && k[0].opacity !== undefined && +k[0].opacity < 0.1; }); return a ? Math.round(a.effect.getTiming().duration) : 0; });
+      if (m) fades.push([name, m]); else res.push([name, null]); return; } await cmp(name); await go(); await page.clock.runFor(1200); await stop(); };
   const click = async (sel, name) => { await page.clock.runFor(1500); prev = await shot(); await page.evaluate((s) => document.querySelector(s).click(), sel); await check(name); };
   await click('#play', 'početni > Igraj'); await click('#homeBack', 'Igraj > početni'); await click('#settings', 'početni > Postavke');
   await click('#homeSeason', 'Postavke > prozor Tema'); await click('#seasonClose', 'prozor Tema zatvoren');
@@ -69,6 +72,8 @@ function diff(a, b) { const A = png(a), B = png(b); let n = 0, tot = 0; for (let
   const seen = new Map(); for (const [n, d] of res) { const o = seen.get(n); if (!o || (d !== null && (o === null || d > o))) seen.set(n, d); }
   let bad = 0;
   for (const [n, d] of seen) { const f = d === null ? 'bez prijelaza' : (d * 100).toFixed(1) + ' %'; if (d !== null && d > LIMIT) bad++; console.log((d !== null && d > LIMIT ? '  SKOK  ' : '        ') + n.padEnd(34) + f); }
-  console.log(W + 'x' + H + ': prijelaza ' + seen.size + ', sa skokom ' + bad + ', pogreške stranice: ' + errors.length + (errors.length ? '\n  ' + [...new Set(errors)].slice(0, 5).join('\n  ') : ''));
+  for (const [n, ms] of fades) console.log('        ' + n.padEnd(34) + 'prozor ulazi ' + ms + ' ms');
+  const none = [...seen.values()].filter((d) => d === null).length;
+  console.log(W + 'x' + H + ': prijelaza ' + (seen.size + fades.length) + ', sa skokom ' + bad + ', bez prijelaza ' + none + ', pogreške stranice: ' + errors.length + (errors.length ? '\n  ' + [...new Set(errors)].slice(0, 5).join('\n  ') : ''));
   await browser.close();
 })().catch((e) => { console.error(e); process.exit(2); });

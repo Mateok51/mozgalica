@@ -2843,7 +2843,7 @@
       // ponovno iscrtavanje tijekom prijelaza nastavlja isti ulazak (pozivatelj je možda zamijenio klase)
       if (hold || now - tIn < IN + 60) keep.forEach((c) => $app.querySelectorAll(':scope > .' + c).forEach((e) => e.classList.add('scene-keep')));
       // nova scena odmah počinje ulazak ispod duha (bez skrivanja klasom scene-hold: WebKit je s njom zaglavljivao dnevnu turu)
-      if (now - tIn < IN + 60) { $app.classList.add('scene-in'); $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
+      if (now - tIn < IN + 60) { $app.classList.add('scene-in'); if (!(hold && window.__sceneFreeze)) $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
       else $app.classList.remove('scene-in');
       if (hold && window.__sceneFreeze) $app.classList.add('scene-frz');   // samo alat tools/scene-ghost.cjs: i ulazak nove scene stoji
       ph0 = ph; cls0 = $app.className;
