@@ -142,3 +142,31 @@ test('requests to other origins and non-GET requests are left alone', async () =
   assert.equal(await w.dispatch({ ...w.request('/x.webp'), url: 'https://other.example/x.webp' }), 'NOT-HANDLED');
   assert.equal(await w.dispatch({ ...w.request('/x.webp'), method: 'POST' }), 'NOT-HANDLED');
 });
+
+test('a new release reuses images, sounds and fonts from the previous cache instead of downloading them again', async () => {
+  const O = 'https://example.test/';
+  const mk = (urls) => { const m = new Map(urls.map((u) => [new URL(u, O).href, { body: u }])); return {
+    m, keys: async () => [...m.keys()].map((url) => ({ url })),
+    match: async (r) => m.get(new URL(typeof r === 'string' ? r : r.url, O).href),
+    put: async (r, res) => { m.set(new URL(typeof r === 'string' ? r : r.url, O).href, res); },
+    addAll: async (us) => { added.push(...us); us.forEach((u) => m.set(new URL(u, O).href, { body: 'net' })); } }; };
+  const added = [];
+  const coreMedia = CORE.filter((u) => /\.woff2$/.test(u));
+  const caches = { 'mozgalica-v1': mk(['./ui/logo.webp', './audio/tap.mp3', './app.js', ...coreMedia]), 'drugo': mk(['./ui/x.webp']) };
+  const sw2 = sw.replace(/const CACHE = '[^']+'/, "const CACHE = 'mozgalica-v2'");
+  const handlers = {};
+  const ctx = vm.createContext({
+    self: { addEventListener: (n, f) => { handlers[n] = f; }, location: { origin: O.slice(0, -1) }, skipWaiting() {}, clients: { claim() {} } },
+    caches: { open: async (k) => (caches[k] = caches[k] || mk([])), keys: async () => Object.keys(caches), match: async () => undefined, delete: async () => true },
+    fetch: async () => { throw new Error('no network in this test'); }, URL, Promise, console,
+  });
+  vm.runInContext(sw2, ctx);
+  let done; handlers.install({ waitUntil: (p) => { done = p; } }); await done;
+  const fresh = caches['mozgalica-v2'].m;
+  assert.equal(fresh.get(O + 'ui/logo.webp').body, './ui/logo.webp', 'image carried over from the old cache');
+  assert.ok(fresh.has(O + 'audio/tap.mp3'));
+  assert.notEqual((fresh.get(O + 'app.js') || {}).body, './app.js', 'code is never carried over: it always comes from the new release');
+  assert.ok(!fresh.has(O + 'ui/x.webp'), 'only caches of this game are reused');
+  assert.ok(coreMedia.length && coreMedia.every((u) => !added.includes(u)), 'fonts already carried over are not downloaded again');
+  assert.ok(added.includes('./index.html') && added.includes('./styles.css'), 'code of the new release is downloaded at install');
+});

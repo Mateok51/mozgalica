@@ -1,6 +1,6 @@
 // Mozgalica: kod igre (HTML, JS, CSS) uvijek ide preko mreže, a bez interneta se poslužuje zadnja spremljena verzija.
 // Slike, zvukovi i fontovi poslužuju se iz predmemorije odmah, a u pozadini se osvježavaju (brže otvaranje na slaboj mreži).
-const CACHE = 'mozgalica-v188';
+const CACHE = 'mozgalica-v189';
 const CORE = ['./', './index.html', './styles.css', './fonts/cinzel-800-latin.woff2', './fonts/cinzel-800-latin-ext.woff2', './fonts/nunito-latin.woff2', './fonts/nunito-latin-ext.woff2', './runtime-config.js', './cloud-transport.js', './diagnostics.js', './season.js', './daily.js', './app.js', './sw-register.js', './engine.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './vendor/qrcode.js', './ui/challenge-medal.webp', './ui/bomb-effect.webp', './ui/bug-effect.webp', './ui/bot-medal.webp', './ui/pwm-utjeha.webp'];
 // Pitanja (800 KB) treba samo uređaj koji vodi igru ili demo, pa se ne preuzimaju pri instalaciji ni u pozadini za goste.
 // Kad domaćin prvi put otvori sobu, spremi ih fetch rukovatelj ispod i dalje rade bez mreže. Popis provjerava tests/offline.test.cjs.
@@ -34,8 +34,26 @@ const EXTRA = [
   './ui/pwm-grick.webp', './ui/pwm-led.webp', './ui/pwm-oklada.webp', './ui/pwm-pola.webp', './ui/pwm-sluz.webp', './ui/bg-tavern-christmas.webp', './ui/pwm-stit.webp',
   './ui/qpanel3.webp', './ui/round3.webp', './ui/step.webp', './ui/timer2.webp', './ui/bar-top.webp', './ui/bar-track.webp', './ui/sign3.webp', './ui/sign-arc.webp', './ui/pp-card4.webp', './ui/hdr.webp', './ui/hdr-plain.webp', './ui/hdr-top.webp', './ui/rosette.webp', './ui/pp-tab.webp', './ui/coin3.webp', './ui/pp-badge.webp', './ui/medal1.webp', './ui/medal2.webp', './ui/medal3.webp', './ui/key4.webp', './ui/pad4.webp', './ui/qnum.webp', './ui/bet-green.webp', './ui/bet-blue.webp', './ui/bet-gold.webp', './ui/bet-red.webp', './ui/bet-silver.webp', './ui/bet-bronze.webp', './ui/win-pod.webp', './ui/win-title.webp', './ui/btn-green4.webp', './ui/row-parch.webp', './ui/row-wood.webp', './ui/rosette1.webp', './ui/rosette2.webp', './ui/rosette3.webp', './ui/lob-card.webp', './ui/lob-card2.webp', './ui/lob-ring.webp', './ui/lob-title.webp', './ui/tag-green.webp', './ui/tag-yellow.webp', './ui/code-plaque.webp', './ui/lob-frame.webp', './ui/btn-avatar.webp', './ui/btn-settings.webp', './ui/btn-invite.webp', './ui/set-sign.webp', './ui/set-panel.webp', './ui/set-minus.webp', './ui/set-plus.webp', './ui/set-counter.webp', './ui/bot-gold.webp', './ui/bot-iron.webp', './ui/set-rope.webp', './ui/rope-plain.webp', './ui/rope-bow.webp', './ui/set-ribbon.webp', './ui/set-orn-l.webp', './ui/set-orn-r.webp', './ui/btn-parch.webp', './ui/btn-red4.webp', './ui/ic-hourglass.webp', './ui/ic-dice.webp', './ui/ic-chain.webp', './ui/ic-bolt2.webp', './ui/ic-xswords.webp', './ui/ic-crown2.webp', './ui/ic-pyramid.webp', './ui/chip-off.webp', './ui/chip-on.webp', './ui/tgl-off.webp', './ui/tgl-on.webp', './ui/hang.webp', './ui/qframe.webp', './ui/mark-ok.webp', './ui/mark-no.webp',
 ];
+// Objave su česte, a slike, zvukovi i fontovi se rijetko mijenjaju: nova predmemorija preuzima ih iz stare umjesto da ih
+// svaki igrač nakon svake objave ponovno preuzme (oko 4 MB). Promijenjenu datoteku osvježava pozadinska provjera (refresh) pri prvoj upotrebi.
+async function carryMedia(c) {
+  for (const k of await caches.keys()) {
+    if (k === CACHE || !/^mozgalica-/.test(k)) continue;
+    const old = await caches.open(k);
+    for (const req of await old.keys()) {
+      if (!MEDIA.test(new URL(req.url).pathname) || (await c.match(req))) continue;
+      const res = await old.match(req);
+      if (res) await c.put(req, res);
+    }
+  }
+}
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(async (c) => {
+    await carryMedia(c).catch(() => {});
+    const need = [];
+    for (const u of CORE) if (!(MEDIA.test(u) && (await c.match(u)))) need.push(u);
+    await c.addAll(need);
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
