@@ -4450,4 +4450,4 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 @keyframes walkIn { from { transform: translate(var(--wx), var(--wy, 70vh)) scale(var(--ws, 1)); opacity: var(--wo, 0); } 12% { opacity: 1; } }
 
 /* pozornica moći (v186): niži i uži natpis; dva retka i dalje stanu */
-.phone .cast-banner { width: min(84%, 290px); min-height: 54px; font-size: 14px; line-height: 1.2; padding-top: 6px; padding-bottom: 7px; }
+#app.phone .cast-banner { width: min(84%, 290px); min-height: 54px; font-size: 14px; line-height: 1.2; padding: 6px 4px 7px; border-left-width: 16px; border-right-width: 16px; column-gap: 0.35em; }

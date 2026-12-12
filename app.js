@@ -2146,7 +2146,7 @@
           if (!e.cap) { const sh = ta.querySelector('.cshield'); sh.classList.remove('hit'); void sh.offsetWidth; sh.classList.add('hit'); }
           burst(end.x, end.y, 20, { color: '#fff', shape: 'spark', v: 8 }); burst(end.x, end.y, 10, { color: COL.stit, v: 5 });
           flyAway(end, dir, e.p); snd('step');
-          banner(e.cap ? '<b>Zaustavljeno!</b> ' + esc(tp.n) + ' već ima najviše napada' : '<b class="pw-stit">Odbijeno!</b> ' + esc(tp.n) + ' ima štit');
+          banner(e.cap ? '<b>Stop!</b> ' + esc(tp.n) + ' ima dosta napada' : '<b class="pw-stit">' + esc(tp.n) + ' ima štit!</b>');
           pose(fa, fp.a, 'shocked', 'jolt'); pose(ta, tp.a, 'victory', 'cheer');
         } else {
           snd(SND[e.p]); shake();
@@ -2159,7 +2159,7 @@
         await sleep(per * 0.42); if (my !== run) return;
         pose(fa, fp.a, 'idle');
       }
-      banner('Spremni? Slijedi pitanje!');
+      banner('Slijedi pitanje!');
     }
 
     function start(el, d, sound) {
@@ -2174,7 +2174,7 @@
           const attack = d.ev.some(e => e.f === player.id);
           pose(act, player.a, hit ? 'shocked' : attack ? 'attack' : 'idle');
         });
-        const b = el.querySelector('#castBanner'); if (b) b.textContent = 'Moći su aktivirane. Slijedi pitanje.';
+        const b = el.querySelector('#castBanner'); if (b) b.textContent = 'Slijedi pitanje!';
         return;
       }
       fit();
