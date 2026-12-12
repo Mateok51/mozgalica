@@ -105,11 +105,14 @@ const HOWTO = {
   sort: { n: 'Razvrstavanje', i: '🗂️', r: ['Razvrstaj pojmove u prave košare.'] },
   link: { n: 'Spajanje parova', i: '🔗', r: ['Spoji pojmove koji čine par.'] },
   order: { n: 'Poredaj', i: '🔢', r: ['Poredaj pojmove zadanim redom, npr. od najmanjeg do najvećeg.'] },
-  hilo: { n: 'Više ili manje', i: '⚖️', r: ['Odaberi točan odgovor. Prva greška prekida niz.'] },
+  hilo: { n: 'Više ili manje', i: '⚖️', r: ['Odaberi točan odgovor.', 'Imaš 3 života: treća greška je kraj.'] },
   blitz: { n: 'Munjeviti krug', i: '⚡', r: ['Točno ili netočno: što više u 30 sekundi.', 'Točno +100, netočno −50.'] },
   maj: { n: 'Što misli većina?', i: '🗳️', r: ['Odaberi isto što i većina: to nosi bodove.'] },
 };
 const CHALLENGES = ['sort', 'link', 'order', 'hilo', 'blitz', 'maj'];
+// Više ili manje: broj grešaka koje igrač smije napraviti (treća završava igru); točni se broje do tada
+const HILO_LIVES = 3;
+function hiloCount(a, list) { let ok = 0, miss = 0; for (let i = 0; i < a.length && i < list.length && miss < HILO_LIVES; i++) { if (a[i] === list[i].w) ok++; else miss++; } return { ok, miss }; }
 // skupine izazova po osjećaju igre (Smart Game Director izmjenjuje skupine)
 const KIND = { who: 'assoc', emoji: 'assoc', order: 'logic', hilo: 'logic', sort: 'logic', link: 'logic', blitz: 'fast', maj: 'social' };
 const DATA_KEY = { who: 'who', emoji: 'emoji', order: 'order', hilo: 'hilo', blitz: 'tf', maj: 'maj', sort: 'sort', link: 'link' };
@@ -500,7 +503,7 @@ function createGame(o) {
   // Izbor kategorija: nedavno ponuđene i upravo odigrane kategorije rjeđe se vraćaju; uz postavku „povezane kategorije”
   // pobjednička kategorija povećava šansu srodnih (najviše 2 od 4 ponuđene), ostale ostaju nasumične.
   const CAT_GROUPS = [
-    ['Film i TV', 'Serije', 'Crtani filmovi', 'Superjunaci i stripovi', 'Anime', 'Glazba', 'Estrada i slavne osobe', 'Slavni parovi i obitelji', 'Eurosong'],
+    ['Film i TV', 'Serije', 'Prijatelji', 'Crtani filmovi', 'Superjunaci i stripovi', 'Anime', 'Glazba', 'Estrada i slavne osobe', 'Slavni parovi i obitelji', 'Eurosong'],
     ['Sport', 'Nogomet', 'Olimpijske igre', 'Rekordi i superlativi', 'Automobili i promet'],
     ['Znanost', 'Kemija', 'Matematika i brojevi', 'Ljudsko tijelo', 'Svemir', 'Izumi i otkrića', 'Tehnologija i internet', 'Vrijeme i klima'],
     ['Životinje', 'Biljke i priroda', 'More i oceani', 'Dinosauri i prapovijest', 'Vrijeme i klima'],
@@ -976,8 +979,7 @@ function createGame(o) {
   }
   function scoreHilo() {
     scoreRun('hiloReveal', (p) => {
-      let n = 0; const a = p.hlA || [];
-      while (n < a.length && a[n] === G.hl.list[n].w) n++;
+      const n = hiloCount(p.hlA || [], G.hl.list).ok;
       p.cnt = n;
       return n * 120 + (n === G.hl.list.length ? 200 : 0);
     });
@@ -2003,7 +2005,7 @@ function createGame(o) {
         return { s, c: right ? G.q.a : pick(wrong), t: now() - G.startedAt };
       }
       case 'order': return { s, r: Math.random() < 0.45 ? G.or.key.slice() : shuffle(G.or.key.slice()) };
-      case 'hilo': { const r = []; for (const x of G.hl.list) { const ok = Math.random() < 0.72; r.push(ok ? x.w : 1 - x.w); if (!ok) break; } return { s, r }; }
+      case 'hilo': { const r = []; let miss = 0; for (const x of G.hl.list) { const ok = Math.random() < 0.72; r.push(ok ? x.w : 1 - x.w); if (!ok && ++miss >= HILO_LIVES) break; } return { s, r }; }
       case 'num': return { s, r: G.nm.list.map((x) => (G.nm.k === 'god' ? Math.max(0, Math.min(2100, x.a + Math.round((Math.random() - 0.5) * 16))) : Math.max(0, Math.round(x.a * (0.6 + Math.random() * 0.8))))) };
       case 'blitz': { const n = Math.min(G.bz.list.length, 9 + rnd(10)); return { s, f: 1, r: G.bz.list.slice(0, n).map((x) => (Math.random() < 0.72 ? x[1] : 1 - x[1])) }; }
       case 'maj': return { s, v: rnd(G.mj.q.o.length) };

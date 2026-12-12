@@ -2307,7 +2307,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v186</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v187</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2962,7 +2962,7 @@
       case 'howto': h = tvTop(d, 'Kako se igra') + howtoHtml(d) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'order': h = tvTop(d, 'Poredajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div><div class="mg-s">od <b>' + esc(d.or.lo) + '</b> do <b>' + esc(d.or.hi) + '</b></div><div class="chips">' + d.or.it.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'orderReveal': h = tvTop(d, 'Točan poredak') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div>' + orderSolution(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
-      case 'hilo': h = tvTop(d, 'Igrajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Prva greška prekida niz. Tko će imati najdulji niz?</div></div></div>' + lineup(d, { check: true }); break;
+      case 'hilo': h = tvTop(d, 'Igrajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Svatko ima 3 života. Tko će imati najviše točnih?</div></div></div>' + lineup(d, { check: true }); break;
       case 'hiloReveal': h = tvTop(d, 'Rezultati') + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-list">' + d.hl.list.slice(0, 4).map((x) => '<div class="mg-q">' + esc(x.q) + ' <b>' + esc(x.a[x.w]) + '</b>' + (x.v ? ' (' + esc(x.v[x.w]) + ')' : '') + '</div>').join('') + '</div>' + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'num': h = tvTop(d, 'Upišite na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div><div class="mg-s">' + (d.nm.k === 'god' ? 'Točno +200, do 2 godine +150, do 5 +100, do 10 +50' : 'Unutar 10 % +200, unutar 25 % +100') + '</div><div class="mg-list">' + d.nm.list.map((x, i) => '<div class="mg-btn"><span class="n">' + (i + 1) + '</span>' + esc(x.q) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'numReveal': h = tvTop(d, 'Točni odgovori') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div>' + numSolution(d, null) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
@@ -3270,7 +3270,7 @@
       case 'blitz': h = head + timerHtml() + blitzPhone(d, me); break;
       case 'maj': h = head + timerHtml() + majPhone(d, me); break;
       case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', orderSolution(d, L.sent && L.sent.r), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
-      case 'hiloReveal': h = head + chalReveal(d, me, 'Više ili manje', '', 'Niz: ' + (me.k || 0) + ' točnih', (me.k || 0) + ' × 120' + (d.hl && me.k === d.hl.list.length && me.k > 0 ? ' + 200 bonus' : '')); break;
+      case 'hiloReveal': h = head + chalReveal(d, me, 'Više ili manje', '', 'Točnih: ' + (me.k || 0), (me.k || 0) + ' × 120' + (d.hl && me.k === d.hl.list.length && me.k > 0 ? ' + 200 bonus' : '')); break;
       case 'blitzReveal': h = head + chalReveal(d, me, 'Munjeviti krug', '', mkImg(1) + ' ' + (me.k || 0) + ' · ' + mkImg(0) + ' ' + (me.x || 0), (me.k || 0) + ' × 100 − ' + (me.x || 0) + ' × 50' + ((me.k || 0) * 100 - (me.x || 0) * 50 < 0 ? ' · najmanje 0' : '')); break;
       case 'majReveal': {
         const inW = d.mj.win.includes(me.mv), none = !d.mj.win.length;
@@ -3539,7 +3539,7 @@
       order: () => ['Planeti: od <b>najmanjeg</b> do <b>najvećeg</b>', '<div class="ht-chips">' + [['Zemlja', 3], ['Merkur', 1], ['Jupiter', 4], ['Mars', 2]].map(([w, n]) => '<span class="ht-chip tap" style="--k:' + n + '"><i>' + n + '</i>' + esc(w) + '</span>').join('') + '</div>', 'Dodiruješ redom: Merkur, Mars, Zemlja, Jupiter.'],
       sort: () => ['Voće ili povrće?', step(1, chip('Jabuka') + '<em>➜</em>' + chip('Voće', 'ok')) + step(2, chip('Mrkva') + '<em>➜</em>' + chip('Povrće', 'ok')), 'Svaku karticu staviš u košaru kojoj pripada.'],
       link: () => ['Država i glavni grad', step(1, chip('Francuska') + '<em>＋</em>' + chip('Pariz', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>') + step(2, chip('Španjolska') + '<em>＋</em>' + chip('Madrid', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Dodirneš jedan pojam, pa onaj koji mu pripada.'],
-      hilo: () => ['Koji grad ima više stanovnika?', '<div class="ht-two">' + chip('Split', 'ok tap', 1) + chip('Rijeka', '', 1) + '</div>', 'Točan odgovor produžuje niz. Prva greška ga prekida.'],
+      hilo: () => ['Koji grad ima više stanovnika?', '<div class="ht-two">' + chip('Split', 'ok tap', 1) + chip('Rijeka', '', 1) + '</div>', 'Svaki točan odgovor donosi bodove. Imaš 3 života: treća greška završava igru.'],
       blitz: () => ['„Mjesec nema vlastitu svjetlost.”', '<div class="ht-two">' + chip('Točno  +100', 'ok tap', 1) + chip('Netočno  −50', '', 1) + '</div>', 'Što više tvrdnji u 30 sekundi.'],
       maj: () => ['Bolji doručak?', '<div class="ht-chips">' + chip('Palačinke  ●●●', 'ok tap', 1) + chip('Burek  ●') + chip('Žitarice  ●') + '</div>', 'Većina je izabrala palačinke: bodove dobivaju oni koji su izabrali isto.'],
       who: () => ['Tko sam ja?', step(1, chip('Rođen sam 1856. u Lici.')) + step(2, chip('Razvio sam izmjeničnu struju.')) + step(3, chip('Nikola Tesla', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Tragovi stižu jedan po jedan; što ranije pogodiš, više bodova.'],
@@ -3602,15 +3602,18 @@
         (o.v ? '<span class="val">' + esc(o.v[i]) + '</span>' : '') + (has ? '<span class="or-mk" aria-label="' + (ok ? 'točno' : 'netočno') + '">' + mkImg(ok) + '</span>' : '') + '</div>';
     }).join('') + '</div>';
   }
+  // Više ili manje: 3 života (isto pravilo kao HILO_LIVES/hiloCount u engine.js)
+  const HILO_LIVES = 3;
+  function hiloCount(a, list) { let ok = 0, miss = 0; for (let i = 0; i < a.length && i < list.length && miss < HILO_LIVES; i++) { if (a[i] === list[i].w) ok++; else miss++; } return { ok, miss }; }
   function hiloPhone(d, me) {
     const list = d.hl.list, st = L.hl || (L.hl = { i: 0, r: [], fb: '', ok: 1 });
     const fb = st.fb ? '<div class="mg-fb ' + (st.ok ? 'ok' : 'bad') + ' pop">' + esc(st.fb) + '</div>' : '<div class="mg-fb"></div>';
-    let n = 0; while (n < st.r.length && st.r[n] === list[n].w) n++;
-    if (L.sent || me.ok || st.i >= list.length) {
-      return '<div class="mg"><div class="mg-t">Više ili manje</div>' + fb + '<div class="mg-big">' + n + '</div><div class="mg-s">' + (n === list.length ? 'Savršen niz! Bonus +200' : 'točnih zaredom') + '</div><div class="waiting">Čekamo ostale…</div></div>';
+    const c = hiloCount(st.r, list), n = c.ok, lives = '<span class="hl-lives" aria-label="Životi: ' + (HILO_LIVES - c.miss) + ' od ' + HILO_LIVES + '">' + Array.from({ length: HILO_LIVES }, (_, i) => (i < HILO_LIVES - c.miss ? '❤️' : '🖤')).join('') + '</span>';
+    if (L.sent || me.ok || st.i >= list.length || c.miss >= HILO_LIVES) {
+      return '<div class="mg"><div class="mg-t">Više ili manje</div>' + fb + '<div class="mg-big">' + n + '</div><div class="mg-s">' + (n === list.length ? 'Savršeno! Bonus +200' : c.miss >= HILO_LIVES ? 'točnih · tri greške, kraj' : 'točnih') + '</div><div class="waiting">Čekamo ostale…</div></div>';
     }
     const x = list[st.i];
-    return '<div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Točni se spremaju · niz: <b>' + n + '</b> · ' + (st.i + 1) + '/' + list.length + '</div><div class="mg-q">' + esc(x.q) + '</div>' +
+    return '<div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Točnih: <b>' + n + '</b> · ' + lives + ' · ' + (st.i + 1) + '/' + list.length + '</div><div class="mg-q">' + esc(x.q) + '</div>' +
       '<div class="mg-two">' + x.a.map((a, k) => '<button class="mg-btn" data-hl="' + k + '">' + esc(a) + '</button>').join('') + '</div>' + fb + '</div>';
   }
   // Procjena / Koje godine?: vlastita brojčana tipkovnica (nema skakanja sustavne tipkovnice ni decimalnih znakova)
@@ -4623,12 +4626,12 @@
     }; });
     bind('ordUndo', () => { if (L.ord && L.ord.length) { L.ord.pop(); sendPartial({ r: [0, 1, 2, 3].map((k) => L.ord.indexOf(k)), p: 1 }); phoneRender(true); } });
     $app.querySelectorAll('[data-hl]').forEach((b) => { b.onclick = () => {
-      const st = L.hl, list = d.hl && d.hl.list; if (!st || !list || L.sent || st.i >= list.length) return;
+      const st = L.hl, list = d.hl && d.hl.list; if (!st || !list || L.sent || st.i >= list.length || hiloCount(st.r, list).miss >= HILO_LIVES) return;
       const k = +b.dataset.hl, x = list[st.i], ok = k === x.w;
       st.r.push(k); st.ok = ok ? 1 : 0; st.i++;
       st.fb = (ok ? '✓ ' : '✗ ') + x.a[x.w] + (x.v ? ' (' + x.v[x.w] + ' : ' + x.v[1 - x.w] + ')' : '');
       AUDIO.play(ok ? 'score' : 'wrong'); if (!ok) HAPTIC.error();
-      if (!ok || st.i >= list.length) sendInput({ r: st.r.slice() }); else { sendPartial({ r: st.r.slice(), p: 1 }); phoneRender(true); }
+      if (hiloCount(st.r, list).miss >= HILO_LIVES || st.i >= list.length) sendInput({ r: st.r.slice() }); else { sendPartial({ r: st.r.slice(), p: 1 }); phoneRender(true); }
     }; });
     $app.querySelectorAll('[data-nk]').forEach((b) => { b.onclick = () => {
       const st = L.nm, nm = d.nm, list = nm && nm.list; if (!st || !list || L.sent || st.i >= list.length) return;

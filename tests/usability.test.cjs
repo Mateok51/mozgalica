@@ -62,6 +62,24 @@ test('hilo: correct prefix survives timeout and does not prematurely finish the 
   } finally { s.game.stop(); }
 });
 
+test('hilo: 3 lives — points for every correct answer until the third mistake', () => {
+  const s = session('hilo');
+  try {
+    s.ready();
+    const key = s.game._G.hl.list.map(x => x.w);
+    // točno, krivo, točno, krivo, točno, krivo (treća greška), pa još dva točna koja se ne broje
+    const r = key.map((w, i) => ([1, 3, 5].includes(i) ? 1 - w : w));
+    assert.equal(s.input('one', { r }), true);
+    // drugi igrač: jedna greška na početku, zatim sve točno (7 točnih)
+    assert.equal(s.input('two', { r: key.map((w, i) => (i === 0 ? 1 - w : w)) }), true);
+    s.timeout();
+    assert.equal(s.game._p('one').cnt, 3);
+    assert.equal(s.game._p('one').gained, 360);
+    assert.equal(s.game._p('two').cnt, key.length - 1);
+    assert.equal(s.game._p('two').gained, (key.length - 1) * 120);
+  } finally { s.game.stop(); }
+});
+
 test('saved draft edits replace previous choices, including removing an answer', () => {
   const s = session('link');
   try {
