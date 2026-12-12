@@ -4428,3 +4428,15 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .dl-name input::placeholder { color: rgba(243, 227, 196, 0.55); }
 .dl-name input:focus { outline: 0; filter: drop-shadow(0 0 8px rgba(255, 180, 70, 0.7)); }
 #app .whoq li:not(.hold) { border: 0 solid transparent; border-width: 0 11px 0 9px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/row-parch.webp") 0 40 0 34 fill / 0 11px 0 9px / 0 stretch; }
+
+/* figurice (v183, kao na mockupu): stoje na dasci sa sjenom pod nogama (obris nije moguć: rubovi slika su poluprozirni pa bi
+   tamni obris od njih napravio mrlju); polica ostaje i dok likovi stoje na odgovorima, kao da su s nje sišli */
+.phone .bar-row .bw::after { content: ""; position: absolute; left: 16%; right: 16%; bottom: 17px; height: 8px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 8, 2, 0.75), rgba(20, 8, 2, 0.35) 60%, transparent); pointer-events: none; }
+.walker::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -3px; height: 8px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 8, 2, 0.7), rgba(20, 8, 2, 0.3) 60%, transparent); pointer-events: none; }
+.phone .bar-row.rv-hold::before { visibility: visible; }
+/* skriveni red u otkrivanju na istom mjestu kao red na ekranu pitanja (unutar donjeg razmaka #app) */
+#app.phone > .bar-row.rv-hold { bottom: var(--app-pb, 8px); }
+/* figurice na polici iste veličine kao na odgovorima (hodač 40x46) */
+.phone .bar-row .bw { width: min(17%, 46px); }
+.phone .bar-row .bw > .character-frame { height: auto; aspect-ratio: 40 / 46; margin-top: -9px; }   /* veća figurica bez višeg reda (ekran se ne smanjuje) */
+.phone .bar-row .bw > .character-frame > .av { object-position: 50% 100%; }

@@ -10,7 +10,7 @@ const engine = process.env.BROWSER || 'chromium';
 let html = require('./page-source.cjs');
 const anchor = '  setInterval(tick, 100);';
 assert.ok(html.includes(anchor));
-html = html.replace(anchor, anchor + ' window.testUI=(d,tv)=>{if(tv){mode="host";tvV(d);}else{mode="player";applyState(d);}}; window.testConnecting=()=>{mode="player";pcode="CKWL";S=null;PV=null;render();};');
+html = html.replace(anchor, anchor + ' window.testUI=(d,tv)=>{if(tv){mode="host";tvV(d);}else{mode="player";applyState(d);}}; window.testConnecting=()=>{mode="player";pcode="CKWL";S=null;PV=null;render();}; window.testHostLobby=(d)=>{mode="hostp";applyState(d);}; window.testReset=()=>reset();');
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => s.trim());
 (html.split('</head>')[0].match(/sha256-[A-Za-z0-9+/=]+/g) || []).forEach((h, i) => {
   html = html.replace(h, 'sha256-' + crypto.createHash('sha256').update(scripts[i]).digest('base64'));
@@ -79,6 +79,29 @@ function state(ph) {
     await page.waitForSelector('#gameMenuModal #gmLeave');
     assert.match(await page.locator('#gmLeave').textContent(), /Završi/);
     await page.locator('#gmClose').click();
+    // tipka/gesta „natrag”: u igri otvara izbornik, drugi put ga zatvara, a stranica ostaje
+    await page.evaluate((d) => window.testUI(d), state('question'));
+    await page.waitForSelector('#meMenu');
+    await page.locator('#app .p-q, #app .q-text').first().click({ force: true }).catch(() => {});
+    await page.goBack(); await page.waitForSelector('#gameMenuModal #gmClose');
+    await page.goBack(); await page.waitForFunction(() => !document.getElementById('gameMenuModal'));
+    assert.equal(await page.locator('#meMenu').count(), 1, 'natrag ne napušta igru');
+    assert.match(page.url(), /game\.test/);
+    // domaćin u predvorju s igračima: „Izađi” traži potvrdu (soba se zatvara za sve)
+    await page.evaluate((d) => window.testHostLobby(d), state('lobby'));
+    await page.waitForSelector('#app #leave');
+    await page.locator('#app #leave').click();
+    await page.waitForSelector('#gameMenuModal #gmYes');
+    assert.match(await page.locator('#gameMenuModal h2').textContent(), /Zatvoriti sobu/);
+    await page.locator('#gmNo').click();
+    assert.equal(await page.locator('#gameMenuModal').count(), 0);
+    assert.equal(await page.locator('#app #leave').count(), 1, 'ostaje u predvorju');
+    await page.evaluate(() => window.testReset());
+    // početni ekran: natrag iz podizbornika vraća na glavni izbornik
+    await page.waitForSelector('#app #settings'); await page.locator('#app #settings').click();
+    await page.waitForSelector('#app #homeBack');
+    await page.goBack(); await page.waitForSelector('#app #settings');
+    assert.equal(await page.locator('#app #homeBack').count(), 0);
     assert.deepEqual(errors, []);
     await context.close();
     console.log('game menu ok');
