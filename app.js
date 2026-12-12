@@ -2750,9 +2750,9 @@
     return { grab, put };
   })();
   const SCENE = (() => {
-    // Prijelaz scena: stara scena ostaje iznad nove kao „duh” (isti izgled i mjerilo) i polako izblijedi, a nova se ispod nje
-    // pojavi. Oboje kreće tek kad je nova scena stvarno nacrtana (dvije sličice), jer prvo iscrtavanje teške scene zna trajati
-    // i 200 ms; prije se cijelo pretapanje potrošilo za to vrijeme pa se vidio samo skok. Dijelovi koji su isti na oba ekrana
+    // Prijelaz scena: stara scena ostaje iznad nove kao „duh” (isti izgled i mjerilo) i izblijedi, a nova se ispod nje
+    // pojavi. Blijeđenje je WAAPI animacija, čije vrijeme kreće tek s prvom nacrtanom sličicom (prvo iscrtavanje teške scene
+    // zna trajati i 200 ms; CSS animacija duha ranije se za to vrijeme potrošila pa se vidio samo skok). Dijelovi koji su isti na oba ekrana
     // (logo, ploča, HUD) ne trepnu: nova scena brzo dođe do pune vidljivosti dok je duh još gotovo neproziran.
     const OUT = 220, IN = 150;
     let ph0 = null, t0 = 0, tIn = -1e9, cls0 = '', hold = false, ghostCss = false, keep = [], curBox = null;
@@ -2841,8 +2841,9 @@
           }
         } catch (e) {}
         hold = true;
-        let rafs = 0; const tick = () => { if (++rafs >= 2) start(box); else requestAnimationFrame(tick); };
-        requestAnimationFrame(tick); setTimeout(() => start(box), 250);   // skrivena kartica nema sličica
+        // blijeđenje kreće odmah: WAAPI animacija stvarno počinje tek s prvom nacrtanom sličicom nove scene (čekanje na
+        // requestAnimationFrame zaglavljivalo je WebKit u dnevnoj turi)
+        { const bx = box; Promise.resolve().then(() => start(bx)); }
       }
       $app.innerHTML = html;
       if (cont) $app.classList.remove('fresh');
