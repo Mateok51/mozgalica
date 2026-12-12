@@ -2262,7 +2262,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v180</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v181</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2783,8 +2783,8 @@
     function start(box) {
       if (!hold || box !== curBox) return;
       if (window.__sceneFreeze) { setTimeout(() => start(box), 100); return; }   // samo alat tools/scene-ghost.cjs
-      hold = false; $app.classList.remove('scene-frz');
-      // CSS animacija (kao prije v179): Web Animations i čekanje na requestAnimationFrame zaglavljivali su WebKit u dnevnoj turi
+      hold = false; tIn = performance.now(); $app.classList.remove('scene-frz');
+      // CSS animacija; nova scena dotad stoji (scene-frz pauzira njezine animacije, i ulazak i unutarnje)
       box.classList.add('go'); if (box._bg) box._bg.classList.add('go');
       setTimeout(() => { box.remove(); if (box._bg) box._bg.remove(); }, OUT + 60);
     }
@@ -2835,17 +2835,18 @@
         hold = true; tIn = now;
         // blijeđenje kreće u sljedećem zadatku, nakon što preglednik nacrta novu scenu (prvo iscrtavanje zna trajati i 200 ms;
         // CSS animacija pokrenuta odmah potrošila bi se za to vrijeme pa bi se vidio samo skok)
-        { const bx = box; setTimeout(() => start(bx), 20); }
+        // tek kad je nova scena nacrtana (dvije sličice): prvo iscrtavanje pitanja zna zastati i 170 ms, a animacije bi se za to vrijeme potrošile
+        { const bx = box; let ok = false; const go = () => { if (!ok) { ok = true; start(bx); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 300); }
       }
       $app.innerHTML = html;
       if (cont) $app.classList.remove('fresh');
       $app.style.setProperty('--pel', Math.round(now - t0) + 'ms');
       // ponovno iscrtavanje tijekom prijelaza nastavlja isti ulazak (pozivatelj je možda zamijenio klase)
       if (hold || now - tIn < IN + 60) keep.forEach((c) => $app.querySelectorAll(':scope > .' + c).forEach((e) => e.classList.add('scene-keep')));
-      // nova scena odmah počinje ulazak ispod duha (bez skrivanja klasom scene-hold: WebKit je s njom zaglavljivao dnevnu turu)
-      if (now - tIn < IN + 60) { $app.classList.add('scene-in'); if (!(hold && window.__sceneFreeze)) $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
+      // ulazak nove scene: dok duh čeka (hold) stoji na početku (scene-frz), a ponovni crtež nakon toga nastavlja gdje je stao
+      if (now - tIn < IN + 60) { $app.classList.add('scene-in'); if (!hold) $app.style.setProperty('--sid', -Math.round(now - tIn) + 'ms'); }
       else $app.classList.remove('scene-in');
-      if (hold && window.__sceneFreeze) $app.classList.add('scene-frz');   // samo alat tools/scene-ghost.cjs: i ulazak nove scene stoji
+      if (hold) $app.classList.add('scene-frz');
       ph0 = ph; cls0 = $app.className;
       PRELOAD.on(ph);
     }
