@@ -1131,30 +1131,70 @@
     const previous = modal.__returnFocus; modal.remove();
     if (previous && previous.isConnected) previous.focus();
   }
-  function openGameMenu() {
+  function openGameMenu(direct) {
+    direct = direct === true;
     if (document.getElementById('gameMenuModal') || mode === 'home' || mode === 'join') return;
     const host = mode === 'hostp' || mode === 'host';
+    const lobby = !!(liveView() && liveView().ph === 'lobby');
     const modal = document.createElement('div'); modal.id = 'gameMenuModal'; modal.className = 'inv-modal';
     modal.__returnFocus = document.activeElement;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izbornik igre');
     const menuHtml = '<div class="inv-card diag-card"><h2>Izbornik</h2><button class="btn" id="gmClose">Natrag u igru</button><button class="btn ghost" id="gmMusic" aria-pressed="' + (MUSIC.on ? 'true' : 'false') + '">Glazba: ' + (MUSIC.on ? 'uključena' : 'isključena') + '</button><button class="btn" id="gmLeave">' + (host ? 'Završi igru i izađi' : 'Izađi iz igre') + '</button></div>';
-    const confirmHtml = '<div class="inv-card diag-card"><h2>' + (host ? 'Završiti igru za sve?' : 'Izaći iz igre?') + '</h2><p>' + (host ? 'Igra se prekida za sve igrače i ne može se nastaviti.' : 'Napuštaš ovu igru i vraćaš se na početni ekran. Na istu igru možeš se vratiti samo ponovnim pridruživanjem.') + '</p><button class="btn" id="gmNo">Ostani u igri</button><button class="btn" id="gmYes">' + (host ? 'Završi igru' : 'Izađi') + '</button></div>';
-    modal.innerHTML = menuHtml;
+    const confirmHtml = '<div class="inv-card diag-card"><h2>' + (host ? (lobby ? 'Zatvoriti sobu za sve?' : 'Završiti igru za sve?') : 'Izaći iz igre?') + '</h2><p>' + (host ? (lobby ? 'Igrači u sobi bit će odspojeni, a soba se zatvara.' : 'Igra se prekida za sve igrače i ne može se nastaviti.') : 'Napuštaš ovu igru i vraćaš se na početni ekran. Na istu igru možeš se vratiti samo ponovnim pridruživanjem.') + '</p><button class="btn" id="gmNo">' + (lobby ? 'Ostani u sobi' : 'Ostani u igri') + '</button><button class="btn" id="gmYes">' + (host ? (lobby ? 'Zatvori sobu' : 'Završi igru') : 'Izađi') + '</button></div>';
+    modal.innerHTML = direct ? confirmHtml : menuHtml;
     document.body.appendChild(modal);
     const wire = () => {
       const q = (id) => modal.querySelector(id);
       if (q('#gmClose')) q('#gmClose').onclick = closeGameMenu;
       if (q('#gmMusic')) q('#gmMusic').onclick = () => { MUSIC.toggle(); updMusic(); const m = q('#gmMusic'); m.textContent = 'Glazba: ' + (MUSIC.on ? 'uključena' : 'isključena'); m.setAttribute('aria-pressed', MUSIC.on ? 'true' : 'false'); };
       if (q('#gmLeave')) q('#gmLeave').onclick = () => { modal.innerHTML = confirmHtml; wire(); q('#gmNo').focus(); };
-      if (q('#gmNo')) q('#gmNo').onclick = () => { modal.innerHTML = menuHtml; wire(); q('#gmClose').focus(); };
+      if (q('#gmNo')) q('#gmNo').onclick = () => { if (direct) { closeGameMenu(); return; } modal.innerHTML = menuHtml; wire(); q('#gmClose').focus(); };
       if (q('#gmYes')) q('#gmYes').onclick = () => { modal.remove(); reset(); };
     };
     wire();
     modal.onkeydown = (e) => { if (e.key === 'Escape') closeGameMenu(); };
     // uobičajeno u igrama: dodir izvan prozora zatvara ga, a prva (i označena) je sigurna radnja; izlaz je zadnji
     modal.onclick = (e) => { if (e.target === modal) closeGameMenu(); };
-    modal.querySelector('#gmClose').focus();
+    modal.querySelector(direct ? '#gmNo' : '#gmClose').focus();
   }
+  // trenutno stanje igre (mobitel: S; domaćin na TV-u: game.view())
+  function liveView() { if (S) return S; try { return game && game.view ? game.view() : null; } catch (e) { return null; } }
+  // Izađi u predvorju: domaćin s igračima u sobi prvo potvrđuje (zatvara sobu za sve)
+  function leaveLobby() { const v = liveView(); if ((mode === 'host' || mode === 'hostp') && v && v.ph === 'lobby' && v.P && v.P.length > 1) openGameMenu(true); else reset(); }
+  // Tipka ili gesta „natrag” (Android, preglednik, instalirana aplikacija): kao u igrama, korak unatrag unutar igre umjesto
+  // napuštanja stranice. Otvoren prozor se zatvara, u igri se otvara izbornik (s izlazom), podizbornik se vraća na početni ekran.
+  // Jedan zapis u povijesti čuva stranicu; dodaje se nakon prvog dodira (preglednik inače preskače zapise bez dodira).
+  const BACK = (() => {
+    let armed = false, at = -1e9;
+    // donji zapis (mzBase) i čuvar iznad njega (mzBack); povratak na njih je tipka „natrag”, a ne nova poveznica (#KOD)
+    const arm = () => { if (armed) return; try { if (!(history.state && history.state.mzBack)) history.replaceState(Object.assign({}, history.state, { mzBase: 1 }), ''); history.pushState({ mzBack: 1 }, '', location.href); armed = true; } catch (e) {} };
+    function step() {
+      const ms = [...document.querySelectorAll('.inv-modal')].filter((m) => !m.closest('#modal-ghost, .scene-ghost-box'));
+      const top = ms[ms.length - 1];
+      if (top) {
+        top.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        if (top.isConnected) top.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        return true;
+      }
+      const tap = (sel) => { const el = $app.querySelector(sel); if (el) el.click(); return !!el; };
+      if (mode === 'home') { if (homeMenu) { tap('#homeBack'); return true; } return false; }
+      if (mode === 'join' || mode === 'hostform') { tap('#back'); return true; }
+      if (mode === 'daily') { tap('[data-dl="back"]') || tap('[data-dl="home"]'); return true; }   // usred zadatka ostaje na zadatku
+      openGameMenu();
+      return true;
+    }
+    addEventListener('popstate', (e) => {
+      const st = e.state || {};
+      if (!st.mzBase && !st.mzBack) return;   // navigacija na fragment (pozivnica) ide svojim putem (hashchange)
+      armed = false; at = performance.now();
+      if (step()) arm(); else if (st.mzBase) history.back();
+    });
+    addEventListener('pointerdown', arm, { capture: true }); addEventListener('keydown', arm, { capture: true });
+    // povratak na zapis sa starim fragmentom (#KOD, #krcma-…) nije nova pozivnica
+    return { arm, recent: () => performance.now() - at < 800 };
+  })();
+  // domaćin usred igre: preglednik pita prije osvježavanja ili zatvaranja kartice (igra bi se prekinula za sve)
+  addEventListener('beforeunload', (e) => { const v = liveView(); if ((mode === 'host' || mode === 'hostp') && v && v.ph !== 'lobby' && v.ph !== 'final') { e.preventDefault(); e.returnValue = ''; } });
   function closeSeasonSettings(restoreFocus = true) {
     const modal = document.getElementById('seasonModal');
     if (!modal) return;
@@ -2264,7 +2304,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v182</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v183</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -3933,7 +3973,7 @@
     A.style.zoom = ''; A.style.removeProperty('--fitz');
     A.style.width = '';
     A.style.maxWidth = '';
-    A.style.height = ''; A.style.overflowY = ''; A.classList.remove('land-scroll');
+    A.style.height = ''; A.style.minHeight = ''; A.style.overflowY = ''; A.classList.remove('land-scroll');
     const phone = A.classList.contains('phone');
     if (!phone && !A.classList.contains('tv')) return;
     const bodyStyle = getComputedStyle(document.body);
@@ -3966,6 +4006,8 @@
       if (phone && S && S.ph === 'reveal' && questionFit && questionFit.key === key) scale = scale >= questionFit.scale * 0.98 ? questionFit.scale : Math.min(scale, questionFit.scale);
       measure(scale);
       if (floored) { A.style.height = Math.floor(available / scale) + 'px'; A.style.overflowY = 'auto'; A.classList.add('land-scroll'); }
+      // ekran igre seže do donjih kontrola: polica s likovima je na istom mjestu na svim ekranima (i dok likovi stoje na odgovorima)
+      else if (phone && A.querySelector(':scope > .bar-row')) A.style.minHeight = Math.floor(available / scale) + 'px';
       if (phone && S && S.ph === 'question') questionFit = { key, scale };
       phaseFit = { key: pk, scale };
     };
@@ -4525,7 +4567,7 @@
   function bindPhone(d, me) {
     if (d) { bindSocial(d); showToasts(d); }
     bind('toTv', () => { demoView = 'tv'; render(); });
-    bind('leave', reset);
+    bind('leave', leaveLobby);
     bind('leave2', reset);
     bind('meMenu', openGameMenu);
     { const m = document.getElementById('meMenu'); if (m) m.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGameMenu(); } }; }
@@ -4690,6 +4732,7 @@
     return true;
   }
   function followInvitationNavigation(event) {
+    if (BACK.recent()) return;
     if (krcmaInvite()) { render(); return; }
     const parse = hash => {
       const m = (hash || '').match(/^#([A-Za-z]{4})(?:-([A-Za-z0-9_-]{22}))?$/);
