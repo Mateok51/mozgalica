@@ -34,18 +34,32 @@ const EXTRA = [
   './ui/pwm-grick.webp', './ui/pwm-led.webp', './ui/pwm-oklada.webp', './ui/pwm-pola.webp', './ui/pwm-sluz.webp', './ui/bg-tavern-christmas.webp', './ui/pwm-stit.webp',
   './ui/qpanel3.webp', './ui/round3.webp', './ui/step.webp', './ui/timer2.webp', './ui/bar-top.webp', './ui/bar-track.webp', './ui/sign3.webp', './ui/sign-arc.webp', './ui/pp-card4.webp', './ui/hdr.webp', './ui/hdr-plain.webp', './ui/hdr-top.webp', './ui/rosette.webp', './ui/pp-tab.webp', './ui/coin3.webp', './ui/pp-badge.webp', './ui/medal1.webp', './ui/medal2.webp', './ui/medal3.webp', './ui/key4.webp', './ui/pad4.webp', './ui/qnum.webp', './ui/bet-green.webp', './ui/bet-blue.webp', './ui/bet-gold.webp', './ui/bet-red.webp', './ui/bet-silver.webp', './ui/bet-bronze.webp', './ui/win-pod.webp', './ui/win-title.webp', './ui/btn-green4.webp', './ui/row-parch.webp', './ui/row-wood.webp', './ui/rosette1.webp', './ui/rosette2.webp', './ui/rosette3.webp', './ui/lob-card.webp', './ui/lob-card2.webp', './ui/lob-ring.webp', './ui/lob-title.webp', './ui/tag-green.webp', './ui/tag-yellow.webp', './ui/code-plaque.webp', './ui/lob-frame.webp', './ui/btn-avatar.webp', './ui/btn-settings.webp', './ui/btn-invite.webp', './ui/set-sign.webp', './ui/set-panel.webp', './ui/set-minus.webp', './ui/set-plus.webp', './ui/set-counter.webp', './ui/bot-gold.webp', './ui/bot-iron.webp', './ui/set-rope.webp', './ui/rope-plain.webp', './ui/rope-bow.webp', './ui/set-ribbon.webp', './ui/set-orn-l.webp', './ui/set-orn-r.webp', './ui/btn-parch.webp', './ui/btn-red4.webp', './ui/ic-hourglass.webp', './ui/ic-dice.webp', './ui/ic-chain.webp', './ui/ic-bolt2.webp', './ui/ic-xswords.webp', './ui/ic-crown2.webp', './ui/ic-pyramid.webp', './ui/chip-off.webp', './ui/chip-on.webp', './ui/tgl-off.webp', './ui/tgl-on.webp', './ui/hang.webp', './ui/qframe.webp', './ui/mark-ok.webp', './ui/mark-no.webp',
 ];
-// Objave su česte, a slike, zvukovi i fontovi se rijetko mijenjaju: nova predmemorija preuzima ih iz stare umjesto da ih
-// svaki igrač nakon svake objave ponovno preuzme (oko 4 MB). Promijenjenu datoteku osvježava pozadinska provjera (refresh) pri prvoj upotrebi.
+// Objave su česte, a slike, zvukovi i fontovi se rijetko mijenjaju: nova predmemorija preuzima ih iz zadnje starije verzije
+// umjesto da ih svaki igrač nakon svake objave ponovno preuzme (oko 4 MB). Prije prijenosa svaka se datoteka provjeri na serveru
+// (ETag, odgovor 304 bez sadržaja); promijenjena se preuzme nova, a bez mreže ostaje stara. Bez ETaga se ništa ne prenosi.
+const cacheVer = (k) => { const m = /^mozgalica-v(\d+)$/.exec(k); return m ? +m[1] : -1; };
 async function carryMedia(c) {
-  for (const k of await caches.keys()) {
-    if (k === CACHE || !/^mozgalica-/.test(k)) continue;
+  const mine = cacheVer(CACHE), seen = new Set(), jobs = [];
+  // najnovija starija verzija ima prednost; novije (povratak na stariju objavu) i tuđe predmemorije se ne koriste
+  const olds = (await caches.keys()).filter((k) => cacheVer(k) >= 0 && cacheVer(k) < mine).sort((a, b) => cacheVer(b) - cacheVer(a));
+  for (const k of olds) {
     const old = await caches.open(k);
     for (const req of await old.keys()) {
-      if (!MEDIA.test(new URL(req.url).pathname) || (await c.match(req))) continue;
-      const res = await old.match(req);
-      if (res) await c.put(req, res);
+      if (!MEDIA.test(new URL(req.url).pathname) || seen.has(req.url)) continue;
+      seen.add(req.url); jobs.push([req, old]);
     }
   }
+  const worker = async () => {
+    for (let j = jobs.shift(); j; j = jobs.shift()) {
+      const [req, old] = j, res = await old.match(req), tag = res && res.headers && res.headers.get('etag');
+      if (!tag) continue;
+      let fresh;
+      try { fresh = await fetch(req.url, { cache: 'no-store', headers: { 'If-None-Match': tag } }); } catch (e) { await c.put(req, res); continue; }
+      if (fresh.status === 304) await c.put(req, res);
+      else if (fresh.ok && fresh.status === 200) await c.put(req, fresh);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
 }
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
@@ -61,7 +75,7 @@ self.addEventListener('activate', (e) => {
     .then(() => self.clients.claim()));
 });
 // Slike, zvukovi i fontovi mijenjaju se rijetko i velike su: prvo predmemorija (odmah), pa tiho osvježavanje u pozadini.
-// Verzija predmemorije (CACHE) mijenja se pri svakoj objavi, pa nova objava uvijek kreće s čistom predmemorijom.
+// Verzija predmemorije (CACHE) mijenja se pri svakoj objavi; kod kreće iznova, a mediji se prenose provjereni (carryMedia).
 const MEDIA = /\.(?:webp|png|jpe?g|mp3|woff2)$/i;
 function refresh(req) {
   return fetch(req, { cache: 'no-cache' }).then((res) => {

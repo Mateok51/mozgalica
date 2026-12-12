@@ -3734,14 +3734,14 @@
   }
   document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-end]'); if (!b || !game) return; AUDIO.play('tap'); game.setOpt('end', b.dataset.end); });
   // ulog prije svakog pitanja u prijestolju: tema je poznata, pitanje još nije; odabir je tajan do otkrivanja
-  const STAKE_UI = [['<img class="ic" src="ui/ic-shield.webp" alt="" draggable="false">', 'Sigurno'], ['<img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false">', 'Oprezno'], ['<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false">', 'Hrabro'], ['🔥', 'Smjelo']];
+  const STAKE_UI = [['<img class="ic" src="ui/ic-shield.webp" alt="" draggable="false">', 'Sigurno'], ['<img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false">', 'Oprezno'], ['<img class="ic" src="ui/ic-swords.webp" alt="" draggable="false">', 'Hrabro'], ['<img class="ic" src="ui/ic-dice.webp" alt="" draggable="false">', 'Smjelo']];
   const stakeAmt = (sc, pct) => Math.min(sc || 0, Math.round((sc || 0) * pct / 10) * 10);
   function stakePhone(d, me) {
     const th = d.th || {}, R = th.stk || [0, 0.1, 0.25, 0.5], cap = th.cap == null ? 0.5 : th.cap, mine = L.sent ? L.sent.r : PV && PV.trk != null && me.ok ? PV.trk : null, done = !!(L.sent || me.ok);
     const cards = R.map((pct, i) => { const u = STAKE_UI[i] || STAKE_UI[0], amt = stakeAmt(me.sc, pct), broke = i > 0 && amt <= 0, locked = pct > cap || broke;
       return '<button class="risk-c r' + i + (mine === i ? ' on' : '') + (done && mine !== i ? ' dim' : '') + '" data-trk="' + i + '"' + (done || locked ? ' disabled' : '') + '><span class="risk-i" aria-hidden="true">' + u[0] + '</span><span class="risk-t"><b>' + u[1] + '</b><small>' +
-        (i === 0 ? 'Bez uloga' : broke ? 'Nemaš bodova za ulog' : locked ? 'Dostupno u kasnijim pitanjima' : 'Ulog ' + fmtN(amt) + ' · ' + Math.round(pct * 100) + ' % bodova') + '</small></span></button>'; }).join('');
-    return '<div class="risk"><div class="risk-theme"><small>Tema ' + (th.q || 1) + '. pitanja od ' + (th.n || 5) + '</small><div class="risk-cat"><span>' + esc(th.cat || '') + '</span></div></div><div class="risk-box"><div class="p-sub">Odaberi tajni ulog: točno ga dobivaš, netočno ga gubiš.</div>' + timerHtml() +
+        (i === 0 ? 'Bez uloga' : pct > cap ? 'Dostupno u kasnijim pitanjima' : broke ? 'Premalo bodova za ' + Math.round(pct * 100) + ' %' : 'Ulog ' + fmtN(amt) + ' · ' + Math.round(pct * 100) + ' % bodova') + '</small></span></button>'; }).join('');
+    return '<div class="risk"><div class="risk-theme"><small>Tema ' + (th.q || 1) + '. pitanja od ' + (th.n || 5) + '</small><div class="risk-cat"><span>' + esc(th.cat || '') + '</span></div></div><div class="risk-box"><div class="p-sub">' + (R.some((pct, i) => i > 0 && pct <= cap && stakeAmt(me.sc, pct) > 0) ? 'Odaberi tajni ulog: točno ga dobivaš, netočno ga gubiš.' : 'Još nemaš dovoljno bodova, pa ovaj put igraš sigurno. Ulog dolazi s bodovima.') + '</div>' + timerHtml() +
       '<div class="risk-list">' + cards + '</div></div>' + (done ? '<div class="waiting">Odluka zaključana <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…</div>' : '') + '</div>';
   }
   function stakeTv(d) {
