@@ -43,14 +43,22 @@ function state(ph) {
     await page.locator('#meMenu').click();
     await page.waitForSelector('#gameMenuModal #gmLeave');
     // izbornik igre je kratak (odluka korisnika, v173): bez pomoći s vezom i bez teme; obje su u Postavkama na početnom ekranu
-    assert.deepEqual(await page.locator('#gameMenuModal button').evaluateAll((bs) => bs.map((b) => b.id)), ['gmLeave', 'gmMusic', 'gmClose']);
-    await page.waitForSelector('#gameMenuModal #gmLeave');
+    // sigurna radnja prva i u fokusu, izlaz zadnji (uobičajeno u igrama)
+    assert.deepEqual(await page.locator('#gameMenuModal button').evaluateAll((bs) => bs.map((b) => b.id)), ['gmClose', 'gmMusic', 'gmLeave']);
+    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'gmClose');
     await page.locator('#gmClose').click();
+    assert.equal(await page.locator('#gameMenuModal').count(), 0);
+    // dodir izvan prozora zatvara izbornik
+    await page.locator('#meMenu').click();
+    await page.waitForSelector('#gameMenuModal #gmLeave');
+    await page.mouse.click(8, 650);
+    await page.waitForFunction(() => !document.getElementById('gameMenuModal'));
     assert.equal(await page.locator('#gameMenuModal').count(), 0);
     assert.equal(await page.locator('#meMenu').count(), 1, 'ostaje u igri');
     // "Ostani u igri" na potvrdi vraća na izbornik
     await page.locator('#meMenu').click();
     await page.locator('#gmLeave').click();
+    assert.deepEqual(await page.locator('#gameMenuModal button').evaluateAll((bs) => bs.map((b) => b.id)), ['gmNo', 'gmYes'], 'potvrda: ostanak prvi, izlaz zadnji');
     await page.locator('#gmNo').click();
     await page.waitForSelector('#gmLeave');
     // izlaz uz potvrdu vraća na početni ekran

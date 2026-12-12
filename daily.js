@@ -376,7 +376,7 @@
     return head(n, '<div class="dl-streak">' + esc(V.me.name) + ' · ' + esc(TITLES[titleOf(V.me.pts)][1]) + '</div>') +
       '<div class="dl-set">' +
       '<button class="btn ghost" data-dl="rename">Promijeni nadimak</button>' +
-      (confirmForget ? '<button class="btn ghost warn" data-dl="forget2">Da, obriši sve moje podatke</button>' : '<button class="btn ghost" data-dl="forget">Obriši moje podatke</button>') +
+      (confirmForget ? '<button class="btn ghost" data-dl="forget0">Odustani</button><button class="btn ghost warn" data-dl="forget2">Da, obriši sve moje podatke</button>' : '<button class="btn ghost" data-dl="forget">Obriši moje podatke</button>') +
       '<p class="dl-rules">Brisanje uklanja nadimak, rezultate i prijatelje iz krčme.</p></div>' +
       (note ? '<div class="dl-note" role="status">' + esc(note) + '</div>' : '') + msgV() +
       '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="back"><span class="hb-t">Natrag</span></button></div>';
@@ -504,6 +504,7 @@
     if (a === 'rename') { view = 'name'; msg = ''; confirmForget = false; return draw(); }
     if (a === 'back') { msg = ''; confirmForget = false; if ((view === 'krcma' || view === 'set') && !(V.run && V.run.done)) { apply(V); return draw(); } view = V.run && V.run.done ? 'res' : view; if (view === 'name') apply(V); return draw(); }
     if (a === 'forget') { confirmForget = true; return draw(); }
+    if (a === 'forget0') { confirmForget = false; return draw(); }
     if (a === 'forget2') return act('forget', {}, () => { try { localStorage.removeItem(SEC); localStorage.removeItem(KEY); } catch (x) {} stopClock(); if (API.home) API.home(); });
     if (view !== 'task' || !T || busy) return;
     const t = T, s = S;
