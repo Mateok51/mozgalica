@@ -67,6 +67,15 @@ function state(ph) {
  await p.locator('[data-or="2"]').click();assert.deepEqual(await p.evaluate(()=>partialInputs.at(-1).r),[-1,-1,0,-1]);await p.locator('#ordUndo').click();assert.deepEqual(await p.evaluate(()=>partialInputs.at(-1).r),[-1,-1,-1,-1]);
  s=state('question');s.s=8;s.ph='hilo';s.hl={list:[{q:'Što je veće?',a:['Slon','Miš'],w:0},{q:'Što je manje?',a:['Slon','Miš'],w:1}]};await p.evaluate(d=>testUI(d),s);
  await p.locator('[data-hl="0"]').click();assert.deepEqual(await p.evaluate(()=>partialInputs.at(-1).r),[0]);assert.deepEqual(errors,[]);
+ // 3 života: nakon greške igra ide dalje; treća greška šalje konačan odgovor
+ s=state('question');s.s=9;s.ph='hilo';s.hl={list:[0,1,2,3,4].map(i=>({q:'Pitanje '+i,a:['A','B'],w:0}))};await p.evaluate(d=>testUI(d),s);
+ await p.locator('#app [data-hl="1"]').click();assert.equal(await p.locator('#app [data-hl]').count(),2,'igra ide dalje nakon prve greške');
+ assert.equal(await p.locator('#app .hl-lives').textContent(),'❤️❤️🖤');
+ if(process.env.HL_SHOT){await p.waitForTimeout(700);await p.screenshot({path:process.env.HL_SHOT});}
+ const nFinal=await p.evaluate(()=>(window.finalInputs||[]).length);
+ await p.locator('#app [data-hl="0"]').click();await p.locator('#app [data-hl="1"]').click();assert.equal(await p.evaluate(()=>(window.finalInputs||[]).length),nFinal,'dvije greške: još se igra');
+ await p.locator('#app [data-hl="1"]').click();assert.deepEqual(await p.evaluate(()=>finalInputs.at(-1).r),[1,0,1,1],'treća greška završava igru');
+ assert.equal(await p.locator('#app [data-hl]').count(),0);assert.deepEqual(errors,[]);
  for(const [i,ph] of ['fstart','tstart'].entries()) {
   await p.setViewportSize({width:360,height:668});s=state('question');s.s=10+i;s.ph=ph;s.readyIntro=true;s.fin=ph==='fstart';s.th=ph==='tstart'?{n:5,q:0}:null;
   await p.evaluate(d=>testUI(d),s);await p.waitForTimeout(400);
