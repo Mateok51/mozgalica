@@ -4436,7 +4436,8 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .phone .bar-row.rv-hold::before { visibility: visible; }
 /* skriveni red u otkrivanju na istom mjestu kao red na ekranu pitanja (unutar donjeg razmaka #app) */
 #app.phone > .bar-row.rv-hold { bottom: var(--app-pb, 8px); }
-/* figurice na polici iste veličine kao na odgovorima (hodač 40x46) */
-.phone .bar-row .bw { width: min(17%, 46px); }
-.phone .bar-row .bw > .character-frame { height: auto; aspect-ratio: 40 / 46; margin-top: -9px; }   /* veća figurica bez višeg reda (ekran se ne smanjuje) */
+/* figurice na polici kao na mockupu (v184): veće, zbijene, stoje izravno na dasci (bez postolja) */
+.phone .bar-row { gap: 0; }
+.phone .bar-row .bw { width: min(20%, 56px); }
+.phone .bar-row .bw > .character-frame { height: auto; aspect-ratio: 40 / 46; margin-top: -18px; }   /* veća figurica bez višeg reda (ekran se ne smanjuje) */
 .phone .bar-row .bw > .character-frame > .av { object-position: 50% 100%; }
