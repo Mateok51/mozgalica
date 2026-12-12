@@ -1175,7 +1175,19 @@
   /* ---------- prijelazi scena + motion sustav (polish A) ---------- */
   /* stara scena kratko izblijedi iznad nove; nova se odmah iscrta ispod i lagano uđe (samo opacity, da fixed slojevi ostanu na mjestu) */
   /* duh stare scene (app.js SCENE) izblijedi preko nove; nova je skrivena dok se ne nacrta, zatim brzo uđe (samo opacity, da fixed slojevi ostanu na mjestu) */
-  .scene-ghost-box { will-change: opacity; }
+  .scene-ghost-box, .scene-bg-ghost { will-change: opacity; }
+  /* blijeđenje kreće klasom .go (app.js SCENE.start, trajanje = OUT) */
+  .scene-ghost-box.go { animation: sceneOut 220ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
+  .scene-bg-ghost.go { animation: sceneBgOut 220ms ease-in-out forwards; }
+  .scene-ghost-box.go.quick, .scene-bg-ghost.go.quick { animation-duration: 150ms; }
+  @keyframes sceneOut { 0% { opacity: 1; } 25% { opacity: 0.8; } 100% { opacity: 0; } }
+  @keyframes sceneBgOut { to { opacity: 0; } }
+  /* zatvoreni prozor: kratko izblijedi i lagano se smanji */
+  #modal-ghost .inv-modal.modal-out { animation: modalOut 150ms ease-in forwards; }
+  #modal-ghost .inv-modal.modal-out > :first-child { animation: modalCardOut 150ms ease-in forwards; }
+  #modal-ghost.frozen .inv-modal.modal-out, #modal-ghost.frozen .inv-modal.modal-out > :first-child { animation-play-state: paused; }
+  @keyframes modalOut { to { opacity: 0; } }
+  @keyframes modalCardOut { to { transform: scale(0.97) translateY(4px); } }
   /* kopija stare scene i zatvorenog prozora nikad ne prima dodir (gumbi u njoj inače imaju pointer-events: auto) */
   .scene-ghost-box, .scene-ghost-box *, #modal-ghost, #modal-ghost * { pointer-events: none !important; }
   #app.scene-hold > :not(.scene-keep) { opacity: 0; }
@@ -1190,6 +1202,7 @@
   .spr, .bob, .cact .cfig { animation: none !important; }
   @media (prefers-reduced-motion: reduce) {
     #app.scene-in > :not(.scene-keep) { animation-duration: 120ms; }
+    .scene-ghost-box.go { animation-duration: 160ms; }
     .fresh .opt, .fresh .p-opt, .fresh .door, .fresh .door-btn, .fresh .q-text, .fresh .p-q { animation-name: sceneIn; }
     .spr, .spr.m-idle, .bob, .cact .cfig.idle { animation: none !important; }
   }

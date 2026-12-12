@@ -2785,16 +2785,9 @@
       if (window.__sceneFreeze) { setTimeout(() => start(box), 100); return; }   // samo alat tools/scene-ghost.cjs
       hold = false; tIn = performance.now();
       $app.classList.remove('scene-hold'); $app.classList.add('scene-in'); $app.style.setProperty('--sid', '0ms');
-      const rm = () => { box.remove(); if (box._bg) box._bg.remove(); };
-      try {
-        if (box._bg) box._bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OUT, easing: 'ease-in-out', fill: 'forwards' });
-        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        // samo opacity: transform bi fixed slojeve stare scene (zatamnjenje, najava) stisnuo u okvir scene
-        const a = box.animate([{ opacity: 1 }, { opacity: 0.8, offset: 0.25 }, { opacity: 0 }],
-          { duration: calm ? 160 : OUT, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' });
-        a.onfinish = rm; a.oncancel = rm;
-      } catch (e) { rm(); }
-      setTimeout(rm, OUT + 400);
+      // CSS animacija (kao prije v179): Web Animations i čekanje na requestAnimationFrame zaglavljivali su WebKit u dnevnoj turi
+      box.classList.add('go'); if (box._bg) box._bg.classList.add('go');
+      setTimeout(() => { box.remove(); if (box._bg) box._bg.remove(); }, OUT + 60);
     }
     function swap(html, fresh, ph) {
       const now = performance.now();
@@ -2804,7 +2797,7 @@
       if (changed) {
         if (!ghostCss) cloneCss();
         // prethodni duh koji još čeka (dva prijelaza zaredom) brzo izblijedi; onaj koji već blijedi završi sam
-        if (hold && curBox) { const o = curBox, ob = o._bg, orm = () => { o.remove(); if (ob) ob.remove(); }; try { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }).onfinish = orm; } catch (e) { orm(); } setTimeout(orm, 400); }
+        if (hold && curBox) { const o = curBox, ob = o._bg; o.classList.add('go', 'quick'); if (ob) ob.classList.add('go', 'quick'); setTimeout(() => { o.remove(); if (ob) ob.remove(); }, 200); }
         // mjeri staru scenu s njezinom klasom (pozivatelj je već postavio klasu nove scene)
         const cur = $app.className; $app.className = cls0;
         const r = $app.getBoundingClientRect(), bs = getComputedStyle(document.body), bg0 = [bs.backgroundColor, bs.backgroundImage, bs.backgroundSize, bs.backgroundPosition, bs.backgroundRepeat];
@@ -2841,9 +2834,9 @@
           }
         } catch (e) {}
         hold = true;
-        // blijeđenje kreće odmah: WAAPI animacija stvarno počinje tek s prvom nacrtanom sličicom nove scene (čekanje na
-        // requestAnimationFrame zaglavljivalo je WebKit u dnevnoj turi)
-        { const bx = box; Promise.resolve().then(() => start(bx)); }
+        // blijeđenje kreće u sljedećem zadatku, nakon što preglednik nacrta novu scenu (prvo iscrtavanje zna trajati i 200 ms;
+        // CSS animacija pokrenuta odmah potrošila bi se za to vrijeme pa bi se vidio samo skok)
+        { const bx = box; setTimeout(() => start(bx), 20); }
       }
       $app.innerHTML = html;
       if (cont) $app.classList.remove('fresh');
@@ -2870,15 +2863,11 @@
         n.querySelectorAll('[id]').forEach((e) => { e.id = 'g-' + e.id; }); if (n.id) n.id = 'g-' + n.id;
         n.style.animation = 'none'; w.appendChild(n); document.body.appendChild(w);
         const rm = () => w.remove();
-        try {
-          // premješteni prozor ne smije ponoviti svoj ulazak: CSS animacije u njemu stoje na kraju
-          for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; if (a.animationName && t && n.contains(t)) { a.currentTime = 1e7; a.pause(); } }
-          const an = [n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' })];
-          const card = n.firstElementChild; if (card) an.push(card.animate([{ transform: 'none' }, { transform: 'scale(0.97) translateY(4px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }));
-          an[0].onfinish = rm;
-          if (window.__sceneFreeze) { an.forEach((a) => a.pause()); const iv = setInterval(() => { if (!window.__sceneFreeze) { clearInterval(iv); an.forEach((a) => a.play()); } }, 100); }   // samo alat tools/scene-ghost.cjs
-          else setTimeout(rm, 600);
-        } catch (e) { rm(); }
+        // premješteni prozor ne smije ponoviti svoj ulazak: CSS animacije u njemu stoje na kraju
+        try { for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; if (a.animationName && t && n.contains(t)) { a.currentTime = 1e7; a.pause(); } } } catch (e) {}
+        n.style.animation = ''; n.classList.add('modal-out');
+        if (window.__sceneFreeze) { w.classList.add('frozen'); const iv = setInterval(() => { if (!window.__sceneFreeze) { clearInterval(iv); w.classList.remove('frozen'); setTimeout(rm, 200); } }, 100); }   // samo alat tools/scene-ghost.cjs
+        else setTimeout(rm, 200);
       }
     }).observe(document.body, { childList: true, subtree: true });
     return { swap, reset };
