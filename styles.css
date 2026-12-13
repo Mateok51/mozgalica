@@ -4387,10 +4387,10 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .rv-opts .p-opt > .whs, .rv-opts .opt > .whs { inset: -15px -19px; z-index: -1; border-radius: 0; background: none; box-shadow: none; mix-blend-mode: normal;
   border-style: solid; border-width: 15px 19px; border-image: inherit;
   filter: brightness(1.12) drop-shadow(0 0 1.5px #f0c66e) drop-shadow(0 0 6px rgba(255, 206, 110, 0.55)); }
-/* teme: na početnom ekranu glazba stoji lijevo iznad svijeća, zvuk desno, obje odmah iznad ukrasa na polici.
+/* teme: na početnom ekranu glazba i zvuk stoje simetrično, svaka iznad svijeća na svojoj strani, jednako visoko iznad ukrasa na polici.
    Pozadina je cover uz donji rub (1080x2400): visina max(100vh, 222.2vw), širina max(100vw, 45vh), pa su položaji u pikselima pozadine. */
 html[data-season] { --mz-y: 200; }
 @media (orientation: portrait) and (max-width: 700px) {
   html[data-season] body:has(#app.home-screen) .audio-controls #music, html[data-season] body:has(#app.home-screen) .audio-controls #mute { position: fixed; top: auto; right: auto; }
-  html[data-season] body:has(#app.home-screen) .audio-controls #music { left: calc(50vw - 0.3 * max(100vw, 45vh) - 24px); bottom: calc(var(--mz-y) * max(100vh, 222.2vw) / 2400); }
-  html[data-season] body:has(#app.home-screen) .audio-controls #mute { left: calc(50vw + 0.22 * max(100vw, 45vh) - 24px); bottom: calc(var(--mz-y) * max(100vh, 222.2vw) / 2400); } }
+  html[data-season] body:has(#app.home-screen) .audio-controls #music { left: calc(50vw - 0.29 * max(100vw, 45vh) - 24px); bottom: calc(var(--mz-y) * max(100vh, 222.2vw) / 2400); }
+  html[data-season] body:has(#app.home-screen) .audio-controls #mute { left: calc(50vw + 0.29 * max(100vw, 45vh) - 24px); bottom: calc(var(--mz-y) * max(100vh, 222.2vw) / 2400); } }
