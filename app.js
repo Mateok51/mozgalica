@@ -4033,7 +4033,7 @@
     });
   }
   // Mjeri puni sadržaj prije prilagodbe; kontrole zvuka imaju vlastiti prostor.
-  let fitRetryT = 0;
+  let fitRetryT = 0, fitRetryN = 0;
   function fitScreen() {
     const A = $app;
     if (!A || !A.firstElementChild) return;
@@ -4056,12 +4056,17 @@
     // i mjerenje ponovi malo kasnije.
     const layoutWidth = document.documentElement.clientWidth || innerWidth;
     let visibleWidth = viewport && viewport.width > 0 ? Math.min(layoutWidth, innerWidth, viewport.width) : Math.min(layoutWidth, innerWidth);
-    if (visibleWidth < layoutWidth * 0.8 || visibleWidth < 240) { visibleWidth = Math.max(layoutWidth, Math.min(320, screen.width || 320)); clearTimeout(fitRetryT); fitRetryT = setTimeout(scheduleFit, 700); }
+    // Isto za visinu: bez otvorene tipkovnice (polje u fokusu već je izašlo gore) vidljiva visina ne može biti puno manja od prozora;
+    // inače bi se cijeli ekran smanjio u sitno mjerilo i tako ostao.
+    const layoutHeight = innerHeight || document.documentElement.clientHeight;
+    const oddW = visibleWidth < layoutWidth * 0.8 || visibleWidth < 240, oddH = !!(viewport && viewport.height > 0 && viewport.height < layoutHeight * 0.6);
+    if (oddW) visibleWidth = Math.max(layoutWidth, Math.min(320, screen.width || 320));
+    if (oddW || oddH) { clearTimeout(fitRetryT); if (fitRetryN++ < 8) fitRetryT = setTimeout(scheduleFit, 700); } else fitRetryN = 0;
     const width = visibleWidth - parseFloat(bodyStyle.paddingLeft) - parseFloat(bodyStyle.paddingRight);
     A.style.width = Math.min(phone ? 520 : 1600, width) + 'px';
     const top = A.getBoundingClientRect().top;
     const controls = document.querySelector('#mute').getBoundingClientRect();
-    const visibleBottom = viewport && viewport.height > 0 ? viewport.offsetTop + viewport.height : innerHeight;
+    const visibleBottom = viewport && viewport.height > 0 && !oddH ? viewport.offsetTop + viewport.height : layoutHeight;
     const music = document.querySelector('#music'), mr = music ? music.getBoundingClientRect() : null;
     const ctop = mr && mr.height > 0 ? Math.min(controls.top, mr.top) : controls.top;
     const available = Math.max(1, Math.min(ctop, visibleBottom) - top - 8);
