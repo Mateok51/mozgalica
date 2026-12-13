@@ -523,7 +523,7 @@
      Pozadina krčme i drveni elementi su slike (ui/*.webp). Ploče se rastežu kao 9-slice (border-image),
      pa kutovi ostaju neiskrivljeni, a tekst ostaje pravi tekst preko njih. */
   body { background: #1a0e08 url("ui/bg-p.webp") center / cover fixed no-repeat; }
-  @media (orientation: landscape) { body { background-image: url("ui/bg-l.webp"); } }
+  @media (orientation: landscape) { body { background-image: url("ui/bg-tv.webp"); } }
   body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(20, 10, 4, 0.45), transparent 75%), linear-gradient(180deg, rgba(10, 5, 2, 0.15), rgba(10, 5, 2, 0.25)); }
   body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 60% 40% at 15% 75%, rgba(255, 140, 50, 0.16), transparent 70%); animation: hearth 3.2s ease-in-out infinite; }
@@ -607,7 +607,7 @@
     body { background: #120a06 url("ui/bg-tavern.webp") center center / cover fixed no-repeat; }
     body::before, body::after { display: none; }
   }
-  /* računalo i položen tablet: iste daske kao na mobitelu; prizor krčme ostaje samo na TV-u (likovi stoje na podu krčme) */
+  /* računalo i položen tablet: iste daske kao na mobitelu; TV ima zid od dasaka (ui/bg-tv.webp, v203) */
   @media (orientation: landscape) {
     body:not(:has(#app.tv)) { background: #120a06 url("ui/bg-desk.webp") center center / cover fixed no-repeat; }
     body:not(:has(#app.tv))::before, body:not(:has(#app.tv))::after { display: none; }
@@ -2467,7 +2467,7 @@
     var(--sc-bot) left bottom / auto var(--sc-bot-h) repeat-x,
     var(--sc-tint) fixed, var(--sc-base) fixed, var(--sc-wood) center / cover fixed no-repeat var(--abyss); }
   html[data-season] { --sc-wood: url("ui/bg-p.webp"); }
-  @media (orientation: landscape) { html[data-season] { --sc-wood: url("ui/bg-l.webp"); } }
+  @media (orientation: landscape) { html[data-season] { --sc-wood: url("ui/bg-tv.webp"); } }
   @media (orientation: portrait) { html[data-season] { --sc-wood: url("ui/bg-tavern.webp"); } }
   /* tijekom igre vrh je zauzet gornjom trakom (igrač, runda, bodovi): bez vijenca i lampica */
   html[data-season][data-ph]:not([data-ph="lobby"]):not(:has(#app .home)) { --sc-top: none; }
@@ -4509,3 +4509,53 @@ html[data-season] { --mz-y: 200; }
 .tv .sv-scroll .sv-txt { font-size: 2.1rem; }
 .tv .sv-dot { width: 60px; height: 60px; }
 @media (prefers-reduced-motion: reduce) { .sv-open.fresh, .sv-fb.pop, .sv-scroll.sv-new .sv-txt, .sv-dot.cur { animation: none; } }
+
+/* ===================== v203: TV u stilu mobitela =====================
+   Zid od dasaka kao na mobitelu (ui/bg-tv.webp, složen iz ui/bg-tavern.webp; prigodne varijante s ukrasima na polici),
+   zaglavlje od daske od ruba do ruba, jedno odbrojavanje (broj u krugu; traka ispod zaglavlja se na TV-u ne prikazuje),
+   sadržaj složen u stupac u sredini umjesto razvučen preko cijelog ekrana i likovi na polici. */
+@media (orientation: landscape) {
+  html body:has(#app.tv) { background: #120a06 url("ui/bg-tv.webp") center bottom / cover fixed no-repeat !important; }
+  html body:has(#app.tv)::before, html body:has(#app.tv)::after { display: none !important; }
+  html[data-season="christmas"] body:has(#app.tv) { background-image: url("ui/bg-tv-christmas.webp") !important; }
+  html[data-season="newyear"] body:has(#app.tv) { background-image: url("ui/bg-tv-newyear.webp") !important; }
+  html[data-season="valentine"] body:has(#app.tv) { background-image: url("ui/bg-tv-valentine.webp") !important; }
+  html[data-season="carnival"] body:has(#app.tv) { background-image: url("ui/bg-tv-carnival.webp") !important; }
+  html[data-season="easter"] body:has(#app.tv) { background-image: url("ui/bg-tv-easter.webp") !important; }
+  html[data-season="spring"] body:has(#app.tv) { background-image: url("ui/bg-tv-spring.webp") !important; }
+  html[data-season="halloween"] body:has(#app.tv) { background-image: url("ui/bg-tv-halloween.webp") !important; }
+  html[data-season="winter"] body:has(#app.tv) { background-image: url("ui/bg-tv-winter.webp") !important; }
+  html[data-season="autumn"] body:has(#app.tv) { background-image: url("ui/bg-tv-autumn.webp") !important; }
+  html[data-season="summer"] body:has(#app.tv) { background-image: url("ui/bg-tv-summer.webp") !important; }
+}
+/* jedno odbrojavanje */
+#app.tv > .timer { display: none; }
+/* zaglavlje: daska od ruba do ruba zalijepljena uz vrh (kao na mobitelu); runda lijevo, natpis u sredini, vrijeme desno */
+#app.tv > .tv-top { --hh: 78px; position: relative; z-index: 2; min-height: var(--hh); margin-top: -14px; padding: 0 4px; flex-wrap: nowrap; align-items: flex-start; isolation: isolate; gap: 16px; }
+#app.tv > .tv-top::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: -40px; height: calc(var(--hh) + 40px); left: 50%; width: calc(100vw / var(--fitz, 1) + 80px); transform: translateX(-50%);
+  background: url("ui/hdr-plain.webp") center bottom / 100% 64px no-repeat, url("ui/hdr-top.webp") center top / 100% auto repeat-y; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)); }
+#app.tv > .tv-top .rl { flex: 0 0 220px; align-self: flex-start; margin-top: 20px; font-family: var(--font-body); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1.55rem; line-height: 1.2; color: #fff0cc;
+  text-shadow: 0 2px 0 #3a1f0a, 1px 0 0 #3a1f0a, -1px 0 0 #3a1f0a, 0 -1px 0 #3a1f0a, 0 3px 5px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+#app.tv > .tv-top .tv-sub { margin-top: 14px; font-size: 1.3rem; }
+#app.tv > .tv-top .tv-sub .pill { font-size: 1.15rem; }
+/* vrijeme: broj u krugu na drvenom medaljonu, visi s desnog kraja daske */
+#app.tv > .tv-top .ring { flex: 0 0 220px; width: auto; aspect-ratio: auto; height: 96px; margin: 4px 0 -26px; display: block; }
+#app.tv > .tv-top .ring svg { left: auto; right: 0; width: 96px; height: 96px; }
+#app.tv > .tv-top .ring::before { inset: 3px 3px auto auto; width: 90px; height: 90px; }
+#app.tv > .tv-top .ring b { position: absolute; right: 0; top: 0; width: 96px; height: 96px; display: grid; place-items: center; font-size: 2.6rem; }
+#app.tv > .tv-top .ring.empty { visibility: hidden; height: 0; margin: 0; }
+/* sadržaj u stupcu u sredini */
+#app.tv > .tv-mid, #app.tv > .ht, #app.tv > .actions, #app.tv > .lineup { width: 100%; max-width: 1180px; margin-inline: auto; box-sizing: border-box; }
+#app.tv > .tv-mid { justify-content: center; }
+/* likovi stoje na polici (ui/shelf.webp), imena i bodovi ispod nje (i na pozornici moći) */
+#app.tv > .lineup, #app.tv > .tv-mid > .lineup { position: relative; z-index: 0; container-type: inline-size; padding: 0 0 8px; row-gap: 0; }
+#app.tv > .lineup::before, #app.tv > .tv-mid > .lineup::before, #app.tv .cast-row::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: 0; right: 0;
+  top: calc(100% - 70px - 2.6cqw); height: 17.2cqw; background: url("ui/shelf.webp") center top / 100% auto no-repeat; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }
+#app.tv > .lineup .who, #app.tv > .tv-mid > .lineup .who { gap: 4px; }
+#app.tv > .lineup .who::before, #app.tv > .tv-mid > .lineup .who::before { display: none; }
+#app.tv > .lineup .who .nm, #app.tv > .tv-mid > .lineup .who .nm { font-size: 1.1rem; line-height: 26px; height: 26px; margin-top: 6px; }
+#app.tv > .lineup .who .sc, #app.tv > .tv-mid > .lineup .who .sc { font-size: 1.3rem; line-height: 26px; height: 26px; }
+#app.tv .cast-row { container-type: inline-size; isolation: isolate; }
+#app.tv .cast-row::before { top: calc(100% - 3.5cqw - 2.6cqw); }
+/* tipka Dalje (voditelj) veća, čitljiva s kauča */
+#app.tv > .actions .btn { font-size: 1.25rem; min-height: 54px; padding: 0 26px; }

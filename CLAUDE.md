@@ -120,3 +120,10 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Obična partija: faza `svitak`/`svitakReveal`, 45 s, unos `{ i: sloj, c: 0–3 }` vraća `'fb'` do trećeg sloja, botovi šalju `{ r: [c0, c1, c2] }`. Bodovi 100/150/250 + 100 za sva tri (najviše 600). Priv `svF` (`i`, `t`, `o`, `h: [[odabir, točno, točan tekst]]`); javni pogled tijekom igre samo zapečaćena rečenica. Redatelj: skupina `know`, u `sgd.small` ×2.
 - Slike: `ui/ic-seal.webp` (ikona igre), `ui/seal-red.webp` (zatvoren pečat), `ui/seal-broken.webp` (otvoren; složen iz `seal-red` da amblem bude isti), `ui/scroll-rod.webp` (štapovi iznad i ispod pergamenta, `border-image` s kapama od 110 px). Sve su u predmemoriji `sw.js`. Lom pečata svira `crack`.
 - Dnevna tura: zadatak `k: 'sv'`, 45 s, akcija `guess` s `{ i, g: 0–3 }` po sloju (spremljeno u `guesses`), ocjena 2 za tri točna, 1 za dva; istek vremena boduje otvorene pečate. Pripremljena tura može imati `{ k:'sv', src, t, l }` (provjera `validTask`). Dijeljenje dodaje `📜 Svitak: ✅❌✅`.
+
+## TV u stilu mobitela (od v203)
+
+- Pozadina TV-a je zid od dasaka kao na mobitelu: `ui/bg-tv.webp` i prigodne `ui/bg-tv-<sezona>.webp` (u `EXTRA` u `sw.js`). Složene su iz `ui/bg-tavern*.webp` (odsječci dasaka između fuga; donja traka s ukrasima zrcaljena od sredine, pa nijedan ukras nije prerezan). Stara slika krčme `ui/bg-l.webp` je uklonjena. Prava naslikana 1920×1080 verzija može zamijeniti složenu pod istim imenom.
+- Jedno odbrojavanje: broj u krugu (`.ring`) u zaglavlju; traka `.timer` na TV-u se ne prikazuje (`#app.tv > .timer`).
+- Zaglavlje je daska od ruba do ruba (`hdr-top`/`hdr-plain`, kao na mobitelu), sadržaj je stupac najviše 1180 px u sredini, a likovi (`.lineup`, pozornica moći `.cast-row`) stoje na polici `ui/shelf.webp`, imena i bodovi na njezinu rubu. `fitScreen` na TV-u postavlja `min-height`, pa je polica uvijek na dnu, a sadržaj između zaglavlja i police okomito u sredini.
+- Provjera izgleda: snimke svih TV ekrana iz stanja jezgre na 1920×1080 i 1280×720 (alat u scratchpadu, nije u repozitoriju), uz `tests/browser-viewport-glitch-tv.cjs`.
