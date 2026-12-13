@@ -12,7 +12,7 @@ const POWERS = {
   pola:  { n: 'Pola-pola',    atk: false, d: 'Uklanja dva netočna odgovora s tvog ekrana.' },
   stit:  { n: 'Štit',         atk: false, d: 'Odbija sve napade na tebe u ovom pitanju.' },
   oklada: { n: 'Oklada',      atk: false, tg: true, d: 'Kladi se na igrača. Ako oboje točno odgovorite, dobivaš i njegove bodove.' },
-  utjeha: { n: 'Novčić utjehe', atk: false, d: 'Za pogrešan odgovor dobivaš 250 bodova. Bez odgovora nema bonusa.' },
+  utjeha: { n: 'Novčić utjehe', atk: false, d: 'Za pogrešan odgovor dobivaš 350 bodova. Bez odgovora nema bonusa.' },
   copy: { n: 'Copy', atk: false, tg: true, d: 'Biraš igrača i tajno preuzimaš njegov odgovor. Nitko ne zna čiji.' },
 };
 const POWER_KEYS = Object.keys(POWERS);
@@ -873,7 +873,7 @@ function createGame(o) {
         p.score += p.gained;
       } else p.gained = 0;
       // Utjeha nije točan odgovor ni osnovna nagrada za pitanje.
-      p.ub = p.uc && p.ans >= 0 && p.ans !== G.q.a ? 250 : 0;
+      p.ub = p.uc && p.ans >= 0 && p.ans !== G.q.a ? 350 : 0;
       p.score += p.ub;
       p.betRes = 0;
     }

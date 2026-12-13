@@ -81,7 +81,7 @@ test('consolation rewards only a submitted wrong answer and does not turn it cor
     assert.equal(g.setInput('bettor', { s: 20, c: 1, t: 1000 }), true);
     const byId = id => g.view().P.find(p => p.id === id);
     assert.equal(g._G.ph, 'reveal');
-    assert.equal(byId('wrong').g, 0); assert.equal(byId('wrong').ub, 250); assert.equal(byId('wrong').sc, 250);
+    assert.equal(byId('wrong').g, 0); assert.equal(byId('wrong').ub, 350); assert.equal(byId('wrong').sc, 350);
     assert.equal(byId('right').ub, undefined); assert.ok(byId('right').g > 0);
     assert.equal(byId('silent').ub, undefined); assert.equal(byId('silent').sc, 0);
     assert.equal(g._p('bettor').ob, 0); assert.equal(g._p('bettor').oq, -1);
