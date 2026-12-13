@@ -28,6 +28,7 @@ async function playDay(h, s, n, wrong = []) {
     if (i > 0) v = await h.call('start', { sec: s });
     assert.equal(v.run.i, i);
     if (t.k === 'num') { v = await h.call('guess', { sec: s, i, g: wrong.includes(i) ? t.a * 3 + 100 : t.a }); if (!v.last) v = await h.call('answer', { sec: s, i }); continue; }
+    if (t.k === 'sv') { for (const x of t.l) v = await h.call('guess', { sec: s, i, g: wrong.includes(i) ? (x.a + 1) % 4 : x.a }); continue; }
     v = await h.call('answer', { sec: s, i, ans: wrong.includes(i) ? (t.k === 'link' || t.k === 'order' ? [] : (t.a + 1) % t.o.length) : correct(t, n, i) });
   }
   return v;
@@ -66,8 +67,8 @@ test('dani: objavljeni ostaju isti, novi se slože jednom i spreme, sadržaj se 
   for (let n = 1; n <= 200; n++) {
     const day = c.tasksFor(n);
     assert.equal(day.length, 5, 'dan ' + n);
-    assert.ok(['who', 'emoji'].includes(day[0].k) && day[1].k === 'q' && ['link', 'ulj', 'order', 'num'].includes(day[2].k) && day[3].k === 'q' && day[4].k === 'q' && day[4].kr === 1, 'struktura dana ' + n);
-    assert.equal(day[0].k, n % 2 ? 'who' : 'emoji'); if (n > 2) assert.equal(day[2].k, ['link', 'ulj', 'order', 'num'][(n - 1) % 4]);
+    assert.ok(['who', 'emoji'].includes(day[0].k) && day[1].k === 'q' && ['link', 'ulj', 'order', 'num', 'sv'].includes(day[2].k) && day[3].k === 'q' && day[4].k === 'q' && day[4].kr === 1, 'struktura dana ' + n);
+    assert.equal(day[0].k, n % 2 ? 'who' : 'emoji'); if (n > 2) assert.equal(day[2].k, ['link', 'ulj', 'order', 'num', 'sv'][(n - 1) % 5]);
     assert.equal(new Set([day[1].c, day[3].c, day[4].c]).size, 3, 'tri različite kategorije, dan ' + n);
     for (const t of day) {
       if (n <= 100) assert.ok(!seen.has(t.src), 'sadržaj se ponavlja: ' + t.src + ' (dan ' + n + ', prije ' + seen.get(t.src) + ')');
@@ -77,7 +78,8 @@ test('dani: objavljeni ostaju isti, novi se slože jednom i spreme, sadržaj se 
       if (t.k === 'link') { assert.equal(t.p.length, 4); assert.equal(new Set(t.p.map((x) => x[1])).size, 4); }
       if (t.k === 'order') assert.equal(t.p.length, 4);
       if (t.k === 'ulj') assert.equal(t.o.length, 5);
-      if (t.k === 'num') { assert.ok(Number.isInteger(t.a) && ['god', 'est'].includes(t.nk) && t.t, 'procjena ' + t.src); assert.equal(t.nk, Math.floor((n - 1) / 4) % 2 ? 'est' : 'god'); }
+      if (t.k === 'num') { assert.ok(Number.isInteger(t.a) && ['god', 'est'].includes(t.nk) && t.t, 'procjena ' + t.src); assert.equal(t.nk, Math.floor((n - 1) / 5) % 2 ? 'est' : 'god'); }
+      if (t.k === 'sv') { assert.equal(t.l.length, 3); assert.ok(t.l.every((x) => x.o.length === 4 && Number.isInteger(x.a))); assert.ok(M.planDay(JSON.stringify([day[0], day[1], t, day[3], day[4]])), 'svitak iz generatora prolazi provjeru'); }
       if (t.k === 'q') { assert.ok(t.t.length <= 120); assert.ok(t.o.every((x) => x.length <= 34)); }
     }
   }
@@ -348,7 +350,7 @@ test('Krčmareva procjena: 3 pokušaja, smjer i blizina sa servera, ocjena 2/1/0
   // isti pragovi kao u glavnoj igri
   const eng = await readFile(new URL('../../engine.js', import.meta.url), 'utf8');
   assert.ok(eng.includes("const NUM_HEAT = " + JSON.stringify(M.NUM_HEAT).replace(/"(\w+)":/g, '$1: ').replace(/,(\S)/g, ', $1').replace(/^\{/, '{ ').replace(/\}$/, ' }') + ';'), 'NUM_HEAT u engine.js i daily.mjs mora biti isti');
-  // generator: Krčmareva procjena svaki četvrti dan, naizmjence godine i brojevi
+  // generator: Krčmareva procjena svaki peti dan, naizmjence godine i brojevi
   const kinds = []; for (let n = 9; n <= 24; n++) kinds.push(c.tasksFor(n)[2]);
   const nums = kinds.filter((t) => t.k === 'num');
   assert.equal(nums.length, 4); assert.deepEqual(nums.map((t) => t.nk).sort(), ['est', 'est', 'god', 'god']);
@@ -401,4 +403,55 @@ test('duh prijatelja: samo prijatelj koji je završio, odgovor tek nakon mog, re
   assert.ok(![...h.c.store.pk.keys()].some((k) => k.startsWith(n + ':') && !h.c.store.players.has(k.split(':')[1])), 'odabiri obrisanog igrača ostali');
   // odabir koji nije broj ili kratak niz brojeva ne ide u bazu
   assert.equal(M.okCount(ts.find((t) => t.k === 'link') || { k: 'link' }, n, 2, 'x'), 0);
+});
+
+test('Zapečaćeni svitak: pečat po pečat, odgovor sloja tek nakon odabira, ocjena 2/1/0, vrijeme, duh prijatelja', async () => {
+  const sv = { k: 'sv', src: 'p:s', t: 'Grad u kojem je rođen [pisac [knjige o mostu]]?', l: [
+    { o: ['Na Drini ćuprija', 'Gospođica', 'Prokleta avlija', 'Travnička hronika'], a: 0, r: 'Na Drini ćuprija' },
+    { o: ['Meša Selimović', 'Ivo Andrić', 'Danilo Kiš', 'Miroslav Krleža'], a: 1, r: 'Ivo Andrić' },
+    { o: ['Sarajevo', 'Travnik', 'Višegrad', 'Dolac'], a: 3 }] };
+  const day = (x) => JSON.stringify([x,
+    { k: 'q', src: 'p:2', c: 'Glazba', t: 'Pitanje?', o: ['A', 'B', 'C', 'D'], a: 1 },
+    { k: 'q', src: 'p:3', c: 'Sport', t: 'Pitanje?', o: ['A', 'B', 'C', 'D'], a: 1 },
+    { k: 'q', src: 'p:4', c: 'Film', t: 'Pitanje?', o: ['A', 'B', 'C', 'D'], a: 3 },
+    { k: 'q', src: 'p:5', c: 'Znanost', t: 'Kruna?', o: ['A', 'B', 'C', 'D'], a: 0 }]);
+  assert.ok(M.planDay(day(sv)));
+  for (const bad of [{ ...sv, t: 'Bez zagrada?' }, { ...sv, t: '[a] [b]?' }, { ...sv, l: sv.l.slice(0, 2) }, { ...sv, l: [{ ...sv.l[0], r: '' }, sv.l[1], sv.l[2]] }, { ...sv, l: [sv.l[0], { ...sv.l[1], a: 4 }, sv.l[2]] }])
+    assert.equal(M.planDay(day(bad)), null, JSON.stringify(bad).slice(0, 60));
+  const clock = { t: DAY1 + 2 * 864e5 }, plan = { 3: day(sv) }, store = new M.MemoryStore();
+  const c = new M.DailyCore(store, () => clock.t, DATA, (n) => M.planDay(plan[n]));
+  const call = async (a, b) => (await c.handle(a, b)).value;
+  for (const [k, picks, want] of [['a', [0, 1, 3], 2], ['b', [0, 0, 3], 1], ['c', [1, 1, 0], 0]]) {
+    const s = sec('sv' + k);
+    await call('name', { sec: s, name: 'Svitak' + k });
+    let v = await call('start', { sec: s });
+    assert.equal(v.plan[0].k, 'sv'); assert.equal(v.plan[0].s, 45);
+    let t = v.run.task;
+    assert.equal(t.k, 'sv'); assert.equal(t.t, sv.t); assert.deepEqual(t.o, sv.l[0].o); assert.deepEqual(t.fb, []);
+    assert.ok(!JSON.stringify(v).includes('Ivo Andrić') && !JSON.stringify(v).includes('Dolac') && !('a' in t) && !('l' in t), 'bez sljedećih slojeva i točnih odgovora');
+    for (let j = 0; j < 3; j++) {
+      v = await call('guess', { sec: s, i: 0, g: picks[j] });
+      if (j < 2) {
+        t = v.run.task;
+        assert.deepEqual(t.fb[j], [picks[j], picks[j] === sv.l[j].a ? 1 : 0, sv.l[j].o[sv.l[j].a]]);
+        assert.deepEqual(t.o, sv.l[j + 1].o);
+        assert.ok(t.t.includes('{' + sv.l[j].r + '}'), 'svitak se odmotava i nakon pogreške');
+        if (j === 0) assert.ok(!JSON.stringify(v).includes('Dolac'));
+      }
+    }
+    assert.equal(v.last.g, want, k);
+    assert.deepEqual(v.last.rv.a, [0, 1, 3]); assert.equal(v.last.rv.t, 'Grad u kojem je rođen {Ivo Andrić}?');
+    assert.equal(v.last.fb.length, 3);
+  }
+  // neispravno: indeks izvan raspona, decimalni, pogrešan zadatak; nema tragova
+  const s = sec('svx'); await call('name', { sec: s, name: 'Svitakx' }); await call('start', { sec: s });
+  for (const g of [4, -1, 1.5, '0']) assert.equal((await c.handle('guess', { sec: s, i: 0, g })).status, 400, String(g));
+  assert.equal((await c.handle('guess', { sec: s, i: 1, g: 0 })).status, 409);
+  assert.equal((await c.handle('clue', { sec: s })).status, 400);
+  // istek vremena: vrijede otvoreni pečati (dva točna → 1)
+  await c.handle('guess', { sec: s, i: 0, g: 0 }); await c.handle('guess', { sec: s, i: 0, g: 1 });
+  clock.t += 46000 + M.GRACE;
+  assert.equal((await call('state', { sec: s })).run.res[0], 1);
+  // pregled nakon ture
+  assert.deepEqual(M.review(sv), { q: 'Grad u kojem je rođen Ivo Andrić?', a: 'Na Drini ćuprija → Ivo Andrić → Dolac' });
 });

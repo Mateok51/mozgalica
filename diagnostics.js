@@ -9,7 +9,7 @@
     'lobby', 'intro', 'vote', 'voteResult', 'power', 'cast',
     'question', 'reveal', 'howto', 'sort', 'sortReveal', 'link', 'linkReveal',
     'order', 'orderReveal', 'hilo', 'hiloReveal', 'blitz', 'blitzReveal',
-    'maj', 'majReveal', 'num', 'numReveal', 'uljez', 'uljezVote', 'uljezReveal',
+    'maj', 'majReveal', 'num', 'numReveal', 'svitak', 'svitakReveal', 'uljez', 'uljezVote', 'uljezReveal',
     'fstart', 'fq', 'fr', 'tstart', 'tbet', 'rope', 'duelIntro', 'duelResult', 'final',
   ]);
   function readClock() {

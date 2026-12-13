@@ -95,12 +95,12 @@ module.exports = async (parts) => {
     }
 
     // ---- sve vrste ekrana partije (mobitel i TV): stvarna stanja iz jezgre igre, redom kroz sve faze ----
-    // Piramida: unaprijed zadan plan sa svih 9 mini igara, Tko sam ja?, emoji i izazovom vođi s okladom publike;
+    // Piramida: unaprijed zadan plan sa svih 10 mini igara, Tko sam ja?, emoji i izazovom vođi s okladom publike;
     // Prijestolje: kratka partija (prijestolje se ne igra uz zadan plan).
     const screens = [];
     for (const end of ['pyr', 'throne']) {
       const box = vm.createContext({ setTimeout: () => 0, clearTimeout() {}, console });
-      const chal = ['sort', 'link', 'order', 'hilo', 'blitz', 'maj', 'uljez', 'est', 'god'];
+      const chal = ['sort', 'link', 'order', 'hilo', 'blitz', 'maj', 'uljez', 'est', 'god', 'svitak'];
       const plan = [{ t: 'intro', title: 'Runda 1', sub: '' }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' }].concat(chal.flatMap(() => [{ t: 'challenge' }, { t: 'battle' }]), [{ t: 'finale' }]);
       const opts = end === 'pyr' ? { code: 'GLCH', noTv: true, end, plan, cfg: { chal, qv: { who: 1, emoji: 1 } } } : { code: 'GLCH', noTv: true, end, len: 'brza', cfg: { chal: ['est'] } };
       vm.runInContext(require('./engine-source.cjs') + '\nthis.game=createGame(' + JSON.stringify(opts) + ');', box);
@@ -114,6 +114,8 @@ module.exports = async (parts) => {
         if (v.ph === 'final') break;
         if (v.ph === 'reveal' && !duel && !S.inFinale) { duel = 1; g._p('c').score = 10; g._p('b').score = 2000; S.lc = { id: 77, a: 'c', b: 'b', st: 'o', sa: 150, sb: 300, g: 150 }; keep('reveal:izazov'); g.pactAction('c', { k: 'krCh', yes: true, id: 77 }); }
         if (v.ph === 'duelIntro' && S.du && S.du.bet) { keep('duelIntro:oklada'); g.setInput('me', { s: S.s, o: 'c' }); keep('duelIntro:okladaDana'); }
+        // Zapečaćeni svitak: i ekrani nakon prvog i drugog pečata (tekst se odmotava, mijenja se visina)
+        if (v.ph === 'svitak' && S.sv) { g.setInput('me', { s: S.s, i: 0, c: S.sv.l[0].a }); keep('svitak:pecat2'); g.setInput('me', { s: S.s, i: 1, c: (S.sv.l[1].a + 1) % 4 }); keep('svitak:zadnji'); }
         if (v.ph === 'rope' && S.du) { keep('rope'); g.setInput('c', { s: S.s, r: S.rp.list.map((x) => x[1]), p: 1 }); }
         g._endPhase();
       }
