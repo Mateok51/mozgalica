@@ -9,7 +9,7 @@ import { makeDay } from './daily-gen.mjs';
 // Tura #1. Prva dva dana su objavljena prije nego što je server počeo sam slagati dane (daily-fixed.json);
 // sve ostale server složi kad ih prvi put zatraži i spremi (rasporeda s odgovorima nema u repozitoriju).
 export const START = FIXED.start;
-export const TIME = { who: 60, emoji: 25, q: 20, link: 45, ulj: 20, order: 40 };   // sekunde po zadatku
+export const TIME = { who: 60, emoji: 25, q: 20, link: 45, ulj: 20, order: 40, num: 30 };   // sekunde po zadatku
 export const GRACE = 3500;          // mreža: odgovor poslan u zadnjoj sekundi još se priznaje
 export const MAX_NEW_PER_DAY = 2000; // gornja granica novih igrača u 24 h (besplatni Cloudflare plan)
 export const MAX_FRIENDS = 50;      // najviše prijatelja u krčmi
@@ -38,12 +38,31 @@ export function msToNext(ms) { const local = ms + zagrebOffsetH(ms) * 3600e3; re
 export function weekStart(n) { const wd = new Date(startUtc + (n - 1) * 864e5).getUTCDay(); return n - ((wd + 6) % 7); }   // ponedjeljak
 
 // ---------- zadaci ----------
+// Krčmareva procjena (num): godina (nk 'god') ili broj (nk 'est') u 3 pokušaja; nakon svakog smjer i blizina.
+// Iste granice kao u glavnoj igri (engine.js NUM_HEAT; tests/num-games.test.cjs provjerava da su jednake).
+export const NUM_TRIES = 3;
+export const NUM_HEAT = { god: [2, 5, 20], est: [0.05, 0.15, 0.5] };
+export function numHeat(k, a, g) {
+  const d = Math.abs(g - a), t = NUM_HEAT[k === 'god' ? 'god' : 'est'];
+  const x = k === 'god' ? d : (a > 0 ? d / a : (d === 0 ? 0 : Infinity));
+  return x <= t[0] ? 3 : x <= t[1] ? 2 : x <= t[2] ? 1 : 0;
+}
+// pokušaj za igrača: [broj, smjer (1 = više/kasnije, -1 = manje/ranije, 0 = pogodak), blizina 0–3]
+const numFb = (t, gs) => (gs || []).map((g) => { const h = numHeat(t.nk, t.a, g); return [g, h === 3 ? 0 : g < t.a ? 1 : -1, h]; });
+// 2 = pogodak, 1 = bez pogotka ali zadnji pokušaj 🔥 blizu, 0 = inače
+export function numGrade(t, gs) {
+  if (!Array.isArray(gs) || !gs.length) return 0;
+  if (gs.some((g) => numHeat(t.nk, t.a, g) === 3)) return 2;
+  return numHeat(t.nk, t.a, gs[gs.length - 1]) === 2 ? 1 : 0;
+}
+const numMax = (t) => (t.nk === 'god' ? 2100 : 1e10);
 function seeded(seed) { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
 export function perm(len, seed) { const r = seeded(seed), a = [...Array(len).keys()]; for (let i = len - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const lperm = (n, i) => perm(4, 'lnk' + n + ':' + i), operm = (n, i) => perm(4, 'ord' + n + ':' + i);
 
 // Što igrač vidi tijekom zadatka (bez točnog odgovora i bez podataka iz kojih se on može izračunati)
-export function stripTask(t, n, i, cl) {
+export function stripTask(t, n, i, cl, gs) {
+  if (t.k === 'num') return { k: t.k, nk: t.nk, t: t.t, u: t.u || '', fb: numFb(t, gs) };
   if (t.k === 'who') return { k: t.k, c: t.c, o: t.o, cl: t.cl.slice(0, Math.max(1, Math.min(4, cl || 1))) };
   if (t.k === 'emoji') return { k: t.k, c: t.c, e: t.e, o: t.o };
   if (t.k === 'q') return { k: t.k, c: t.c, t: t.t, o: t.o, ...(t.kr ? { kr: 1 } : {}) };
@@ -58,6 +77,7 @@ export function reveal(t, n, i) {
   if (t.k === 'ulj') return { a: t.a, t: t.t };
   if (t.k === 'link') { const rp = lperm(n, i); return { R: t.p.map((_, l) => rp.indexOf(l)) }; }       // za svaki lijevi pojam: mjesto točnog para desno
   if (t.k === 'order') { const op = operm(n, i); return { seq: [0, 1, 2, 3].map((r) => op.indexOf(r)), v: t.v || null }; }   // točan redoslijed kao mjesta na ekranu
+  if (t.k === 'num') return { a: t.a };
   return { a: t.a };
 }
 // Pregled nakon završene ture: pitanje i točan odgovor kao tekst (šalje se tek kad je igrač završio sve zadatke)
@@ -68,6 +88,7 @@ export function review(t) {
   if (t.k === 'ulj') return { q: 'Uljez: tema „' + t.t + '”', a: o(), x: t.o.filter((_, i) => i !== t.a).join(', ') };
   if (t.k === 'link') return { q: t.t, a: t.p.map((x) => x[0] + ' – ' + x[1]).join(' · ') };
   if (t.k === 'order') return { q: t.t, a: t.p.map((x, i) => x + (t.v && t.v[i] != null ? ' (' + t.v[i] + ')' : '')).join(' → ') };
+  if (t.k === 'num') return { q: t.t, a: t.nk === 'god' ? t.a + '.' : String(t.a).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + (t.u ? ' ' + t.u : '') };
   return { q: t.t, a: o() };
 }
 const isIdx = (x, len) => Number.isInteger(x) && x >= 0 && x < len;
@@ -131,6 +152,7 @@ function validTask(t) {
   if (t.k === 'ulj') return str(t.t, 60) && opts(5);
   if (t.k === 'link') return str(t.t, 60) && Array.isArray(t.p) && t.p.length === 4 && t.p.every((x) => strs(x, 2, 40));
   if (t.k === 'order') return str(t.t, 60) && str(t.lo, 20) && str(t.hi, 20) && strs(t.p, 4, 40) && (t.v == null || strs(t.v, 4, 30));
+  if (t.k === 'num') return (t.nk === 'god' || t.nk === 'est') && str(t.t, 160) && Number.isInteger(t.a) && t.a >= 0 && t.a <= numMax(t) && (t.u == null || t.u === '' || str(t.u, 20));
   return false;
 }
 export function planDay(raw) {
@@ -220,16 +242,34 @@ export class DailyCore {
       run.cl = Math.min(4, run.cl + 1); S.saveRun(run);
       return { status: 200, value: this.view(p, run, n, now) };
     }
-    if (action === 'answer') {
-      if (body.i !== run.i) return err('stale', 'Taj zadatak je već završen.', 409);
-      const late = now - run.started > TIME[t.k] * 1000 + GRACE;
-      const g = late ? 0 : grade(t, n, run.i, run.cl, body.ans);
+    const done = (g, late) => {
       const i = run.i, cl = run.cl;
       this.finish(p, run, g, n);
       const v = this.view(p, run, n, now);
       const st = S.taskStats(n, i);
       v.last = { i, g, cl, late: late ? 1 : 0, rv: reveal(t, n, i), pct: pct5(st.ok, st.n) };
+      if (t.k === 'num') v.last.fb = numFb(t, S.guesses(n, pid)[i]);
       return { status: 200, value: v };
+    };
+    if (action === 'guess') {
+      // Krčmareva procjena: jedan pokušaj; nakon pogotka ili trećeg pokušaja zadatak se zaključuje
+      if (t.k !== 'num') return err('invalid', 'Ovaj zadatak nema pokušaje.');
+      if (body.i !== run.i) return err('stale', 'Taj zadatak je već završen.', 409);
+      const late = now - run.started > TIME[t.k] * 1000 + GRACE;
+      const all = S.guesses(n, pid), gs = all[run.i] || [];
+      if (late) return done(numGrade(t, gs), true);
+      const g = body.g;
+      if (!Number.isInteger(g) || g < 0 || g > numMax(t) || gs.includes(g) || gs.length >= NUM_TRIES) return err('invalid', 'Neispravan pokušaj.');
+      gs.push(g); all[run.i] = gs; S.saveGuesses(n, pid, all);
+      if (numHeat(t.nk, t.a, g) === 3 || gs.length >= NUM_TRIES) return done(numGrade(t, gs), false);
+      return { status: 200, value: this.view(p, run, n, now) };
+    }
+    if (action === 'answer') {
+      if (body.i !== run.i) return err('stale', 'Taj zadatak je već završen.', 409);
+      const late = now - run.started > TIME[t.k] * 1000 + GRACE;
+      // procjena: kraj vremena ili odustajanje; vrijede pokušaji poslani na vrijeme
+      if (t.k === 'num') return done(numGrade(t, S.guesses(n, pid)[run.i]), late);
+      return done(late ? 0 : grade(t, n, run.i, run.cl, body.ans), late);
     }
     return err('invalid', 'Nepoznata radnja.', 404);
   }
@@ -238,7 +278,10 @@ export class DailyCore {
     if (!run || run.done) return run;
     const ts = this.tasksFor(n);
     let changed = false;
-    while (!run.done && run.started && now - run.started > TIME[ts[run.i].k] * 1000 + GRACE) { this.finish(this.store.player(run.pid), run, 0, n, true); changed = true; }
+    while (!run.done && run.started && now - run.started > TIME[ts[run.i].k] * 1000 + GRACE) {
+      const t = ts[run.i], g = t.k === 'num' ? numGrade(t, this.store.guesses(n, run.pid)[run.i]) : 0;
+      this.finish(this.store.player(run.pid), run, g, n, true); changed = true;
+    }
     if (changed) this.store.saveRun(run);
     return run;
   }
@@ -254,11 +297,11 @@ export class DailyCore {
   }
   view(p, run, n, now) {
     const ts = this.tasksFor(n);
-    const v = { t: 'daily', n, next: msToNext(now), plan: ts.map((t) => ({ k: t.k, ...(t.k === 'q' ? { c: t.c } : {}), ...(t.kr ? { kr: 1 } : {}), s: TIME[t.k] })) };
+    const v = { t: 'daily', n, next: msToNext(now), plan: ts.map((t) => ({ k: t.k, ...(t.k === 'q' ? { c: t.c } : {}), ...(t.k === 'num' ? { nk: t.nk } : {}), ...(t.kr ? { kr: 1 } : {}), s: TIME[t.k] })) };
     v.me = p ? { name: p.name, streak: streakNow(p, n), max: p.max, pts: p.pts, played: p.played, frz: p.frz, title: titleOf(p.pts) } : null;
     if (run) {
       v.run = { i: run.i, res: run.res, done: run.done, pts: run.pts, w: run.w };
-      if (!run.done && run.started) { const t = ts[run.i]; v.run.task = stripTask(t, n, run.i, run.cl); v.run.cl = run.cl; v.run.left = Math.max(0, run.started + TIME[t.k] * 1000 - now); }
+      if (!run.done && run.started) { const t = ts[run.i]; v.run.task = stripTask(t, n, run.i, run.cl, t.k === 'num' ? this.store.guesses(n, run.pid)[run.i] : null); v.run.cl = run.cl; v.run.left = Math.max(0, run.started + TIME[t.k] * 1000 - now); }
     } else v.run = null;
     return v;
   }
@@ -302,7 +345,11 @@ export class SqlStore {
     sql.exec('CREATE TABLE IF NOT EXISTS friends (a TEXT NOT NULL, b TEXT NOT NULL, since INTEGER NOT NULL, PRIMARY KEY (a, b))');
     sql.exec('CREATE TABLE IF NOT EXISTS invites (code TEXT PRIMARY KEY, pid TEXT NOT NULL UNIQUE, created INTEGER NOT NULL)');
     sql.exec('CREATE TABLE IF NOT EXISTS joinfails (pid TEXT NOT NULL, day INTEGER NOT NULL, c INTEGER NOT NULL, PRIMARY KEY (pid, day))');
+    // pokušaji Krčmareve procjene: JSON { indeks zadatka: [brojevi] } po igraču i danu
+    sql.exec('CREATE TABLE IF NOT EXISTS guesses (day INTEGER NOT NULL, pid TEXT NOT NULL, g TEXT NOT NULL, PRIMARY KEY (day, pid))');
   }
+  guesses(day, pid) { const r = this.sql.exec('SELECT g FROM guesses WHERE day = ? AND pid = ?', day, pid).toArray()[0]; return r ? JSON.parse(r.g) : {}; }
+  saveGuesses(day, pid, g) { this.sql.exec('INSERT INTO guesses (day, pid, g) VALUES (?, ?, ?) ON CONFLICT(day, pid) DO UPDATE SET g = excluded.g', day, pid, JSON.stringify(g)); }
   friends(pid) { return this.sql.exec('SELECT b FROM friends WHERE a = ?', pid).toArray().map((r) => r.b); }
   friendCount(pid) { return this.sql.exec('SELECT COUNT(*) AS c FROM friends WHERE a = ?', pid).one().c; }
   isFriend(a, b) { return this.sql.exec('SELECT 1 FROM friends WHERE a = ? AND b = ?', a, b).toArray().length > 0; }
@@ -322,7 +369,7 @@ export class SqlStore {
   player(id) { const r = this.sql.exec('SELECT * FROM players WHERE id = ?', id).toArray()[0]; return r ? { ...r } : null; }
   countNewSince(ts) { return this.sql.exec('SELECT COUNT(*) AS c FROM players WHERE created >= ?', ts).one().c; }
   savePlayer(p) { this.sql.exec('INSERT INTO players (id, name, key, created, pts, played, cur, max, last, frz) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, key = excluded.key, pts = excluded.pts, played = excluded.played, cur = excluded.cur, max = excluded.max, last = excluded.last, frz = excluded.frz', p.id, p.name, p.key, p.created, p.pts, p.played, p.cur, p.max, p.last, p.frz); }
-  deletePlayer(id) { for (const q of ['DELETE FROM runs WHERE pid = ?', 'DELETE FROM friends WHERE a = ?1 OR b = ?1', 'DELETE FROM invites WHERE pid = ?', 'DELETE FROM joinfails WHERE pid = ?', 'DELETE FROM players WHERE id = ?']) this.sql.exec(q, id); }
+  deletePlayer(id) { for (const q of ['DELETE FROM runs WHERE pid = ?', 'DELETE FROM friends WHERE a = ?1 OR b = ?1', 'DELETE FROM invites WHERE pid = ?', 'DELETE FROM joinfails WHERE pid = ?', 'DELETE FROM guesses WHERE pid = ?', 'DELETE FROM players WHERE id = ?']) this.sql.exec(q, id); }
   run(day, pid) { const r = this.sql.exec('SELECT * FROM runs WHERE day = ? AND pid = ?', day, pid).toArray()[0]; return r ? { ...r, res: JSON.parse(r.res) } : null; }
   saveRun(r) { this.sql.exec('INSERT INTO runs (day, pid, i, started, cl, res, done, pts, w) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(day, pid) DO UPDATE SET i = excluded.i, started = excluded.started, cl = excluded.cl, res = excluded.res, done = excluded.done, pts = excluded.pts, w = excluded.w', r.day, r.pid, r.i, r.started, r.cl, JSON.stringify(r.res), r.done, r.pts, r.w); }
   dayRuns(day) { return this.sql.exec('SELECT pid, res, pts FROM runs WHERE day = ? AND done = 1', day).toArray().map((r) => ({ pid: r.pid, pts: r.pts, res: JSON.parse(r.res) })); }
@@ -341,7 +388,9 @@ export class SqlStore {
 
 // ---------- memorijsko spremište (testovi i lokalni pregled bez servera) ----------
 export class MemoryStore {
-  constructor() { this.players = new Map(); this.runs = new Map(); this.dayMap = new Map(); this.fr = new Map(); this.inv = new Map(); this.fl = new Map(); }
+  constructor() { this.players = new Map(); this.runs = new Map(); this.dayMap = new Map(); this.fr = new Map(); this.inv = new Map(); this.fl = new Map(); this.gs = new Map(); }
+  guesses(day, pid) { const g = this.gs.get(day + ':' + pid); return g ? JSON.parse(g) : {}; }
+  saveGuesses(day, pid, g) { this.gs.set(day + ':' + pid, JSON.stringify(g)); }
   day(n) { const d = this.dayMap.get(n); return d ? JSON.parse(d) : null; }
   days() { return [...this.dayMap].map(([n, d]) => [n, JSON.parse(d)]); }
   saveDay(n, ts) { if (!this.dayMap.has(n)) this.dayMap.set(n, JSON.stringify(ts)); }
@@ -353,6 +402,7 @@ export class MemoryStore {
     for (const b of this.friends(id)) this.removeFriends(id, b);
     for (const [c, p] of [...this.inv]) if (p === id) this.inv.delete(c);
     for (const k of [...this.fl.keys()]) if (k.startsWith(id + ':')) this.fl.delete(k);
+    for (const k of [...this.gs.keys()]) if (k.endsWith(':' + id)) this.gs.delete(k);
   }
   run(day, pid) { const r = this.runs.get(day + ':' + pid); return r ? JSON.parse(JSON.stringify(r)) : null; }
   saveRun(r) { this.runs.set(r.day + ':' + r.pid, JSON.parse(JSON.stringify(r))); }

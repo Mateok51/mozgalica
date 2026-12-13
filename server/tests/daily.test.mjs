@@ -27,6 +27,7 @@ async function playDay(h, s, n, wrong = []) {
     const t = h.c.tasksFor(n)[i];
     if (i > 0) v = await h.call('start', { sec: s });
     assert.equal(v.run.i, i);
+    if (t.k === 'num') { v = await h.call('guess', { sec: s, i, g: wrong.includes(i) ? t.a * 3 + 100 : t.a }); if (!v.last) v = await h.call('answer', { sec: s, i }); continue; }
     v = await h.call('answer', { sec: s, i, ans: wrong.includes(i) ? (t.k === 'link' || t.k === 'order' ? [] : (t.a + 1) % t.o.length) : correct(t, n, i) });
   }
   return v;
@@ -65,8 +66,8 @@ test('dani: objavljeni ostaju isti, novi se slože jednom i spreme, sadržaj se 
   for (let n = 1; n <= 200; n++) {
     const day = c.tasksFor(n);
     assert.equal(day.length, 5, 'dan ' + n);
-    assert.ok(['who', 'emoji'].includes(day[0].k) && day[1].k === 'q' && ['link', 'ulj', 'order'].includes(day[2].k) && day[3].k === 'q' && day[4].k === 'q' && day[4].kr === 1, 'struktura dana ' + n);
-    assert.equal(day[0].k, n % 2 ? 'who' : 'emoji'); assert.equal(day[2].k, ['link', 'ulj', 'order'][(n - 1) % 3]);
+    assert.ok(['who', 'emoji'].includes(day[0].k) && day[1].k === 'q' && ['link', 'ulj', 'order', 'num'].includes(day[2].k) && day[3].k === 'q' && day[4].k === 'q' && day[4].kr === 1, 'struktura dana ' + n);
+    assert.equal(day[0].k, n % 2 ? 'who' : 'emoji'); if (n > 2) assert.equal(day[2].k, ['link', 'ulj', 'order', 'num'][(n - 1) % 4]);
     assert.equal(new Set([day[1].c, day[3].c, day[4].c]).size, 3, 'tri različite kategorije, dan ' + n);
     for (const t of day) {
       if (n <= 100) assert.ok(!seen.has(t.src), 'sadržaj se ponavlja: ' + t.src + ' (dan ' + n + ', prije ' + seen.get(t.src) + ')');
@@ -76,6 +77,7 @@ test('dani: objavljeni ostaju isti, novi se slože jednom i spreme, sadržaj se 
       if (t.k === 'link') { assert.equal(t.p.length, 4); assert.equal(new Set(t.p.map((x) => x[1])).size, 4); }
       if (t.k === 'order') assert.equal(t.p.length, 4);
       if (t.k === 'ulj') assert.equal(t.o.length, 5);
+      if (t.k === 'num') { assert.ok(Number.isInteger(t.a) && ['god', 'est'].includes(t.nk) && t.t, 'procjena ' + t.src); assert.equal(t.nk, Math.floor((n - 1) / 4) % 2 ? 'est' : 'god'); }
       if (t.k === 'q') { assert.ok(t.t.length <= 120); assert.ok(t.o.every((x) => x.length <= 34)); }
     }
   }
@@ -295,4 +297,60 @@ test('Durable Object sa SQLiteom kroz Worker: ruta, CORS, ograničenje tijela i 
     }
     assert.equal(last.pct, last.rv.a === 0 ? 100 : 0);
   } finally { await mf.dispose(); }
+});
+
+test('Krčmareva procjena: 3 pokušaja, smjer i blizina sa servera, ocjena 2/1/0, vrijeme i isti pragovi kao igra', async () => {
+  const mk = (nk, a, u = '') => JSON.stringify([
+    { k: 'num', src: 'p:n', nk, t: nk === 'god' ? 'Pad Berlinskog zida' : 'Visina Eiffelova tornja?', u, a },
+    { k: 'q', src: 'p:2', c: 'Glazba', t: 'Pitanje?', o: ['A', 'B', 'C', 'D'], a: 1 },
+    { k: 'q', src: 'p:3', c: 'Sport', t: 'Pitanje?', o: ['A', 'B', 'C', 'D'], a: 1 },
+    { k: 'q', src: 'p:4', c: 'Film', t: 'Pitanje?', o: ['A', 'B', 'C', 'D'], a: 3 },
+    { k: 'q', src: 'p:5', c: 'Znanost', t: 'Kruna?', o: ['A', 'B', 'C', 'D'], a: 0 },
+  ]);
+  const clock = { t: DAY1 };
+  const plan = { 1: mk('god', 1989) };
+  const store = new M.MemoryStore();
+  // dan 1 je objavljen (daily-fixed.json), zato testni dan ide kao 3 i sat se pomakne
+  clock.t = DAY1 + 2 * 864e5; plan[3] = plan[1];
+  const c = new M.DailyCore(store, () => clock.t, DATA, (n) => M.planDay(plan[n]));
+  const call = async (a, b) => (await c.handle(a, b)).value;
+  for (const [k, guesses, want] of [['a', [1950, 1980, 1988], 2], ['b', [1900, 1985], 1], ['c', [1900, 1960, 2010], 0], ['d', [1989], 2]]) {
+    const s = sec('num' + k);
+    await call('name', { sec: s, name: 'Igrac' + k });
+    let v = await call('start', { sec: s });
+    assert.equal(v.run.task.k, 'num'); assert.equal(v.run.task.a, undefined, 'bez točnog broja');
+    assert.equal(v.plan[0].nk, 'god'); assert.equal(v.plan[0].s, 30);
+    for (const g of guesses) {
+      v = await call('guess', { sec: s, i: 0, g });
+      if (v.last) break;
+      const fb = v.run.task.fb[v.run.task.fb.length - 1];
+      assert.equal(fb[0], g); assert.equal(fb[1], g < 1989 ? 1 : -1); assert.equal(fb[2], M.numHeat('god', 1989, g));
+    }
+    if (!v.last) v = await call('answer', { sec: s, i: 0 });   // odustao / isteklo vrijeme: vrijede poslani pokušaji
+    assert.equal(v.last.g, want, k + ': ' + guesses);
+    assert.equal(v.last.rv.a, 1989);
+    assert.equal(v.run.res[0], want);
+  }
+  // neispravni pokušaji: ponovljeni broj, decimalni, izvan raspona, četvrti, pogrešan zadatak
+  const s = sec('numx'); await call('name', { sec: s, name: 'Treci' }); await call('start', { sec: s });
+  assert.equal((await c.handle('guess', { sec: s, i: 0, g: 1700 })).status, 200);
+  for (const g of [1700, 1800.5, -3, 5000, '1989']) assert.equal((await c.handle('guess', { sec: s, i: 0, g })).status, 400, String(g));
+  assert.equal((await c.handle('guess', { sec: s, i: 1, g: 1990 })).status, 409);
+  assert.equal((await c.handle('clue', { sec: s })).status, 400);
+  // istek vremena: zadatak se zaključi po poslanim pokušajima (1985 je 🔥 → 1 bod)
+  await c.handle('guess', { sec: s, i: 0, g: 1985 });
+  clock.t += 31000 + M.GRACE;
+  const st = await call('state', { sec: s });
+  assert.equal(st.run.res[0], 1);
+  // procjena brojeva: postotak
+  assert.equal(M.numHeat('est', 330, 345), 3); assert.equal(M.numHeat('est', 330, 370), 2); assert.equal(M.numHeat('est', 330, 480), 1); assert.equal(M.numHeat('est', 330, 600), 0);
+  assert.ok(M.planDay(mk('est', 330, 'm'))); assert.equal(M.planDay(mk('xx', 330)), null); assert.equal(M.planDay(mk('god', 1.5)), null);
+  // isti pragovi kao u glavnoj igri
+  const eng = await readFile(new URL('../../engine.js', import.meta.url), 'utf8');
+  assert.ok(eng.includes("const NUM_HEAT = " + JSON.stringify(M.NUM_HEAT).replace(/"(\w+)":/g, '$1: ').replace(/,(\S)/g, ', $1').replace(/^\{/, '{ ').replace(/\}$/, ' }') + ';'), 'NUM_HEAT u engine.js i daily.mjs mora biti isti');
+  // generator: Krčmareva procjena svaki četvrti dan, naizmjence godine i brojevi
+  const kinds = []; for (let n = 9; n <= 24; n++) kinds.push(c.tasksFor(n)[2]);
+  const nums = kinds.filter((t) => t.k === 'num');
+  assert.equal(nums.length, 4); assert.deepEqual(nums.map((t) => t.nk).sort(), ['est', 'est', 'god', 'god']);
+  assert.ok(nums.every((t) => Number.isInteger(t.a) && t.t));
 });

@@ -55,7 +55,7 @@ export default {
         return cors(await directory.fetch('https://directory/create',{method:'POST',body:JSON.stringify(value)}),request);
       }
       // Dnevna tura: sve radnje idu jednom objektu (ljestvica je zajednička); tijelo je ograničeno kao i za sobe
-      const daily=url.pathname.match(/^\/api\/daily\/(state|name|start|clue|answer|board|forget|invite|peek|join|unfriend)$/);
+      const daily=url.pathname.match(/^\/api\/daily\/(state|name|start|clue|guess|answer|board|forget|invite|peek|join|unfriend)$/);
       if (daily && request.method==='POST') {
         const body=await bodyJson(request);
         if (!body) return cors(failure('invalid','Neispravan zahtjev.'),request);
@@ -264,6 +264,8 @@ export class GameRoom {
       const input=gamePayload(m.in);if(!input)return;
       const signature=JSON.stringify(input);if(signature===info.lastInput)return;info.lastInput=signature;
       if(this.game.setInput(info.pid,input)===false)return;
+      // Krčmareva procjena: strelica i blizina idu igraču odmah, ne tek sa sljedećim (prigušenim) slanjem svima
+      if(this.game._G.ph==='num'){await this.commit();this.sendState(ws,info);return;}
     } else if(m.t==='av'&&info.role==='player'&&validAvatar(m.av)) {
       info.av=m.av;this.game.setAvatar(info.pid,m.av);ws.serializeAttachment({authenticated:true,pid:info.pid,name:info.name,av:info.av,role:info.role});
     } else if(m.t==='pa'&&info.role==='player'&&m.a&&typeof m.a==='object'&&!Array.isArray(m.a)&&bounded(m.a)) {

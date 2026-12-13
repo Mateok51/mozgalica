@@ -35,7 +35,7 @@ const CFG = {
   pyrShieldTop: 0.35,
   // izazov vođi: trajanje najave i rezultata
   // upute: nema odbrojavanja, kreće kad svi potvrde; howtoMax je samo nevidljiva sigurnosna granica (npr. netko ode od mobitela)
-  howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24, num: 40, numN: 3,
+  howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24, num: 40, numN: 2,
   chal: null, varMax: 2,
   // Smart Game Director (raspored, nikad ishod): udio mini-igara u regularnom dijelu, početak bez posebnih bitaka (udio),
   // najviše posebnih u zadnjih fcLast, broj posebnih bitaka, pomak izazova unutar runde, slabije ponavljanje iste skupine/vrste, težine vrsta
@@ -118,9 +118,29 @@ const KIND = { who: 'assoc', emoji: 'assoc', order: 'logic', hilo: 'logic', sort
 const DATA_KEY = { who: 'who', emoji: 'emoji', order: 'order', hilo: 'hilo', blitz: 'tf', maj: 'maj', sort: 'sort', link: 'link' };
 HOWTO.uljez = { n: 'Uljez u krčmi', i: '🎭', r: ['Odaberi dva pojma uz temu. Uljez ne zna temu.', 'Zatim pogodi tko je uljez.'] };
 KIND.uljez = 'social'; DATA_KEY.uljez = 'ulj'; CHALLENGES.push('uljez');
-// Brojčane igre (zajednička faza 'num'): upišeš broj, bodovi ovise o tome koliko si blizu.
-HOWTO.est = { n: 'Procjena', i: '📏', r: ['Upiši broj koji misliš da je točan.', 'Unutar 10\u00a0% +200, unutar 25\u00a0%\u00a0+100.'] };
-HOWTO.god = { n: 'Koje godine?', i: '📜', r: ['Upiši godinu kad se to dogodilo.', 'Točna godina +200, do 3 godine razlike\u00a0+100.'] };
+// Brojčane igre (zajednička faza 'num', Krčmareva procjena): broj ili godinu pogađaš u 3 pokušaja; nakon svakog
+// server kaže smjer (više/manje) i blizinu (🎯 pogodak, 🔥 blizu, 🌡️ toplo, 🧊 hladno). Točan broj ostaje na serveru do otkrivanja.
+HOWTO.est = { n: 'Krčmareva procjena', i: '📏', r: ['Pogodi broj u 3 pokušaja: ⬆️⬇️ i 🔥🌡️🧊.', 'Pogodak iz prvog +300, drugog +250, trećeg +200.'] };
+HOWTO.god = { n: 'Koje godine?', i: '📜', r: ['Pogodi godinu u 3 pokušaja: ⬆️⬇️ i 🔥🌡️🧊.', 'Pogodak (±2 godine) +300, +250 ili +200.'] };
+// Blizina pokušaja: 3 = 🎯 pogodak, 2 = 🔥 blizu, 1 = 🌡️ toplo, 0 = 🧊 hladno (godine u godinama, procjena u postotku točnog broja).
+// Iste granice koristi dnevna tura (server/daily.mjs, NUM_HEAT); tests/num-games.test.cjs provjerava da su jednake.
+const NUM_TRIES = 3;
+const NUM_HEAT = { god: [2, 5, 20], est: [0.05, 0.15, 0.5] };
+function numHeat(k, a, g) {
+  const d = Math.abs(g - a), t = NUM_HEAT[k === 'god' ? 'god' : 'est'];
+  const x = k === 'god' ? d : (a > 0 ? d / a : (d === 0 ? 0 : Infinity));
+  return x <= t[0] ? 3 : x <= t[1] ? 2 : x <= t[2] ? 1 : 0;
+}
+// pokušaji jednog zadatka su gotovi nakon pogotka ili trećeg pokušaja
+function numDone(k, a, r) { return r.length >= NUM_TRIES || r.some((g) => numHeat(k, a, g) === 3); }
+// bodovi zadatka: pogodak iz 1./2./3. pokušaja 300/250/200; bez pogotka po zadnjem pokušaju 🔥 100, 🌡️ 50
+function numScore(k, a, r) {
+  if (!Array.isArray(r) || !r.length) return 0;
+  const hit = r.findIndex((g) => numHeat(k, a, g) === 3);
+  if (hit >= 0) return [300, 250, 200][hit] || 0;
+  const h = numHeat(k, a, r[r.length - 1]);
+  return h === 2 ? 100 : h === 1 ? 50 : 0;
+}
 KIND.est = 'know'; KIND.god = 'know'; DATA_KEY.est = 'est'; DATA_KEY.god = 'god'; CHALLENGES.push('est', 'god');
 const MG_ALL = CHALLENGES.concat(['who', 'emoji']);
 // Zadano isključene mini-igre (domaćin ih može uključiti u postavkama igre)
@@ -321,11 +341,25 @@ function createGame(o) {
         break;
       }
       case 'num': {
-        const a = inp.r, max = G.nm.k === 'god' ? 2100 : 1e10;
-        if (!Array.isArray(a) || a.length > G.nm.list.length || !a.every((x) => x === null || (isInt(x) && x >= 0 && x <= max))) return false;
-        p.nmA = a.slice();
-        if (inp.p === 1) { p.lastIn = ''; return 'partial'; }
-        break;
+        const k = G.nm.k, L0 = G.nm.list, max = k === 'god' ? 2100 : 1e10, okN = (x) => isInt(x) && x >= 0 && x <= max;
+        if (!Array.isArray(p.nmA)) p.nmA = L0.map(() => []);
+        if (Array.isArray(inp.r)) {
+          // cijeli nizovi pokušaja odjednom (botovi i stariji klijenti s jednim brojem po zadatku); nakon pokušaja s povratnom informacijom više ne
+          if (p.nmNew) return false;
+          const a = inp.r;
+          if (a.length > L0.length) return false;
+          const rows = a.map((x) => (x === null ? [] : Array.isArray(x) ? x : [x]));
+          if (!rows.every((r) => r.length <= NUM_TRIES && r.every(okN))) return false;
+          p.nmA = L0.map((x, i) => { const r = rows[i] || [], h = r.findIndex((g) => numHeat(k, x.a, g) === 3); return h >= 0 ? r.slice(0, h + 1) : r.slice(); });
+          if (inp.p === 1) { p.lastIn = ''; return 'partial'; }
+          break;
+        }
+        // jedan pokušaj: { i: zadatak, g: broj }; zadaci idu redom, točan broj igrač ne dobiva, samo smjer i blizinu (priv)
+        const i = inp.i, g = inp.g, cur = p.nmA.findIndex((r, j) => !numDone(k, L0[j].a, r));
+        if (!isInt(i) || i !== cur || !okN(g) || p.nmA[i].includes(g)) return false;
+        p.nmNew = 1; p.nmA[i] = p.nmA[i].concat(g);
+        if (p.nmA.every((r, j) => numDone(k, L0[j].a, r))) break;
+        p.lastIn = ''; return 'fb';
       }
       case 'rope': {
         // nadvlačenje konopa: odgovori stižu usput; domaćin broji (točno vuče, netočno vraća)
@@ -383,6 +417,7 @@ function createGame(o) {
     const r = p ? accept(p, inp) : false;
     if (r === 'partial') return true;
     if (!r) return false;
+    if (r === 'fb') { onChange(); return true; }   // igrač još nije gotov, ali mora odmah dobiti povratnu informaciju (priv)
     if ((INPUT_PHASES[G.ph] || G.ph === 'howto' || G.readyIntro) && allDone()) endPhase(); else if (krReady()) endPhase(); else onChange();
     return true;
   }
@@ -985,24 +1020,18 @@ function createGame(o) {
     });
   }
   // Procjena / Koje godine?: odgovori ostaju na serveru do otkrivanja
-  function numPts(k, a, x) {
-    if (x === null || x === undefined) return 0;
-    const d = Math.abs(x - a);
-    if (k === 'god') return d === 0 ? 200 : d <= 2 ? 150 : d <= 5 ? 100 : d <= 10 ? 50 : 0;
-    return d <= a * 0.1 ? 200 : d <= a * 0.25 ? 100 : 0;
-  }
   function startNum(k) {
     const set = G.used[k] || (G.used[k] = new Set()), arr = D[k], list0 = [];
     for (let i = 0; i < cfg.numN && i < arr.length; i++) { const it = arr[unusedIndex(arr, set)]; list0.push({ q: it.q, u: it.u || '', a: it.a }); }
     G.nm = { k, list: list0 };
-    for (const p of list()) { p.nmA = null; p.gained = 0; p.cnt = 0; }
+    for (const p of list()) { p.nmA = list0.map(() => []); p.nmNew = 0; p.gained = 0; p.cnt = 0; }
     setPhase('num', decisionSecs(k, cfg.num, 50));
   }
   function scoreNum() {
     scoreRun('numReveal', (p) => {
       const a = p.nmA || [];
-      const pts = G.nm.list.map((x, i) => numPts(G.nm.k, x.a, a[i]));
-      p.cnt = pts.filter((v) => v === 200).length;
+      const pts = G.nm.list.map((x, i) => numScore(G.nm.k, x.a, a[i]));
+      p.cnt = G.nm.list.filter((x, i) => (a[i] || []).some((g) => numHeat(G.nm.k, x.a, g) === 3)).length;
       p.nmP = pts;
       return pts.reduce((s, v) => s + v, 0);
     });
@@ -1950,6 +1979,8 @@ function createGame(o) {
     const fields = { sort: 'sortA', link: 'linkA', order: 'ordA', hilo: 'hlA', blitz: 'bzA', rope: 'rpA', num: 'nmA' };
     const answers = p0 && !p0.bot && fields[G.ph] && p0[fields[G.ph]];
     if (Array.isArray(answers)) pr = Object.assign(pr || { note: p0.note }, { progress: { s: G.s, ph: G.ph, r: answers.slice() } });
+    // Krčmareva procjena: za svaki pokušaj smjer (1 = više, -1 = manje, 0 = pogodak) i blizina; točan broj ne
+    if (p0 && !p0.bot && G.ph === 'num' && G.nm && Array.isArray(p0.nmA)) pr = Object.assign(pr || { note: p0.note }, { nmF: G.nm.list.map((x, i) => (p0.nmA[i] || []).map((g) => { const h = numHeat(G.nm.k, x.a, g); return [g, h === 3 ? 0 : g < x.a ? 1 : -1, h]; })) });
     if (p0 && p0.cp && G.ph === 'reveal') pr = Object.assign(pr || { note: p0.note }, { cpt: p0.cpT || '' });
     if (p0 && p0.cp && (G.ph === 'cast' || G.ph === 'question')) pr = Object.assign(pr || { note: p0.note }, { cps: p0.cpSel || '' });
     if (p0 && G.throne && (G.ph === 'tbet' || G.ph === 'question' || G.ph === 'reveal')) return Object.assign(pr || { note: p0.note }, { trk: p0.trk || 0, tst: p0.tst || 0 });
@@ -1984,6 +2015,18 @@ function createGame(o) {
     }
     return 2000;
   }
+  // bot pogađa kao igrač: prvi pokušaj s greškom, zatim se po strelici i blizini približava (bez savršenog prepolovljavanja)
+  function botNum(k, a) {
+    const out = [];
+    if (k === 'god') {
+      let e = Math.round((Math.random() - 0.5) * 90);
+      for (let t = 0; t < NUM_TRIES; t++) { const g = Math.max(0, Math.min(2100, a + e)); if (!out.includes(g)) out.push(g); if (numHeat(k, a, g) === 3) break; e = Math.round(e * (0.15 + Math.random() * 0.5)) * (Math.random() < 0.2 ? -1 : 1) || (Math.random() < 0.5 ? 3 : -3); }
+    } else {
+      let f = (Math.random() - 0.5) * 2.4;
+      for (let t = 0; t < NUM_TRIES; t++) { const g = Math.max(0, Math.round(a * Math.exp(f))); if (!out.includes(g)) out.push(g); if (numHeat(k, a, g) === 3) break; f = f * (0.15 + Math.random() * 0.5) * (Math.random() < 0.2 ? -1 : 1); }
+    }
+    return out;
+  }
   function botInput(b) {
     const s = G.s;
     switch (G.ph) {
@@ -2006,7 +2049,7 @@ function createGame(o) {
       }
       case 'order': return { s, r: Math.random() < 0.45 ? G.or.key.slice() : shuffle(G.or.key.slice()) };
       case 'hilo': { const r = []; let miss = 0; for (const x of G.hl.list) { const ok = Math.random() < 0.72; r.push(ok ? x.w : 1 - x.w); if (!ok && ++miss >= HILO_LIVES) break; } return { s, r }; }
-      case 'num': return { s, r: G.nm.list.map((x) => (G.nm.k === 'god' ? Math.max(0, Math.min(2100, x.a + Math.round((Math.random() - 0.5) * 16))) : Math.max(0, Math.round(x.a * (0.6 + Math.random() * 0.8))))) };
+      case 'num': return { s, r: G.nm.list.map((x) => botNum(G.nm.k, x.a)) };
       case 'blitz': { const n = Math.min(G.bz.list.length, 9 + rnd(10)); return { s, f: 1, r: G.bz.list.slice(0, n).map((x) => (Math.random() < 0.72 ? x[1] : 1 - x[1])) }; }
       case 'maj': return { s, v: rnd(G.mj.q.o.length) };
       case 'uljez': return { s, v: ulBotPick(b) };
