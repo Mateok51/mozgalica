@@ -2307,7 +2307,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v196</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v198</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -3996,7 +3996,9 @@
     const top = A.getBoundingClientRect().top;
     const controls = document.querySelector('#mute').getBoundingClientRect();
     const visibleBottom = viewport && viewport.height > 0 ? viewport.offsetTop + viewport.height : innerHeight;
-    const available = Math.max(1, Math.min(controls.top, visibleBottom) - top - 8);
+    const music = document.querySelector('#music'), mr = music ? music.getBoundingClientRect() : null;
+    const ctop = mr && mr.height > 0 ? Math.min(controls.top, mr.top) : controls.top;
+    const available = Math.max(1, Math.min(ctop, visibleBottom) - top - 8);
     const targetWidth = Math.min(phone ? 520 : 1600, width);
     A.style.maxWidth = 'none';
     const measure = (scale) => {

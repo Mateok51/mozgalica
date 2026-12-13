@@ -3261,6 +3261,8 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
 .phone .vote-head { padding: 17px 32px 23px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .phone .vote-head .p-title { display: block; text-align: center; line-height: 1.1; }
 .phone .vote-head .p-title .arc { transform: translateY(-3px); }
+/* samo naslov (podnaslov je nevidljivi rezervirani redak .vh-hold): naslov na sredini lica daske, ne u gornjem retku */
+.phone .vote-head:has(.vh-hold) .p-title .arc { transform: translateY(6px); }
 @media (max-height: 720px) { .phone .vote-head { padding: 15px 30px 20px; min-height: 58px; } }
 
 /* Power Pick: beđ iznad vrata (okvir s likom, daska s imenom, vrpca) */
@@ -3919,21 +3921,18 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 /* teme imaju naslikan ukras uz rub pozadine, pa im hmelj krčme na početnom ekranu ne treba */
 @media (orientation: portrait) and (max-width: 700px) {
   html[data-season] #app.home-screen .home::before, html[data-season] #app.home-screen .home::after { display: none; } }
-/* Božić: pozadina u stilu igre (toplo drvo, svijeće na dnu) i božićna girlanda u kutovima početnog ekrana */
-/* teme u novom stilu: pozadina u stilu igre (toplo drvo, ukrasi uz rubove) */
-@media (orientation: portrait) {
-  html[data-season="christmas"] body { background: #120a06 url("ui/bg-christmas.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="newyear"] body { background: #120a06 url("ui/bg-newyear.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="valentine"] body { background: #120a06 url("ui/bg-valentine.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="carnival"] body { background: #120a06 url("ui/bg-carnival.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="easter"] body { background: #120a06 url("ui/bg-easter.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="spring"] body { background: #120a06 url("ui/bg-spring.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="halloween"] body { background: #120a06 url("ui/bg-halloween.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="winter"] body { background: #120a06 url("ui/bg-winter.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="autumn"] body { background: #120a06 url("ui/bg-autumn.webp") center bottom / cover fixed no-repeat; }
-  html[data-season="summer"] body { background: #120a06 url("ui/bg-summer.webp") center bottom / cover fixed no-repeat; } }
+/* teme: prigodni ukras u kutovima početnog ekrana (pozadina teme je niže, uz v169 pravilo) */
 @media (orientation: portrait) and (max-width: 700px) {
-  html[data-season="christmas"] #app.home-screen .home::before, html[data-season="christmas"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-christmas.webp"); } }
+  html[data-season="christmas"] #app.home-screen .home::before, html[data-season="christmas"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-christmas.webp"); }
+  html[data-season="newyear"] #app.home-screen .home::before, html[data-season="newyear"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-newyear.webp"); }
+  html[data-season="valentine"] #app.home-screen .home::before, html[data-season="valentine"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-valentine.webp"); }
+  html[data-season="carnival"] #app.home-screen .home::before, html[data-season="carnival"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-carnival.webp"); }
+  html[data-season="easter"] #app.home-screen .home::before, html[data-season="easter"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-easter.webp"); }
+  html[data-season="spring"] #app.home-screen .home::before, html[data-season="spring"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-spring.webp"); }
+  html[data-season="halloween"] #app.home-screen .home::before, html[data-season="halloween"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-halloween.webp"); }
+  html[data-season="winter"] #app.home-screen .home::before, html[data-season="winter"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-winter.webp"); }
+  html[data-season="autumn"] #app.home-screen .home::before, html[data-season="autumn"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-autumn.webp"); }
+  html[data-season="summer"] #app.home-screen .home::before, html[data-season="summer"] #app.home-screen .home::after { display: block; background-image: url("ui/home-garl-summer.webp"); } }
 /* gornja traka po temi: ukras strši iznad daske (preko drva sigurnog područja), a ispod donjeg ruba visi drugi dio (ledenice, srca, trake) */
 html[data-season="christmas"] { --hdr: url("ui/hdr-christmas.webp"); --hdr-hang: url("ui/hdr-hang-christmas.webp"); --hdr-plain: url("ui/hdr-plain-christmas.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-christmas.webp"); }
 html[data-season="newyear"] { --hdr: url("ui/hdr-newyear.webp"); --hdr-hang: url("ui/hdr-hang-newyear.webp"); --hdr-plain: url("ui/hdr-plain-newyear.webp"); --hdr-plain-hang: url("ui/hdr-plain-hang-newyear.webp"); }
@@ -4142,8 +4141,18 @@ body:has(#app.phone .wsv2 .lg-open) #app.phone + .audio-controls { visibility: h
 .pw-card .pw-ico:has(.pwm) .pwm, .pw-mini .pw-ico:has(.pwm) .pwm { width: 97%; height: 97%; box-shadow: inset 0 0 6px rgba(0,0,0,.6); }
 /* v169: natpis napada (Led, Sluz, Bube, Bomba) na drvenoj pločici iz igre umjesto CSS okvira */
 #app .fx .fx-label { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; padding: 9px 14px; font-family: var(--font-display); font-weight: 700; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
-/* v169: božićna varijanta nove pozadine */
-@media (orientation: portrait) { html[data-season="christmas"] body { background-image: url("ui/bg-tavern-christmas.webp") !important; } }
+/* tematske varijante nove pozadine (zid krčme, prigodno svjetlo na drvu, ukrasi na polici) */
+@media (orientation: portrait) {
+  html[data-season="christmas"] body { background-image: url("ui/bg-tavern-christmas.webp") !important; }
+  html[data-season="newyear"] body { background-image: url("ui/bg-tavern-newyear.webp") !important; }
+  html[data-season="valentine"] body { background-image: url("ui/bg-tavern-valentine.webp") !important; }
+  html[data-season="carnival"] body { background-image: url("ui/bg-tavern-carnival.webp") !important; }
+  html[data-season="easter"] body { background-image: url("ui/bg-tavern-easter.webp") !important; }
+  html[data-season="spring"] body { background-image: url("ui/bg-tavern-spring.webp") !important; }
+  html[data-season="halloween"] body { background-image: url("ui/bg-tavern-halloween.webp") !important; }
+  html[data-season="winter"] body { background-image: url("ui/bg-tavern-winter.webp") !important; }
+  html[data-season="autumn"] body { background-image: url("ui/bg-tavern-autumn.webp") !important; }
+  html[data-season="summer"] body { background-image: url("ui/bg-tavern-summer.webp") !important; } }
 /* v170 dnevna tura: obje kartice ploče u istoj ćeliji, pa ploča (i zum ekrana) ostaje iste visine pri promjeni kartice */
 .dl-panes { display: grid; }
 .dl-panes > .dl-panel { grid-area: 1 / 1; min-width: 0; }
@@ -4378,3 +4387,12 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .rv-opts .p-opt > .whs, .rv-opts .opt > .whs { inset: -15px -19px; z-index: -1; border-radius: 0; background: none; box-shadow: none; mix-blend-mode: normal;
   border-style: solid; border-width: 15px 19px; border-image: inherit;
   filter: brightness(1.12) drop-shadow(0 0 1.5px #f0c66e) drop-shadow(0 0 6px rgba(255, 206, 110, 0.55)); }
+/* teme: na početnom ekranu glazba i zvuk stoje simetrično, svaka iznad svijeća na svojoj strani, jednako visoko iznad ukrasa na polici.
+   Pozadina je cover uz donji rub (1080x2400): visina max(100vh, 222.2vw), širina max(100vw, 45vh), pa su položaji u pikselima pozadine. */
+html[data-season] { --mz-y: 200; }
+@media (orientation: portrait) and (max-width: 700px) {
+  html[data-season] body:has(#app.home-screen) .audio-controls #music, html[data-season] body:has(#app.home-screen) .audio-controls #mute { position: fixed; top: auto; right: auto; }
+  html[data-season] body:has(#app.home-screen) .audio-controls #music { left: calc(50vw - 0.29 * max(100vw, 45vh) - 24px); bottom: calc(var(--mz-y) * max(100vh, 222.2vw) / 2400); }
+  html[data-season] body:has(#app.home-screen) .audio-controls #mute { left: calc(50vw + 0.29 * max(100vw, 45vh) - 24px); bottom: calc(var(--mz-y) * max(100vh, 222.2vw) / 2400); } }
+/* dnevna tura, Moja krčma: lice drvene daske (row-wood.webp) je ~7 % visine iznad sredine slike (prozirni rub dolje), pa sadržaj ide gore da bude na sredini daske */
+.daily-screen .dl-km .rank-row:not(.me) { padding-top: 2px; padding-bottom: 10px; }
