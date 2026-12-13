@@ -37,7 +37,9 @@ const CFG = {
   // Smart Game Director (raspored, nikad ishod): udio mini-igara u regularnom dijelu, početak bez posebnih bitaka (udio),
   // najviše posebnih u zadnjih fcLast, broj posebnih bitaka, pomak izazova unutar runde, slabije ponavljanje iste skupine/vrste, težine vrsta
   sgd: { on: true, share: 0.3, open: 0.2, finalMax: 1, varMin: 1, varMax: 2, moveChal: 0.5, sameCat: 0.35, sameType: 0.1,
-    w: { who: 1, emoji: 1, order: 1, hilo: 1, sort: 1, link: 1, blitz: 1, maj: 1, uljez: 1, est: 1, god: 1 } },
+    w: { who: 1, emoji: 1, order: 1, hilo: 1, sort: 1, link: 1, blitz: 1, maj: 1, uljez: 1, est: 1, god: 1 },
+    // manje društvo (manje od crowdMin živih igrača): češće igre koje rade i u dvoje
+    small: { who: 2, est: 2, god: 2, hilo: 2 } },
   // tempo otkrivanja odgovora (jedno mjesto za podešavanje): w = šetnja likova, s = kolo, t = cijela faza (s)
   // n = obično, t = napeto, d = dramatično; trenutak krčme dodaje paceMo sekundi
   // reveal: ako je postavljen (npr. u testovima), otkrivanje ima to fiksno trajanje bez prilagodbe tempa
@@ -49,8 +51,12 @@ const CFG = {
   // Krčmar 2.0: sigurnosna granica čekanja na ploči bodova (s)
   kr: { wait: 45,
     // izazov vođi: od kojeg odigranog pitanja, najmanji zaostatak, vrijeme za odluku (s), ulozi, obrana krune, trajanje konopa (s), prednost za pobjedu prije kraja
-    chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40 },
-  duelIntro: 2.6, duelRes: 3.5,
+    chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40,
+    // oklada publike: ostali igrači za vrijeme najave biraju pobjednika (besplatno); pogodak donosi crowdBonus
+    crowdBonus: 150 },
+  duelIntro: 2.6, duelBet: 5.5, duelRes: 3.5,
+  // Uljez i Što misli većina trebaju barem toliko živih igrača (botovi se ne broje)
+  crowdMin: 4,
 };
 
 // Prekidači za nove sustave (mogu se mijenjati i po igri preko createGame({ flags }))
@@ -297,6 +303,10 @@ function createGame(o) {
       case 'reveal':
         if (inp.ok !== 1 || !krCanGo(p)) return false;
         break;
+      case 'duelIntro':
+        // oklada publike: jednom, samo tko nije u dvoboju
+        if (!G.du || !G.du.bet || p.pid === G.du.a || p.pid === G.du.b || (inp.o !== G.du.a && inp.o !== G.du.b)) return false;
+        p.dbet = inp.o; break;
       case 'vote':
         if (!isInt(inp.v) || inp.v < 0 || inp.v >= G.cats.length) return false;
         if (G.ppv && G.ppv.pid !== p.pid) break;   // pick je već iskorišten: ostali više ne biraju
@@ -586,10 +596,11 @@ function createGame(o) {
     for (const p of list()) { p.betRes = 0; p.cpOffers = 0; p.cpLastOff = null; }
     // mini-igre: nasumično koji izazovi i koje posebne bitke, da nije svaka partija ista
     const nCh = plan.filter((it) => it.t === 'challenge').length;
-    const pool0 = CHALLENGES.filter((k) => ((k !== 'maj' && k !== 'uljez') || active().length >= 3) && (D[DATA_KEY[k]] || []).length);
+    const live = active().filter((p) => !p.bot).length;   // igre grupe traže žive igrače: s botovima nemaju smisla
+    const pool0 = CHALLENGES.filter((k) => ((k !== 'maj' && k !== 'uljez') || live >= cfg.crowdMin) && (D[DATA_KEY[k]] || []).length);
     const pool = pool0.filter(mgOn).length ? pool0.filter(mgOn) : pool0;
     G.qvAt = new Map(); G.ci = 0;
-    if (cfg.sgd && cfg.sgd.on && !cfg.chal && !cfg.qv) sgdPlan(nb, pool);
+    if (cfg.sgd && cfg.sgd.on && !cfg.chal && !cfg.qv) sgdPlan(nb, pool, live < cfg.crowdMin);
     else {
       // stari raspored (testovi s točno zadanim izazovima, ili kad je Smart Game Director isključen)
       G.chal = (cfg.chal || shuffle(pool)).slice(0, Math.max(nCh, cfg.chal ? cfg.chal.length : 0));
@@ -614,8 +625,9 @@ function createGame(o) {
   // ===================== SMART GAME DIRECTOR =====================
   // Na početku partije domaćin složi raspored (jednom; ponovno spajanje ga ne mijenja). Upravlja samo time KOJA vrsta
   // izazova dolazi i GDJE — nikad bodovima, pitanjima ni težinom, i ne gleda tko vodi.
-  function sgdPlan(nb, pool) {
-    const SG = cfg.sgd, W = SG.w || {};
+  function sgdPlan(nb, pool, small) {
+    const SG = cfg.sgd, W = Object.assign({}, SG.w || {});
+    if (small) for (const k in SG.small || {}) W[k] = (W[k] != null ? W[k] : 1) * SG.small[k];
     // 1) izazovi nisu uvijek nakon istih pitanja: unutar runde mogu doći pitanje ranije (nikad na početku runde)
     plan.splice(0, plan.length, ...planBase);   // planBase je već raspored odabranog trajanja
     for (let i = 2; i < plan.length; i++) if (plan[i].t === 'challenge' && plan[i - 1].t === 'battle' && plan[i - 2].t === 'battle' && Math.random() < SG.moveChal) { const t = plan[i]; plan[i] = plan[i - 1]; plan[i - 1] = t; }
@@ -1856,8 +1868,18 @@ function createGame(o) {
   // izazov vođi: najava, zatim nadvlačenje konopa
   function startDuelIntro(pair) {
     G.du = { a: pair[0], b: pair[1], w: null, rope: 1 };
-    setPhase('duelIntro', cfg.duelIntro);
+    const fans = active().filter((p) => p.pid !== pair[0] && p.pid !== pair[1]);
+    for (const p of list()) p.dbet = null;
+    G.du.bet = fans.length ? 1 : 0;
+    setPhase('duelIntro', fans.length ? cfg.duelBet : cfg.duelIntro);
+    if (!fans.length) return;
+    // oklada publike: dvojac samo gleda; botovi u publici biraju nasumce (ponekad nikoga)
+    for (const p of list()) if (p.pid === pair[0] || p.pid === pair[1] || p.bot) p.done = true;
+    const s0 = G.s;
+    for (const b of fans.filter((p) => p.bot)) if (Math.random() < 0.8) later(() => { if (G.s === s0) { b.dbet = pair[rnd(2)]; onChange(); } }, 700 + rnd(2500));
   }
+  // tko je za koga navijao (javno: svi u sobi vide)
+  const duFans = (id) => list().filter((p) => p.dbet === id).map((p) => p.pid);
   function startDuel() {
     if (G.du && G.du.rope) return startRope();
     G.du = null; return next();
@@ -1948,6 +1970,8 @@ function createGame(o) {
     G.du.rr = { pa: G.rp.pa, pb: G.rp.pb, t: 0, g: 0 };
     if (A && B && G.du.w === G.du.a) { const t = Math.min(K.chStakeB, Math.max(0, B.score)); B.score -= t; A.score += t; G.du.rr.t = t; }
     else if (A && B && G.du.w === G.du.b) { const t = Math.min(K.chStakeA, Math.max(0, A.score)); A.score -= t; B.score += t + K.chGuard; G.du.rr.t = t; G.du.rr.g = K.chGuard; }
+    G.du.cw = [];
+    if (G.du.w) for (const p of list()) if (p.dbet === G.du.w && p.pid !== G.du.a && p.pid !== G.du.b) { p.score += K.crowdBonus; G.du.cw.push(p.pid); }
     G.du.o = TD.duelOut(G.du.w, G.du.a, G.du.b);
     setPhase('duelResult', cfg.duelRes + 1);
   }
@@ -2157,6 +2181,7 @@ function createGame(o) {
     if ((ph === 'duelIntro' || ph === 'rope' || ph === 'duelResult') && G.du) {
       v.du = { a: G.du.a, b: G.du.b };
       if (G.du.rope) { v.du.rope = 1; v.du.sa = cfg.kr.chStakeA; v.du.sb = cfg.kr.chStakeB; v.du.g = cfg.kr.chGuard; if (G.du.rr) v.du.rr = G.du.rr; }
+      if (G.du.bet) { v.du.bet = cfg.kr.crowdBonus; v.du.fa = duFans(G.du.a); v.du.fb = duFans(G.du.b); if (G.du.cw) v.du.cw = G.du.cw.slice(); }
       if (ph === 'duelResult') { v.du.w = G.du.w; v.du.ms = G.du.ms; if (G.du.o) v.du.o = G.du.o; }
     }
     return v;

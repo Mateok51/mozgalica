@@ -176,6 +176,8 @@
 
   /* ---------- mobitel ---------- */
   .phone { max-width: 520px; margin: 0 auto; width: 100%; }
+  /* donja granica širine: ni pogrešno izmjerena širina prikaza (iPhone) ne smije stisnuti ekran u uski stupac */
+  #app.phone { min-width: min(100%, 300px); }
   .p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-2); font-weight: 900; }
   .p-me { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .p-me .mini { width: 38px; flex: none; }
@@ -1328,6 +1330,30 @@
   .du-res { text-align: center; font-family: var(--font-body); font-weight: 900; font-size: 1.15rem; color: var(--text-main); }
   .du-res b { color: var(--amber-hi); }
   .du-ms { text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); } .du-ms b { color: var(--amber-hi); }
+  /* oklada publike u izazovu vođi */
+  .du-bet { margin: 12px auto 0; max-width: 360px; width: 100%; text-align: center; }
+  .du-bet-t { font-family: var(--font-display); font-size: 1.25rem; color: var(--amber-hi); text-transform: uppercase; text-shadow: 0 2px 0 rgba(150, 92, 24, 0.95); }
+  .du-bet-t b { color: var(--text-main); }
+  .du-bet-s { font-family: var(--font-body); font-weight: 800; font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+  .du-bet-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .du-bet-o { justify-content: center; text-align: center; min-height: 52px; }
+  .du-bet-o .otx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .du-crowd { text-align: center; font-family: var(--font-body); font-weight: 800; font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; }
+  .du-crowd b { color: var(--amber-hi); }
+  .du-crowd .ic { width: 1.2em; height: 1.2em; vertical-align: -0.25em; }
+  .du-crowd small { display: block; font-size: 0.8rem; color: var(--text-main); }
+  .du-crowd small.ok { color: #9be08a; }
+  .du-crowd.res { font-size: 0.95rem; color: var(--text-main); margin-top: 8px; }
+  .tv .du-crowd { font-size: 1.3rem; }
+  /* izazov vođi na TV-u: sadržaj u drvenom okviru (frame3), kao ostali ekrani novog dizajna */
+  .tv .du-tvw { align-items: center; justify-content: center; }
+  .tv .du-tvp { width: min(1100px, 90vw); box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: clamp(8px, 1.6vh, 16px);
+    padding: clamp(14px, 2.4vh, 26px) clamp(24px, 3vw, 44px) clamp(22px, 3.6vh, 40px); border: 0 solid transparent; border-image: url("ui/frame3.webp") 140 fill / 36px stretch; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55)); }
+  .tv .du-tvp .tm { flex: none; min-height: 0; padding: 0; }
+  .tv .du-tvp .tm::before { content: none; }
+  .tv .du-tvp .tm-t { font-size: clamp(2.8rem, 5.4vw, 5.4rem); }
+  .tv .du-tvp .tm-s { font-size: clamp(1.2rem, 2vw, 2rem); }
+  .tv .du-tvp .tm-fig { width: clamp(120px, 13vw, 210px); }
   @media (prefers-reduced-motion: reduce) { .tm-t, .tm-figs { animation-name: tmSub; } }
   /* trenutak iz krčme na ekranu s poretkom: kratka kartica ispod liste, pojavi se nakon što se poredak složi */
   .tdl { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; margin: 10px auto 0; padding: 8px 12px; border-radius: var(--radius-medium); text-align: left;
@@ -1811,6 +1837,7 @@
   .cat-chip { min-height: 36px; padding: 0 12px; border-radius: 999px; font-family: var(--font-body); font-weight: 800; font-size: 0.82rem; color: #f3e3c4; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(243, 227, 196, 0.3); text-decoration: line-through; opacity: 0.7; }
   .cat-chip.on { color: #2a1606; background: linear-gradient(180deg, #f0c66e, #c4892f); box-shadow: 0 2px 0 #7a4f17; text-decoration: none; opacity: 1; }
   .mg-var { flex: none; }
+  .cat-note { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-align: center; margin: 4px 0 2px; }
   .cat-hint { min-height: 1.1em; font-family: var(--font-body); font-size: 0.8rem; font-weight: 800; color: #ff9a80; text-align: center; }
   .cat-card .lob-cta:disabled { opacity: 0.5; }
   .len-info { font-family: var(--font-body); font-size: 0.8rem; font-weight: 800; color: #ffe2a6; text-align: center; flex: none; }

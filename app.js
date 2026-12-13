@@ -2320,7 +2320,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v201</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v202</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2502,13 +2502,13 @@
   }
   function ropePhone(d, me) {
     const du = d.du, mine = me && (me.id === du.a || me.id === du.b);
-    if (!mine) return timerHtml() + '<div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + ropeBar(d) + '<div class="waiting">Gledaš dvoboj. Točno vuče, netočno vraća!</div>';
+    if (!mine) return timerHtml() + '<div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + ropeBar(d) + crowdLine(d, me) + '<div class="waiting">Gledaš dvoboj. Točno vuče, netočno vraća!</div>';
     const list = d.rp.list, st = L.rp || (L.rp = { i: 0, r: [], fb: '', last: 1 });
     const fb = st.fb ? '<div class="mg-fb ' + (st.last ? 'ok' : 'bad') + ' pop">' + esc(st.fb) + '</div>' : '<div class="mg-fb"></div>';
     if (st.i >= list.length) return timerHtml() + '<div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + ropeBar(d) + '<div class="waiting">Nema više tvrdnji — čekamo kraj!</div>';
     return timerHtml() + '<div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + ropeBar(d) + '<div class="mg rope-mg"><div class="mg-q">' + esc(list[st.i][0]) + '</div><div class="mg-tf"><button class="p-opt o3" data-rpv="1"><span class="otxt">Točno</span></button><button class="p-opt o0" data-rpv="0"><span class="otxt">Netočno</span></button></div>' + fb + '</div>';
   }
-  function ropeTv(d) { return '<div class="tv-mid"><div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + ropeBar(d) + '<div class="du-note">Točan odgovor vuče konop, netočan ga vraća.</div></div>'; }
+  function ropeTv(d) { return '<div class="tv-mid du-tvw"><div class="du-tvp"><div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + ropeBar(d) + crowdLine(d) + '<div class="du-note">Točan odgovor vuče konop, netočan ga vraća.</div></div></div>'; }
   const signed = (n) => (n < 0 ? '−' + Math.abs(n) : String(n));
   function ropeResult(d) {
     const du = d.du, rr = du.rr || {}, W = du.w ? pById(d, du.w) : null, Lp = du.w ? pById(d, du.w === du.a ? du.b : du.a) : null;
@@ -2516,7 +2516,34 @@
     const res = !W ? 'Neriješeno — nitko ne gubi bodove.' : du.w === du.a ? '<img class="ic" src="ui/ic-trophy.webp" alt="" draggable="false"> <b>' + esc(W.n) + '</b> ruši vođu! +' + rr.t + ' od ' + esc(Lp ? Lp.n : '') : '<img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> <b>' + esc(W.n) + '</b> brani krunu! +' + rr.t + ' od ' + esc(Lp ? Lp.n : '') + ' · obrana krune +' + rr.g;
     return '<div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + duelVs(d, pose) + '<div class="du-res">' + res + '</div><div class="du-ms">Snaga vuče: ' + esc((pById(d, du.a) || {}).n || '') + ' <b>' + signed(rr.pa || 0) + '</b> · ' + esc((pById(d, du.b) || {}).n || '') + ' <b>' + signed(rr.pb || 0) + '</b></div>' + (du.o ? '<div class="du-note">' + esc(du.o) + '</div>' : '');
   }
+  // ----- oklada publike u izazovu vođi: ostali biraju pobjednika (besplatno), pogodak donosi d.du.bet bodova -----
+  function crowdLine(d, me) {
+    const du = d.du; if (!du || !du.bet) return '';
+    const n = (id) => esc((pById(d, id) || {}).n || ''), fa = du.fa || [], fb = du.fb || [];
+    const mine = me ? (fa.includes(me.id) ? du.a : fb.includes(me.id) ? du.b : null) : null;
+    return '<div class="du-crowd"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Navijači: ' + n(du.a) + ' <b>' + fa.length + '</b> · ' + n(du.b) + ' <b>' + fb.length + '</b>' +
+      (mine ? '<small>Tvoja oklada: ' + n(mine) + '</small>' : '') + '</div>';
+  }
+  function duelBetPhone(d, me) {
+    const du = d.du; if (!du || !du.bet || !me) return '';
+    if (me.id === du.a || me.id === du.b) return crowdLine(d);
+    const fa = du.fa || [], fb = du.fb || [], n = (id) => esc((pById(d, id) || {}).n || '');
+    const mine = fa.includes(me.id) ? du.a : fb.includes(me.id) ? du.b : (L.sent && L.sent.o) || null;
+    if (mine) return '<div class="du-bet done"><div class="du-bet-t">Tvoja oklada: <b>' + n(mine) + '</b></div><div class="du-bet-s">Ako pobijedi, dobivaš +' + du.bet + '</div></div>' + crowdLine(d);
+    const opt = (id) => '<button class="p-opt o3 du-bet-o" data-dbet="' + esc(id) + '"><span class="otx">' + n(id) + '</span></button>';
+    return '<div class="du-bet"><div class="du-bet-t">Tko će pobijediti?</div><div class="du-bet-s">Besplatna oklada · pogodak +' + du.bet + '</div><div class="du-bet-b">' + opt(du.a) + opt(du.b) + '</div></div>';
+  }
+  function crowdRes(d, me) {
+    const du = d.du; if (!du || !du.bet) return '';
+    const cw = du.cw || [], all = (du.fa || []).length + (du.fb || []).length;
+    if (!all) return '';
+    const mine = me && ((du.fa || []).includes(me.id) || (du.fb || []).includes(me.id));
+    const meLine = !mine ? '' : cw.includes(me.id) ? '<small class="ok">Tvoja oklada: +' + du.bet + '</small>' : '<small>Tvoja oklada nije prošla</small>';
+    const t = !du.w ? 'Neriješeno: oklade ne donose bodove' : cw.length ? 'Oklada pogođena: ' + cw.map((id) => esc((pById(d, id) || {}).n || '')).join(', ') + ' +' + du.bet : 'Nitko iz publike nije pogodio';
+    return '<div class="du-crowd res">' + t + meLine + '</div>';
+  }
   function bindRope(d) {
+    document.querySelectorAll('#app [data-dbet]').forEach((b) => { b.onclick = () => { if (!d.du || L.sent) return; sendInput({ o: b.dataset.dbet }); }; });
     const challengeId = d.lc && d.lc.id;
     document.querySelectorAll('#app [data-krc]').forEach((b) => { b.onclick = () => { if (!Number.isSafeInteger(challengeId)) return; AUDIO.play(b.dataset.krc === '1' ? 'confirm' : 'tap'); krSend({ k: 'krCh', id: challengeId, yes: b.dataset.krc === '1' }); }; });
     document.querySelectorAll('#app [data-rpv]').forEach((b) => { b.onclick = () => {
@@ -2986,9 +3013,9 @@
       case 'uljez': h = tvTop(d, 'Birajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Uljez u krčmi</div><div class="mg-s">Jedna osoba ne zna temu. Svi biraju dva pojma koji najbolje pašu uz temu.</div><div class="ul-grid">' + d.ul.t.map((w) => '<div class="ul-t">' + esc(w) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'uljezVote': h = tvTop(d, 'Glasajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Tko je uljez?</div>' + ulRows(d, false) + '</div></div>' + lineup(d, { check: true }); break;
       case 'uljezReveal': h = tvTop(d, 'Uljez u krčmi') + '<div class="tv-mid"><div class="mg">' + ulReveal(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
-      case 'duelIntro': h = tvTop(d, 'Izazov vođi') + momentHtml(d, duelIntroMo(d)); break;
+      case 'duelIntro': h = tvTop(d, d.du.bet ? 'Navijajte na mobitelu!' : 'Izazov vođi') + '<div class="tv-mid du-tvw"><div class="du-tvp">' + momentHtml(d, duelIntroMo(d)) + crowdLine(d) + '</div></div>'; break;
       case 'rope': h = tvTop(d, 'Izazov vođi') + timerHtml() + ropeTv(d); break;
-      case 'duelResult': h = tvTop(d, 'Izazov vođi') + '<div class="tv-mid">' + ropeResult(d) + '</div>'; break;
+      case 'duelResult': h = tvTop(d, 'Izazov vođi') + '<div class="tv-mid du-tvw"><div class="du-tvp">' + ropeResult(d) + crowdRes(d) + '</div></div>'; break;
       case 'cast':
         h = tvTop(d, 'Bacanje moći!') + '<div class="tv-mid cast-mid">' + castHtml(d) + '</div>';
         break;
@@ -3300,9 +3327,9 @@
         const res = iAm ? (u.caught ? 'Ostali su te prozreli' : 'Prošlo je neopaženo!') : voted === u.imp ? 'Pogodak! Uljez je prepoznat' : voted ? 'Ovaj put promašaj' : 'Bez glasa';
         h = head + chalReveal(d, me, 'Uljez u krčmi', ulReveal(d), res, iAm ? (u.caught ? 'Razotkriven: 0' : 'Neotkriven: 400') : voted === u.imp ? 'Ispravan glas: 250' : '0'); break;
       }
-      case 'duelIntro': h = center(head + momentHtml(d, duelIntroMo(d))); break;
+      case 'duelIntro': h = center(head + momentHtml(d, duelIntroMo(d)) + duelBetPhone(d, me)); break;
       case 'rope': h = head + ropePhone(d, me); break;
-      case 'duelResult': h = head + ropeResult(d); break;
+      case 'duelResult': h = head + ropeResult(d) + crowdRes(d, me); break;
       case 'power': h = head + timerHtml() + powerPhone(d, me); break;
       case 'question': h = head + questionPhone(d, me); break;
       case 'reveal': h = head + revealPhone(d, me); break;
@@ -3826,6 +3853,7 @@
     ov.innerHTML = '<div class="inv-card cat-card"><div class="cat-top"><b>Mini igre</b><span class="cat-cnt"></span></div>' +
       '<div class="cat-bulk"><button class="btn ghost" data-mgall="1">Sve</button></div>' +
       '<div class="cat-grid">' + o.mg.filter((m) => m[3]).map(chip).join('') + '</div>' +
+      '<div class="cat-note">Uljez i Što misli većina igraju se tek s 4 ili više igrača (botovi se ne broje).</div>' +
       '<div class="cat-top"><b>Posebna pitanja</b></div><div class="cat-grid mg-var">' + o.mg.filter((m) => !m[3]).map(chip).join('') + '</div>' +
       '<div class="cat-hint" role="status"></div><button class="btn lob-cta" id="mgDone">Gotovo</button></div>';
     document.body.appendChild(ov); mgOvSync();
@@ -4005,6 +4033,7 @@
     });
   }
   // Mjeri puni sadržaj prije prilagodbe; kontrole zvuka imaju vlastiti prostor.
+  let fitRetryT = 0;
   function fitScreen() {
     const A = $app;
     if (!A || !A.firstElementChild) return;
@@ -4022,7 +4051,12 @@
     const phone = A.classList.contains('phone');
     if (!phone && !A.classList.contains('tv')) return;
     const bodyStyle = getComputedStyle(document.body);
-    const visibleWidth = viewport && viewport.width > 0 ? Math.min(innerWidth, viewport.width) : innerWidth;
+    // iPhone (osobito aplikacija s početnog zaslona pri povratku iz pozadine) zna kratko javiti premalu širinu prikaza; tada se
+    // stupac zaključao na ~150 px i sav tekst se lomio po riječ. Širinu daje raspored stranice, a sumnjivo mala vrijednost se zanemari
+    // i mjerenje ponovi malo kasnije.
+    const layoutWidth = document.documentElement.clientWidth || innerWidth;
+    let visibleWidth = viewport && viewport.width > 0 ? Math.min(layoutWidth, innerWidth, viewport.width) : Math.min(layoutWidth, innerWidth);
+    if (visibleWidth < layoutWidth * 0.8 || visibleWidth < 240) { visibleWidth = Math.max(layoutWidth, Math.min(320, screen.width || 320)); clearTimeout(fitRetryT); fitRetryT = setTimeout(scheduleFit, 700); }
     const width = visibleWidth - parseFloat(bodyStyle.paddingLeft) - parseFloat(bodyStyle.paddingRight);
     A.style.width = Math.min(phone ? 520 : 1600, width) + 'px';
     const top = A.getBoundingClientRect().top;
@@ -4175,6 +4209,8 @@
   }
   function resetViewportFit() { questionFit = phaseFit = null; scheduleFit(); }
   addEventListener('resize', scheduleFit);
+  // promjena veličine stranice bez događaja resize (iOS pri povratku aplikacije iz pozadine): ponovno mjerenje
+  if (window.ResizeObserver) { let rw = 0; new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w && w !== rw) { const first = !rw; rw = w; if (!first) resetViewportFit(); } }).observe(document.documentElement); }
   addEventListener('orientationchange', resetViewportFit);
   addEventListener('pageshow', resetViewportFit);
   document.addEventListener('focusout', resetViewportFit);
