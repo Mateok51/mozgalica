@@ -15,6 +15,18 @@
   const numFmt = (n, k) => k === 'god' ? n + '.' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   const numDir = (k, d) => (d > 0 ? '⬆️ ' + (k === 'god' ? 'kasnije' : 'više') : d < 0 ? '⬇️ ' + (k === 'god' ? 'ranije' : 'manje') : '');
   const numTrail = (r) => r.map((x, j) => (x[2] === 3 ? '🎯' : (x[1] > 0 ? '⬆️' : '⬇️') + (j === r.length - 1 && r.length >= NUM_TRIES ? HEAT[x[2]][0] : ''))).join('');
+  // Duh prijatelja: lik iz igre (isti za igrača), poza prema uspjehu
+  const CHARS = ['macak', 'kuhar', 'zlata', 'kovac', 'zar', 'sova', 'sjena', 'njusko'];
+  const ghImg = (ch, pose) => '<img class="dl-gh-av" src="chars/' + CHARS[(ch | 0) % 8] + '/' + (pose || 'idle') + '.webp" alt="" draggable="false">';
+  let ghSel = null;   // izabrani prijatelj na uvodu (null = prvi predloženi, '' = sam)
+  function ghSay(gh, g, i) {
+    const n = esc(gh.name), k = i % 2;
+    if (g > gh.g) return k ? 'Bod više za tebe, ' + n + ' gleda u vrč.' : 'Ova runda ide tebi, ' + n + ' plaća.';
+    if (g < gh.g) return k ? 'Pobjeda runde: ' + n + '.' : n + ' ovo zna napamet.';
+    if (g) return k ? 'Oboje točno. Krčmar diže čašu.' : 'Složni ko dva vrča na šanku.';
+    return k ? 'Krčmar šuti i toči dvije utjehe.' : 'Ni ' + n + ' ni ti. Bar ste zajedno u krivu.';
+  }
+  const ghPose = (g) => (g === 2 ? 'happy' : g === 1 ? 'idle' : 'sad');
   const numChips = (r, k) => '<div class="nm-chips">' + r.map((y) => '<span class="nm-try h' + y[2] + '"><b>' + esc(numFmt(y[0], k)) + '</b> ' + (y[2] === 3 ? '' : y[1] > 0 ? '⬆️' : '⬇️') + HEAT[y[2]][0] + '</span>').join('') + '</div>';
   const SQ = ['🟥', '🟨', '🟩'];
   const SHAPES = ['A', 'B', 'C', 'D', 'E'];
@@ -168,8 +180,15 @@
     const s = V.me.streak;
     return head(n, '<div class="dl-streak">' + esc(V.me.name) + (s ? ' · 🔥 ' + s + ' ' + dani(s) + ' zaredom' : '') + '</div>') +
       '<ol class="dl-plan">' + V.plan.map((t) => '<li><span class="dl-ic">' + (t.kr ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : ICON[t.k]) + '</span><span>' + esc(t.kr ? 'Pitanje za krunu' : NAME[t.k]) + (t.c ? '<small>' + esc(t.c) + '</small>' : '') + '</span><em>' + t.s + ' s</em></li>').join('') + '</ol>' +
-      '<div class="dl-rules"><p>Jedan pokušaj dnevno, zadaci su isti za sve.</p><p>Bodovi: 🟩 2, 🟨 1. Titula: ' + esc(TITLES[titleOf(V.me.pts)][1]) + '.</p></div>' + msgV() +
+      (V.ghosts && V.ghosts.length ? ghPick() : '<div class="dl-rules"><p>Jedan pokušaj dnevno, zadaci su isti za sve.</p><p>Bodovi: 🟩 2, 🟨 1. Titula: ' + esc(TITLES[titleOf(V.me.pts)][1]) + '.</p></div>') + msgV() +
       '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="go"' + (busy ? ' disabled' : '') + '><span class="hb-t">Kreni</span></button><button class="btn ghost" data-dl="krcma">🍺 Moja krčma</button><button class="home-link" data-dl="home">Natrag</button></div>';
+  }
+  // izbor društva za šankom: prijatelji koji su danas već odigrali (najbliži na tjednoj ljestvici prvi) ili sam
+  function ghCur() { const g = V.ghosts || []; return ghSel === '' ? '' : g.some((x) => x.id === ghSel) ? ghSel : g.length ? g[0].id : ''; }
+  function ghPick() {
+    const cur = ghCur(), chip = (id, label, av) => '<button type="button" class="dl-gh-chip' + (cur === id ? ' on' : '') + '" data-dl="ghsel" data-id="' + id + '" aria-pressed="' + (cur === id) + '">' + av + '<span>' + label + '</span></button>';
+    return '<div class="dl-gh-pick"><div class="dl-gh-t">🍺 Igraj uz prijatelja <small>prijateljev odgovor vidiš tek nakon svog</small></div><div class="dl-gh-row">' +
+      V.ghosts.slice(0, 3).map((g) => chip(g.id, esc(g.name), ghImg(g.ch))).join('') + chip('', 'Sam', '') + '</div></div>';
   }
   function readyV(n) {
     const r = V.run, t = V.plan[r.i];
@@ -193,8 +212,18 @@
     return '<div class="q-area"><div class="p-opts">' + o.map((x, i) => '<button class="p-opt o' + (i % 4) + '" data-dl="opt" data-i="' + i + '"' + (busy ? ' disabled' : '') + '><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + esc(x) + '</span></button>').join('') + '</div></div>';
   }
   // otkrivanje kao u glavnoj igri: točan odgovor svijetli, krivi izbor je crven, ostali se povuku
-  function revHtml(o, a, pick) {
-    return '<div class="rv-opts">' + o.map((x, i) => '<div class="p-opt o' + (i % 4) + (i === a ? ' rv-ok' + (pick === i ? ' mine' : '') : pick === i ? ' rv-bad' : ' rv-dim') + '"><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + esc(x) + '</span></div>').join('') + '</div>';
+  function revHtml(o, a, pick, gh) {
+    const w = (i) => (gh && gh.a === i ? '<span class="dl-ghw" title="' + esc(gh.name) + '">' + ghImg(gh.ch, ghPose(gh.g)) + '</span>' : '');
+    return '<div class="rv-opts">' + o.map((x, i) => '<div class="p-opt o' + (i % 4) + (i === a ? ' rv-ok' + (pick === i ? ' mine' : '') : pick === i ? ' rv-bad' : ' rv-dim') + '"><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + esc(x) + '</span>' + w(i) + '</div>').join('') + '</div>';
+  }
+  // redak prijatelja ispod otkrivanja: lik, ime, njegov rezultat (trag, parovi, vrijeme) i krčmarov komentar
+  function ghLine(t, gh, g, i) {
+    let what = SQ[gh.g] || '';
+    if (t.k === 'num' && gh.fb && gh.fb.length) what = gh.fb.map((x) => (x[2] === 3 ? '🎯' : x[1] > 0 ? '⬆️' : '⬇️')).join('') + (gh.fb.some((x) => x[2] === 3) ? '' : HEAT[gh.fb[gh.fb.length - 1][2]][0]);
+    else if ((t.k === 'link' || t.k === 'order') && gh.ok != null) what = gh.ok + ' od 4';
+    else if (t.k === 'who' && gh.g && gh.cl) what = SQ[gh.g] + ' iz ' + gh.cl + '. traga';
+    const sec = gh.ms != null && gh.ms < 600000 ? ' · ' + Math.max(1, Math.round(gh.ms / 1000)) + ' s' : '';
+    return '<div class="dl-gh-line" data-bk="dlgh">' + ghImg(gh.ch, ghPose(gh.g)) + '<div><b>' + esc(gh.name) + '</b> ' + what + sec + '<small>' + ghSay(gh, g, i) + '</small></div></div>';
   }
   function whoHtml(t, cl, upto, hold) { return '<div class="whoq all"><div class="whoq-k">Tko sam ja? · ' + esc(t.c) + '</div><ol>' + cl.map((c, i) => '<li data-bk="dlcl' + i + '"' + (upto != null && i >= upto ? ' class="more"' : '') + '><i>' + (i + 1) + '.</i>' + esc(c) + '</li>').join('') +
     // na zadatku sva četiri traga imaju mjesto od početka: novi trag ne mijenja veličinu ni položaj ostatka ekrana
@@ -245,22 +274,23 @@
     const note = (x) => '<div class="p-sub dl-verdict g' + g + '">' + x + '</div>';
     const title = timeUp ? '⏱ Vrijeme je isteklo' : g === 2 ? '✔︎ Točno!' : g === 1 ? 'Djelomično točno' : '✘ Netočno';
     let body = '';
-    if (t.k === 'who') body = whoHtml(t, (rv.cl || t.cl).slice(0, Math.max(1, last.cl || 1))) + revHtml(t.o, rv.a, s.pick) + note(title + (g ? ' · pogođeno iz ' + last.cl + '. traga' : '')) + pts;
-    else if (t.k === 'emoji') body = '<div class="emo">' + esc(t.e) + '</div>' + revHtml(t.o, rv.a, s.pick) + note(title) + pts;
-    else if (t.k === 'q') body = '<div class="p-q">' + esc(t.t) + '</div>' + revHtml(t.o, rv.a, s.pick) + note(title) + pts;
+    if (t.k === 'who') body = whoHtml(t, (rv.cl || t.cl).slice(0, Math.max(1, last.cl || 1))) + revHtml(t.o, rv.a, s.pick, last.gh) + note(title + (g ? ' · pogođeno iz ' + last.cl + '. traga' : '')) + pts;
+    else if (t.k === 'emoji') body = '<div class="emo">' + esc(t.e) + '</div>' + revHtml(t.o, rv.a, s.pick, last.gh) + note(title) + pts;
+    else if (t.k === 'q') body = '<div class="p-q">' + esc(t.t) + '</div>' + revHtml(t.o, rv.a, s.pick, last.gh) + note(title) + pts;
     else if (t.k === 'num') {
       const r = last.fb || t.fb || [], h = r.findIndex((x) => x[2] === 3);
       const nt = timeUp && !r.length ? '⏱ Vrijeme je isteklo' : h >= 0 ? '🎯 Pogodak iz ' + (h + 1) + '. pokušaja!' : g === 1 ? '🔥 Blizu, ali bez pogotka' : (timeUp ? '⏱ ' : '') + 'Promašaj';
       body = '<div class="mg mg-num dl-num"><div class="mg-q">' + esc(t.t) + '</div><div class="nm-disp nm-ans" data-bk="dlna"><i>Točno:</i><b>' + numFmt(rv.a, t.nk) + '</b>' + (t.nk !== 'god' && t.u ? '<small>' + esc(t.u) + '</small>' : '') + '</div>' +
         (r.length ? '<div class="nm-tries">' + numChips(r, t.nk) + '<div class="nm-cap">' + numTrail(r) + '</div></div>' : '') + '</div>' + note(nt) + pts;
     }
-    else if (t.k === 'ulj') body = '<div class="mg"><div class="mg-t">Uljez</div><div class="mg-s">Ostali: ' + esc(rv.t) + '</div></div>' + revHtml(t.o, rv.a, s.pick) + note(title) + pts;
+    else if (t.k === 'ulj') body = '<div class="mg"><div class="mg-t">Uljez</div><div class="mg-s">Ostali: ' + esc(rv.t) + '</div></div>' + revHtml(t.o, rv.a, s.pick, last.gh) + note(title) + pts;
     else {
       const ok = t.k === 'link' ? s.m.filter((j, l) => j === rv.R[l]).length : s.seq.filter((j, k) => j === rv.seq[k]).length;
       const result = '<div class="result ' + (g ? 'ok' : 'none') + '"><div class="p-title">' + (timeUp ? '⏱ Vrijeme je isteklo' : 'Točno ' + ok + ' od 4') + '</div><div class="pts" data-bk="dlrv" data-ba="pop">+' + g + '</div><div class="score-detail">' + bodova(g) + ' · ' + SQ[g] + '</div></div>';
       if (t.k === 'link') body = '<div class="lnk sent"><div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + esc(t.t) + '</div></div>' + MZ_UI.lnk(t.L, t.R, s.m, rv.R, null) + '</div>' + result;
       else body = '<div class="mg"><div class="mg-t">' + esc(t.t) + '</div><div class="mg-list">' + rv.seq.map((j, k) => '<div class="mg-btn set dl-pair' + (s.seq[k] === j ? ' ok' : ' no') + '"><span class="n">' + (k + 1) + '</span>' + esc(t.it[j]) + (rv.v ? '<span class="val">' + esc(rv.v[k]) + '</span>' : '') + '</div>').join('') + '</div></div>' + result;
     }
+    if (last.gh) body += ghLine(t, last.gh, g, t.i);
     if (last.pct != null) body += '<div class="dl-pct" data-bk="dlpct"><b>' + last.pct + ' %</b> je ovo znalo · ' + esc(pctLine(g, last.pct)) + '</div>';
     // --el: vrijeme od otkrivanja, da ponovno iscrtavanje ne pokreće animacije ispočetka (kao u glavnoj igri)
     return hud(t.i) + '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill">' + esc(pill(t)) + '</span><span>' + SQ[g] + '</span></div>' +
@@ -337,7 +367,9 @@
     if (!r || !r.done) return introV(n);
     const me = V.me;
     const fire = me.streak ? '<button type="button" class="dl-fire" data-dl="tip" data-tip="Dnevnu turu igraš ' + me.streak + ' ' + dani(me.streak) + ' zaredom' + (me.frz ? '. 🛡️ Štit čuva niz ako jedan dan propustiš.' : '.') + '"><span aria-hidden="true">🔥</span>' + me.streak + (me.frz ? '<small aria-hidden="true">🛡️</small>' : '') + '</button>' : '';
-    return '<div class="dl-head dl-hrow"><div class="dl-t">Dnevna tura <b>#' + n + '</b></div>' + fire + '</div>' + medals(r.res) +
+    const gh = V.gh && V.gh.res ? V.gh : null;
+    const duel = gh ? '<button type="button" class="dl-duel" data-dl="tip" data-tip="' + esc(gh.name) + ': ' + gh.res.map((g) => SQ[g]).join('') + '">' + ghImg(gh.ch, r.pts > gh.pts ? 'sad' : r.pts < gh.pts ? 'victory' : 'happy') + '<span>Ti <b>' + r.pts + ' : ' + gh.pts + '</b> ' + esc(gh.name) + '</span><small>' + (r.pts > gh.pts ? 'Dvoboj za šankom je tvoj!' : r.pts < gh.pts ? 'Danas dvoboj ide na drugu stranu šanka.' : 'Neriješeno za šankom.') + '</small></button>' : '';
+    return '<div class="dl-head dl-hrow"><div class="dl-t">Dnevna tura <b>#' + n + '</b></div>' + fire + '</div>' + medals(r.res) + duel +
       titleHtml(titleOf(me.pts - r.pts) < titleOf(me.pts)) + boardHtml() +
       '<div class="dl-foot"><span>Nova tura za <b id="dlnext">' + untilText(msToNext()) + '</b></span> · <button class="dl-link-btn" data-dl="set">' + esc(me.name) + ' ⚙︎</button></div>' +
       '<div class="home-try dl-back"><button class="home-link" data-dl="home">Natrag</button></div>';
@@ -502,7 +534,7 @@
     const link = (API.url ? API.url() : location.origin + location.pathname) + '#krcma-' + B.code;
     // nakon ture pozivnica nosi i današnji rezultat (bez odgovora), da prijatelj ima s čime se usporediti
     const r = V.run, done = r && r.done;
-    const text = (done ? 'Trivia Tavern · Dnevna tura #' + V.n + '\n' + r.res.map((g) => SQ[g]).join('') + ' ' + r.res.filter((x) => x === 2).length + '/5' + (V.me.streak ? ' · 🔥 ' + V.me.streak : '') + '\n' + numShare() : '') + 'Dođi u moju krčmu u Trivia Taverni i uspoređujmo dnevnu turu: ' + link;
+    const text = (done ? 'Trivia Tavern · Dnevna tura #' + V.n + '\n' + r.res.map((g) => SQ[g]).join('') + ' ' + r.res.filter((x) => x === 2).length + '/5' + (V.me.streak ? ' · 🔥 ' + V.me.streak : '') + '\n' + numShare() + (V.gh && V.gh.res ? '🍺 Dvoboj za šankom ' + r.pts + ':' + V.gh.pts + '\n' : '') : '') + 'Dođi u moju krčmu u Trivia Taverni i uspoređujmo dnevnu turu: ' + link;
     try {
       if (navigator.share) { await navigator.share({ text }); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); flash('Pozivnica je kopirana. Pošalji je prijatelju.'); return; }
@@ -546,7 +578,8 @@
     const a = b.dataset.dl, i = +b.dataset.i;
     if (a === 'home') { stopClock(); if (API.home) API.home(); return; }
     if (a === 'retry') return open();
-    if (a === 'go' || a === 'next') { sfx('tap'); last = null; return act('start'); }
+    if (a === 'go' || a === 'next') { sfx('tap'); last = null; return act('start', a === 'go' && view === 'intro' && V.ghosts && V.ghosts.length ? { gh: ghCur() } : {}); }
+    if (a === 'ghsel') { sfx('tap'); ghSel = b.dataset.id || ''; root.querySelectorAll('.dl-gh-chip').forEach((c) => { const on = c.dataset.id === ghSel; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); return; }
     if (a === 'res') { view = 'res'; sfx('fanfare'); return draw(); }
     if (a === 'tip') { sfx('tap'); return tip(b, b.dataset.tip); }
     if (a === 'tab') { if (tab !== b.dataset.k) sfx('tap'); tab = b.dataset.k; unf = ''; return refreshBoard(); }
@@ -559,7 +592,9 @@
     if (a === 'fresh') return invite(true);
     if (a === 'unf') { unf = unf === b.dataset.id ? '' : b.dataset.id; return refreshBoard(); }
     if (a === 'unf2') return act('unfriend', { id: b.dataset.id }, (v) => { B = v; unf = ''; });
-    if (a === 'invok') return act('join', { code: inv.code }, (v) => { const nm = inv.name; B = v; tab = 'krcma'; afterInvite(); flash(nm + ' je sada u tvojoj krčmi.'); });
+    if (a === 'invok') return act('join', { code: inv.code }, (v) => { const nm = inv.name; B = v; tab = 'krcma'; afterInvite(); flash(nm + ' je sada u tvojoj krčmi.');
+      // novi prijatelj je možda već odigrao: uvod dobije osvježen popis društva za šankom
+      if (!(V.run && (V.run.i > 0 || V.run.task || V.run.done))) call('state').then((x) => { if (x && x.n === V.n) { V.ghosts = x.ghosts; if (view === 'intro') draw(); } }).catch(() => {}); });
     if (a === 'invno') { afterInvite(); if (view === 'krcma' && !(V.run && V.run.done)) apply(V); return draw(); }
     if (a === 'board') { B = null; draw(); return loadBoard(); }
     if (a === 'rename') { view = 'name'; msg = ''; confirmForget = false; return draw(); }

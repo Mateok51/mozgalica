@@ -354,3 +354,51 @@ test('Krčmareva procjena: 3 pokušaja, smjer i blizina sa servera, ocjena 2/1/0
   assert.equal(nums.length, 4); assert.deepEqual(nums.map((t) => t.nk).sort(), ['est', 'est', 'god', 'god']);
   assert.ok(nums.every((t) => Number.isInteger(t.a) && t.t));
 });
+
+test('duh prijatelja: samo prijatelj koji je završio, odgovor tek nakon mog, rezultat na kraju, brisanje', async () => {
+  const h = core(), n = 1, ts = h.c.tasksFor(n);
+  for (const [k, nm] of [[1, 'Ana'], [2, 'Branko'], [3, 'Ceco'], [4, 'Duje']]) await h.call('name', { sec: sec(k), name: nm });
+  const inv = await h.call('invite', { sec: sec(1) });
+  await h.call('join', { sec: sec(2), code: inv.code }); await h.call('join', { sec: sec(4), code: inv.code });
+  // Ana (1) igra: prvi zadatak krivo, ostalo točno; Ceco (3) nije prijatelj; Duje (4) je prijatelj, ali nije završio
+  h.clock.t += 2000;
+  const wrongPick = ts[0].k === 'who' || ts[0].o ? (ts[0].a + 1) % ts[0].o.length : null;
+  await playDay(h, sec(1), n, [0]);
+  await playDay(h, sec(3), n);
+  await h.call('start', { sec: sec(4) });
+  // Branko (2): ponuda samo Ane, bez Duje (nije gotov) i Ceca (nije prijatelj)
+  let v = await h.call('state', { sec: sec(2) });
+  assert.deepEqual(v.ghosts.map((x) => x.name), ['Ana']);
+  assert.ok(/^[0-9a-f]{16}$/.test(v.ghosts[0].id) && Number.isInteger(v.ghosts[0].ch) && !('pid' in v.ghosts[0]), 'samo oznaka, ne ključ');
+  // tuđa oznaka (Ceco) se ne prihvaća
+  const ceco = (await h.call('board', { sec: sec(3) })).krcma.find((x) => x.me).id;
+  v = await h.call('start', { sec: sec(2), gh: ceco });
+  assert.equal(v.gh, undefined, 'duh mora biti prijatelj');
+  // nova tura za Branka: drugi igrač, isti dan; bira Anu
+  await h.call('name', { sec: sec(5), name: 'Eva' }); await h.call('join', { sec: sec(5), code: inv.code });
+  const ana = (await h.call('state', { sec: sec(5) })).ghosts[0].id;
+  v = await h.call('start', { sec: sec(5), gh: ana });
+  assert.deepEqual(v.gh, { id: ana, name: 'Ana', ch: v.gh.ch }, 'prije odgovora: samo tko je za šankom');
+  assert.equal(v.ghosts, undefined); assert.equal(JSON.stringify(v).includes('"res":[0'), false);
+  // nakon mog odgovora: Anin odabir, bodovi i vrijeme
+  h.clock.t += 3000;
+  v = await h.call('answer', { sec: sec(5), i: 0, ans: correct(ts[0], n, 0) });
+  assert.equal(v.last.gh.name, 'Ana'); assert.equal(v.last.gh.g, 0);
+  if (wrongPick != null) assert.equal(v.last.gh.a, wrongPick);
+  assert.ok(Number.isInteger(v.last.gh.ms));
+  for (let i = 1; i < 5; i++) {
+    const t = ts[i]; await h.call('start', { sec: sec(5) });
+    v = await h.call('answer', { sec: sec(5), i, ans: correct(t, n, i) });
+    assert.equal(v.last.gh.g, 2, 'zadatak ' + i);
+    if (t.k === 'link' || t.k === 'order') assert.equal(v.last.gh.ok, 4); else assert.equal(v.last.gh.a, t.a);
+  }
+  assert.ok(v.run.done); assert.deepEqual(v.gh.res, [0, 2, 2, 2, 2]); assert.equal(v.gh.pts, 8);
+  // duh se ne može promijeniti usred ili nakon ture
+  assert.equal((await h.call('start', { sec: sec(5), gh: '' })).gh.name, 'Ana');
+  // prijatelj obriše podatke: duh nestaje, odabiri su obrisani
+  await h.call('forget', { sec: sec(1) });
+  assert.equal((await h.call('state', { sec: sec(5) })).gh, undefined);
+  assert.ok(![...h.c.store.pk.keys()].some((k) => k.startsWith(n + ':') && !h.c.store.players.has(k.split(':')[1])), 'odabiri obrisanog igrača ostali');
+  // odabir koji nije broj ili kratak niz brojeva ne ide u bazu
+  assert.equal(M.okCount(ts.find((t) => t.k === 'link') || { k: 'link' }, n, 2, 'x'), 0);
+});
