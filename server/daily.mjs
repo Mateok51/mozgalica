@@ -313,7 +313,8 @@ export class SqlStore {
   saveInvite(pid, code, ts) { this.sql.exec('DELETE FROM invites WHERE pid = ?', pid); this.sql.exec('INSERT INTO invites (code, pid, created) VALUES (?, ?, ?)', code, pid, ts); }
   fails(pid, day) { const r = this.sql.exec('SELECT c FROM joinfails WHERE pid = ? AND day = ?', pid, day).toArray()[0]; return r ? r.c : 0; }
   addFail(pid, day) { this.sql.exec('DELETE FROM joinfails WHERE day < ?', day - 1); this.sql.exec('INSERT INTO joinfails (pid, day, c) VALUES (?, ?, 1) ON CONFLICT(pid, day) DO UPDATE SET c = c + 1', pid, day); }
-  taskStats(day, i) { let n = 0, ok = 0; for (const r of this.sql.exec('SELECT res FROM runs WHERE day = ?', day).toArray()) { const res = JSON.parse(r.res); if (res.length > i) { n++; if (res[i] === 2) ok++; } } return { n, ok }; }
+  // Zbraja u SQLiteu (bez čitanja i parsiranja svih tura dana u Workeru pri svakom odgovoru)
+  taskStats(day, i) { if (!Number.isInteger(i) || i < 0) return { n: 0, ok: 0 }; const r = this.sql.exec("SELECT COUNT(*) AS n, COALESCE(SUM(json_extract(res, ?) = 2), 0) AS ok FROM runs WHERE day = ? AND json_array_length(res) > ?", '$[' + i + ']', day, i).one(); return { n: r.n, ok: r.ok }; }
   weekPts(ids, from, to) { const m = new Map(); for (const id of ids) { const r = this.sql.exec('SELECT COALESCE(SUM(pts), 0) AS s FROM runs WHERE pid = ? AND done = 1 AND day BETWEEN ? AND ?', id, from, to).one(); m.set(id, r.s); } return m; }
   day(n) { const r = this.sql.exec('SELECT tasks FROM days WHERE n = ?', n).toArray()[0]; return r ? JSON.parse(r.tasks) : null; }
   days() { return this.sql.exec('SELECT n, tasks FROM days').toArray().map((r) => [r.n, JSON.parse(r.tasks)]); }

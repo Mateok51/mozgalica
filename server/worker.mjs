@@ -1,10 +1,10 @@
 import { createRecoverableGame, DATA } from './generated/engine.mjs';
 import { DailyBoard as DailyBoardCore } from './daily.mjs';
-import { ROOM_TTL, IDLE_TTL, MAX_PACKET, MAX_JOURNAL, validCode, validIdentity, validSecret, validAvatar, validHistory, historyList, MAX_HISTORY_KEYS, bounded, randomSecret, randomCode, controlAllowed, gamePayload } from './policy.mjs';
+import { ROOM_TTL, IDLE_TTL, MAX_PACKET, MAX_JOURNAL, validCode, validIdentity, validSecret, sameSecret, validAvatar, validHistory, historyList, MAX_HISTORY_KEYS, bounded, randomSecret, randomCode, controlAllowed, gamePayload } from './policy.mjs';
 // Dnevna tura slaže nove dane iz istih pitanja koja ima igra
 export class DailyBoard extends DailyBoardCore { constructor(ctx, env) { super(ctx, env, DATA); } }
 
-const json = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
+const json = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const failure = (reason,message,status=400) => json({t:'error',reason,message},status);
 const internal = () => failure('server','Server trenutačno nije dostupan. Pokušaj ponovno.',503);
 function allowedOrigin(request,env) {
@@ -20,6 +20,13 @@ function cors(response,request) {
   headers.set('Vary','Origin');headers.set('Access-Control-Allow-Methods','POST,GET,OPTIONS');
   headers.set('Access-Control-Allow-Headers','Content-Type');
   return new Response(response.body,{status:response.status,headers});
+}
+// Ograničenje zahtjeva po adresi (Workers Rate Limiting, brojač traje kratko i ne sprema se kod nas).
+// Bez veze API_LIMIT (testovi, lokalni razvoj) ili kad ona zakaže, zahtjev prolazi.
+async function overLimit(request,env) {
+  if(!env.API_LIMIT)return false;
+  try {const {success}=await env.API_LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'local'});return !success;}
+  catch {return false;}
 }
 async function bodyJson(request) {
   if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) return null;
@@ -38,6 +45,7 @@ export default {
     if (request.method==='OPTIONS') return cors(new Response(null,{status:204}),request);
     try {
       if (url.pathname==='/api/health' && request.method==='GET') return cors(json({ok:true,protocol:1}),request);
+      if (await overLimit(request,env)) return cors(failure('rate','Previše zahtjeva. Pričekaj minutu pa pokušaj ponovno.',429),request);
       if (url.pathname==='/api/rooms' && request.method==='POST') {
         const value=await bodyJson(request);
         if (!value || !validHistory(value.history)) return cors(failure('invalid','Provjeri ime i podatke sobe.'),request);
@@ -209,12 +217,12 @@ export class GameRoom {
   async hello(ws,info,message) {
     // Sharing the short code admits players. Never disclose the invitation secret;
     // an explicit secret must still match, and host access always requires it.
-    const hasSecret=validSecret(message.secret)&&message.secret===this.meta.secret;
+    const hasSecret=validSecret(message.secret)&&sameSecret(message.secret,this.meta.secret);
     if(!validIdentity(message)||!['host','player'].includes(message.role)||
       (message.secret!=null&&!hasSecret)||(message.role==='host'&&!hasSecret))
       return this.error(ws,'auth','Provjeri kod sobe ili pozivnicu domaćina.',true);
     const owner=message.pid===this.meta.owner.pid;
-    if((this.keys.has(message.pid)&&this.keys.get(message.pid)!==message.sk)||(message.role==='host'&&!owner))
+    if((this.keys.has(message.pid)&&!sameSecret(this.keys.get(message.pid),message.sk))||(message.role==='host'&&!owner))
       return this.error(ws,'auth','Prijava nije dopuštena.',true);
     const player=this.game._p(message.pid),view=this.game.view();
     if(message.role==='player'&&!player&&view.ph!=='lobby')return this.error(ws,'started','Igra je već počela. Pričekaj sljedeću partiju.',true);

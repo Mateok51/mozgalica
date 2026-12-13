@@ -286,5 +286,13 @@ test('Durable Object sa SQLiteom kroz Worker: ruta, CORS, ograničenje tijela i 
     assert.equal((await post('forget', { sec: sec(1) })).status, 200);
     assert.equal((await (await post('board', { sec: sec(2) })).json()).krcma.length, 1);
     assert.equal((await post('peek', { sec: sec(2), code })).status, 404);
+    // postotak po zadatku zbraja SQLite: 20 igrača s istim odgovorom daje 100 ili 0 %, a nedovršeni zadatak 1 se ne broji
+    let last;
+    for (let k = 10; k < 30; k++) {
+      await post('name', { sec: sec(k), name: 'Igrac' + k }); await post('start', { sec: sec(k) });
+      last = (await (await post('answer', { sec: sec(k), i: 0, ans: 0 })).json()).last;
+      if (k === 10) await post('start', { sec: sec(k) });
+    }
+    assert.equal(last.pct, last.rv.a === 0 ? 100 : 0);
   } finally { await mf.dispose(); }
 });
