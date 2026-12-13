@@ -4394,3 +4394,5 @@ html[data-season] { --mz-y: 200; }
   html[data-season] body:has(#app.home-screen) .audio-controls #music, html[data-season] body:has(#app.home-screen) .audio-controls #mute { position: fixed; top: auto; right: auto; }
   html[data-season] body:has(#app.home-screen) .audio-controls #music { left: calc(50vw - 0.29 * max(100vw, 45vh) - 24px); bottom: calc(var(--mz-y) * max(100vh, 222.2vw) / 2400); }
   html[data-season] body:has(#app.home-screen) .audio-controls #mute { left: calc(50vw + 0.29 * max(100vw, 45vh) - 24px); bottom: calc(var(--mz-y) * max(100vh, 222.2vw) / 2400); } }
+/* dnevna tura, Moja krčma: lice drvene daske (row-wood.webp) je ~7 % visine iznad sredine slike (prozirni rub dolje), pa sadržaj ide gore da bude na sredini daske */
+.daily-screen .dl-km .rank-row:not(.me) { padding-top: 2px; padding-bottom: 10px; }
