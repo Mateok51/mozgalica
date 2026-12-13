@@ -10,7 +10,7 @@ const POWERS = {
   bomba: { n: 'Bomba',        atk: true,  d: 'Bombe lete preko odgovora. Tko dotakne bombu, nakratko ne vidi ništa.' },
   dupli: { n: 'Dupli bodovi', atk: false, d: 'Točan odgovor vrijedi dvostruko.' },
   pola:  { n: 'Pola-pola',    atk: false, d: 'Uklanja dva netočna odgovora s tvog ekrana.' },
-  stit:  { n: 'Štit',         atk: false, d: 'Odbija sve napade na tebe u ovom pitanju.' },
+  stit:  { n: 'Štit',         atk: false, d: 'Napad na tebe u ovom pitanju vraća se napadaču.' },
   oklada: { n: 'Oklada',      atk: false, tg: true, d: 'Kladi se na igrača. Ako oboje točno odgovorite, dobivaš i njegove bodove.' },
   utjeha: { n: 'Novčić utjehe', atk: false, d: 'Za pogrešan odgovor dobivaš 350 bodova. Bez odgovora nema bonusa.' },
   copy: { n: 'Copy', atk: false, tg: true, d: 'Biraš igrača i tajno preuzimaš njegov odgovor. Nitko ne zna čiji.' },
@@ -30,9 +30,6 @@ const CFG = {
   // poštenost: mobitel sam javlja vrijeme odgovora, ali ono smije biti najviše ansGrace ms kraće od trenutka kad je odgovor stigao domaćinu
   // (pokriva kašnjenje mreže); inMax je najveća veličina jedne poruke s unosom u znakovima
   ansGrace: 3000, inMax: 4000,
-  // štit: nikad dva puta zaredom; u piramidi, kad je štit jedina osobna moć (vodeći i tko je pri vrhu ne dobivaju dupli),
-  // nudi se samo s vjerojatnošću pyrShieldTop, inače je ponuda bez osobne moći
-  pyrShieldTop: 0.35,
   // izazov vođi: trajanje najave i rezultata
   // upute: nema odbrojavanja, kreće kad svi potvrde; howtoMax je samo nevidljiva sigurnosna granica (npr. netko ode od mobitela)
   howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24, num: 40, numN: 2,
@@ -714,7 +711,8 @@ function createGame(o) {
   // Posljednja korištena moć rjeđe se ponavlja (štit i dupli nikad zaredom), a u finalu dupli ne dobiva vodeći ni tko je blizu vrha.
   function powerWeight(k, t, p) {
     if (POWERS[k].atk) return 1;
-    if (k === 'stit') return 0.3 + 0.9 * t;
+    // Štit (odbijanac) jednako za sve: napadi idu uglavnom na vodeće, pa obrana samo za one koji zaostaju nema smisla
+    if (k === 'stit') return 0.75;
     if (k === 'pola') return 0.4 + 1.0 * t;
     if (k === 'copy') return COPY_W;
     if (k === 'dupli') {
@@ -737,13 +735,10 @@ function createGame(o) {
   }
   function offersFor(p, t, multi) {
     // u finalu (točno/netočno) pola-pola i grickalice nemaju smisla
-    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && !copyEligible(p)));
+    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada' || k === 'stit'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && !copyEligible(p)));
     // Posljednja korištena moć rjeđe se ponavlja; dupli i štit se nikad ne nude dva puta zaredom.
     const wf = (k) => powerWeight(k, t, p) * (k === p.lastPw ? (k === 'dupli' || k === 'stit' ? 0 : 0.2) : 1) * (k === 'oklada' && (p.lastOf || []).includes('oklada') ? 0 : 1);
-    // Piramida: vodećem i onome pri vrhu dupli nije dostupan, pa bi im "uvijek jedna osobna moć" značilo štit u svakoj ponudi.
-    // Kad je štit jedina moguća osobna moć, nudi se samo povremeno; ostale ponude su bez obrane, da se vodećeg može sustići.
-    const buffs = pool.filter((k) => !POWERS[k].atk && wf(k) > 0);
-    if (multi && G.inFinale && !G.throne && buffs.length === 1 && buffs[0] === 'stit' && Math.random() >= cfg.pyrShieldTop) pool = pool.filter((k) => k !== 'stit');
+    // Piramida nema štita (odbijanac bi kažnjavao one koji jure vrh); vodeći i tko je pri vrhu tamo nemaju osobnu moć.
     const out = [];
     if (multi) { const a = weightedPick(pool.filter((k) => POWERS[k].atk), wf); if (a) out.push(a); }
     // Uvijek ponudi i osobnu korist ili obranu kad je dostupna.
@@ -790,7 +785,11 @@ function createGame(o) {
       if (POWERS[k].atk) {
         const t = R.get(p.pw.t);
         if (!t) continue;
-        if (t.sh) G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1 });
+        // štit kao odbijanac: napad se vraća napadaču; ako i on ima štit ili već ima dosta napada, raspline se
+        if (t.sh) {
+          if (p.sh || p.fx.length >= cfg.pyrFxCap) G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1, rb: 1, fz: 1 });
+          else { p.fx.push(k); G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1, rb: 1 }); note(p, '🛡️ Štit je vratio tvoj napad: dobivaš ' + PW_ACC[k] + '!', 'no'); }
+        }
         else if (t.fx.length >= cfg.pyrFxCap) G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1, cap: 1 });   // najviše dva napada na igrača u svim načinima
         else { t.fx.push(k); G.ev.push({ f: p.pid, p: k, t: t.pid }); }
       } else {
@@ -1506,6 +1505,7 @@ function createGame(o) {
       RIVAL_FIRST: [['⚔️ Prva krv', '{A} → {B}: krčma je to zapamtila'], ['⚔️ Netko traži nevolju', '{A} prvi put cilja: {B}']],
       REPEAT_TARGET: [['🔥 Omiljena meta?', '{A} opet cilja istu osobu: {B}'], ['🔥 Opet ista meta', '{A} → {B}, već {K}. put']],
       REVENGE: [['⚔️ {B} uzvraća udarac!', '{A} sada plaća za svoje napade'], ['⚔️ Osveta!', 'Nakon {K} napada {B} prestiže napadača: {A}'], ['⚔️ Tko se zadnji smije…', '{B} je sada ispred, a {A} gleda u leđa']],
+      BOUNCE: [['🛡️ Odbijanac!', '{B} vraća napad: {A} dobiva {X}'], ['🛡️ Štit uzvraća', '{A} cilja {B}, a dobiva {X}']],
       POWER_REVENGE: [['⚔️ {B} vraća milo za drago!', '{A} dobiva vlastiti lijek'], ['⚔️ Uzvrat!', '{B} napokon cilja natrag: {A}']],
       CB_RISE: [['🔥 {X} se vraća iz mrtvih!', 'Zaostatak se topi: {G} → {H}. Ostali, oprez!'], ['🔥 Povratak se zahuktava', '{X} topi zaostatak: {G} → {H}']],
       COMEBACK: [['🔥 Povratak u igru!', '{X}: {L}. → {R}.'], ['🔥 Netko je otpisan prerano', '{X} skače s {L}. na {R}. mjesto']],
@@ -1594,6 +1594,7 @@ function createGame(o) {
     // napadi ovog pitanja kao priča (prikazuje se tek nakon pitanja, ispod poretka)
     function powerCands(cands) {
       for (const e of G.ev || []) {
+        if (e.rb && !e.fz) { const c = cand('BOUNCE', 6, 'bo:' + e.f + ':' + T.turn, { A: nm(e.f), B: nm(e.t), X: PW_ACC[e.p] }, [e.t, e.f], ['victory', 'shocked'], { vs: 1 }); if (c) cands.push(c); }
         if (!e.t || e.b) continue;
         const n = (T.attacks[e.f] && T.attacks[e.f][e.t]) || 0, back = (T.attacks[e.t] && T.attacks[e.t][e.f]) || 0;
         const P = pairOf(e.f, e.t);

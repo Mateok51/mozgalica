@@ -1550,7 +1550,7 @@
   }
 
   const meOf = (d) => d && d.P.find((p) => p.id === PID);
-  const PW_SHORT = { led: 'Zaledi protivniku odgovore.', sluz: 'Zalij protivniku ekran sluzi.', grick: 'Protivniku pojede dio slova.', bomba: 'Dodir bombe zaklanja ekran na 2 s.', dupli: 'Točan odgovor vrijedi duplo.', pola: 'Makni dva netočna odgovora.', stit: 'Blokira napade u sljedećem pitanju.', utjeha: 'Netočno: +350. Bez odgovora: +0.', oklada: 'Oboje točno: bonus kao taj igrač.' };
+  const PW_SHORT = { led: 'Zaledi protivniku odgovore.', sluz: 'Zalij protivniku ekran sluzi.', grick: 'Protivniku pojede dio slova.', bomba: 'Dodir bombe zaklanja ekran na 2 s.', dupli: 'Točan odgovor vrijedi duplo.', pola: 'Makni dva netočna odgovora.', stit: 'Napad na tebe u ovom pitanju vraća se napadaču.', utjeha: 'Netočno: +350. Bez odgovora: +0.', oklada: 'Oboje točno: bonus kao taj igrač.' };
   const pwDesc = (k, d) => (d && d.fin && k === 'dupli' ? ('Točan odgovor: +2 stepenice.') : PW_SHORT[k] || POWERS[k].d);
   const isLocalHost = () => mode === 'demo' || (mode === 'hostp' && !cloudSession);
   const phoneShown = () => mode === 'player' || mode === 'hostp' || (mode === 'demo' && demoView === 'phone');
@@ -1905,7 +1905,7 @@
   function evHtml(d) {
     if (!d.ev || !d.ev.length) return '';
     return '<div class="events">' + d.ev.map((e) => {
-      if (e.t) return '<span class="ev' + (e.b ? ' blocked' : '') + '"><span class="mini">' + avSvg(avOf(d, e.f), 'attack') + '</span>' + esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + ' ' + esc(nameOf(d, e.t)) + (e.cap ? ' (limit napada)' : e.b ? ' <img class="ic" src="ui/ic-shield.webp" alt="" draggable="false">' : '') + '</span>';
+      if (e.t) return '<span class="ev' + (e.b ? ' blocked' : '') + '"><span class="mini">' + avSvg(avOf(d, e.f), 'attack') + '</span>' + esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + ' ' + esc(nameOf(d, e.t)) + (e.cap ? ' (limit napada)' : e.b ? ' <img class="ic" src="ui/ic-shield.webp" alt="" draggable="false">' + (e.rb && !e.fz ? ' ↩ ' + esc(nameOf(d, e.f)) : '') : '') + '</span>';
       return '<span class="ev buff"><span class="mini">' + avSvg(avOf(d, e.f)) + '</span>' + esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + '</span>';
     }).join('') + '</div>';
   }
@@ -2143,16 +2143,22 @@
         if (e.b) {
           if (!e.cap) { const sh = ta.querySelector('.cshield'); sh.classList.remove('hit'); void sh.offsetWidth; sh.classList.add('hit'); }
           burst(end.x, end.y, 20, { color: '#fff', shape: 'spark', v: 8 }); burst(end.x, end.y, 10, { color: COL.stit, v: 5 });
-          flyAway(end, dir, e.p); snd('step');
-          banner(e.cap ? '<b>Stop!</b> ' + esc(tp.n) + ' ima dosta napada' : '<b class="pw-stit">' + esc(tp.n) + ' ima štit!</b>');
-          pose(fa, fp.a, 'shocked', 'jolt'); pose(ta, tp.a, 'victory', 'cheer');
+          // odbijanac: napad se vraća napadaču (ako on ima štit ili već dosta napada, raspline se)
+          if (e.rb && !e.fz) {
+            snd('step'); banner('<b class="pw-stit">Odbijanac!</b> ' + esc(tp.n) + ' vraća napad');
+            pose(ta, tp.a, 'victory', 'cheer');
+            const back = pt(fa, 0.5, e.p === 'bomba' ? 0.88 : 0.5);
+            await fly(end, back, per * 0.34, e.p, my); if (my !== run) return;
+            hitFx(fa, fp, e.p, back, snd);
+            banner('<b class="pw-stit">Odbijanac!</b> ' + esc(fp.n) + ' dobiva vlastiti napad');
+          } else {
+            flyAway(end, dir, e.p); snd('step');
+            banner(e.cap ? '<b>Stop!</b> ' + esc(tp.n) + ' ima dosta napada' : '<b class="pw-stit">' + esc(tp.n) + ' ima štit!</b>');
+            pose(fa, fp.a, 'shocked', 'jolt'); pose(ta, tp.a, 'victory', 'cheer');
+          }
         } else {
-          snd(SND[e.p]); shake();
-          if (e.p === 'led') { burst(end.x, end.y, 22, { color: '#dff7ff', shape: 'shard', v: 7, g: 0.25 }); burst(end.x, end.y, 10, { color: '#9fe7ff', shape: 'flake', v: 4 }); ta.classList.add('frozen'); persist(ta, 'led'); }
-          if (e.p === 'sluz') { burst(end.x, end.y, 26, { color: '#7ed63b', v: 7, g: 0.35 }); ta.classList.add('slimed'); persist(ta, 'sluz'); }
-          if (e.p === 'grick') { burst(end.x, end.y, 10, { color: '#e0a86a', v: 4 }); persist(ta, 'grick'); }
-          if (e.p === 'bomba') { burst(end.x, end.y, 16, { color: '#c9b9a0', v: 4, up: 2, g: 0.2 }); ta.insertAdjacentHTML('beforeend', '<span class="cbomb">' + bombSvg + '</span>'); }
-          pose(ta, tp.a, 'shocked', 'jolt'); pose(fa, fp.a, 'happy', 'cheer');
+          hitFx(ta, tp, e.p, end, snd);
+          pose(fa, fp.a, 'happy', 'cheer');
         }
         await sleep(per * 0.42); if (my !== run) return;
         pose(fa, fp.a, 'idle');
@@ -2160,6 +2166,15 @@
       banner('Slijedi pitanje!');
     }
 
+    // pogodak napada na lik (i odbijeni napad na napadača)
+    function hitFx(ta, tp, k, end, snd) {
+      snd(SND[k]); shake();
+      if (k === 'led') { burst(end.x, end.y, 22, { color: '#dff7ff', shape: 'shard', v: 7, g: 0.25 }); burst(end.x, end.y, 10, { color: '#9fe7ff', shape: 'flake', v: 4 }); ta.classList.add('frozen'); persist(ta, 'led'); }
+      if (k === 'sluz') { burst(end.x, end.y, 26, { color: '#7ed63b', v: 7, g: 0.35 }); ta.classList.add('slimed'); persist(ta, 'sluz'); }
+      if (k === 'grick') { burst(end.x, end.y, 10, { color: '#e0a86a', v: 4 }); persist(ta, 'grick'); }
+      if (k === 'bomba') { burst(end.x, end.y, 16, { color: '#c9b9a0', v: 4, up: 2, g: 0.2 }); ta.insertAdjacentHTML('beforeend', '<span class="cbomb">' + bombSvg + '</span>'); }
+      pose(ta, tp.a, 'shocked', 'jolt');
+    }
     function start(el, d, sound) {
       if (!el || !d.ev) return;
       const my = ++run;
@@ -2168,7 +2183,7 @@
         el.querySelectorAll('.cact').forEach(act => {
           const player = d.P.find(p => p.id === act.dataset.id);
           if (!player) return;
-          const hit = d.ev.find(e => e.t === player.id && !e.b);
+          const hit = d.ev.find(e => (e.t === player.id && !e.b) || (e.f === player.id && e.rb && !e.fz));
           const attack = d.ev.some(e => e.f === player.id);
           pose(act, player.a, hit ? 'shocked' : attack ? 'attack' : 'idle');
         });

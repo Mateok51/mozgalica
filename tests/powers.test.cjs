@@ -33,9 +33,48 @@ for (const [name, finale, throne] of [['ordinary', false, false], ['pyramid', tr
       assert.equal(attacks.length, 4);
       assert.ok(attacks.every(e => e.b && !e.cap));
       assert.equal(game._p('target').sh, true);
+      // odbijanac: svaki napadač dobiva vlastiti napad i obavijest
+      for (const [i, id] of ['a', 'b', 'c', 'd'].entries()) {
+        assert.deepEqual([...game._p(id).fx], [['led', 'sluz', 'grick', 'bomba'][i]], id);
+        assert.ok(attacks.find(e => e.f === id).rb && !attacks.find(e => e.f === id).fz);
+        assert.ok(/vratio tvoj napad/.test(game._p(id).note.t), game._p(id).note.t);
+      }
     } finally { game.stop(); }
   });
 }
+test('bounced attack fizzles when the attacker also has a shield or already has two attacks', () => {
+  const game = context.createGame({ code: 'TEST', random: () => 0.5 });
+  try {
+    for (const [i, id] of ['t', 'a', 'b', 'x', 'y'].entries()) game.addPlayer(id, id, i, false);
+    Object.assign(game._G, { ph: 'power', s: 31, endsAt: Date.now() + 12000 });
+    game._p('t').offers = ['stit']; game._p('a').offers = ['led', 'stit']; game._p('b').offers = ['led', 'sluz', 'bomba']; game._p('x').offers = ['led', 'sluz']; game._p('y').offers = ['grick', 'bomba'];
+    assert.equal(game.setInput('t', { s: 31, p: 'stit' }), true);
+    // a ima štit i napada t: nema ping-ponga; b napada t, a x i y su ga prije toga već napali dvaput
+    assert.equal(game.setInput('a', { s: 31, p: 'stit' }), true);
+    assert.equal(game.setInput('x', { s: 31, p: 'led', t: 'b' }), true);
+    assert.equal(game.setInput('y', { s: 31, p: 'bomba', t: 'b' }), true);
+    assert.equal(game.setInput('b', { s: 31, p: 'sluz', t: 't' }), true);
+    const ev = game._G.ev, fromB = ev.find(e => e.f === 'b');
+    assert.equal(game._p('t').fx.length, 0);
+    assert.ok(game._p('b').fx.length <= 2, 'never more than two effects');
+    if (game._p('b').fx.length === 2 && !game._p('b').fx.includes('sluz')) assert.ok(fromB.rb && fromB.fz, 'full attacker: the bounce fizzles');
+    else assert.ok(fromB.rb && (fromB.fz || game._p('b').fx.includes('sluz')));
+  } finally { game.stop(); }
+});
+test('attacking a shielded player who has a shield and is attacked by a shielded attacker: no ping-pong', () => {
+  const game = context.createGame({ code: 'TEST', random: () => 0.5 });
+  try {
+    for (const [i, id] of ['t', 'a', 'c'].entries()) game.addPlayer(id, id, i, false);
+    Object.assign(game._G, { ph: 'power', s: 31, endsAt: Date.now() + 12000 });
+    game._p('t').offers = ['stit']; game._p('a').offers = ['led']; game._p('c').offers = ['stit'];
+    game._p('a').sh = false;
+    assert.equal(game.setInput('t', { s: 31, p: 'stit' }), true);
+    assert.equal(game.setInput('c', { s: 31, p: 'stit' }), true);
+    assert.equal(game.setInput('a', { s: 31, p: 'led', t: 't' }), true);
+    const e = game._G.ev.find(x => x.f === 'a');
+    assert.ok(e.b && e.rb && !e.fz); assert.deepEqual([...game._p('a').fx], ['led']); assert.equal(game._p('t').fx.length, 0);
+  } finally { game.stop(); }
+});
 test('attack selection does not always favour the same join order', () => {
   const low = resolve({ random: () => 0 }), high = resolve({ random: () => 0.999 });
   try {
@@ -128,12 +167,9 @@ test('the shield is never offered right after it was used, in rounds or in the p
   } finally { Math.random = realRandom; }
 });
 
-test('the pyramid leader is offered the shield only sometimes, never in every deal', () => {
+test('the pyramid offers no shield to anyone (a bounced attack would punish the chasers)', () => {
   try {
-    let lead = 0; const n = 2000;
-    for (let i = 0; i < n; i++) { Math.random = realRandom; if (deal({ finale: true }).lead.includes('stit')) lead++; }
-    const rate = lead / n;
-    assert.ok(rate > 0.25 && rate < 0.45, 'leader shield rate ' + rate.toFixed(3) + ' should be near 0.35');
+    for (let i = 0; i < 1000; i++) { Math.random = realRandom; const o = deal({ finale: true }); for (const id of ['lead', 'mid', 'last']) assert.ok(!o[id].includes('stit'), id + ': ' + o[id].join(',')); }
   } finally { Math.random = realRandom; }
 });
 
@@ -146,12 +182,12 @@ test('a pyramid leader without a personal power still gets three different attac
   } finally { Math.random = realRandom; }
 });
 
-test('players behind in the pyramid keep a personal power in every deal unless the shield is cooling down', () => {
+test('players behind in the pyramid keep a personal power (double points) in every deal', () => {
   try {
     for (let i = 0; i < 300; i++) {
       Math.random = realRandom;
       const offers = deal({ finale: true });
-      for (const id of ['mid', 'last']) assert.ok(offers[id].some((k) => k === 'stit' || k === 'dupli'), id + ' got no personal power: ' + offers[id].join(','));
+      for (const id of ['mid', 'last']) assert.ok(offers[id].includes('dupli'), id + ' got no personal power: ' + offers[id].join(','));
     }
   } finally { Math.random = realRandom; }
 });
