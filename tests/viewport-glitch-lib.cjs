@@ -3,13 +3,17 @@
 // sam vratiti na punu širinu i isto mjerilo; ni za vrijeme pogreške stupac ne smije biti uži od ~300 px.
 // Prije v202 jedan takav trenutak ostavio je ekran u stupcu od ~120 px (tekst se lomio po riječ, dijelovi su se preklapali).
 // Zajednički dio testova browser-viewport-glitch.cjs (mobitel, dnevna tura) i browser-viewport-glitch-tv.cjs (TV).
-// Prolazi: početni ekran i izbornici, sve vrste ekrana partije (sve mini igre, izazov vođi, piramida, prijestolje), sve faze dnevne ture.
+// Prolazi: početni ekran, izbornici i prozori postavki, predvorje (igrač i domaćin s mobitela, pozivnica, postavke igre, kategorije,
+// mini igre), spajanje, izbornik u igri, prekid veze, sve vrste ekrana partije (sve mini igre, izazov vođi, piramida, prijestolje),
+// sve faze dnevne ture.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), crypto = require('node:crypto');
 let pw; try { pw = require('playwright'); } catch { pw = require('/workspace/trivia-browsers/node_modules/playwright'); }
 const root = path.join(__dirname, '..'), engine = process.env.BROWSER || 'chromium';
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 // stranica s ugrađenim kodom i kukom za prikaz zadanog stanja igre (kao mobitel igrača 'me' ili kao TV)
-let inlineHtml = require('./page-source.cjs').replace('  setInterval(tick, 100);', '  setInterval(tick, 100); window.testUI = (d, tv) => { PID = "me"; if (tv) { mode = "host"; tvV(d); } else { mode = "player"; applyState(d); } };');
+let inlineHtml = require('./page-source.cjs').replace('  setInterval(tick, 100);', '  setInterval(tick, 100); window.testUI = (d, tv) => { PID = "me"; if (tv) { mode = "host"; tvV(d); } else { mode = "player"; applyState(d); } };' +
+  ' window.testHost = (d) => { PID = "me"; mode = "hostp"; HOST_RS = "a".repeat(22); game = { view: () => d, priv: () => ({}), setOpt() {}, setBots() {}, start() {} }; applyState(d); };' +
+  ' window.testConnecting = () => { mode = "player"; pcode = "CKWL"; S = null; PV = null; render(); };');
 { const scripts = [...inlineHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map((x) => x[1]).filter((x) => x.trim()), hashes = inlineHtml.split('</head>')[0].match(/sha256-[A-Za-z0-9+/=]+/g);
   hashes.forEach((h, i) => { inlineHtml = inlineHtml.replace(h, 'sha256-' + crypto.createHash('sha256').update(scripts[i]).digest('base64')); }); }
 const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json' };
@@ -91,6 +95,17 @@ module.exports = async (parts) => {
       await page.click(G + '#back'); await tick(page, 500);
       await page.click(G + '#homeBack').catch(() => {}); await tick(page, 500);
       await page.click(G + '#settings'); await tick(page, 500); await probe(page, 'postavke');
+      // prozori iz postavki
+      for (const [open, close, name] of [['#homeDiagnostics', '#diagClose', 'pomoć s vezom'], ['#homeHaptics', '#hapticClose', 'vibracija'], ['#homeSeason', '#seasonClose', 'sezona']]) {
+        await page.click(G + open); await tick(page, 500); await probe(page, 'postavke: ' + name + ' (prozor)');
+        await page.click(close); await tick(page, 500);
+      }
+      await page.click(G + '#homeBack').catch(() => {}); await tick(page, 500);
+      // Otvori sobu (bez servera javlja da radi samo online), zatim Igraj sam (lokalna partija s botovima)
+      await page.click(G + '#play'); await tick(page, 500); await page.click(G + '#hostp'); await tick(page, 500); await probe(page, 'Otvori sobu');
+      await page.goto('http://game.test/'); await page.waitForSelector('#play');
+      await page.click(G + '#play'); await tick(page, 500); await page.click(G + '#demo'); await tick(page, 800); await probe(page, 'Igraj sam: prvi ekran');
+      await tick(page, 6000); await probe(page, 'Igraj sam: nakon 6 s');
       assert.deepEqual(errors, []); await ctx.close();
     }
 
@@ -106,8 +121,10 @@ module.exports = async (parts) => {
       vm.runInContext(require('./engine-source.cjs') + '\nthis.game=createGame(' + JSON.stringify(opts) + ');', box);
       const g = box.game, ids = ['me', 'b', 'c', 'd'];
       ['Mateo', 'Anastazija', 'Ivo', 'Luka'].forEach((n, i) => g.addPlayer(ids[i], n, i, false));
-      g.start(); const seenK = new Set(); let duel = 0;
+      const seenK = new Set(); let duel = 0;
       const keep = (k) => { if (seenK.has(k)) return; seenK.add(k); screens.push({ k: end + ' ' + k, v: JSON.parse(JSON.stringify(Object.assign(g.view(), { pv: g.priv('me') || {} }))) }); };
+      keep('lobby');   // predvorje (igrač čeka, TV s kodom)
+      g.start();
       for (let i = 0; i < 600; i++) {
         const v = g.view(), S = g._G;
         keep(v.ph + (S.qv && !S.inFinale && /^(howto|question|reveal)$/.test(v.ph) ? ':' + S.qv : '') + (S.inFinale ? ':finale' : ''));
@@ -131,6 +148,32 @@ module.exports = async (parts) => {
         await probe(page, label + sc.k);
       }
       assert.deepEqual(errors, []); await ctx.close();
+    }
+
+    // ---- predvorje domaćina s mobitela, spajanje, izbornik u igri, prekid veze (prozori nad ekranom) ----
+    if (parts.includes('extra')) {
+      for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+        const { page, ctx, errors } = await open(vp, { inline: true }), L = (n) => (vp.width === 320 ? 'mali mobitel: ' : '') + n;
+        const lobby = screens.find((x) => x.k === 'pyr lobby').v, question = screens.find((x) => x.k === 'pyr question').v;
+        await page.evaluate(() => window.testConnecting()); await tick(page, 500); await probe(page, L('spajanje'));
+        await page.evaluate((d) => window.testHost(d), lobby); await page.waitForSelector('#app #lobInv'); await tick(page, 500); await probe(page, L('predvorje domaćina'));
+        await page.click(G + '#lobInv'); await page.waitForSelector('#invModal'); await tick(page, 500); await probe(page, L('predvorje: pozivnica (prozor)'));
+        await page.click('#invClose'); await tick(page, 500);
+        await page.click(G + '#lobSettings'); await tick(page, 500); await probe(page, L('predvorje: postavke igre'));
+        for (const [open, close, name] of [['#catOpen', '#catDone', 'kategorije'], ['#mgOpen', '#mgDone', 'mini igre']]) {
+          await page.click(G + open); await tick(page, 500); await probe(page, L('predvorje: ' + name + ' (prozor)'));
+          await page.click(close); await tick(page, 500);
+        }
+        // dugo vrijeme: pitanje ne smije isteći usred provjera (ekran bi se promijenio)
+        await page.evaluate((d) => { d.dur = d.ms = 600000; window.testUI(d); }, question); await page.waitForSelector('#app #meMenu'); await tick(page, 500);
+        await page.click(G + '#meMenu'); await page.waitForSelector('#gameMenuModal #gmLeave'); await tick(page, 500); await probe(page, L('izbornik u igri (prozor)'));
+        await page.click('#gmLeave'); await page.waitForSelector('#gmNo'); await tick(page, 300); await probe(page, L('izbornik u igri: potvrda izlaza'));
+        await page.click('#gmNo'); await page.click('#gmClose'); await tick(page, 500);
+        await page.evaluate(() => dispatchEvent(new Event('offline'))); await tick(page, 600); await probe(page, L('prekid veze'));
+        await page.click(G + '#connectionDiagnostics'); await page.waitForSelector('#diagModal'); await tick(page, 500); await probe(page, L('prekid veze: pomoć s vezom (prozor)'));
+        await page.click('#diagClose'); await tick(page, 500);
+        assert.deepEqual(errors, []); await ctx.close();
+      }
     }
 
     // ---- dnevna tura: nadimak, uvod, zadatak, povratna informacija, rezultat, Moja krčma, pozivnica, postavke ----
