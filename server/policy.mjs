@@ -4,6 +4,14 @@ export const MAX_PACKET = 8192;
 export const MAX_JOURNAL = 3 * 1024 * 1024;
 export const validCode = value => typeof value === 'string' && /^[A-Z]{4}$/.test(value);
 export const validSecret = value => typeof value === 'string' && /^[A-Za-z0-9_-]{22}$/.test(value);
+// Usporedba tajni u stalnom vremenu (ne otkriva koliko se znakova poklapa)
+export function sameSecret(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  if (x.length !== y.length) return false;
+  if (crypto.subtle?.timingSafeEqual) return crypto.subtle.timingSafeEqual(x, y);
+  let d = 0; for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i]; return d === 0;
+}
 export const validPid = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(value) && !value.startsWith('bot-');
 export const validKey = value => typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
 export const validName = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 12 && !/[\u0000-\u001f\u007f]/.test(value);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build as buildEngine } from '../build.mjs';
 await buildEngine();
 const worker = (await import('../worker.mjs')).default;
-const { sameSecret } = await import('../worker.mjs');
+const { sameSecret } = await import('../policy.mjs');
 
 test('ograničenje zahtjeva: 429 kad ograničivač odbije, zdravlje uvijek prolazi, bez veze nema ograničenja', async () => {
   const keys = [];

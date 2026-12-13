@@ -1,6 +1,6 @@
 import { createRecoverableGame, DATA } from './generated/engine.mjs';
 import { DailyBoard as DailyBoardCore } from './daily.mjs';
-import { ROOM_TTL, IDLE_TTL, MAX_PACKET, MAX_JOURNAL, validCode, validIdentity, validSecret, validAvatar, validHistory, historyList, MAX_HISTORY_KEYS, bounded, randomSecret, randomCode, controlAllowed, gamePayload } from './policy.mjs';
+import { ROOM_TTL, IDLE_TTL, MAX_PACKET, MAX_JOURNAL, validCode, validIdentity, validSecret, sameSecret, validAvatar, validHistory, historyList, MAX_HISTORY_KEYS, bounded, randomSecret, randomCode, controlAllowed, gamePayload } from './policy.mjs';
 // Dnevna tura slaže nove dane iz istih pitanja koja ima igra
 export class DailyBoard extends DailyBoardCore { constructor(ctx, env) { super(ctx, env, DATA); } }
 
@@ -20,15 +20,6 @@ function cors(response,request) {
   headers.set('Vary','Origin');headers.set('Access-Control-Allow-Methods','POST,GET,OPTIONS');
   headers.set('Access-Control-Allow-Headers','Content-Type');
   return new Response(response.body,{status:response.status,headers});
-}
-// Usporedba tajni u stalnom vremenu (ne otkriva koliko se znakova poklapa)
-const encoder=new TextEncoder();
-export function sameSecret(a,b) {
-  if(typeof a!=='string'||typeof b!=='string')return false;
-  const x=encoder.encode(a),y=encoder.encode(b);
-  if(x.length!==y.length)return false;
-  if(crypto.subtle?.timingSafeEqual)return crypto.subtle.timingSafeEqual(x,y);
-  let d=0;for(let i=0;i<x.length;i++)d|=x[i]^y[i];return d===0;
 }
 // Ograničenje zahtjeva po adresi (Workers Rate Limiting, brojač traje kratko i ne sprema se kod nas).
 // Bez veze API_LIMIT (testovi, lokalni razvoj) ili kad ona zakaže, zahtjev prolazi.
