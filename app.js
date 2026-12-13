@@ -19,7 +19,7 @@
 
   // ---------- likovi (originalni, sjenčani) ----------
   const AV = [
-    { n: 'Mjaugus', spr: 'macak' },
+    { n: 'Mjauzer', spr: 'macak' },
     { n: 'Šnicl',  spr: 'kuhar' },
     { n: 'Zlata',  spr: 'zlata' },
     { n: 'Gromko', spr: 'kovac' },
