@@ -3596,6 +3596,8 @@
       emoji: () => ['Koji je film?', '<div class="ht-big">🦁👑</div><div class="ht-two">' + chip('Kralj lavova', 'ok tap', 1) + chip('Madagaskar', '', 1) + '</div>', 'Emojiji opisuju naslov.'],
       est: () => ['Koliko je visok Eiffelov toranj?', '<div class="ht-two">' + chip('Tvoj odgovor: 300 m', 'tap', 1) + chip('Točno: 330 m', 'ok', 2) + '</div>', 'Razlika je 9 %, dakle unutar 10 %: +200.'],
       god: () => ['Pad Berlinskog zida', '<div class="ht-two">' + chip('Tvoj odgovor: 1991.', 'tap', 1) + chip('Točno: 1989.', 'ok', 2) + '</div>', 'Točno +200, do 2 godine +150, do 5 +100, do 10 +50.'],
+      svitak: () => ['Pečati iznutra prema van', step(1, chip('[glavni grad [države s Eiffelovim tornjem]]') + '<em>➜</em>' + chip('Francuske', 'ok')) + step(2, chip('[glavni grad Francuske]') + '<em>➜</em>' + chip('Pariz', 'ok')) +
+        step(3, chip('Koja rijeka teče kroz Pariz?') + '<em>➜</em>' + chip('Seina', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Svaki odgovor otvara dio pitanja; zadnje je cijelo pitanje.'],
       uljez: () => ['Tema: voće', '<div class="ht-two">' + chip('Znaš temu: jabuka', 'ok') + chip('Uljez ne zna temu', '') + '</div>', 'Uljez nagađa i pokušava se uklopiti; ostali ga traže.']
     };
   })();
@@ -3605,7 +3607,7 @@
     const [title, body] = f();
     return '<div class="ht-demo" role="group" aria-label="Primjer"><div class="ht-demo-t">' + title + '</div><div class="ht-demo-b">' + body + '</div></div>';
   }
-  const HT_IC = { svitak: 'scroll', est: 'ladder', god: 'calendar', who: 'mask', uljez: 'mask', emoji: 'scroll', sort: 'scales', hilo: 'dice', link: 'chain', order: 'ladder', blitz: 'bolt', maj: 'crowd' };
+  const HT_IC = { svitak: 'seal', est: 'ladder', god: 'calendar', who: 'mask', uljez: 'mask', emoji: 'scroll', sort: 'scales', hilo: 'dice', link: 'chain', order: 'ladder', blitz: 'bolt', maj: 'crowd' };
   function htMedal(h) {
     const n = HT_IC[h.k];
     if (!n) return '<div class="ht-i"><img src="ui/challenge-medal.webp" alt="" aria-hidden="true"></div>';
@@ -3716,22 +3718,23 @@
   // Zapečaćeni svitak: zatvoreni dio u [ ], otvoreni (točan odgovor) u { }; najdublja zagrada je pečat koji se sada lomi
   function svHtml(t, fresh) {
     const h = esc(t).replace(/\{([^{}]*)\}/g, (_, x) => '<span class="sv-open' + (fresh ? ' fresh' : '') + '">' + x + '</span>')
-      .replace(/\[([^[\]]*)\]/, (_, x) => '<span class="sv-seal"><i class="sv-wax" aria-hidden="true"></i>' + x + '</span>');
+      .replace(/\[([^[\]]*)\]/, (_, x) => { const k = x.indexOf(' ') < 0 ? x.length : x.indexOf(' '); return '<span class="sv-seal"><span class="sv-nb"><i class="sv-wax" aria-hidden="true"></i>' + x.slice(0, k) + '</span>' + x.slice(k) + '</span>'; });
     return h.replace(/\[/g, '<span class="sv-out">').replace(/\]/g, '</span>');
   }
   // tekst sloja j: sadržaj najdublje zagrade (zadnji sloj je cijelo pitanje)
   function svClue(sv, j) { const t = svStage(sv.t, sv.l, j), m = t.match(/\[([^[\]]*)\]/); return (m ? m[1] : t).replace(/[{}]/g, ''); }
-  function svDots(h, i) { return '<div class="sv-dots" aria-hidden="true">' + [0, 1, 2].map((j) => '<span class="sv-dot' + (j < h.length ? (h[j][1] ? ' ok' : ' bad') : j === i ? ' cur' : '') + '">' + (j < h.length ? (h[j][1] ? '✓' : '✗') : j + 1) + '</span>').join('') + '</div>'; }
+  // tri voštana pečata: zatvoren (crven), trenutni (svijetli), otvoren točno (slomljen + kvačica) ili promašen (slomljen, siv + križić)
+  function svDots(h, i) { return '<div class="sv-dots" aria-hidden="true">' + [0, 1, 2].map((j) => '<span class="sv-dot' + (j < h.length ? (h[j][1] ? ' ok' : ' bad') : j === i ? ' cur' : '') + '"></span>').join('') + '</div>'; }
   function svPhone(d, me) {
     const st = L.sv || (L.sv = { wait: null, fl: null }), f = PV && PV.svF;
     if (!f) return '<div class="mg mg-sv"><div class="mg-t">' + esc(d.sv.n) + '</div><div class="mg-q sv-scroll"><div class="sv-txt">' + svHtml(d.sv.t) + '</div></div><div class="waiting">Svitak se otvara…</div></div>';
     if (st.wait && (f.i > st.wait.i || Date.now() - st.wait.t > 4000)) {
       const x = f.h[st.wait.i]; st.wait = null;
-      if (x) { st.fl = { t: Date.now(), ok: x[1], w: x[2] }; if (x[1]) { AUDIO.play('score'); HAPTIC.impact(); } else { AUDIO.play('wrong'); HAPTIC.error(); } }
+      if (x) { st.fl = { t: Date.now(), ok: x[1], w: x[2] }; if (x[1]) { AUDIO.play('crack'); HAPTIC.impact(); } else { AUDIO.play('wrong'); HAPTIC.error(); } }
     }
     const ago = st.fl ? Date.now() - st.fl.t : 1e9, fresh = ago < 1600;
     const fb = st.fl && ago < 6000 ? '<div class="sv-fb ' + (st.fl.ok ? 'ok' : 'bad') + (fresh ? ' pop' : '') + '" role="status">' + (st.fl.ok ? '✓ Točno! Pečat je otvoren.' : '✗ Točno je: ' + esc(st.fl.w)) + '</div>' : '';
-    const scroll = '<div class="mg-q sv-scroll"><div class="sv-txt">' + svHtml(f.t, fresh) + '</div></div>';
+    const scroll = '<div class="mg-q sv-scroll' + (fresh ? ' sv-new' : '') + '"><div class="sv-txt">' + svHtml(f.t, fresh) + '</div></div>';
     if (me.ok || !f.o) {
       return '<div class="mg mg-sv" style="--ago:' + Math.min(ago, 9999) + 'ms"><div class="mg-t">' + esc(d.sv.n) + '</div>' + svDots(f.h, 3) + scroll + fb +
         '<div class="waiting">Gotovo <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Krčmar čeka ostale…</div></div>';

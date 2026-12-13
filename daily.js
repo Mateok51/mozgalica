@@ -31,10 +31,10 @@
   // Zapečaćeni svitak: zatvoreni dio u [ ], otvoreni (točan odgovor sloja) u { }; najdublja zagrada je crveni pečat (isto kao u igri)
   function svHtml(t, fresh) {
     const h = esc(t).replace(/\{([^{}]*)\}/g, (_, x) => '<span class="sv-open' + (fresh ? ' fresh' : '') + '">' + x + '</span>')
-      .replace(/\[([^[\]]*)\]/, (_, x) => '<span class="sv-seal"><i class="sv-wax" aria-hidden="true"></i>' + x + '</span>');
+      .replace(/\[([^[\]]*)\]/, (_, x) => { const k = x.indexOf(' ') < 0 ? x.length : x.indexOf(' '); return '<span class="sv-seal"><span class="sv-nb"><i class="sv-wax" aria-hidden="true"></i>' + x.slice(0, k) + '</span>' + x.slice(k) + '</span>'; });
     return h.replace(/\[/g, '<span class="sv-out">').replace(/\]/g, '</span>');
   }
-  const svDots = (fb, cur) => '<div class="sv-dots" aria-hidden="true">' + [0, 1, 2].map((j) => '<span class="sv-dot' + (j < fb.length ? (fb[j][1] ? ' ok' : ' bad') : j === cur ? ' cur' : '') + '">' + (j < fb.length ? (fb[j][1] ? '✓' : '✗') : j + 1) + '</span>').join('') + '</div>';
+  const svDots = (fb, cur) => '<div class="sv-dots" aria-hidden="true">' + [0, 1, 2].map((j) => '<span class="sv-dot' + (j < fb.length ? (fb[j][1] ? ' ok' : ' bad') : j === cur ? ' cur' : '') + '"></span>').join('') + '</div>';
   const svTrail = (fb) => fb.map((x) => (x[1] ? '✅' : '❌')).join('');
   const SQ = ['🟥', '🟨', '🟩'];
   const SHAPES = ['A', 'B', 'C', 'D', 'E'];
@@ -267,7 +267,7 @@
     if (t.k === 'sv') {
       const fb = t.fb || [], x = fb[fb.length - 1], ago = performance.now() - (s.at || 0), fresh = fb.length > 0 && ago < 1600;
       const line = x && ago < 6000 ? '<div class="sv-fb ' + (x[1] ? 'ok' : 'bad') + (fresh ? ' pop' : '') + '" role="status">' + (x[1] ? '✓ Točno! Pečat je otvoren.' : '✗ Točno je: ' + esc(x[2])) + '</div>' : '';
-      return top + '<div class="mg mg-sv dl-sv" style="--ago:' + Math.round(Math.min(ago, 9999)) + 'ms">' + svDots(fb, fb.length) + '<div class="mg-q sv-scroll"><div class="sv-txt">' + svHtml(t.t, fresh) + '</div></div>' + line +
+      return top + '<div class="mg mg-sv dl-sv" style="--ago:' + Math.round(Math.min(ago, 9999)) + 'ms">' + svDots(fb, fb.length) + '<div class="mg-q sv-scroll' + (fresh ? ' sv-new' : '') + '"><div class="sv-txt">' + svHtml(t.t, fresh) + '</div></div>' + line +
         '<div class="sv-ask">' + (fb.length < 2 ? 'Pečat ' + (fb.length + 1) + '/3: što se krije pod crvenim pečatom?' : 'Svi pečati su otvoreni: odgovori na pitanje!') + '</div>' +
         '<div class="q-area"><div class="p-opts">' + (t.o || []).map((o, k) => '<button class="p-opt o' + k + '" data-dl="svo" data-i="' + k + '"' + dis + '><span class="shape">' + SHAPES[k] + '</span><span class="otxt">' + esc(o) + '</span></button>').join('') + '</div></div></div>' + msgV();
     }
@@ -334,7 +334,7 @@
       '<small class="dl-tk">' + (levelUp ? 'Nova titula' : 'Tvoja titula') + '</small><span class="dl-ribbon"><span>' + esc(TITLES[i][1]) + '</span></span>' +
       '<span class="dl-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(fr * 100) + '"><i style="width:' + (fr * 100).toFixed(1) + '%"></i></span></button>';
   }
-  const MIC = { who: 'ic-mask', link: 'ic-rope', order: 'ic-ladder', ulj: 'ic-scales', sv: 'ic-scroll', kr: 'ic-crown' };
+  const MIC = { who: 'ic-mask', link: 'ic-rope', order: 'ic-ladder', ulj: 'ic-scales', sv: 'ic-seal', kr: 'ic-crown' };
   // Rezultat ture: pet drvenih medaljona (ikona zadatka, oznaka uspjeha)
   // ikona zadatka kao u medaljonima (slika iz igre ili „?”), da redovi i medaljoni izgledaju isto
   function tIco(t) { const m = MIC[t.kr ? 'kr' : t.k]; return m ? '<img class="ic" src="ui/' + m + '.webp" alt="" draggable="false">' : t.k === 'q' ? '<i class="q">?</i>' : '<i>' + (ICON[t.k] || '?') + '</i>'; }
@@ -634,7 +634,7 @@
         if (v.last) return finish(v, false);
         apply(v); S.at = performance.now();
         const x = (T.fb || [])[(T.fb || []).length - 1];
-        if (x) { sfx(x[1] ? 'correct' : 'wrong'); if (window.MZ_UI) MZ_UI.haptic(x[1] ? 'confirm' : 'error'); }
+        if (x) { sfx(x[1] ? 'crack' : 'wrong'); if (window.MZ_UI) MZ_UI.haptic(x[1] ? 'confirm' : 'error'); }
       });
     }
     if (a === 'clue' && t.k === 'who') { sfx('pop'); return act('clue'); }
