@@ -3655,7 +3655,9 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 @media (max-height: 700px) {
   #app.phone .lob.waiting-room .lob-cta#dstart { position: fixed; z-index: 61; left: max(68px, calc(env(safe-area-inset-left, 0px) + 52px)); right: max(68px, calc(env(safe-area-inset-right, 0px) + 52px));
     bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) - 6px)); width: auto; margin: 0; min-height: 52px; font-size: 1.15rem; }
-  #app.phone > .lob.waiting-room:has(#dstart) { padding-bottom: calc(64px + max(8px, env(safe-area-inset-bottom, 0px))); }
+  /* tipka je u redu okruglih tipki, a taj red fitScreen već ne računa u raspoloživu visinu: bez dodatnog mjesta ispod sobe
+     (inače je okvir igrača na iPhoneu SE bio stisnut na pola kartice, a ispod „Izađi” ostajao prazan pojas) */
+  #app.phone > .lob.waiting-room:has(#dstart) { padding-bottom: 0; }
 }
 @media (max-height: 720px) { #app.phone .lob.waiting-room .lob-cta#dstart { min-height: 52px; } }
 #app.phone .lob.waiting-room .lob-row .st { display: flex; align-items: center; justify-content: center; gap: 2px; }
