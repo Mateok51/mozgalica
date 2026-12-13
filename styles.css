@@ -3261,6 +3261,8 @@ body:has(.phone .pp-bar) #app.phone + .audio-controls > * { pointer-events: auto
 .phone .vote-head { padding: 17px 32px 23px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .phone .vote-head .p-title { display: block; text-align: center; line-height: 1.1; }
 .phone .vote-head .p-title .arc { transform: translateY(-3px); }
+/* samo naslov (podnaslov je nevidljivi rezervirani redak .vh-hold): naslov na sredini lica daske, ne u gornjem retku */
+.phone .vote-head:has(.vh-hold) .p-title .arc { transform: translateY(6px); }
 @media (max-height: 720px) { .phone .vote-head { padding: 15px 30px 20px; min-height: 58px; } }
 
 /* Power Pick: beđ iznad vrata (okvir s likom, daska s imenom, vrpca) */
