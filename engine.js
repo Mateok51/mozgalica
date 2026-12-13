@@ -10,9 +10,9 @@ const POWERS = {
   bomba: { n: 'Bomba',        atk: true,  d: 'Bombe lete preko odgovora. Tko dotakne bombu, nakratko ne vidi ništa.' },
   dupli: { n: 'Dupli bodovi', atk: false, d: 'Točan odgovor vrijedi dvostruko.' },
   pola:  { n: 'Pola-pola',    atk: false, d: 'Uklanja dva netočna odgovora s tvog ekrana.' },
-  stit:  { n: 'Štit',         atk: false, d: 'Odbija sve napade na tebe u ovom pitanju.' },
+  stit:  { n: 'Štit',         atk: false, d: 'Napad na tebe u ovom pitanju vraća se napadaču.' },
   oklada: { n: 'Oklada',      atk: false, tg: true, d: 'Kladi se na igrača. Ako oboje točno odgovorite, dobivaš i njegove bodove.' },
-  utjeha: { n: 'Novčić utjehe', atk: false, d: 'Za pogrešan odgovor dobivaš 250 bodova. Bez odgovora nema bonusa.' },
+  utjeha: { n: 'Novčić utjehe', atk: false, d: 'Za pogrešan odgovor dobivaš 350 bodova. Bez odgovora nema bonusa.' },
   copy: { n: 'Copy', atk: false, tg: true, d: 'Biraš igrača i tajno preuzimaš njegov odgovor. Nitko ne zna čiji.' },
 };
 const POWER_KEYS = Object.keys(POWERS);
@@ -30,9 +30,6 @@ const CFG = {
   // poštenost: mobitel sam javlja vrijeme odgovora, ali ono smije biti najviše ansGrace ms kraće od trenutka kad je odgovor stigao domaćinu
   // (pokriva kašnjenje mreže); inMax je najveća veličina jedne poruke s unosom u znakovima
   ansGrace: 3000, inMax: 4000,
-  // štit: nikad dva puta zaredom; u piramidi, kad je štit jedina osobna moć (vodeći i tko je pri vrhu ne dobivaju dupli),
-  // nudi se samo s vjerojatnošću pyrShieldTop, inače je ponuda bez osobne moći
-  pyrShieldTop: 0.35,
   // izazov vođi: trajanje najave i rezultata
   // upute: nema odbrojavanja, kreće kad svi potvrde; howtoMax je samo nevidljiva sigurnosna granica (npr. netko ode od mobitela)
   howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24, num: 40, numN: 2,
@@ -40,7 +37,9 @@ const CFG = {
   // Smart Game Director (raspored, nikad ishod): udio mini-igara u regularnom dijelu, početak bez posebnih bitaka (udio),
   // najviše posebnih u zadnjih fcLast, broj posebnih bitaka, pomak izazova unutar runde, slabije ponavljanje iste skupine/vrste, težine vrsta
   sgd: { on: true, share: 0.3, open: 0.2, finalMax: 1, varMin: 1, varMax: 2, moveChal: 0.5, sameCat: 0.35, sameType: 0.1,
-    w: { who: 1, emoji: 1, order: 1, hilo: 1, sort: 1, link: 1, blitz: 1, maj: 1, uljez: 1, est: 1, god: 1 } },
+    w: { who: 1, emoji: 1, order: 1, hilo: 1, sort: 1, link: 1, blitz: 1, maj: 1, uljez: 1, est: 1, god: 1 },
+    // manje društvo (manje od crowdMin živih igrača): češće igre koje rade i u dvoje
+    small: { who: 2, est: 2, god: 2, hilo: 2 } },
   // tempo otkrivanja odgovora (jedno mjesto za podešavanje): w = šetnja likova, s = kolo, t = cijela faza (s)
   // n = obično, t = napeto, d = dramatično; trenutak krčme dodaje paceMo sekundi
   // reveal: ako je postavljen (npr. u testovima), otkrivanje ima to fiksno trajanje bez prilagodbe tempa
@@ -52,8 +51,12 @@ const CFG = {
   // Krčmar 2.0: sigurnosna granica čekanja na ploči bodova (s)
   kr: { wait: 45,
     // izazov vođi: od kojeg odigranog pitanja, najmanji zaostatak, vrijeme za odluku (s), ulozi, obrana krune, trajanje konopa (s), prednost za pobjedu prije kraja
-    chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40 },
-  duelIntro: 2.6, duelRes: 3.5,
+    chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40,
+    // oklada publike: ostali igrači za vrijeme najave biraju pobjednika (besplatno); pogodak donosi crowdBonus
+    crowdBonus: 150 },
+  duelIntro: 2.6, duelBet: 5.5, duelRes: 3.5,
+  // Uljez i Što misli većina trebaju barem toliko živih igrača (botovi se ne broje)
+  crowdMin: 4,
 };
 
 // Prekidači za nove sustave (mogu se mijenjati i po igri preko createGame({ flags }))
@@ -300,6 +303,10 @@ function createGame(o) {
       case 'reveal':
         if (inp.ok !== 1 || !krCanGo(p)) return false;
         break;
+      case 'duelIntro':
+        // oklada publike: jednom, samo tko nije u dvoboju
+        if (!G.du || !G.du.bet || p.pid === G.du.a || p.pid === G.du.b || (inp.o !== G.du.a && inp.o !== G.du.b)) return false;
+        p.dbet = inp.o; break;
       case 'vote':
         if (!isInt(inp.v) || inp.v < 0 || inp.v >= G.cats.length) return false;
         if (G.ppv && G.ppv.pid !== p.pid) break;   // pick je već iskorišten: ostali više ne biraju
@@ -589,10 +596,11 @@ function createGame(o) {
     for (const p of list()) { p.betRes = 0; p.cpOffers = 0; p.cpLastOff = null; }
     // mini-igre: nasumično koji izazovi i koje posebne bitke, da nije svaka partija ista
     const nCh = plan.filter((it) => it.t === 'challenge').length;
-    const pool0 = CHALLENGES.filter((k) => ((k !== 'maj' && k !== 'uljez') || active().length >= 3) && (D[DATA_KEY[k]] || []).length);
+    const live = active().filter((p) => !p.bot).length;   // igre grupe traže žive igrače: s botovima nemaju smisla
+    const pool0 = CHALLENGES.filter((k) => ((k !== 'maj' && k !== 'uljez') || live >= cfg.crowdMin) && (D[DATA_KEY[k]] || []).length);
     const pool = pool0.filter(mgOn).length ? pool0.filter(mgOn) : pool0;
     G.qvAt = new Map(); G.ci = 0;
-    if (cfg.sgd && cfg.sgd.on && !cfg.chal && !cfg.qv) sgdPlan(nb, pool);
+    if (cfg.sgd && cfg.sgd.on && !cfg.chal && !cfg.qv) sgdPlan(nb, pool, live < cfg.crowdMin);
     else {
       // stari raspored (testovi s točno zadanim izazovima, ili kad je Smart Game Director isključen)
       G.chal = (cfg.chal || shuffle(pool)).slice(0, Math.max(nCh, cfg.chal ? cfg.chal.length : 0));
@@ -617,8 +625,9 @@ function createGame(o) {
   // ===================== SMART GAME DIRECTOR =====================
   // Na početku partije domaćin složi raspored (jednom; ponovno spajanje ga ne mijenja). Upravlja samo time KOJA vrsta
   // izazova dolazi i GDJE — nikad bodovima, pitanjima ni težinom, i ne gleda tko vodi.
-  function sgdPlan(nb, pool) {
-    const SG = cfg.sgd, W = SG.w || {};
+  function sgdPlan(nb, pool, small) {
+    const SG = cfg.sgd, W = Object.assign({}, SG.w || {});
+    if (small) for (const k in SG.small || {}) W[k] = (W[k] != null ? W[k] : 1) * SG.small[k];
     // 1) izazovi nisu uvijek nakon istih pitanja: unutar runde mogu doći pitanje ranije (nikad na početku runde)
     plan.splice(0, plan.length, ...planBase);   // planBase je već raspored odabranog trajanja
     for (let i = 2; i < plan.length; i++) if (plan[i].t === 'challenge' && plan[i - 1].t === 'battle' && plan[i - 2].t === 'battle' && Math.random() < SG.moveChal) { const t = plan[i]; plan[i] = plan[i - 1]; plan[i - 1] = t; }
@@ -714,7 +723,8 @@ function createGame(o) {
   // Posljednja korištena moć rjeđe se ponavlja (štit i dupli nikad zaredom), a u finalu dupli ne dobiva vodeći ni tko je blizu vrha.
   function powerWeight(k, t, p) {
     if (POWERS[k].atk) return 1;
-    if (k === 'stit') return 0.3 + 0.9 * t;
+    // Štit (odbijanac) jednako za sve: napadi idu uglavnom na vodeće, pa obrana samo za one koji zaostaju nema smisla
+    if (k === 'stit') return 0.75;
     if (k === 'pola') return 0.4 + 1.0 * t;
     if (k === 'copy') return COPY_W;
     if (k === 'dupli') {
@@ -737,13 +747,10 @@ function createGame(o) {
   }
   function offersFor(p, t, multi) {
     // u finalu (točno/netočno) pola-pola i grickalice nemaju smisla
-    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && !copyEligible(p)));
+    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada' || k === 'stit'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && !copyEligible(p)));
     // Posljednja korištena moć rjeđe se ponavlja; dupli i štit se nikad ne nude dva puta zaredom.
     const wf = (k) => powerWeight(k, t, p) * (k === p.lastPw ? (k === 'dupli' || k === 'stit' ? 0 : 0.2) : 1) * (k === 'oklada' && (p.lastOf || []).includes('oklada') ? 0 : 1);
-    // Piramida: vodećem i onome pri vrhu dupli nije dostupan, pa bi im "uvijek jedna osobna moć" značilo štit u svakoj ponudi.
-    // Kad je štit jedina moguća osobna moć, nudi se samo povremeno; ostale ponude su bez obrane, da se vodećeg može sustići.
-    const buffs = pool.filter((k) => !POWERS[k].atk && wf(k) > 0);
-    if (multi && G.inFinale && !G.throne && buffs.length === 1 && buffs[0] === 'stit' && Math.random() >= cfg.pyrShieldTop) pool = pool.filter((k) => k !== 'stit');
+    // Piramida nema štita (odbijanac bi kažnjavao one koji jure vrh); vodeći i tko je pri vrhu tamo nemaju osobnu moć.
     const out = [];
     if (multi) { const a = weightedPick(pool.filter((k) => POWERS[k].atk), wf); if (a) out.push(a); }
     // Uvijek ponudi i osobnu korist ili obranu kad je dostupna.
@@ -790,7 +797,11 @@ function createGame(o) {
       if (POWERS[k].atk) {
         const t = R.get(p.pw.t);
         if (!t) continue;
-        if (t.sh) G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1 });
+        // štit kao odbijanac: napad se vraća napadaču; ako i on ima štit ili već ima dosta napada, raspline se
+        if (t.sh) {
+          if (p.sh || p.fx.length >= cfg.pyrFxCap) G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1, rb: 1, fz: 1 });
+          else { p.fx.push(k); G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1, rb: 1 }); note(p, '🛡️ Štit je vratio tvoj napad: dobivaš ' + PW_ACC[k] + '!', 'no'); }
+        }
         else if (t.fx.length >= cfg.pyrFxCap) G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1, cap: 1 });   // najviše dva napada na igrača u svim načinima
         else { t.fx.push(k); G.ev.push({ f: p.pid, p: k, t: t.pid }); }
       } else {
@@ -873,7 +884,7 @@ function createGame(o) {
         p.score += p.gained;
       } else p.gained = 0;
       // Utjeha nije točan odgovor ni osnovna nagrada za pitanje.
-      p.ub = p.uc && p.ans >= 0 && p.ans !== G.q.a ? 250 : 0;
+      p.ub = p.uc && p.ans >= 0 && p.ans !== G.q.a ? 350 : 0;
       p.score += p.ub;
       p.betRes = 0;
     }
@@ -1506,6 +1517,7 @@ function createGame(o) {
       RIVAL_FIRST: [['⚔️ Prva krv', '{A} → {B}: krčma je to zapamtila'], ['⚔️ Netko traži nevolju', '{A} prvi put cilja: {B}']],
       REPEAT_TARGET: [['🔥 Omiljena meta?', '{A} opet cilja istu osobu: {B}'], ['🔥 Opet ista meta', '{A} → {B}, već {K}. put']],
       REVENGE: [['⚔️ {B} uzvraća udarac!', '{A} sada plaća za svoje napade'], ['⚔️ Osveta!', 'Nakon {K} napada {B} prestiže napadača: {A}'], ['⚔️ Tko se zadnji smije…', '{B} je sada ispred, a {A} gleda u leđa']],
+      BOUNCE: [['🛡️ Odbijanac!', '{B} vraća napad: {A} dobiva {X}'], ['🛡️ Štit uzvraća', '{A} cilja {B}, a dobiva {X}']],
       POWER_REVENGE: [['⚔️ {B} vraća milo za drago!', '{A} dobiva vlastiti lijek'], ['⚔️ Uzvrat!', '{B} napokon cilja natrag: {A}']],
       CB_RISE: [['🔥 {X} se vraća iz mrtvih!', 'Zaostatak se topi: {G} → {H}. Ostali, oprez!'], ['🔥 Povratak se zahuktava', '{X} topi zaostatak: {G} → {H}']],
       COMEBACK: [['🔥 Povratak u igru!', '{X}: {L}. → {R}.'], ['🔥 Netko je otpisan prerano', '{X} skače s {L}. na {R}. mjesto']],
@@ -1594,6 +1606,7 @@ function createGame(o) {
     // napadi ovog pitanja kao priča (prikazuje se tek nakon pitanja, ispod poretka)
     function powerCands(cands) {
       for (const e of G.ev || []) {
+        if (e.rb && !e.fz) { const c = cand('BOUNCE', 6, 'bo:' + e.f + ':' + T.turn, { A: nm(e.f), B: nm(e.t), X: PW_ACC[e.p] }, [e.t, e.f], ['victory', 'shocked'], { vs: 1 }); if (c) cands.push(c); }
         if (!e.t || e.b) continue;
         const n = (T.attacks[e.f] && T.attacks[e.f][e.t]) || 0, back = (T.attacks[e.t] && T.attacks[e.t][e.f]) || 0;
         const P = pairOf(e.f, e.t);
@@ -1855,8 +1868,18 @@ function createGame(o) {
   // izazov vođi: najava, zatim nadvlačenje konopa
   function startDuelIntro(pair) {
     G.du = { a: pair[0], b: pair[1], w: null, rope: 1 };
-    setPhase('duelIntro', cfg.duelIntro);
+    const fans = active().filter((p) => p.pid !== pair[0] && p.pid !== pair[1]);
+    for (const p of list()) p.dbet = null;
+    G.du.bet = fans.length ? 1 : 0;
+    setPhase('duelIntro', fans.length ? cfg.duelBet : cfg.duelIntro);
+    if (!fans.length) return;
+    // oklada publike: dvojac samo gleda; botovi u publici biraju nasumce (ponekad nikoga)
+    for (const p of list()) if (p.pid === pair[0] || p.pid === pair[1] || p.bot) p.done = true;
+    const s0 = G.s;
+    for (const b of fans.filter((p) => p.bot)) if (Math.random() < 0.8) later(() => { if (G.s === s0) { b.dbet = pair[rnd(2)]; onChange(); } }, 700 + rnd(2500));
   }
+  // tko je za koga navijao (javno: svi u sobi vide)
+  const duFans = (id) => list().filter((p) => p.dbet === id).map((p) => p.pid);
   function startDuel() {
     if (G.du && G.du.rope) return startRope();
     G.du = null; return next();
@@ -1947,6 +1970,8 @@ function createGame(o) {
     G.du.rr = { pa: G.rp.pa, pb: G.rp.pb, t: 0, g: 0 };
     if (A && B && G.du.w === G.du.a) { const t = Math.min(K.chStakeB, Math.max(0, B.score)); B.score -= t; A.score += t; G.du.rr.t = t; }
     else if (A && B && G.du.w === G.du.b) { const t = Math.min(K.chStakeA, Math.max(0, A.score)); A.score -= t; B.score += t + K.chGuard; G.du.rr.t = t; G.du.rr.g = K.chGuard; }
+    G.du.cw = [];
+    if (G.du.w) for (const p of list()) if (p.dbet === G.du.w && p.pid !== G.du.a && p.pid !== G.du.b) { p.score += K.crowdBonus; G.du.cw.push(p.pid); }
     G.du.o = TD.duelOut(G.du.w, G.du.a, G.du.b);
     setPhase('duelResult', cfg.duelRes + 1);
   }
@@ -2156,6 +2181,7 @@ function createGame(o) {
     if ((ph === 'duelIntro' || ph === 'rope' || ph === 'duelResult') && G.du) {
       v.du = { a: G.du.a, b: G.du.b };
       if (G.du.rope) { v.du.rope = 1; v.du.sa = cfg.kr.chStakeA; v.du.sb = cfg.kr.chStakeB; v.du.g = cfg.kr.chGuard; if (G.du.rr) v.du.rr = G.du.rr; }
+      if (G.du.bet) { v.du.bet = cfg.kr.crowdBonus; v.du.fa = duFans(G.du.a); v.du.fb = duFans(G.du.b); if (G.du.cw) v.du.cw = G.du.cw.slice(); }
       if (ph === 'duelResult') { v.du.w = G.du.w; v.du.ms = G.du.ms; if (G.du.o) v.du.o = G.du.o; }
     }
     return v;
