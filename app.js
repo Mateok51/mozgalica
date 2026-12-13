@@ -22,9 +22,9 @@
     { n: 'Mjauzer', spr: 'macak' },
     { n: 'Šnicl',  spr: 'kuhar' },
     { n: 'Zlata',  spr: 'zlata' },
-    { n: 'Gromko', spr: 'kovac' },
+    { n: 'Iskrić', spr: 'kovac' },
     { n: 'Žar',    spr: 'zar' },
-    { n: 'Ćuk',    spr: 'sova' },
+    { n: 'Huhuko', spr: 'sova' },
     { n: 'Sjena',  spr: 'sjena' },
     { n: 'Njuško', spr: 'njusko' },
   ];
