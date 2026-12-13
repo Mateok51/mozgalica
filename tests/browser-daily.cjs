@@ -216,6 +216,12 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       core.now = () => Date.parse('2026-12-06T09:00:00+01:00');
       await core.handle('name', { sec: secA, name: 'Ana' }); await core.handle('name', { sec: secC, name: 'Cvita' });
       const codeA = (await core.handle('invite', { sec: secA })).value.code, codeC = (await core.handle('invite', { sec: secC })).value.code;
+      // Ana je već odigrala turu (prvi zadatak krivo): bit će duh prijatelja za šankom
+      const tsA = core.tasksFor(1), anaPick = (tsA[0].a + 1) % tsA[0].o.length;
+      await core.handle('start', { sec: secA });
+      for (let i = 0; i < 5; i++) { const ta = tsA[i], rv = srv.reveal(ta, 1, i); if (i) await core.handle('start', { sec: secA });
+        if (ta.k === 'num') { await core.handle('guess', { sec: secA, i, g: ta.a }); continue; }
+        await core.handle('answer', { sec: secA, i, ans: i === 0 ? anaPick : ta.k === 'link' ? rv.R : ta.k === 'order' ? rv.seq : ta.a }); }
       // 20 igrača je već odgovorilo na prvi zadatak (5 točno): nakon njega se vidi „25 % je ovo znalo”
       const t0 = core.tasksFor(1)[0];
       for (let k = 0; k < 20; k++) { const sec = ('gost-' + k).padEnd(22, 'x'); await core.handle('name', { sec, name: 'Gost' }); await core.handle('start', { sec }); await core.handle('answer', { sec, i: 0, ans: k < 5 ? t0.a : (t0.a + 1) % t0.o.length }); }
@@ -238,16 +244,31 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       // poziv: kopira se poveznica s kodom
       await p.click('[data-dl="invmenu"]'); await p.click('[data-dl="invite"]'); await p.waitForFunction(() => window.__shared.length > 0); await p.click('[data-dl="invclose"]');
       assert.match(await p.evaluate(() => window.__shared[0]), /http:\/\/game\.test\/#krcma-[A-Z2-9]{8}$/);
+      await p.click('[data-dl="back"]'); await p.waitForSelector('#app[data-v="intro"]');
+      // tura uz Anu (duh prijatelja): na uvodu je predložena, njezin odgovor stiže tek nakon mog
+      // (bez ponovnog učitavanja: prihvaćanje pozivnice osvježi popis na uvodu)
+      await p.waitForSelector('#app[data-v="intro"] .dl-gh-chip.on');
+      assert.deepEqual(await p.$$eval('#app .dl-gh-chip', (e) => e.map((x) => x.textContent)), ['Ana', 'Sam']);
+      assert.equal(await p.textContent('#app .dl-gh-chip.on'), 'Ana'); await fits(p, 'uvod s prijateljem');
+      await p.click('#app [data-dl="go"]'); await p.waitForSelector('#app[data-v="task"]');
+      assert.equal(await p.locator('#app .dl-ghw, #app .dl-gh-line').count(), 0, 'prijateljev odgovor se ne vidi prije mog');
       // tura: nakon prvog zadatka vidi se postotak s krčmarovim komentarom
-      await p.click('[data-dl="back"]'); await p.waitForSelector('#app[data-v="intro"]'); await p.click('[data-dl="go"]');
-      await p.waitForSelector('#app[data-v="task"]'); await solve(p, 1, 0);
+      await solve(p, 1, 0);
       { const pc = await p.textContent('.dl-pct'); assert.ok(pc.startsWith('25 % je ovo znalo'), pc); }
+      { const gl = await p.textContent('#app .dl-gh-line'); assert.ok(gl.startsWith('Ana 🟥') && gl.includes('Ana'), gl); }
+      assert.equal(await p.locator('#app .rv-opts > .p-opt').nth(anaPick).locator('.dl-ghw').count(), 1, 'Anin lik stoji na njezinom odgovoru');
+      for (let i = 1; i < 5; i++) { await p.click('#app [data-dl="next"]'); await p.waitForSelector('#app[data-v="task"]'); await solve(p, 1, i); assert.ok((await p.textContent('#app .dl-gh-line')).startsWith('Ana'), 'duh na zadatku ' + i); }
+      await p.click('#app [data-dl="res"]'); await p.waitForSelector('#app[data-v="res"] .dl-duel'); await fits(p, 'rezultat s dvobojem');
+      { const d = await p.textContent('#app .dl-duel'); assert.ok(/Ti \d+ : \d+ Ana/.test(d.replace(/\s+/g, ' ')), d); }
+      // pozivnica nakon ture: dvoboj bez Anina imena
+      await p.click('[data-dl="invmenu"]'); await p.click('[data-dl="invite"]'); await p.waitForFunction(() => window.__shared.length > 1);
+      { const sh = await p.evaluate(() => window.__shared[window.__shared.length - 1]); assert.ok(/🍺 Dvoboj za šankom \d+:\d+\n/.test(sh) && !sh.includes('Ana'), sh); }
       // Ana vidi Bruna u svojoj krčmi
       const ka = (await core.handle('board', { sec: secA })).value.krcma.map((r) => r.name).sort();
       assert.deepEqual(ka, ['Ana', 'Bruno']);
       assert.equal(t.errors.length, 0, t.errors.join('|'));
       await t.ctx.close();
     }
-    console.log(engine + ': dnevna tura (nadimak, 390 i 320 px, tri vrste dana, ljestvica, istek vremena, nastavak, ponoć, bez mreže, brisanje, dijeljenje, krčma)');
+    console.log(engine + ': dnevna tura (nadimak, 390 i 320 px, tri vrste dana, procjena, duh prijatelja, ljestvica, istek vremena, nastavak, ponoć, bez mreže, brisanje, dijeljenje, krčma)');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
