@@ -53,6 +53,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       });
       assert.ok(r.sh <= r.vh + 1 && !r.out.length, what + ': sadržaj ne stane na ekran ' + JSON.stringify(r));
     };
+    const numFmtT = (n, k) => k === 'god' ? n + '.' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
     const nameIn = async (p, name) => { await p.waitForSelector('#app[data-v="name"]'); await p.fill('#dlname', name); await p.click('#dlform [type="submit"]'); };
     // Rješenje za test čita se iz serverske jezgre (igraču zadatak dolazi bez odgovora)
     const solve = async (page, n, i) => {
@@ -62,6 +63,15 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
       // mjerilo se ne nasljeđuje sa sitnije povratne informacije (Safari bez focusout-a na dodir gumba ostajao je na ~0,44)
       if (t.k === 'link') { const z = await page.evaluate(() => parseFloat(document.getElementById('app').style.zoom || '1')); assert.ok(z > 0.7, 'Poveži nije smanjen zbog prethodnog ekrana: ' + z);
         for (let l = 0; l < 4; l++) { await page.click('[data-ll="' + l + '"]'); await page.click('[data-lr="' + rv.R[l] + '"]'); } await page.click('[data-dl="check"]'); }
+      else if (t.k === 'num') {
+        // Krčmareva procjena: promašaj (strelica i blizina sa servera), zatim pogodak iz drugog pokušaja
+        const typ = async (g) => { for (const c of String(g)) await page.click('#app [data-dl="nk"][data-k="' + c + '"]'); await page.click('#app [data-dl="nk"][data-k="ok"]'); };
+        const wrong = t.nk === 'god' ? rv.a - 40 : rv.a * 3 + 7;
+        await typ(wrong); await page.waitForSelector('#app .nm-try');
+        assert.equal(await page.textContent('#app .nm-try'), numFmtT(wrong, t.nk) + ' ' + (wrong < rv.a ? '⬆️' : '⬇️') + '🧊');
+        await fits(page, 'procjena nakon pokušaja');
+        await typ(rv.a);
+      }
       else if (t.k === 'order') { for (const j of rv.seq) await page.click('[data-dl="ord"][data-i="' + j + '"]'); await page.click('[data-dl="check"]'); }
       else await page.click('[data-dl="opt"][data-i="' + rv.a + '"]');
       await page.waitForSelector('#app[data-v="fb"]'); await fits(page, 'povratna informacija ' + t.k);
@@ -69,7 +79,7 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
     };
 
     for (const vp of [{ width: 390, height: 664 }, { width: 320, height: 553 }]) {
-      for (const day of ['2026-12-06', '2026-12-07', '2026-12-08']) {
+      for (const day of ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09']) {
         const t = await open(day, vp), p = t.page;
         const n = await p.evaluate(() => MZ_DAILY.homeInfo().n);
         assert.ok((await p.textContent('#daily')).includes('Dnevna tura #' + n));
@@ -81,10 +91,10 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
         await nameIn(p, 'Tester ' + vp.width);
         await p.waitForSelector('#app[data-v="intro"]'); await fits(p, 'uvod');
         await p.click('[data-dl="go"]');
-        let first;
+        let first, num = null;
         for (let i = 0; i < 5; i++) {
           await p.waitForSelector('#app[data-v="task"]');
-          const task = await solve(p, n, i); if (!i) first = task;
+          const task = await solve(p, n, i); if (!i) first = task; if (task.k === 'num') num = task;
           await p.click(i < 4 ? '[data-dl="next"]' : '[data-dl="res"]');
         }
         await p.waitForSelector('#app[data-v="res"]'); await p.waitForSelector('.dl-km .dl-lb.me'); await fits(p, 'rezultat');
@@ -116,6 +126,9 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
         const shared = await p.evaluate(() => window.__shared[0] || '');
         assert.ok(shared.startsWith('Trivia Tavern · Dnevna tura #' + n + '\n'), shared);
         assert.ok(shared.includes(sq + ' ' + (first.k === 'who' ? 4 : 5) + '/5') && shared.includes('🔥 1') && !shared.includes('/1\n') && /http:\/\/game\.test\/#krcma-[A-Z2-9]{8}$/.test(shared), shared);
+        // Krčmareva procjena: u pozivnici samo trag (strelice i 🎯), bez brojeva
+        if (num) assert.ok(shared.includes('🎯 Procjena: ' + ((num.nk === 'god' ? num.a - 40 : num.a * 3 + 7) < num.a ? '⬆️' : '⬇️') + '🎯\n') && !shared.includes(String(num.a)), shared);
+        else assert.ok(!shared.includes('Procjena'), shared);
         // jedan pokušaj: nakon osvježavanja ostaje rezultat, nema ponovne igre
         await p.reload(); await p.waitForSelector('#daily');
         assert.ok((await p.textContent('#daily')).includes('Danas '), 'početni gumb pokazuje odigranu turu');
