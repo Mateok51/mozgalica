@@ -19,12 +19,12 @@
 
   // ---------- likovi (originalni, sjenčani) ----------
   const AV = [
-    { n: 'Mačak',  spr: 'macak' },
-    { n: 'Kuhar',  spr: 'kuhar' },
+    { n: 'Mjaugus', spr: 'macak' },
+    { n: 'Šnicl',  spr: 'kuhar' },
     { n: 'Zlata',  spr: 'zlata' },
-    { n: 'Kovač',  spr: 'kovac' },
+    { n: 'Gromko', spr: 'kovac' },
     { n: 'Žar',    spr: 'zar' },
-    { n: 'Sova',   spr: 'sova' },
+    { n: 'Ćuk',    spr: 'sova' },
     { n: 'Sjena',  spr: 'sjena' },
     { n: 'Njuško', spr: 'njusko' },
   ];
@@ -2307,7 +2307,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v194</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v195</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
