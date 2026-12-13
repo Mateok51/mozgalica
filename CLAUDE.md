@@ -50,6 +50,13 @@ Dopunjuje `AGENTS.md`. Provjereno 22. 11. 2026. (v92) Wranglerom prijavljenim ka
 - GitHub Pages je ugašen (od 7. 12. 2026. vraća 404, repozitorij je privatan); `runtime-config.js` i dalje preusmjerava github.io na Worker ako se Pages vrati. Korak 7 provjerava samo Worker. Auto-objava iz `main` radi i s privatnim repozitorijem (v158: 55 s nakon spajanja). Repozitorij je bio privatan 7. 12. 2026. nekoliko sati (CI tada nije pokretao poslove, vjerojatno zbog ograničenja minuta Actions za privatne repozitorije), a zatim je ponovno javan. P2P način (PeerJS, javni MQTT, lokalna obnova domaćina `mz_recovery_v1`) uklonjen je u v158: igra s više uređaja ide samo preko Workera; bez `TAVERN_CLOUD` soba i pridruživanje javljaju da rade samo online. Kad Pages nestane, korak 7 provjerava samo Worker.
 - `server/tests/browser-live.cjs` (CI posao `cloud`) provjerava na pravom Workeru da `/data/questions.js` vraća 404 i da „Igraj sam” radi bez pitanja u pregledniku.
 
+## Zaštita servera (pregled v192)
+
+- **Ograničenje zahtjeva:** veza `API_LIMIT` (Workers Rate Limiting, `ratelimits` u `wrangler.jsonc`, 100 zahtjeva u 60 s po adresi iz `CF-Connecting-IP`) za sve `/api/*` osim `/api/health`; poruke unutar otvorenog WebSocketa se ne broje (one imaju vlastito ograničenje u `GameRoom`). Brojač drži Cloudflare kratko, mi adresu ne spremamo. Bez veze ili kad ona zakaže, zahtjev prolazi (`overLimit` u `server/worker.mjs`, test `server/tests/worker-guard.test.mjs`). `wrangler dev` je simulira: više od 100 ručnih zahtjeva u minuti lokalno daje 429, a `test:cloud-browser` treba oko 20.
+- Tajna sobe i ključ igrača uspoređuju se u stalnom vremenu (`sameSecret`); API odgovori nose `X-Content-Type-Options: nosniff`. Postotak po zadatku dnevne ture zbraja SQLite (`taskStats`, `json_extract`; broj se u SQL veže kao realni broj, pa se JSON putanja slaže u JS-u).
+- Ime igrača kroz cijelu partiju ostaje tekst: `tests/browser-hostile-name.cjs`.
+- **Prihvaćena ograničenja:** (1) igrač može odigrati dnevnu turu, obrisati podatke ili otvoriti novi preglednik i igrati ponovno pod novim nadimkom (novi igrač bez ukupnih bodova i prijatelja); (2) do 2000 novih igrača dnevno može potrošiti netko tko namjerno stvara igrače (tada novi igrači čekaju sutra, postojeći igraju normalno); (3) kod sobe od 4 slova uz poznat kod pušta u predvorje (tako je zamišljeno); pogađanje koda usporava ograničenje zahtjeva; (4) objekti se zovu kroz `fetch`, ne RPC (radi, prepisivanje nema koristi za igrače).
+
 ## Ograničenja
 
 - Ne stvaraj novi Worker, ne mijenjaj hosting, ne briši Durable Objects ni spremljene sobe.
