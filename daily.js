@@ -80,7 +80,12 @@
     else view = 'intro';
   }
   async function act(action, body, after) {
-    if (busy) return; busy = true; msg = ''; const v0 = view; redraw(v0);
+    if (busy) return; busy = true; const v0 = view;
+    // zadatak i povratna informacija: dok se čeka server, tipke se onemoguće na mjestu (bez ponovnog crtanja i mjerenja
+    // cijelog ekrana: na sporijem Androidu to je bilo i do pola sekune zastoja po dodiru, npr. za svaki trag)
+    if ((view === 'task' || view === 'fb') && !msg && root) { root.classList.add('dl-busy'); root.querySelectorAll('button[data-dl]').forEach((b) => { b.disabled = true; }); }
+    else { msg = ''; redraw(v0); }
+    msg = '';
     try { const v = await call(action, body); if (after) after(v); else apply(v); }
     catch (e) {
       if (e.view && view === 'name') V = e.view; else if (e.view) { last = null; apply(e.view); }
