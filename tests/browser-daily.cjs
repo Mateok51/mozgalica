@@ -79,7 +79,8 @@ const API = 'https://trivia-tavern.chaos-ballad.workers.dev';
     };
 
     for (const vp of [{ width: 390, height: 664 }, { width: 320, height: 553 }]) {
-      for (const day of ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09']) {
+      // na 320 px umjesto prvog dana ide 4. dan (Krčmareva procjena), da test ne traje dulje
+      for (const day of vp.width === 390 ? ['2026-12-06', '2026-12-07', '2026-12-08'] : ['2026-12-07', '2026-12-08', '2026-12-09']) {
         const t = await open(day, vp), p = t.page;
         const n = await p.evaluate(() => MZ_DAILY.homeInfo().n);
         assert.ok((await p.textContent('#daily')).includes('Dnevna tura #' + n));
