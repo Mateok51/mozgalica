@@ -2307,7 +2307,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v192</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v193</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -4119,6 +4119,10 @@
         up(lo); phaseFit = null; return;
       }
     }
+    // Isti ekran kao prije (npr. novi trag, onemogućene tipke, svaka promjena tijekom pitanja): ako sadržaj i dalje stane
+    // u već odabrano mjerilo, finish ga ionako zadrži (ne raste natrag u istoj fazi), pa nema potrebe za ponovnom potragom
+    // od desetak punih mjerenja rasporeda (na sporijem Androidu i do pola sekunde zastoja). Pejzaž (donja granica 0,72) ide punim putem.
+    if (phaseFit && pk !== null && phaseFit.key === pk && phaseFit.scale < 1 && !(phone && innerWidth > innerHeight) && measure(phaseFit.scale) <= available) { finish(phaseFit.scale); return; }
     if (measure(1) <= available) { finish(1); return; }
     let low = 0.1, high = 1;
     for (let i = 0; i < 10; i++) {
