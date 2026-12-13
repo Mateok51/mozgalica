@@ -3996,7 +3996,9 @@
     const top = A.getBoundingClientRect().top;
     const controls = document.querySelector('#mute').getBoundingClientRect();
     const visibleBottom = viewport && viewport.height > 0 ? viewport.offsetTop + viewport.height : innerHeight;
-    const available = Math.max(1, Math.min(controls.top, visibleBottom) - top - 8);
+    const music = document.querySelector('#music'), mr = music ? music.getBoundingClientRect() : null;
+    const ctop = mr && mr.height > 0 ? Math.min(controls.top, mr.top) : controls.top;
+    const available = Math.max(1, Math.min(ctop, visibleBottom) - top - 8);
     const targetWidth = Math.min(phone ? 520 : 1600, width);
     A.style.maxWidth = 'none';
     const measure = (scale) => {
