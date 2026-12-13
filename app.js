@@ -2307,7 +2307,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v193</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v194</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -4219,7 +4219,7 @@
     }
     if (L.pw) {
       const others = d.P.filter((p) => p.id !== PID && p.c);
-      return headH(L.pw === 'oklada' ? 'Na koga se kladiš?' : L.pw === 'copy' ? 'Koga kopiraš?' : 'Odaberi metu', L.pw === 'oklada' ? 'Oboje točno: dobivaš dodatno njegove bodove. On ih ne gubi.' : L.pw === 'copy' ? 'Preuzimaš njegov odgovor. Nitko ne zna čiji. Ako ne odgovori, ne dobivaš ništa.' : 'Na koga bacaš ovu moć?') + '<div class="pw-step">' + card(L.pw, ' sel', 'div') + '</div>' +
+      return headH(L.pw === 'oklada' ? 'Na koga se kladiš?' : L.pw === 'copy' ? 'Koga kopiraš?' : 'Odaberi metu', L.pw === 'oklada' ? 'Odaberi igrača za kojeg misliš da će znati. On ništa ne gubi.' : L.pw === 'copy' ? 'Preuzimaš njegov odgovor. Nitko ne zna čiji. Ako ne odgovori, ne dobivaš ništa.' : 'Na koga bacaš ovu moć?') + '<div class="pw-step">' + card(L.pw, ' sel', 'div') + '</div>' +
         '<div class="targets pw-step" style="--n:' + Math.min(3, others.length) + '">' + others.map((p) => '<button class="target" data-t="' + esc(p.id) + '"><span class="mini">' + avSvg(p.a, 'idle') + '</span><span class="nm">' + esc(p.n) + '</span><span class="sc">' + p.sc + ' b</span></button>').join('') + '</div>' +
         '<button class="home-link" id="pwback">Natrag</button>';
     }

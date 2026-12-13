@@ -15,18 +15,6 @@
      staklene ploče, sjajne "slatkiš" pločice odgovora, likovi s 3D sjenčanjem.
      Raspored TV-a: naslovna traka gore, sadržaj u sredini, likovi na podiju dolje. */
   :root {
-    --abyss: #060818;
-    --gold: #ffcf4a;
-    --gold-hi: #fff3c2;
-    --gold-deep: #b7760d;
-    --magenta: #ff3d81;
-    --cyan: #5ee7ff;
-    --ink: #ffffff;
-    --ink-2: #cfc7f2;
-    --good: #5dffa8;
-    --edge: rgba(255, 255, 255, 0.14);
-    --font-display: "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
-    --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -353,16 +341,10 @@
      Materijali: tkanina (trake, gumbi), obojeni kamen sa zlatnim rubom (odgovori), drvo (pločice s imenima),
      pergament (kartice za čitanje), baršun sa zlatnim rubom (paneli). Odabrano svijetli toplim zlatom. */
   :root {
-    --abyss: #0e1230;
     --gold: #f2c35b; --gold-hi: #ffe7a3; --gold-deep: #a8741f;
-    --magenta: #e2553c; --cyan: #ffd27a; --good: #9be36a;
-    --ink: #fbf1dc; --ink-2: #d8cdea;
-    --edge: rgba(242, 195, 91, 0.32);
     --wood: #7a4b2a; --wood-hi: #a8703f; --wood-lo: #4a2a14;
-    --velv-top: rgba(52, 40, 104, 0.92); --velv-bot: rgba(26, 20, 60, 0.94);
     --parch-ink: #3b2610;
     --leaf: #6fae3d;
-    --font-display: "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
     --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.33'/></svg>");
     --woodgrain: repeating-linear-gradient(91deg, rgba(40, 18, 4, 0.18) 0 2px, transparent 2px 7px, rgba(255, 220, 170, 0.06) 7px 8px, transparent 8px 15px);
@@ -478,8 +460,6 @@
      stari papir za tekst koji se čita, koža sa šavom za oznake. Odabrano svijetli iznutra jantarno, kao svijeća. */
   :root {
     --wd: #4a2e1a; --wd-lo: #2a170b; --wd-rim: rgba(222, 170, 90, 0.6);
-    --amber: #ffb648;
-    --ink: #f6ead0; --ink-2: #e2cfaa;
     --edge: rgba(222, 170, 90, 0.45);
     --panel: var(--woodgrain), var(--grain), linear-gradient(180deg, #5b3a22 0%, #47301c 50%, #3a2414 100%);
     --rim: inset 0 0 0 2px var(--wd-lo), inset 0 0 0 4px var(--wd-rim), inset 0 0 0 6px var(--wd-lo), inset 0 3px 10px rgba(255, 210, 150, 0.12), inset 0 -6px 14px rgba(0, 0, 0, 0.35);
@@ -947,7 +927,7 @@
   .lob-row .st { font-size: 0.8rem; color: #b8c98e; white-space: nowrap; }
   .lob-row .st.off { color: rgba(243, 227, 196, 0.45); }
   /* pozovi igrače */
-  .lob-code-l { font-family: var(--font-body); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(243, 227, 196, 0.6); }
+  .lob-code-l { font-family: var(--font-body); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.02em; text-transform: none; color: rgba(243, 227, 196, 0.6); }
   .lob-code { font-family: var(--font-body); font-weight: 900; font-size: 2.6rem; line-height: 1; letter-spacing: 0.22em; padding-left: 0.22em; color: #fff4dc; text-shadow: none; }
   .lob-qr { width: min(58vw, 210px); aspect-ratio: 1; padding: 8px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 2px #8a6232; }
   .lob-qr svg { display: block; width: 100%; height: 100%; }
@@ -1375,7 +1355,7 @@
   .tavern-bot { display: inline-block; width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: -0.2em; }
   .ht-i img { display: block; width: clamp(54px, 15vw, 80px); height: auto; aspect-ratio: 1; object-fit: contain; }
   .tv .ht-i img { width: clamp(80px, 9vw, 120px); }
-  .ht-k { font-family: var(--font-body); font-weight: 900; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
+  .ht-k { font-family: var(--font-body); font-weight: 900; font-size: 0.8rem; letter-spacing: 0.02em; text-transform: none; color: var(--amber); }
   .ht-t { font-family: var(--font-display); font-size: clamp(2rem, 10vw, 3.6rem); line-height: 1.05; text-transform: uppercase; color: var(--amber-hi); text-shadow: 0 2px 0 rgba(150, 92, 24, 0.95), 0 6px 14px rgba(0, 0, 0, 0.45); }
   .ht ol { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; width: min(100%, 480px); }
   .ht li { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 14px; border-radius: var(--radius-medium); background: rgba(42, 23, 11, 0.85); box-shadow: inset 0 0 0 1px rgba(176, 122, 58, 0.6);
@@ -2625,7 +2605,7 @@
   .dl-lb .r { text-align: right; color: #e8cf9c; font-variant-numeric: tabular-nums; }
   .dl-lb .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dl-lb .p { font-weight: 900; font-variant-numeric: tabular-nums; }
-  .dl-lb.hd { font-size: 0.72rem; color: #e8cf9c; text-transform: uppercase; letter-spacing: 0.05em; padding-block: 0 2px; }
+  .dl-lb.hd { font-size: 0.72rem; color: #e8cf9c; text-transform: none; letter-spacing: 0.05em; padding-block: 0 2px; }
   .dl-lb.me { background: rgba(255, 207, 74, 0.22); box-shadow: inset 0 0 0 1px rgba(255, 207, 74, 0.6); }
   .dl-lb.gap { display: block; text-align: center; padding: 0; color: #e8cf9c; }
   .dl-empty { text-align: center; font-weight: 800; font-size: 0.88rem; color: #e8cf9c; padding-top: 10px; }
@@ -2952,7 +2932,7 @@
 .mboard .rank-row .betb.mob .fire { font-size: 1.1em; line-height: 1; vertical-align: -1px; margin-right: 1px; }
 /* tema pitanja na ekranu uloga: istaknuta vrpca, ne običan naslov (v161) */
 .risk-theme { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 2px 0 4px; }
-.risk-theme small { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #f3d48a; font-weight: 800; text-shadow: 0 1px 2px #000; }
+.risk-theme small { font-size: 0.78rem; letter-spacing: 0.02em; text-transform: none; color: #f3d48a; font-weight: 800; text-shadow: 0 1px 2px #000; }
 .risk-cat { max-width: 100%; padding: 8px 42px 13px; background: url(ui/banner.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); animation: dlUp 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
 .risk-cat span { display: block; font-family: var(--font-display); font-size: clamp(1.25rem, 6vw, 1.7rem); line-height: 1.1; color: #fff3d6; text-align: center; text-shadow: 0 2px 0 rgba(80, 10, 10, 0.9); }
 #moNotice .fire { font-family: system-ui, 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; margin-right: 2px; }
@@ -2977,7 +2957,7 @@
 .season-tile .st-l { font: 700 0.74rem/1.15 var(--font-body); text-align: center; }
 .season-mode:active, .season-tile:active { transform: scale(0.95); }
 .season-mode[aria-pressed="true"], .season-tile[aria-pressed="true"] { border-color: #ffcf6a; background: linear-gradient(180deg, rgba(170, 104, 36, 0.8), rgba(96, 52, 16, 0.85)); box-shadow: 0 0 0 1px #ffcf6a, 0 0 12px rgba(255, 200, 90, 0.55); }
-.season-card h3 { margin: 6px 0 0; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #f3d48a; opacity: 1; }
+.season-card h3 { margin: 6px 0 0; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: none; color: #f3d48a; opacity: 1; }
 .season-note { margin: 4px 0 0 !important; font-size: 0.75rem !important; opacity: 0.65; text-align: center; }
 .season-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* izgled igre u stilu ostatka igre: drveni okvir, pločice od dasaka, odabrano zlatna daska */
@@ -3052,7 +3032,7 @@ html .daily-screen .dl-back .home-link[data-dl="home"] { border-image-source: ur
 .dl-invcard h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; color: #ffe9c0; }
 .dl-inv-p { margin: 0; font: 700 0.86rem/1.35 var(--font-body); color: #f3e3c4; text-align: center; }
 .dl-mycode { display: flex; flex-direction: column; align-items: center; padding: 6px 0 2px; }
-.dl-mycode small { font: 800 0.72rem var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: #e8cf9c; }
+.dl-mycode small { font: 800 0.72rem var(--font-body); letter-spacing: 0.1em; text-transform: none; color: #e8cf9c; }
 .dl-mycode b { font: 400 2rem var(--font-display); letter-spacing: 0.08em; color: #ffe2a6; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); user-select: all; }
 .dl-invcard .btn.dl-go { min-height: 50px; font: 400 1.05rem var(--font-display); }
 .dl-invcard .btn .ic { width: 1.3em; height: 1.3em; vertical-align: -4px; margin-right: 4px; }
@@ -3152,7 +3132,7 @@ button.ul-row.ul-row .ul-chip { background: rgba(255, 226, 160, 0.14); color: #f
 }
 /* v167: veće ilustracije i natpisi na vratima debelim velikim slovima, kao na konceptu */
 .door .dill, .door-btn .dill { left: 17%; width: 66%; top: 24%; }
-.door-btn .dname, .door .dn { font-family: var(--font-body); font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; font-variant: normal; }
+.door-btn .dname, .door .dn { font-family: var(--font-body); font-weight: 900; text-transform: none; letter-spacing: 0.02em; font-variant: normal; }
 .door-btn .dname { font-size: 0.86rem; }
 /* velika slova s kvačicom (Č, Š, Ž) ne smiju se odrezati na vrhu prvog retka */
 .door-btn .dname, .door .dn { line-height: 1.14; padding-top: 2px; }
@@ -3364,7 +3344,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls #music { display: none
 .phone .p-top:not(:has(.p-me)):has(> .pill) { justify-content: center; position: relative; z-index: 0; margin-top: -26px; }
 .phone .p-top:not(:has(.p-me)) > .pill { width: max-content; min-width: 120px; max-width: 88%; height: 64px; display: grid; place-items: center; box-sizing: border-box; margin: 0 auto;
   padding: 25px 16px 0; border: 0; border-image: none; background: url("ui/hang.webp") center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45));
-  font: 900 0.74rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .02em; color: #fff1d2; text-shadow: 0 2px 0 #3a1e08, 0 0 4px rgba(58,30,8,.7); white-space: nowrap; }
+  font: 900 0.8rem/1 var(--font-body); text-transform: none; letter-spacing: .02em; color: #fff1d2; text-shadow: 0 2px 0 #3a1e08, 0 0 4px rgba(58,30,8,.7); white-space: nowrap; }
 .phone .p-top:not(:has(.p-me)) > #tnum:empty { display: none; }
 #app.phone .p-q { border-width: 28px; border-image: url("ui/qframe.webp") 92 fill / 28px / 0 stretch; padding: 8px 8px; min-height: 100px; font-size: clamp(1.18rem, 5.4vw, 1.45rem); filter: drop-shadow(0 5px 6px rgba(0,0,0,.5)); }
 @media (min-height: 780px) and (orientation: portrait) {
@@ -4213,7 +4193,7 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 /* v171: titula je samo tekst (font naslova, zlatna boja, tamni obrub), bez vrpce i bez ploče: ekran već ima dovoljno drvenih elemenata */
 .daily-screen .dl-ribbon, .dl-title .dl-ribbon { display: block; width: auto; max-width: 100%; min-width: 0; margin-inline: auto; background: none; border: 0; border-image: none; padding: 0 4px; filter: none; }
 .dl-title .dl-ribbon span { display: block; color: #ffd36a; text-shadow: 0 2px 0 #3a1a06, 0 0 2px #2a1606, 0 0 14px rgba(255, 190, 70, 0.55); white-space: normal; text-align: center; font-size: clamp(1.45rem, 7vw, 1.75rem); line-height: 1.05; letter-spacing: 0.02em; }
-.dl-title .dl-tk { display: block; font: 900 0.68rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(243, 223, 182, 0.8); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); margin-bottom: 1px; }
+.dl-title .dl-tk { display: block; font: 900 0.68rem/1 var(--font-body); letter-spacing: 0.02em; text-transform: none; color: rgba(243, 223, 182, 0.8); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); margin-bottom: 1px; }
 .dl-title.up .dl-tk { color: #ffe6a8; }
 .dl-title.up .dl-ribbon { filter: none; }
 .dl-title.up .dl-ribbon span { color: #ffe6a8; text-shadow: 0 2px 0 #2a1606, 0 0 2px #2a1606, 0 0 12px rgba(255, 200, 90, 0.75); }
@@ -4380,3 +4360,19 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 #app.lobfit .waiting-room .av-grid.av-strip.more-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
 #app.lobfit .waiting-room .av-grid.av-strip.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px); mask-image: linear-gradient(90deg, transparent, #000 26px); }
 #app.lobfit .waiting-room .av-grid.av-strip.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent); }
+/* Postavke na početnom ekranu: veća tipka (prije uska pločica od oko 120 x 44 px, lako se promaši) */
+#app.home-screen .home-low .home-link#settings { min-width: min(58%, 240px); min-height: 52px; font-size: 1.05rem; }
+/* Početni ekran na visokom mobitelu: natpis i tipke zajedno u sredini (prije je natpis gurao tipke prema dnu, s praznim pojasom između) */
+@media (orientation: portrait) and (max-width: 700px) and (min-height: 760px) {
+  #app.home-screen .home { justify-content: center; }
+  #app.home-screen .home-logo { flex: 0 0 auto; padding-bottom: clamp(20px, 4svh, 40px); }
+}
+/* Zlatni sjaj odgovora prati oblik daske (slika), ne pravokutnik unutar nje: odabrani odgovor, točan i netočan nakon otkrivanja
+   i svjetlo rulete. Ruleta: kopija daske (isti border-image) iza teksta, posvijetljena, sa sjajem po alfi, kao na vratima kategorija. */
+.p-opt.picked, .opt.picked, .rv-opts .p-opt.rv-ok, .rv-opts .p-opt.rv-bad, .rv-opts .opt.rv-ok, .rv-opts .opt.rv-bad { box-shadow: none; }
+.p-opt.picked, .opt.picked { filter: drop-shadow(0 0 1.5px #ffd986) drop-shadow(0 0 4px rgba(240, 190, 90, 0.5)); }
+.rv-opts .p-opt.rv-ok, .rv-opts .opt.rv-ok { filter: drop-shadow(0 0 1.5px #f0c66e) drop-shadow(0 0 5px rgba(240, 198, 110, 0.55)); }
+.rv-opts .p-opt, .rv-opts .opt { isolation: isolate; }
+.rv-opts .p-opt > .whs, .rv-opts .opt > .whs { inset: -15px -19px; z-index: -1; border-radius: 0; background: none; box-shadow: none; mix-blend-mode: normal;
+  border-style: solid; border-width: 15px 19px; border-image: inherit;
+  filter: brightness(1.12) drop-shadow(0 0 1.5px #f0c66e) drop-shadow(0 0 6px rgba(255, 206, 110, 0.55)); }
