@@ -68,7 +68,7 @@ module.exports = async (parts) => {
       const s0 = await state(page);
       await glitch(page, 150, 0); await tick(page, 520);
       const mid = await state(page);
-      if (mid.fit && mid.key === s0.key) assert.ok(mid.w >= Math.min(300, mid.vw) - 1, name + ': za vrijeme pogrešne širine stupac je ' + mid.w + ' px');
+      if (mid.fit && mid.key === s0.key) assert.ok(mid.w >= Math.min(300, mid.want) - 1, name + ': za vrijeme pogrešne širine stupac je ' + mid.w + ' px');
       await restore(page); await tick(page, 1250);
       const s1 = await state(page);
       if (s1.fit) assert.ok(s1.w >= s1.want - 2, name + ': nakon pogrešne širine ekran ostaje uzak (' + s1.w + ' < ' + s1.want + ')');
@@ -120,8 +120,8 @@ module.exports = async (parts) => {
       g.stop();
     }
     assert.ok(screens.length >= 60, 'premalo vrsta ekrana: ' + screens.length);
-    // mobitel uspravno, TV i mobitel položeno (vlastiti put u fitScreen: najmanje mjerilo i pomicanje)
-    const views = { phone: ['mobitel ', { width: 390, height: 844 }, false], tv: ['TV ', { width: 1280, height: 720 }, true], land: ['položeno ', { width: 844, height: 390 }, false] };
+    // mobitel uspravno, najmanji mobitel (iPhone SE), TV i mobitel položeno (vlastiti put u fitScreen: najmanje mjerilo i pomicanje)
+    const views = { phone: ['mobitel ', { width: 390, height: 844 }, false], tv: ['TV ', { width: 1280, height: 720 }, true], land: ['položeno ', { width: 844, height: 390 }, false], small: ['mali mobitel ', { width: 320, height: 568 }, false] };
     for (const [label, vp, tv] of Object.keys(views).filter((k) => parts.includes(k)).map((k) => views[k])) {
       const { page, ctx, errors } = await open(vp, { inline: true });
       for (const sc of screens) {
