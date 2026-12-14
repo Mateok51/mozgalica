@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {build as buildEngine} from '../build.mjs';
@@ -166,6 +166,20 @@ test('canonical game payload rejects padding without removing valid partial answ
  assert.equal(gamePayload({s:1,x:'a'}),null);assert.equal(gamePayload({s:1,b:100}),null);assert.equal(gamePayload({s:1,y:2}),null);
  assert.equal(gamePayload({k:'krCh',yes:true,filler:'x'.repeat(3000)},true),null);
  assert.deepEqual(gamePayload({k:'krCh',yes:true},true),{k:'krCh',yes:true});
+});
+test('every game input the phone sends passes the server payload filter',async()=>{
+ const {gamePayload}=await import('../policy.mjs');
+ // stvarni oblici iz app.js (svitak, procjena, oklada publike nisu prolazili do v204)
+ const shapes=[{s:3,i:0,c:2},{s:3,i:1,g:1969},{s:3,i:0,g:4500000000},{s:3,o:'ab12_x-9'},{s:3,o:'bot-2'},{s:3,ok:1},{s:3,r:2},{s:3,r:[1,0,3,2]},{s:3,r:[1,0],p:1},{s:3,r:[1,0],f:1},
+  {s:3,v:4},{s:3,v:4,pp:1},{s:3,v:'p7'},{s:3,v:[1,3]},{s:3,p:'dupli'},{s:3,p:'led',t:'p2'},{s:3,p:''},{s:3,c:1,t:4200}];
+ for(const x of shapes)assert.deepEqual(gamePayload(x),x,JSON.stringify(x));
+ assert.equal(gamePayload({s:3,o:'x'.repeat(41)}),null);assert.equal(gamePayload({s:3,i:'1'}),null);assert.equal(gamePayload({s:3,g:[1]}),null);
+ // svako polje koje mobitel šalje kroz sendInput/sendPartial mora biti dopušteno
+ const src=await readFile(new URL('../../app.js',import.meta.url),'utf8');const keys=new Set(['s']);
+ for(const m of src.matchAll(/send(?:Input|Partial)\((?:Object\.assign\()?\{([^{}]*)\}/g))for(const k of m[1].matchAll(/(?:^|,)\s*([a-z]+)\s*(?=[:,]|$)/g))keys.add(k[1]);
+ for(const m of src.matchAll(/\bo\.([a-z]+)\s*=\s*1;\s*sendInput\(o\)/g))keys.add(m[1]);
+ assert(keys.has('i')&&keys.has('g')&&keys.has('o')&&keys.has('pp'),[...keys].join());
+ for(const k of keys)assert.notEqual(gamePayload({[k]:1}),null,'polje '+k);
 });
 
 test('room creation accepts a bounded cross-night history and rejects malformed ones',async()=>{

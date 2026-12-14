@@ -82,7 +82,10 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
     // Rješenje za test čita se iz serverske jezgre (igraču zadatak dolazi bez odgovora)
     const solve = async (page, n, i) => {
       const t = page.__core.tasksFor(n)[i], rv = srv.reveal(t, n, i);
-      if (t.k === 'who') { for (let c = 2; c <= 4; c++) { await page.click(G + '[data-dl="clue"]'); await page.waitForSelector(G + '.whoq li:nth-child(' + c + '):not(.hold)'); } }
+      if (t.k === 'who') { for (let c = 2; c <= 4; c++) { await page.click(G + '[data-dl="clue"]'); await page.waitForSelector(G + '.whoq li:nth-child(' + c + '):not(.hold)');
+        // novi trag mora se i vidjeti (prije v204 poskok mu je ostavio prozirnost 0 do sljedećeg crtanja ekrana)
+        await page.waitForFunction((c) => { const l = document.querySelector('#app .whoq li:nth-child(' + c + ')'); return l && +getComputedStyle(l).opacity > 0.95; }, c, { timeout: 3000 }).catch(async () => {
+          throw new Error('trag ' + c + ' se ne vidi: ' + await page.evaluate((c) => { const l = document.querySelector('#app .whoq li:nth-child(' + c + ')'); return l.className + ' opacity ' + getComputedStyle(l).opacity; }, c)); }); } }
       await fits(page, t.k);
       // mjerilo se ne nasljeđuje sa sitnije povratne informacije (Safari bez focusout-a na dodir gumba ostajao je na ~0,44)
       if (t.k === 'link') { const z = await page.evaluate(() => parseFloat(document.getElementById('app').style.zoom || '1')); assert.ok(z > 0.7, 'Poveži nije smanjen zbog prethodnog ekrana: ' + z);

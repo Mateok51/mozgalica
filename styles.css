@@ -1399,6 +1399,8 @@
   .whoq li i { font-style: normal; color: var(--bronze); margin-right: 6px; font-weight: 900; }
   .whoq.all li { animation-delay: 0ms; animation-duration: 0.01ms; }
   @keyframes clueIn { to { opacity: 1; transform: none; } }
+  /* novi trag u dnevnoj turi dobiva poskok (.bump zamijeni animaciju clueIn), pa mora biti vidljiv i bez nje (inače je ostao nevidljiv do sljedećeg crtanja) */
+  .whoq li.bump { opacity: 1; }
   .tv .whoq li { font-size: 1.6rem; padding: 12px 18px; } .tv .whoq-k { font-size: 2.2rem; } .tv .whoq { max-width: 1100px; margin: 0 auto; }
   .emo { text-align: center; font-size: clamp(2.6rem, 12vw, 3.8rem); line-height: 1.25; letter-spacing: 0.06em; padding: 6px 0; overflow-wrap: anywhere; }
   .tv .emo { font-size: 6.5rem; }
