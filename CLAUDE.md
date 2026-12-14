@@ -128,3 +128,11 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Jedno odbrojavanje: broj u krugu (`.ring`) u zaglavlju; traka `.timer` na TV-u se ne prikazuje (`#app.tv > .timer`).
 - Zaglavlje je daska od ruba do ruba (`hdr-top`/`hdr-plain`, kao na mobitelu), sadržaj je stupac najviše 1180 px u sredini, a likovi (`.lineup`, pozornica moći `.cast-row`) stoje na polici `ui/shelf.webp`, imena i bodovi na njezinu rubu. `fitScreen` na TV-u postavlja `min-height`, pa je polica uvijek na dnu, a sadržaj između zaglavlja i police okomito u sredini.
 - Provjera izgleda: snimke svih TV ekrana iz stanja jezgre na 1920×1080 i 1280×720 (alat u scratchpadu, nije u repozitoriju), uz `tests/browser-viewport-glitch-tv.cjs`.
+
+## Tablet i računalo (od v206)
+
+- Ekran mobitela (`#app.phone`) se na tabletu i računalu (`innerWidth >= 700`, `innerHeight >= 600`) poveća koliko stane, najviše 1,7× (`fitScreen`, klasa `.up`; zaglavlje, odbrojavanje, polica i tipke tada rastu s ekranom, bez protu-zooma). Dnevna tura zadržava svoje povećanje (do 1,45×, od 900 px).
+- Položeni tablet i računalo (`wideQ()`: širina ≥ 1000, visina ≥ 600, širina > 1,2 × visina): `questionPhone` doda omotače `.q-main > .q-l / .q-r`, a `fitScreen` klasu `.two-col` (stupac 1040 px, najviše 1,35×): pitanje lijevo, odgovori i natpis desno, polica u sredini. Na mobitelu omotača nema (i kad postoje, `display: contents`).
+- `fitGuard` uspoređuje u pikselima zaslona (`clientHeight × zoom` kad je zoom > 1); prije je povećan ekran dobivao `fit-scroll` i odrezano zaglavlje.
+- Položeni tablet i računalo imaju zid od dasaka kao TV (`ui/bg-tv.webp`); `ui/bg-desk.webp` je uklonjen. Započni igru na niskom širokom ekranu je najviše 340 px u sredini.
+- Provjera: `tests/browser-wide-screens.cjs` (Chromium), snimke `tools/wide-shots.cjs` i skill `tablet-desktop`.

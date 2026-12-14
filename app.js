@@ -36,7 +36,7 @@
   const PRELOAD = (() => {
     const W = (n) => 'ui/' + n + '.webp';
     const SETS = {
-      start: [innerWidth > innerHeight ? 'bg-desk' : 'bg-tavern', 'logo', 'home-plank', 'home-plank2', 'home-garl', 'menu-round', 'panel'].map(W),
+      start: [innerWidth > innerHeight ? 'bg-tv' : 'bg-tavern', 'logo', 'home-plank', 'home-plank2', 'home-garl', 'menu-round', 'panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-tv')]),
       game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'win-pod', 'win-title', 'btn-green4', 'row-parch', 'row-wood', 'rosette1', 'rosette2', 'rosette3', 'lob-card', 'lob-ring', 'lob-title', 'tag-green', 'tag-yellow', 'code-plaque', 'lob-frame', 'btn-avatar', 'btn-settings', 'btn-invite', 'set-sign', 'set-panel', 'set-minus', 'set-plus', 'set-counter', 'bot-gold', 'bot-iron', 'set-rope', 'rope-plain', 'rope-bow', 'set-ribbon', 'set-orn-l', 'set-orn-r', 'btn-parch', 'btn-red4', 'ic-hourglass', 'ic-dice', 'ic-chain', 'ic-bolt2', 'ic-xswords', 'ic-crown2', 'ic-pyramid', 'chip-off', 'chip-on', 'tgl-off', 'tgl-on', 'hang', 'qframe', 'mark-ok', 'mark-no', 'pw-card', 'btn3-wood', 'btn3-purple',
         'pwm-led', 'pwm-sluz', 'pwm-grick', 'pwm-bomba', 'pwm-dupli', 'pwm-pola', 'pwm-stit'].map(W),
@@ -597,7 +597,9 @@
     let tm = 0;
     function measure() {
       tm = 0;
-      const lim = app.clientHeight || innerHeight; let mb = 0;
+      // povećan ekran (tablet, računalo; zoom > 1): clientHeight je u nepovećanim pikselima, a položaji elemenata u pikselima zaslona
+      const z = app.offsetHeight ? Math.max(1, app.getBoundingClientRect().height / app.offsetHeight) : 1;
+      const lim = (app.clientHeight || innerHeight) * z; let mb = 0;
       for (const e of app.querySelectorAll('*')) {
         if (e.closest(SKIP)) continue;
         const r = e.getBoundingClientRect();
@@ -606,7 +608,7 @@
         if (cs.visibility === 'hidden' || cs.position === 'fixed' || +cs.opacity < 0.05 || cs.display === 'none') continue;
         if (r.bottom > mb) mb = r.bottom;
       }
-      const over = Math.max(0, Math.round(mb + app.scrollTop - app.getBoundingClientRect().top - lim));
+      const over = Math.max(0, Math.round(mb + app.scrollTop * z - app.getBoundingClientRect().top - lim));
       app.dataset.fitover = String(over);
       app.classList.toggle('fit-scroll', over > 2);
     }
@@ -2320,7 +2322,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v205</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v206</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -4088,12 +4090,17 @@
     if (document.hidden || (viewport && Math.abs(viewport.scale - 1) > 0.01) ||
         (focused && (focused.isContentEditable || focused.matches('input, textarea, select')))) return;
 
-    A.style.zoom = ''; A.style.removeProperty('--fitz');
+    A.style.zoom = ''; A.style.removeProperty('--fitz'); A.style.removeProperty('--side'); A.classList.remove('mid-shelf');
     A.style.width = '';
     A.style.maxWidth = '';
     A.style.height = ''; A.style.minHeight = ''; A.style.overflowY = ''; A.classList.remove('land-scroll');
     const phone = A.classList.contains('phone');
     if (!phone && !A.classList.contains('tv')) return;
+    // Tablet i računalo: zaglavlje, odbrojavanje, polica i tipke mijenjaju veličinu zajedno s ekranom (bez protu-zooma s mobitela),
+    // a daska zaglavlja ide od ruba do ruba prozora (--side: koliko je prozor širi od stupca, u pikselima stupca)
+    const wide = phone && innerWidth >= 700 && innerHeight >= 600;
+    A.classList.toggle('up', wide);
+    const setSide = (sc) => { if (!wide) return; const r = A.getBoundingClientRect(); A.style.setProperty('--side', Math.max(0, Math.floor(Math.min(r.left, innerWidth - r.right) / sc)) + 'px'); };
     const bodyStyle = getComputedStyle(document.body);
     // iPhone (osobito aplikacija s početnog zaslona pri povratku iz pozadine) zna kratko javiti premalu širinu prikaza; tada se
     // stupac zaključao na ~150 px i sav tekst se lomio po riječ. Širinu daje raspored stranice, a sumnjivo mala vrijednost se zanemari
@@ -4107,14 +4114,18 @@
     if (oddW) visibleWidth = Math.max(layoutWidth, Math.min(320, screen.width || 320));
     if (oddW || oddH) { clearTimeout(fitRetryT); if (fitRetryN++ < 8) fitRetryT = setTimeout(scheduleFit, 700); } else fitRetryN = 0;
     const width = visibleWidth - parseFloat(bodyStyle.paddingLeft) - parseFloat(bodyStyle.paddingRight);
-    A.style.width = Math.min(phone ? 520 : 1600, width) + 'px';
+    // Položeni tablet i računalo: ekran pitanja u dva stupca (pitanje lijevo, odgovori desno), ako ga je questionPhone tako složio
+    const twoCol = phone && wideQ() && !!A.querySelector(':scope > .q-main');
+    A.classList.toggle('two-col', twoCol);
+    const colW = phone ? (twoCol ? 1040 : 520) : 1600;
+    A.style.width = Math.min(colW, width) + 'px';
     const top = A.getBoundingClientRect().top;
     const controls = document.querySelector('#mute').getBoundingClientRect();
     const visibleBottom = viewport && viewport.height > 0 && !oddH ? viewport.offsetTop + viewport.height : layoutHeight;
     const music = document.querySelector('#music'), mr = music ? music.getBoundingClientRect() : null;
     const ctop = mr && mr.height > 0 ? Math.min(controls.top, mr.top) : controls.top;
     const available = Math.max(1, Math.min(ctop, visibleBottom) - top - 8);
-    const targetWidth = Math.min(phone ? 520 : 1600, width);
+    const targetWidth = Math.min(colW, width);
     A.style.maxWidth = 'none';
     const measure = (scale) => {
       A.style.zoom = scale.toFixed(4); A.style.setProperty('--fitz', scale.toFixed(4));
@@ -4142,6 +4153,7 @@
       else if (!phone) A.style.minHeight = Math.floor(available / scale) + 'px';
       if (phone && S && S.ph === 'question') questionFit = { key, scale };
       phaseFit = { key: pk, scale };
+      setSide(scale);
     };
     if (phone) {
       if (S && ['sortReveal', 'linkReveal', 'orderReveal'].includes(S.ph)) {
@@ -4236,6 +4248,21 @@
         let lo = 1, hi = 1.45;
         if (up(hi) <= available) lo = hi; else for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (up(mid) <= available) lo = mid; else hi = mid; }
         up(lo); phaseFit = null; return;
+      }
+    } else if (wide) {
+      // Tablet i računalo: ekran mobitela poveća se koliko stane po visini i širini (najviše 1,7×, u dva stupca 1,35×). Zaglavlje,
+      // odbrojavanje i polica tada rastu zajedno s ekranom (.up), umjesto da zadrže veličinu s mobitela.
+      const up = (sc) => { A.style.zoom = sc.toFixed(4); A.style.setProperty('--fitz', sc.toFixed(4)); A.style.width = Math.min(targetWidth, width / sc) + 'px'; return A.getBoundingClientRect().height; };
+      if (up(1) <= available) {
+        let lo = 1, hi = Math.max(1, twoCol ? Math.min(1.35, (width - 24) / 1040) : Math.min(1.7, (width - 24) / 600));
+        if (up(hi) <= available) lo = hi; else for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (up(mid) <= available) lo = mid; else hi = mid; }
+        up(lo);
+        if (A.querySelector(':scope > .bar-row')) A.style.minHeight = Math.floor(available / lo) + 'px';
+        // polica u sredini kad sa strane ima mjesta za tipke zvuka (na mobitelu je pomaknuta ulijevo zbog njih)
+        const r = A.getBoundingClientRect();
+        A.classList.toggle('mid-shelf', innerWidth - r.right >= 110);
+        setSide(lo);
+        phaseFit = null; return;
       }
     }
     // Isti ekran kao prije (npr. novi trag, onemogućene tipke, svaka promjena tijekom pitanja): ako sadržaj i dalje stane
@@ -4347,6 +4374,8 @@
     return headH('Odaberi jednu moć', '') + '<div class="pw-cards">' + offers.map((k) => card(k, '', 'button')).join('') + '</div><button class="btn ghost" id="nopw">Preskoči</button>';
   }
 
+  // Položeni tablet ili računalo dovoljno velik za dva stupca na ekranu pitanja (fitScreen to provjerava i dodaje .two-col)
+  function wideQ() { return innerWidth >= 1000 && innerHeight >= 600 && innerWidth > innerHeight * 1.2; }
   function questionPhone(d, me) {
     if (me.cp) {
       // Copy: igrač ne odgovara, odgovor se tajno preuzima na kraju pitanja
@@ -4371,9 +4400,9 @@
     const attackers = (d.ev || []).filter((e) => e.t === PID);
     const hit = attackers.length ? '<div class="p-sub">' + attackers.map((e) => esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + (e.cap ? ' (limit napada)' : e.b ? ' (odbijeno štitom)' : '')).join(' · ') + '</div>' : '';
     return timerHtml() + '<div class="p-top"><span class="pill">' + esc(d.q.c) + '</span><span id="tnum">' + (clockDur ? Math.ceil(timerNow().ms / 1000) : '') + '</span></div>' +
-      qTextHtml(d, false) + (buffs ? '<div class="buffs">' + buffs + '</div>' : '') + hit +
+      (wideQ() ? '<div class="q-main"><div class="q-l">' : '') + qTextHtml(d, false) + (buffs ? '<div class="buffs">' + buffs + '</div>' : '') + hit + (wideQ() ? '</div><div class="q-r">' : '') +
       '<div class="q-area"><div class="p-opts">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + '</div>' + (expired ? '' : boomCover()) +
-      '<div class="waiting' + (!answered && !expired && !L.fx && !locked && !(L.bombs && L.bombs.some((b) => b.on)) ? ' q-hint' : '') + '"' + (answered ? ' id="answerReceipt" role="status"' : '') + ' data-bk="qwait" data-ba="subIn">' + (answered ? answerReceipt(me) : expired ? icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…' : L.fx ? '' : locked ? 'Očišćeno! Odgovori se otključavaju…' : L.bombs && L.bombs.some((b) => b.on) ? '💣 Ne diraj bombe — dodirni odgovor.' : 'Brže = više bodova!') + '</div>';
+      '<div class="waiting' + (!answered && !expired && !L.fx && !locked && !(L.bombs && L.bombs.some((b) => b.on)) ? ' q-hint' : '') + '"' + (answered ? ' id="answerReceipt" role="status"' : '') + ' data-bk="qwait" data-ba="subIn">' + (answered ? answerReceipt(me) : expired ? icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…' : L.fx ? '' : locked ? 'Očišćeno! Odgovori se otključavaju…' : L.bombs && L.bombs.some((b) => b.on) ? '💣 Ne diraj bombe — dodirni odgovor.' : 'Brže = više bodova!') + '</div>' + (wideQ() ? '</div></div>' : '');
   }
 
   function revOpts(d, mine, tv) {
