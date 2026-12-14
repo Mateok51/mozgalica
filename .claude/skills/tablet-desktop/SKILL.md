@@ -66,7 +66,7 @@ Kad postoji više dobrih rješenja, pokaži 2–3 s posljedicama (snimke prije i
 ## 6. Provjera prije PR-a
 
 - `tools/wide-shots.cjs` prije i poslije; mobitel 390×664 mora izgledati isto (usporedi snimke).
-- Postojeći testovi: `tests/browser-phones.cjs`, `tests/browser-viewport-glitch.cjs`, `tests/browser-viewport-glitch-tv.cjs` (i WebKit ako su dirani `fitScreen` ili mjerila).
+- Postojeći testovi: `tests/browser-wide-screens.cjs` (od v206: dva stupca, povećanje, zaglavlje, polica, Započni igru, pozadina), `tests/browser-phones.cjs`, `tests/browser-viewport-glitch.cjs`, `tests/browser-viewport-glitch-tv.cjs` (i WebKit ako su dirani `fitScreen` ili mjerila).
 - Za svaku novu točku prijeloma test koji na toj veličini provjeri ono što se promijenilo (npr. širina stupca, da ništa nije šire od ekrana, da je glavna radnja vidljiva bez skrolanja). Test mora pasti na starom kodu.
 - Polako „povuci” širinu od 390 do 1920 (npr. svakih 40 px) i traži preljev (`scrollWidth > clientWidth`) i preklapanje; imenovane veličine ne hvataju sve.
 - U sažetku jasno: provjereno u Chromiumu i WebKitu, a ne na pravom iPadu ili računalu.

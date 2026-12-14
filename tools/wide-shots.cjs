@@ -1,7 +1,7 @@
 // Snimke ekrana mobitelskog prikaza na tabletu i računalu (i mobitel radi usporedbe), za skill tablet-desktop.
 // Pokretanje: CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/wide-shots.cjs [izlazna mapa] [ekrani,odvojeni,zarezom]
 // Okolina: SIZES=mobitel,laptop (samo te veličine), CSS=<datoteka> (probni CSS za varijantu, ubacuje se nakon crtanja),
-// DUMP=1 (ispiše strukturu #app, za pisanje probnog CSS-a).
+// DUMP=1 (ispiše strukturu #app, za pisanje probnog CSS-a), PROBE=<JS izraz> (ispiše njegovu vrijednost na svakom ekranu).
 // Izlaz: <mapa>/<veličina>/<ekran>.png i <mapa>/index.html (svi ekrani po veličinama, za pregled jednim pogledom).
 // Stanja dolaze iz jezgre igre (kao u testovima), bez servera i mreže; vanjski zahtjevi se odbijaju.
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), crypto = require('node:crypto');
@@ -70,6 +70,7 @@ const SCREENS = {
         if (process.env.CSS) { await page.addStyleTag({ content: fs.readFileSync(process.env.CSS, 'utf8') }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); }
         await page.waitForTimeout(900);
         if (process.env.DUMP) console.log(s.id + '/' + k + '\n' + await page.evaluate(() => { const walk = (e, d) => d > 6 ? '' : '  '.repeat(d) + e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + '\n' + [...e.children].map((c) => walk(c, d + 1)).join(''); return walk(document.querySelector('#app'), 0); }));
+        if (process.env.PROBE) console.log(s.id + '/' + k + ' ' + await page.evaluate(process.env.PROBE));
         await page.screenshot({ path: path.join(out, s.id, k + '.png') });
         await page.close();
       }

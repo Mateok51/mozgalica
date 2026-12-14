@@ -607,11 +607,7 @@
     body { background: #120a06 url("ui/bg-tavern.webp") center center / cover fixed no-repeat; }
     body::before, body::after { display: none; }
   }
-  /* računalo i položen tablet: iste daske kao na mobitelu; TV ima zid od dasaka (ui/bg-tv.webp, v203) */
-  @media (orientation: landscape) {
-    body:not(:has(#app.tv)) { background: #120a06 url("ui/bg-desk.webp") center center / cover fixed no-repeat; }
-    body:not(:has(#app.tv))::before, body:not(:has(#app.tv))::after { display: none; }
-  }
+  /* računalo i položen tablet: zid od dasaka kao TV (ui/bg-tv.webp, pravila u bloku „v203: TV u stilu mobitela”) */
   /* neutralni gumbi: jednostavna drvena ploča s tankim zlatnim obrubom (9-slice, kutovi u izvornom omjeru) */
   .btn.ghost, .btn:not(.hb) {
     border-style: solid; border-width: 13px 28px; border-radius: 0; background: none; box-shadow: none;
@@ -3684,7 +3680,8 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 #app.phone .lob.waiting-room .lob-cta#dstart { position: relative; z-index: 1; width: min(100%, 340px); margin: 6px auto 2px; min-height: 58px; font-size: 1.2rem; }
 /* niski ekrani (do 700 px): nema mjesta u toku, tipka ostaje na dnu između okruglih tipki */
 @media (max-height: 700px) {
-  #app.phone .lob.waiting-room .lob-cta#dstart { position: fixed; z-index: 61; left: max(68px, calc(env(safe-area-inset-left, 0px) + 52px)); right: max(68px, calc(env(safe-area-inset-right, 0px) + 52px));
+  /* na širokom niskom ekranu (laptop) tipka je najviše 340 px u sredini, ne traka od ruba do ruba */
+  #app.phone .lob.waiting-room .lob-cta#dstart { position: fixed; z-index: 61; left: max(68px, calc(env(safe-area-inset-left, 0px) + 52px), calc(50% - 170px)); right: max(68px, calc(env(safe-area-inset-right, 0px) + 52px), calc(50% - 170px));
     bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) - 6px)); width: auto; margin: 0; min-height: 52px; font-size: 1.15rem; }
   /* tipka je u redu okruglih tipki, a taj red fitScreen već ne računa u raspoloživu visinu: bez dodatnog mjesta ispod sobe
      (inače je okvir igrača na iPhoneu SE bio stisnut na pola kartice, a ispod „Izađi” ostajao prazan pojas) */
@@ -4514,21 +4511,22 @@ html[data-season] { --mz-y: 200; }
 
 /* ===================== v203: TV u stilu mobitela =====================
    Zid od dasaka kao na mobitelu (ui/bg-tv.webp, složen iz ui/bg-tavern.webp; prigodne varijante s ukrasima na polici),
+   od v206 i na položenom tabletu i računalu (pravila ispod vrijede za svaki položeni ekran, ne samo za #app.tv);
    zaglavlje od daske od ruba do ruba, jedno odbrojavanje (broj u krugu; traka ispod zaglavlja se na TV-u ne prikazuje),
    sadržaj složen u stupac u sredini umjesto razvučen preko cijelog ekrana i likovi na polici. */
 @media (orientation: landscape) {
-  html body:has(#app.tv) { background: #120a06 url("ui/bg-tv.webp") center bottom / cover fixed no-repeat !important; }
-  html body:has(#app.tv)::before, html body:has(#app.tv)::after { display: none !important; }
-  html[data-season="christmas"] body:has(#app.tv) { background-image: url("ui/bg-tv-christmas.webp") !important; }
-  html[data-season="newyear"] body:has(#app.tv) { background-image: url("ui/bg-tv-newyear.webp") !important; }
-  html[data-season="valentine"] body:has(#app.tv) { background-image: url("ui/bg-tv-valentine.webp") !important; }
-  html[data-season="carnival"] body:has(#app.tv) { background-image: url("ui/bg-tv-carnival.webp") !important; }
-  html[data-season="easter"] body:has(#app.tv) { background-image: url("ui/bg-tv-easter.webp") !important; }
-  html[data-season="spring"] body:has(#app.tv) { background-image: url("ui/bg-tv-spring.webp") !important; }
-  html[data-season="halloween"] body:has(#app.tv) { background-image: url("ui/bg-tv-halloween.webp") !important; }
-  html[data-season="winter"] body:has(#app.tv) { background-image: url("ui/bg-tv-winter.webp") !important; }
-  html[data-season="autumn"] body:has(#app.tv) { background-image: url("ui/bg-tv-autumn.webp") !important; }
-  html[data-season="summer"] body:has(#app.tv) { background-image: url("ui/bg-tv-summer.webp") !important; }
+  html body { background: #120a06 url("ui/bg-tv.webp") center bottom / cover fixed no-repeat !important; }
+  html body::before, html body::after { display: none !important; }
+  html[data-season="christmas"] body { background-image: url("ui/bg-tv-christmas.webp") !important; }
+  html[data-season="newyear"] body { background-image: url("ui/bg-tv-newyear.webp") !important; }
+  html[data-season="valentine"] body { background-image: url("ui/bg-tv-valentine.webp") !important; }
+  html[data-season="carnival"] body { background-image: url("ui/bg-tv-carnival.webp") !important; }
+  html[data-season="easter"] body { background-image: url("ui/bg-tv-easter.webp") !important; }
+  html[data-season="spring"] body { background-image: url("ui/bg-tv-spring.webp") !important; }
+  html[data-season="halloween"] body { background-image: url("ui/bg-tv-halloween.webp") !important; }
+  html[data-season="winter"] body { background-image: url("ui/bg-tv-winter.webp") !important; }
+  html[data-season="autumn"] body { background-image: url("ui/bg-tv-autumn.webp") !important; }
+  html[data-season="summer"] body { background-image: url("ui/bg-tv-summer.webp") !important; }
 }
 /* jedno odbrojavanje */
 #app.tv > .timer { display: none; }
@@ -4561,3 +4559,36 @@ html[data-season] { --mz-y: 200; }
 #app.tv .cast-row::before { top: calc(100% - 3.5cqw - 2.6cqw); }
 /* tipka Dalje (voditelj) veća, čitljiva s kauča */
 #app.tv > .actions .btn { font-size: 1.25rem; min-height: 54px; padding: 0 26px; }
+
+/* ===================== v206: tablet i računalo =====================
+   Ekran mobitela se na većem ekranu poveća (fitScreen, .up); na položenom tabletu i računalu ekran pitanja ide u dva stupca
+   (.two-col, omotač .q-main samo kad ga questionPhone složi za širok ekran). Na mobitelu omotači ne postoje. */
+#app.phone .q-main, #app.phone .q-l, #app.phone .q-r { display: contents; }
+#app.phone.up > .p-top, #app.phone.up > .timer, #app.phone.up > .bar-row, #app.phone.up > button.btn { zoom: 1; }
+/* polica u sredini (kad sa strane ima mjesta za tipke zvuka): kratka daska kao na mobitelu, likovi plus po 90 px sa strane;
+   razvučena preko cijelog stupca slika police postane debela i likovi kao da lebde ispred nje */
+#app.phone.mid-shelf .bar-row, #app.phone.two-col .bar-row { justify-content: center; align-self: center; width: max-content; min-width: 300px; box-sizing: border-box;
+  padding: 0 90px; margin-inline: auto; }
+#app.phone.mid-shelf .bar-row::before, #app.phone.two-col .bar-row::before { right: 0; }
+#app.phone.mid-shelf .bar-row .bw, #app.phone.two-col .bar-row .bw { width: 56px; flex: none; }   /* stalna širina (postotak bi ovisio o širini reda) */
+#app.phone.two-col > .q-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: center; flex: 1 0 auto; }
+#app.phone.two-col .q-l, #app.phone.two-col .q-r { display: flex; flex-direction: column; justify-content: center; gap: var(--question-gap, 10px); min-width: 0; }
+#app.phone.two-col .q-l > .p-q { font-size: 1.6rem; min-height: 220px; display: flex; align-items: center; justify-content: center; margin: 0; }
+#app.phone.two-col .q-r > .waiting { text-align: center; }
+/* zaglavlje (daska od ruba do ruba) se povećava s ekranom: pomak prema vrhu ostaje u pikselima zaslona, inače bi daska izašla iznad ruba */
+#app.phone.up > div.p-top:has(.p-me):first-of-type { margin: calc((-18px - var(--e)) / var(--fitz, 1)) calc(-40px - var(--side, 0px)) 0;
+  padding-left: calc(30px + var(--side, 0px)); padding-right: calc(30px + var(--side, 0px)); }
+/* traka vremena ostaje u izbočini daske (širina daske s mobitela, bez dodatka sa strane) */
+#app.phone.up > div.p-top:has(.p-me):first-of-type + .timer { width: calc((100% + 80px) * 0.482); }
+/* daska zaglavlja: izbočina s trakom vremena ostaje u širini stupca (ne razvlači se); sa strane je produžuje ravni komad iste daske
+   (ui/hdr-side.webp, ui/hdr-plain-side.webp, izrezani s lijevog kraja hdr i hdr-plain), koji prekrije i krajeve daske u sredini */
+#app.phone.up > div.p-top:has(.p-me):first-of-type {
+  background: url("ui/hdr-plain-side.webp") left bottom / calc(var(--side, 0px) + 48px) 58px no-repeat, url("ui/hdr-plain-side.webp") right bottom / calc(var(--side, 0px) + 48px) 58px no-repeat,
+    var(--hdr-plain, url("ui/hdr-plain.webp")) center bottom / calc(100% - 2 * var(--side, 0px)) 58px no-repeat, url("ui/hdr-top.webp") center top / 100% calc(var(--e) + 1px) no-repeat; }
+#app.phone.up > div.p-top:has(.p-me):first-of-type:has(+ .timer) {
+  background: url("ui/hdr-side.webp") left bottom / calc(var(--side, 0px) + 48px) 86px no-repeat, url("ui/hdr-side.webp") right bottom / calc(var(--side, 0px) + 48px) 86px no-repeat,
+    var(--hdr, url("ui/hdr.webp")) center bottom / calc(100% - 2 * var(--side, 0px)) 86px no-repeat, url("ui/hdr-top.webp") center top / 100% calc(var(--e) + 1px) no-repeat; }
+/* prigodne daske su više (ukrasi): ista pravila s njihovim visinama */
+html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type { background-size: calc(var(--side, 0px) + 48px) 58px, calc(var(--side, 0px) + 48px) 58px, calc(100% - 2 * var(--side, 0px)) 100px, 100% calc(var(--e) + 1px); }
+html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type:has(+ .timer) { background-size: calc(var(--side, 0px) + 48px) 86px, calc(var(--side, 0px) + 48px) 86px, calc(100% - 2 * var(--side, 0px)) 124px, 100% calc(var(--e) + 1px); }
+html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { left: var(--side, 0px); width: calc(100% - 2 * var(--side, 0px)); }
