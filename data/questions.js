@@ -343,7 +343,9 @@ const DATA = {
 {"q": "Što proučava speleologija?", "o": ["Špilje", "Potrese", "Planine", "Vulkane"], "a": 0},
 {"q": "Što proučava seizmologija?", "o": ["Vulkane", "Potrese", "Oluje", "Zvijezde"], "a": 1},
 {"q": "U kojoj je grani znanosti poznat misaoni pokus sa Schrödingerovom mačkom?", "o": ["U genetici", "U kvantnoj fizici", "U termodinamici", "U astronomiji"], "a": 1},
-{"q": "Kako se popularno naziva Higgsov bozon?", "o": ["Crna čestica", "Svjetlosna čestica", "Prva čestica", "Božja čestica"], "a": 3}
+{"q": "Kako se popularno naziva Higgsov bozon?", "o": ["Crna čestica", "Svjetlosna čestica", "Prva čestica", "Božja čestica"], "a": 3},
+{"q": "Za koji je opservatorij na Južnom polu Francis Halzen dobio Nobelovu nagradu za fiziku 2026.?", "o": ["ALMA", "Arecibo", "IceCube", "Hubble"], "a": 2},
+{"q": "Koja čestica, zvana i „čestica duh”, gotovo nesmetano prolazi kroz Zemlju?", "o": ["Foton", "Neutrino", "Elektron", "Proton"], "a": 1}
 ],
 "Sport": [
 {"q": "Koji je ovo sport?", "o": ["Kriket", "Bejzbol", "Golf", "Hokej na travi"], "a": 0, "img": {"cm": "0/08/Cricket_at_Lord's_(16545553043).jpg", "by": "DncnH from Melton Mowbray, UK", "lic": "CC BY 2.0"}},
@@ -1114,7 +1116,8 @@ const DATA = {
 {"q": "Kako se zove sjeverna polarna svjetlost?", "o": ["Aurora australis", "Fatamorgana", "Aurora borealis", "Halo"], "a": 2},
 {"q": "Kako se zove južna polarna svjetlost?", "o": ["Aurora borealis", "Zodijakalno svjetlo", "Sjajna noć", "Aurora australis"], "a": 3},
 {"q": "Kako se zove strah od broja 13?", "o": ["Arahnofobija", "Numerofobija", "Triskaidekafobija", "Heksafobija"], "a": 2},
-{"q": "Kako se zove strah od klaunova?", "o": ["Klaustrofobija", "Fonofobija", "Ksenofobija", "Koulrofobija"], "a": 3}
+{"q": "Kako se zove strah od klaunova?", "o": ["Klaustrofobija", "Fonofobija", "Ksenofobija", "Koulrofobija"], "a": 3},
+{"q": "Iz koje je države Navi Pillay, dobitnica Nobelove nagrade za mir 2026.?", "o": ["Kenija", "Nigerija", "Indija", "Južnoafrička Republika"], "a": 3}
 ],
 "Svemir": [
 {"q": "Kako je Perseverance sletio na Mars?", "o": ["Nebeskom dizalicom", "Zračnim jastucima", "Samo padobranom", "Odskakivanjem"], "a": 0, "img": {"v": "rzmd7RouGrM", "f": "maxres3"}},
@@ -1636,7 +1639,8 @@ const DATA = {
 {"q": "Koji je hrvatski pisac napisao dramu Gospoda Glembajevi?", "o": ["Ivo Vojnović", "Marin Držić", "August Šenoa", "Miroslav Krleža"], "a": 3},
 {"q": "Tko je napisao roman Ubiti pticu rugalicu?", "o": ["Truman Capote", "Harper Lee", "John Steinbeck", "Margaret Mitchell"], "a": 1},
 {"q": "Koja je spisateljica stvorila detektiva Hercula Poirota?", "o": ["Patricia Highsmith", "Dorothy Sayers", "Agatha Christie", "P. D. James"], "a": 2},
-{"q": "Koji je mađarski pisac dobio Nobelovu nagradu za književnost 2025.?", "o": ["László Krasznahorkai", "Péter Nádas", "Imre Kertész", "Péter Esterházy"], "a": 0}
+{"q": "Koji je mađarski pisac dobio Nobelovu nagradu za književnost 2025.?", "o": ["László Krasznahorkai", "Péter Nádas", "Imre Kertész", "Péter Esterházy"], "a": 0},
+{"q": "Koja je kanadska pjesnikinja dobila Nobelovu nagradu za književnost 2026.?", "o": ["Margaret Atwood", "Anne Carson", "Rupi Kaur", "Louise Penny"], "a": 1}
 ],
 "Umjetnost": [
 {"q": "Koji je ovo Michelangelov kip?", "o": ["David", "Pietà", "Mojsije", "Bacchus"], "a": 0, "img": {"cm": "c/cd/Michelangelo's_David_in_Academia_Galley.jpg", "by": "Maksim Sokolov (maxergon.com)", "lic": "CC BY-SA 4.0"}},
@@ -2190,7 +2194,9 @@ const DATA = {
 {"q": "Tko je dobio Zlatnu loptu (Ballon d’Or) 2025.?", "o": ["Lamine Yamal", "Mohamed Salah", "Vitinha", "Ousmane Dembélé"], "a": 3},
 {"q": "Koji je mladi španjolski nogometaš dobio Kopa trofej za najboljeg igrača do 21 godine 2025.?", "o": ["Pedri", "Gavi", "Lamine Yamal", "Nico Williams"], "a": 2},
 {"q": "Za koji klub igra Luka Modrić od 2025.?", "o": ["Inter", "AC Milan", "Juventus", "Barcelona"], "a": 1},
-{"q": "Koju je reprezentaciju Hrvatska pobijedila 1:0 golom Ante Budimira na SP-u 2026.?", "o": ["Panamu", "Gane", "Englesku", "Portugal"], "a": 0}
+{"q": "Koju je reprezentaciju Hrvatska pobijedila 1:0 golom Ante Budimira na SP-u 2026.?", "o": ["Panamu", "Gane", "Englesku", "Portugal"], "a": 0},
+{"q": "Koji je engleski napadač Bayerna osvojio Zlatnu loptu 2026.?", "o": ["Kylian Mbappé", "Harry Kane", "Lamine Yamal", "Erling Haaland"], "a": 1},
+{"q": "Koja je Španjolka 2026. treći put osvojila Zlatnu loptu za nogometašice?", "o": ["Aitana Bonmatí", "Salma Paralluelo", "Alexia Putellas", "Mariona Caldentey"], "a": 2}
 ],
 "Olimpijske igre": [
 {"q": "U kojem je gradu snimljena ova fotografija?", "o": ["Pariz", "London", "Tokio", "Rim"], "a": 0, "img": {"cm": "c/c1/Olympic_rings_on_the_Eiffel_Tower_2024_(2).jpg", "by": "Ibex73", "lic": "CC BY 4.0"}},
@@ -4893,7 +4899,8 @@ const DATA = {
 {"q": "Koliko dana (bez nedjelja) traje korizma?", "o": ["30", "40", "50", "33"], "a": 1},
 {"q": "Što se blagoslivlja na Cvjetnicu?", "o": ["Pisanice", "Maslinove grančice", "Kruh", "Svijeće"], "a": 1},
 {"q": "Koji se blagdan slavi 8. prosinca?", "o": ["Bezgrješno začeće", "Sveti Nikola", "Sveta Lucija", "Badnjak"], "a": 0},
-{"q": "Kojem je kraju tradicionalno jelo purica s mlincima?", "o": ["Dalmaciji", "Zagorju", "Istri", "Slavoniji"], "a": 1}
+{"q": "Kojem je kraju tradicionalno jelo purica s mlincima?", "o": ["Dalmaciji", "Zagorju", "Istri", "Slavoniji"], "a": 1},
+{"q": "U kojem je gradu, prema predaji, rođen sveti Nikola?", "o": ["Patari", "Bariju", "Betlehemu", "Antiohiji"], "a": 0}
 ],
 "Slavni parovi i obitelji": [
 {"q": "Koji je ovo slavni par?", "o": ["Barack i Michelle Obama", "Bill i Hillary Clinton", "Joe i Jill Biden", "George i Laura Bush"], "a": 0, "img": {"cm": "8/81/Barack_Michelle.jpg", "by": "vargas2040", "lic": "CC BY-SA 3.0"}},
@@ -5384,7 +5391,10 @@ const DATA = {
 {"t": "Pasmina psa i podrijetlo", "p": [["Dalmatinac", "Hrvatska"], ["Haski", "Sibir"], ["Čivava", "Meksiko"], ["Labrador", "Kanada"]]},
 {"t": "Dio računala i uloga", "p": [["Procesor", "Obrada podataka"], ["RAM", "Radna memorija"], ["Tvrdi disk", "Trajna pohrana"], ["Grafička kartica", "Prikaz slike"]]},
 {"t": "Vitamin i bolest nedostatka", "p": [["Vitamin C", "Skorbut"], ["Vitamin D", "Rahitis"], ["Vitamin A", "Noćno sljepilo"], ["Vitamin B1", "Beriberi"]]},
-{"t": "Instrument i vrsta", "p": [["Violina", "Gudački"], ["Truba", "Limeni puhački"], ["Flauta", "Drveni puhački"], ["Timpani", "Udaraljke"]]}
+{"t": "Instrument i vrsta", "p": [["Violina", "Gudački"], ["Truba", "Limeni puhački"], ["Flauta", "Drveni puhački"], ["Timpani", "Udaraljke"]]},
+{"t": "Šahovska figura i kretanje", "p": [["Top", "Ravno, koliko god polja"], ["Lovac", "Dijagonalno, koliko god polja"], ["Skakač", "U obliku slova L"], ["Kralj", "Jedno polje u bilo kojem smjeru"]]},
+{"t": "Kost i dio tijela", "p": [["Lubanja", "Glava"], ["Bedrena kost", "Natkoljenica"], ["Čašica", "Koljeno"], ["Ključna kost", "Rame"]]},
+{"t": "Zvijezda i zviježđe", "p": [["Sirijus", "Veliki pas"], ["Polaris", "Mali medvjed"], ["Betelgeuse", "Orion"], ["Vega", "Lira"]]}
 ],
 "tf": [
 ["Mjesec nema vlastitu svjetlost, nego odbija Sunčevu.", true],
@@ -6337,7 +6347,11 @@ const DATA = {
 {"c": "Lik", "cl": ["Prvi put sam se pojavio 1928.", "Moja djevojka zove se Minnie.", "Pas Pluton moj je ljubimac.", "Najpoznatiji sam Disneyjev miš."], "o": ["Mickey Mouse", "Paško Patak", "Šiljo", "Jerry"], "a": 0},
 {"c": "Lik", "cl": ["Živim u selu koje odolijeva Rimljanima.", "Snagu dobivam od čarobnog napitka.", "Najbolji prijatelj mi je debeli Obelix.", "Malen sam Gal s krilatom kacigom."], "o": ["Asterix", "Obelix", "Tintin", "Lucky Luke"], "a": 0},
 {"c": "Lik", "cl": ["Živim sama u Vili Vilekuli.", "Imam majmuna Gospodina Nilssona.", "Dovoljno sam jaka da podignem konja.", "Imam riđe pletenice i duge čarape."], "o": ["Pipi Duga Čarapa", "Heidi", "Matilda", "Alisa"], "a": 0},
-{"c": "Lik", "cl": ["Star sam oko 900 godina.", "Živim na močvarnom planetu Dagobah.", "Učio sam Lukea Skywalkera.", "Govorim obrnutim redom riječi, ja."], "o": ["Yoda", "Obi-Wan Kenobi", "Chewbacca", "R2-D2"], "a": 0}
+{"c": "Lik", "cl": ["Star sam oko 900 godina.", "Živim na močvarnom planetu Dagobah.", "Učio sam Lukea Skywalkera.", "Govorim obrnutim redom riječi, ja."], "o": ["Yoda", "Obi-Wan Kenobi", "Chewbacca", "R2-D2"], "a": 0},
+{"c": "Osoba", "cl": ["Rođen sam 1473. u Toruńu.", "Bio sam kanonik, liječnik i ekonomist.", "Glavno djelo objavljeno mi je u godini smrti.", "Tvrdio sam da se Zemlja okreće oko Sunca."], "o": ["Nikola Kopernik", "Galileo Galilei", "Johannes Kepler", "Tycho Brahe"], "a": 0},
+{"c": "Lik", "cl": ["Prva knjiga o meni izašla je 1926.", "Ime sam dobio po medvjedici iz londonskog zoo-vrta.", "Moji prijatelji su magarac, tigar i prasac.", "Medvjedić sam koji obožava med."], "o": ["Winnie Pooh", "Paddington", "Baloo", "Yogi"], "a": 0},
+{"c": "Grad", "cl": ["Izgrađen sam na tisućama drvenih stupova.", "U meni je kuća u kojoj se skrivala Anne Frank.", "U mom Rijksmuseumu je Rembrandtova „Noćna straža”.", "Glavni sam grad Nizozemske, pun kanala i bicikala."], "o": ["Amsterdam", "Rotterdam", "Bruxelles", "Kopenhagen"], "a": 0},
+{"c": "Životinja", "cl": ["Zubi mi neprestano rastu.", "Zimi ne spavam zimski san, nego jedem zalihe.", "Zaboravljeni plodovi koje zakopam postanu drveće.", "Imam čupav rep i skačem po granama."], "o": ["Vjeverica", "Puh", "Dabar", "Hrčak"], "a": 0}
 ],
 "emoji": [
 {"c": "Film", "e": "🦁👑", "o": ["Kralj lavova", "Madagaskar", "Knjiga o džungli", "Zootopia"], "a": 0},
@@ -6497,7 +6511,11 @@ const DATA = {
 {"c": "Film", "e": "🎤😈⚔️", "o": ["Moana 2", "Elio", "Arco", "KPop Demon Hunters"], "a": 3},
 {"c": "Serija", "e": "🦑🟢🔴", "o": ["Sve o nama su mrtvi", "Alice in Borderland", "Igra lignje", "Moje ime"], "a": 2},
 {"c": "Serija", "e": "🖤👧🕷️", "o": ["Coraline", "Wednesday", "Obitelj Addams", "Sabrina"], "a": 1},
-{"c": "Serija", "e": "🔦🧇👧", "o": ["Dark", "The Umbrella Academy", "Stranger Things", "Dahmer"], "a": 2}
+{"c": "Serija", "e": "🔦🧇👧", "o": ["Dark", "The Umbrella Academy", "Stranger Things", "Dahmer"], "a": 2},
+{"c": "Film", "e": "💚🎄😠🎁", "o": ["Grinch", "Sam u kući", "Polarni ekspres", "Elf"], "a": 0},
+{"c": "Bajka", "e": "👦🌹🦊🪐", "o": ["Petar Pan", "Mali princ", "Mala sirena", "Ljepotica i zvijer"], "a": 1},
+{"c": "Poslovica", "e": "⛏️🕳️👉🙃", "o": ["Bez muke nema nauke", "Kap po kap kamen dubi", "Tko drugome jamu kopa, sam u nju pada", "Gdje ima dima, ima i vatre"], "a": 2},
+{"c": "Igra", "e": "💎🏠👨‍👩‍👧🛋️", "o": ["Minecraft", "SimCity", "Animal Crossing", "The Sims"], "a": 3}
 ],
 "order": [
 {"t": "Planeti po veličini", "lo": "najmanji", "hi": "najveći", "p": ["Merkur", "Mars", "Zemlja", "Jupiter"], "v": ["4880 km", "6780 km", "12 742 km", "139 820 km"]},
@@ -6598,7 +6616,10 @@ const DATA = {
 {"t": "Minerali po tvrdoći", "lo": "najmekši", "hi": "najtvrđi", "p": ["Talk", "Gips", "Kvarc", "Dijamant"], "v": ["1", "2", "7", "10"]},
 {"t": "Udaljenost od Zemlje", "lo": "najbliže", "hi": "najdalje", "p": ["Mjesec", "Sunce", "Proxima Centauri", "Galaktika Andromeda"], "v": ["~1,3 svj. sekunde", "~8 svj. minuta", "~4,2 svj. godine", "~2,5 mil. svj. god."]},
 {"t": "Glazbeni tempo", "lo": "najsporiji", "hi": "najbrži", "p": ["Largo", "Andante", "Allegro", "Presto"], "v": ["vrlo sporo", "umjereno", "brzo", "vrlo brzo"]},
-{"t": "Igrači jedne momčadi na terenu", "lo": "najmanje", "hi": "najviše", "p": ["Košarka", "Odbojka", "Rukomet", "Nogomet"], "v": ["5", "6", "7", "11"]}
+{"t": "Igrači jedne momčadi na terenu", "lo": "najmanje", "hi": "najviše", "p": ["Košarka", "Odbojka", "Rukomet", "Nogomet"], "v": ["5", "6", "7", "11"]},
+{"t": "Zvijezde po udaljenosti od Zemlje", "lo": "najbliža", "hi": "najdalja", "p": ["Sunce", "Proxima Centauri", "Sirijus", "Polaris"], "v": ["8 svj. minuta", "4,2 svj. godine", "8,6 svj. godina", "oko 430 svj. godina"]},
+{"t": "Životinje po broju nogu", "lo": "najmanje", "hi": "najviše", "p": ["Noj", "Mačka", "Mrav", "Pauk"], "v": ["2", "4", "6", "8"]},
+{"t": "Mjeseci po promjeru", "lo": "najmanji", "hi": "najveći", "p": ["Mjesec", "Io", "Titan", "Ganimed"], "v": ["3474 km", "3643 km", "5150 km", "5268 km"]}
 ],
 "hilo": [
 {"q": "Koji grad ima više stanovnika?", "a": "Split", "b": "Rijeka", "va": "~160 000", "vb": "~108 000"},
@@ -6978,7 +6999,10 @@ const DATA = {
 {"t": "Afričke države", "y": ["Egipat", "Kenija", "Nigerija", "Maroko", "Gana"], "n": ["Peru", "Nepal", "Čile", "Kuba"]},
 {"t": "Južnoameričke države", "y": ["Brazil", "Argentina", "Čile", "Peru", "Kolumbija"], "n": ["Meksiko", "Kuba", "Panama", "Španjolska"]},
 {"t": "Ptice koje ne lete", "y": ["noj", "pingvin", "kivi", "emu", "kazuar"], "n": ["orao", "roda", "galeb", "lastavica"]},
-{"t": "Noćne životinje", "y": ["sova", "šišmiš", "jež", "puh", "krijesnica"], "n": ["kokoš", "pčela", "vjeverica", "lastavica"]}
+{"t": "Noćne životinje", "y": ["sova", "šišmiš", "jež", "puh", "krijesnica"], "n": ["kokoš", "pčela", "vjeverica", "lastavica"]},
+{"t": "Planeti s prstenovima", "y": ["Jupiter", "Saturn", "Uran", "Neptun"], "n": ["Mars", "Venera", "Merkur", "Zemlja"]},
+{"t": "Zimski san", "y": ["medvjed", "jež", "puh", "šišmiš", "svizac"], "n": ["vjeverica", "lisica", "vuk", "srna"]},
+{"t": "Božićni kolači", "y": ["orehnjača", "makovnjača", "medenjaci", "paprenjaci"], "n": ["tiramisu", "kroasan", "baklava", "cheesecake"]}
 ],
 "est": [
 {"q": "Koliko je visok Eiffelov toranj?", "a": 330, "u": "m"},
@@ -7010,7 +7034,8 @@ const DATA = {
 {"q": "Koliko kilometara ima kopnena obala Hrvatske (bez otoka)?", "a": 1880, "u": "km"},
 {"q": "Koliko je dugačak Kineski zid sa svim dijelovima?", "a": 21196, "u": "km"},
 {"q": "Koliko država ima Europska unija?", "a": 27, "u": "država"},
-{"q": "Koliko polja ima šahovska ploča?", "a": 64, "u": "polja"}
+{"q": "Koliko polja ima šahovska ploča?", "a": 64, "u": "polja"},
+{"q": "Koliko je visok Triglav, najviši vrh Slovenije?", "a": 2864, "u": "m"}
 ],
 "god": [
 {"q": "Pad Berlinskog zida", "a": 1989},
@@ -7042,7 +7067,8 @@ const DATA = {
 {"q": "Izlazi prva knjiga o Harryju Potteru", "a": 1997},
 {"q": "Bitka kod Hastingsa", "a": 1066},
 {"q": "Martin Luther objavljuje 95 teza", "a": 1517},
-{"q": "Darwin objavljuje „Podrijetlo vrsta”", "a": 1859}
+{"q": "Darwin objavljuje „Podrijetlo vrsta”", "a": 1859},
+{"q": "Otvoren Eiffelov toranj u Parizu", "a": 1889}
 ],
 "svitak": [
 {"t": "U kojem se ličkom selu rodio [izumitelj koji je proslavio [struju koja stalno mijenja smjer]]?", "l": [{"o": ["izmjeničnu struju", "istosmjernu struju", "statički elektricitet", "munju"], "a": 0, "r": "izmjeničnu struju"}, {"o": ["Nikola Tesla", "Thomas Edison", "Faust Vrančić", "Ruđer Bošković"], "a": 0, "r": "Nikola Tesla"}, {"o": ["Smiljan", "Gospić", "Otočac", "Udbina"], "a": 0}]},
