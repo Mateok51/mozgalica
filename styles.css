@@ -4590,26 +4590,31 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type:has(+ .time
 html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { left: var(--side, 0px); width: calc(100% - 2 * var(--side, 0px)); }
 /* Power Pick: na rezultatu glasanja oznaka je već poznata, bez ponovne ulazne animacije */
 .pp-tag.pp-old { animation: none; }
-/* Krčmareva procjena (v207): ispod daske s točnim brojem poredak po blizini, svaki igrač u svom retku (tamna traka na drvu) */
-#app .nm-sol .nm-rank { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 8px 6px 0; }
-#app .nm-sol .nm-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 52px; align-items: center; gap: 8px; min-height: 30px; padding: 3px 10px 3px 4px;
-  background: linear-gradient(180deg, rgba(43, 22, 8, 0.82), rgba(28, 14, 5, 0.9)); border: 1px solid rgba(214, 160, 82, 0.45); border-radius: 9px;
-  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.12), 0 2px 4px rgba(0, 0, 0, 0.35); color: #f3e2c2; font: 700 0.92rem/1.15 var(--font-body); }
-#app .nm-sol .nm-row.none { grid-template-columns: minmax(0, 1fr); padding-left: 12px; opacity: 0.85; }
-#app .nm-sol .nm-pos { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 800 0.8rem/1 var(--font-display); font-style: normal;
-  color: #f3e2c2; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(214, 160, 82, 0.4); }
-#app .nm-sol .nm-row.r1 .nm-pos { color: #3a2304; background: radial-gradient(circle at 35% 30%, #fff1b8, #f2bf3c 55%, #b07a12); border-color: #ffe08a; }
-#app .nm-sol .nm-row.r2 .nm-pos { color: #2c2c2c; background: radial-gradient(circle at 35% 30%, #ffffff, #c9ced6 55%, #7d8590); border-color: #eef1f5; }
-#app .nm-sol .nm-row.r3 .nm-pos { color: #2d1606; background: radial-gradient(circle at 35% 30%, #ffd2a8, #c47a3c 55%, #7a4116); border-color: #e9a66b; }
-#app .nm-sol .nm-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#app .nm-sol .nm-v { font: 800 1rem/1 var(--font-display); color: #fff6e0; white-space: nowrap; }
-#app .nm-sol .nm-p { text-align: right; font: 800 0.95rem/1 var(--font-display); color: rgba(243, 226, 194, 0.55); }
-#app .nm-sol .nm-row.r1 .nm-p, #app .nm-sol .nm-row.r2 .nm-p, #app .nm-sol .nm-row.r3 .nm-p { color: #ffd36a; }
-#app .nm-sol .nm-row.me { border-color: #9be07a; box-shadow: 0 0 0 1px rgba(155, 224, 122, 0.55), 0 2px 4px rgba(0, 0, 0, 0.35); }
-#app .nm-sol .nm-gap { text-align: center; line-height: 0.6; color: #f3e2c2; opacity: 0.7; }
-#app.tv .nm-sol .nm-rank { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--nr, 4), auto); grid-auto-flow: column; gap: 8px 16px; margin-top: 14px; }
-#app.tv .nm-sol .nm-row { grid-template-columns: 40px minmax(0, 1fr) auto 76px; min-height: 52px; font-size: 1.35rem; gap: 12px; }
-#app.tv .nm-sol .nm-pos { width: 36px; height: 36px; font-size: 1.1rem; }
-#app.tv .nm-sol .nm-v, #app.tv .nm-sol .nm-p { font-size: 1.45rem; }
+/* Krčmareva procjena (v207): ispod daske s točnim brojem poredak po blizini u okviru i drvenim retcima kao ploča bodova */
+#app .nm-sol .nm-rank { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 8px 0 0; padding: 2px 0;
+  border: 22px solid transparent; border-image: url("ui/qframe.webp") 92 fill / 22px / 0 stretch; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.45)); }
+#app .nm-sol .nm-row { position: relative; isolation: isolate; display: grid; grid-template-columns: 32px 38px minmax(0, 1fr) 54px; grid-template-areas: "pos av nm pts" "pos av v pts";
+  align-items: center; column-gap: 7px; min-height: 50px; padding: 4px 12px 4px 8px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+#app .nm-sol .nm-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("ui/btn3-wood.webp") center / 100% 100% no-repeat; }
+#app .nm-sol .nm-row.me::before { filter: brightness(1.35) saturate(1.15) sepia(0.15); }
+#app .nm-sol .nm-row.none { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nm"; padding-left: 16px; }
+#app .nm-sol .nm-pos { grid-area: pos; justify-self: center; font: 900 1rem/1 var(--font-body); font-style: normal; color: #f3e3c4; text-shadow: 0 1.5px 0 #3a1e08; }
+#app .nm-sol .nm-row.r1 .nm-pos, #app .nm-sol .nm-row.r2 .nm-pos, #app .nm-sol .nm-row.r3 .nm-pos { width: 32px; height: 29px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
+#app .nm-sol .nm-row.r2 .nm-pos { background-image: url("ui/medal2.webp"); }
+#app .nm-sol .nm-row.r3 .nm-pos { background-image: url("ui/medal3.webp"); }
+#app .nm-sol .nm-row .mini { grid-area: av; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: #6b3d1c; box-shadow: 0 0 0 2px #c9933f, 0 0 0 3.5px rgba(42, 22, 8, 0.85); }
+#app .nm-sol .nm-row .mini svg, #app .nm-sol .nm-row .mini img { width: 100%; height: 100%; }
+#app .nm-sol .nm-n { grid-area: nm; align-self: end; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 900 0.98rem/1.15 var(--font-body); color: #fff4dc; text-shadow: 0 1.5px 0 #3a1e08; }
+#app .nm-sol .nm-n .you { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.04em; color: #e8cf9c; box-shadow: inset 0 0 0 1px rgba(232, 207, 156, 0.55); vertical-align: 1px; }
+#app .nm-sol .nm-row.none .nm-n { align-self: center; }
+#app .nm-sol .nm-v { grid-area: v; align-self: start; white-space: nowrap; font: 800 0.9rem/1.15 var(--font-body); color: #f3e3c4; text-shadow: 0 1px 0 #3a1e08; }
+#app .nm-sol .nm-p { grid-area: pts; text-align: right; font: 900 1.05rem/1 var(--font-body); color: #9fe07a; text-shadow: 0 1.5px 0 #1f3a10; }
+#app .nm-sol .nm-p.zero { color: rgba(243, 227, 196, 0.6); text-shadow: 0 1px 0 #3a1e08; }
+#app .nm-sol .nm-gap { text-align: center; line-height: 0.5; font-weight: 900; color: #6b4320; }
+#app.tv .nm-sol .nm-rank { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--nr, 4), auto); grid-auto-flow: column; gap: 10px 18px; margin-top: 14px; border-width: 30px; }
+#app.tv .nm-sol .nm-row { grid-template-columns: 46px 56px minmax(0, 1fr) 84px; min-height: 74px; column-gap: 12px; padding: 6px 18px 6px 12px; }
+#app.tv .nm-sol .nm-row.r1 .nm-pos, #app.tv .nm-sol .nm-row.r2 .nm-pos, #app.tv .nm-sol .nm-row.r3 .nm-pos { width: 46px; height: 42px; }
+#app.tv .nm-sol .nm-row .mini { width: 56px; height: 56px; }
+#app.tv .nm-sol .nm-n { font-size: 1.45rem; } #app.tv .nm-sol .nm-v { font-size: 1.25rem; } #app.tv .nm-sol .nm-p { font-size: 1.55rem; }
 /* prazna polica na otkrivanju se skrije kad bi bila preko sadržaja (fitScreen, shelfClear) */
 .phone .bar-row.rv-hold.shelf-off::before { visibility: hidden; }

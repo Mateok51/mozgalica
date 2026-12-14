@@ -3732,7 +3732,7 @@
       // na mobitelu najviše tri retka s bodovima i moj redak; na TV-u svi
       const mi = me ? all.findIndex((y) => y.p.id === me.id) : -1;
       const show = !me ? all : all.filter((y, j) => j < 3 || j === mi);
-      const row = (y) => '<div class="nm-row' + (y.r >= 1 && y.r <= 3 ? ' r' + y.r : '') + (me && y.p.id === me.id ? ' me' : '') + '"><i class="nm-pos">' + (y.r || '–') + '</i><span class="nm-n">' + esc(me && y.p.id === me.id ? 'Ti' : y.p.n) + '</span><span class="nm-v">' + esc(numFmt(y.g, nm.k)) + '</span><b class="nm-p">' + (y.pts ? '+' + y.pts : '0') + '</b></div>';
+      const row = (y) => '<div class="nm-row' + (y.r >= 1 && y.r <= 3 ? ' r' + y.r : '') + (me && y.p.id === me.id ? ' me' : '') + '"><i class="nm-pos">' + (y.r ? y.r + '.' : '–') + '</i><span class="mini">' + avSvg(y.p.a, 'idle') + '</span><span class="nm-n">' + esc(y.p.n) + (me && y.p.id === me.id ? '<span class="you">Ti</span>' : '') + '</span><span class="nm-v">' + esc(numFmt(y.g, nm.k)) + (nm.k !== 'god' && x.u ? ' ' + esc(x.u) : '') + '</span><b class="nm-p' + (y.pts ? '' : ' zero') + '">+' + y.pts + '</b></div>';
       const rows = all.length ? show.map((y, j) => (all.indexOf(y) !== j ? '<div class="nm-gap">⋯</div>' : '') + row(y)).join('') : '<div class="nm-row none"><span class="nm-n">Nitko nije odgovorio</span></div>';
       const mine = me && mi < 0 ? '<div class="nm-row none me"><span class="nm-n">Ti: bez odgovora</span></div>' : '';
       return '<div class="mg-btn set"><span class="nm-q">' + esc(x.q) + '</span><span class="val">' + numFmt(x.a, nm.k) + '<small class="nm-u">' + numUnit(x, nm.k) + '</small></span></div><div class="nm-rank" style="--nr:' + Math.max(1, Math.ceil(show.length / 2)) + '">' + rows + mine + '</div>';
