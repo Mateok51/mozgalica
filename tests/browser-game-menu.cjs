@@ -102,6 +102,18 @@ function state(ph) {
     await page.waitForSelector('#app #homeBack');
     await page.goBack(); await page.waitForSelector('#app #settings');
     assert.equal(await page.locator('#app #homeBack').count(), 0);
+    // glavni izbornik: natrag pita prije izlaska; „Ostani” ostaje u igri
+    await page.goBack(); await page.waitForSelector('#exitModal #exNo');
+    assert.match(await page.locator('#exitModal h2').textContent(), /Izaći/);
+    await page.locator('#exitModal #exNo').click();
+    assert.equal(await page.locator('#exitModal').count(), 0);
+    assert.match(page.url(), /game\.test/);
+    assert.equal(await page.locator('#app #settings').count(), 1, 'ostaje na početnom ekranu');
+    // Pridruži se: Natrag vraća u izbornik „Igraj”, ne na prvi ekran
+    await page.locator('#app #play').click(); await page.waitForSelector('#app #join');
+    await page.locator('#app #join').click(); await page.waitForSelector('#app #back');
+    await page.locator('#app #back').click(); await page.waitForSelector('#app #homeBack');
+    assert.equal(await page.locator('#app #join').count(), 1, 'natrag u izbornik Igraj');
     assert.deepEqual(errors, []);
     await context.close();
     console.log('game menu ok');
