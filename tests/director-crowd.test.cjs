@@ -29,8 +29,8 @@ test('maj and uljez need 4 live players; bots do not count', () => {
   assert.ok(seen > 0, 'with 4 live players they can appear');
 });
 
-test('small groups lean towards who, est, god and hilo', () => {
-  const count = (h) => { let n = 0, all = 0; for (let i = 0; i < 300; i++) { const r = run(h, 0, ['maj', 'uljez']); for (const k of r.chal.concat(r.qv)) { all++; if (['who', 'est', 'god', 'hilo'].includes(k)) n++; } } return n / all; };
+test('small groups lean towards who, est, god, hilo and svitak', () => {
+  const count = (h) => { let n = 0, all = 0; for (let i = 0; i < 300; i++) { const r = run(h, 0, ['maj', 'uljez']); for (const k of r.chal.concat(r.qv)) { all++; if (['who', 'est', 'god', 'hilo', 'svitak'].includes(k)) n++; } } return n / all; };
   const small = count(2), big = count(4);
   assert.ok(small > big + 0.05, 'small ' + small.toFixed(2) + ' vs big ' + big.toFixed(2));
 });

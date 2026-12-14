@@ -9,7 +9,7 @@ import { makeDay } from './daily-gen.mjs';
 // Tura #1. Prva dva dana su objavljena prije nego što je server počeo sam slagati dane (daily-fixed.json);
 // sve ostale server složi kad ih prvi put zatraži i spremi (rasporeda s odgovorima nema u repozitoriju).
 export const START = FIXED.start;
-export const TIME = { who: 60, emoji: 25, q: 20, link: 45, ulj: 20, order: 40, num: 30 };   // sekunde po zadatku
+export const TIME = { who: 60, emoji: 25, q: 20, link: 45, ulj: 20, order: 40, num: 30, sv: 45 };   // sekunde po zadatku
 export const GRACE = 3500;          // mreža: odgovor poslan u zadnjoj sekundi još se priznaje
 export const MAX_NEW_PER_DAY = 2000; // gornja granica novih igrača u 24 h (besplatni Cloudflare plan)
 export const MAX_FRIENDS = 50;      // najviše prijatelja u krčmi
@@ -56,6 +56,14 @@ export function numGrade(t, gs) {
   return numHeat(t.nk, t.a, gs[gs.length - 1]) === 2 ? 1 : 0;
 }
 const numMax = (t) => (t.nk === 'god' ? 2100 : 1e10);
+// Zapečaćeni svitak (sv): rečenica s ugniježđenim zagradama, tri pečata iznutra prema van (isto kao svStage u engine.js).
+// Igrač dobiva samo trenutni sloj; točan odgovor sloja tek nakon svog odabira, pa se svitak odmotava i kad pogriješi.
+export const SV_RE = /^[^[\]{}]*\[[^[\]{}]*\[[^[\]{}]+\][^[\]{}]*\][^[\]{}]*$/;
+export function svStage(t, l, n) { let s = t; for (let i = 0; i < n && i < l.length - 1; i++) s = s.replace(/\[([^[\]]*)\]/, '{' + l[i].r + '}'); return s; }
+const svFb = (t, gs) => (gs || []).slice(0, t.l.length).map((c, j) => [c, c === t.l[j].a ? 1 : 0, t.l[j].o[t.l[j].a]]);
+const svOk = (t, gs) => svFb(t, gs).filter((x) => x[1]).length;
+// 2 = sva tri pečata točno, 1 = dva, 0 = inače
+export const svGrade = (t, gs) => { const ok = svOk(t, gs); return ok >= 3 ? 2 : ok === 2 ? 1 : 0; };
 function seeded(seed) { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
 export function perm(len, seed) { const r = seeded(seed), a = [...Array(len).keys()]; for (let i = len - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const lperm = (n, i) => perm(4, 'lnk' + n + ':' + i), operm = (n, i) => perm(4, 'ord' + n + ':' + i);
@@ -63,6 +71,7 @@ const lperm = (n, i) => perm(4, 'lnk' + n + ':' + i), operm = (n, i) => perm(4, 
 // Što igrač vidi tijekom zadatka (bez točnog odgovora i bez podataka iz kojih se on može izračunati)
 export function stripTask(t, n, i, cl, gs) {
   if (t.k === 'num') return { k: t.k, nk: t.nk, t: t.t, u: t.u || '', fb: numFb(t, gs) };
+  if (t.k === 'sv') { const n0 = Math.min((gs || []).length, t.l.length); return { k: t.k, t: svStage(t.t, t.l, n0), o: n0 < t.l.length ? t.l[n0].o : null, fb: svFb(t, gs) }; }
   if (t.k === 'who') return { k: t.k, c: t.c, o: t.o, cl: t.cl.slice(0, Math.max(1, Math.min(4, cl || 1))) };
   if (t.k === 'emoji') return { k: t.k, c: t.c, e: t.e, o: t.o };
   if (t.k === 'q') return { k: t.k, c: t.c, t: t.t, o: t.o, ...(t.kr ? { kr: 1 } : {}) };
@@ -78,6 +87,7 @@ export function reveal(t, n, i) {
   if (t.k === 'link') { const rp = lperm(n, i); return { R: t.p.map((_, l) => rp.indexOf(l)) }; }       // za svaki lijevi pojam: mjesto točnog para desno
   if (t.k === 'order') { const op = operm(n, i); return { seq: [0, 1, 2, 3].map((r) => op.indexOf(r)), v: t.v || null }; }   // točan redoslijed kao mjesta na ekranu
   if (t.k === 'num') return { a: t.a };
+  if (t.k === 'sv') return { a: t.l.map((x) => x.a), w: t.l.map((x) => x.o[x.a]), t: svStage(t.t, t.l, t.l.length) };
   return { a: t.a };
 }
 // Pregled nakon završene ture: pitanje i točan odgovor kao tekst (šalje se tek kad je igrač završio sve zadatke)
@@ -88,6 +98,7 @@ export function review(t) {
   if (t.k === 'ulj') return { q: 'Uljez: tema „' + t.t + '”', a: o(), x: t.o.filter((_, i) => i !== t.a).join(', ') };
   if (t.k === 'link') return { q: t.t, a: t.p.map((x) => x[0] + ' – ' + x[1]).join(' · ') };
   if (t.k === 'order') return { q: t.t, a: t.p.map((x, i) => x + (t.v && t.v[i] != null ? ' (' + t.v[i] + ')' : '')).join(' → ') };
+  if (t.k === 'sv') return { q: svStage(t.t, t.l, t.l.length).replace(/[{}]/g, ''), a: t.l.map((x) => x.o[x.a]).join(' → ') };
   if (t.k === 'num') return { q: t.t, a: t.nk === 'god' ? t.a + '.' : String(t.a).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + (t.u ? ' ' + t.u : '') };
   return { q: t.t, a: o() };
 }
@@ -163,6 +174,8 @@ function validTask(t) {
   if (t.k === 'ulj') return str(t.t, 60) && opts(5);
   if (t.k === 'link') return str(t.t, 60) && Array.isArray(t.p) && t.p.length === 4 && t.p.every((x) => strs(x, 2, 40));
   if (t.k === 'order') return str(t.t, 60) && str(t.lo, 20) && str(t.hi, 20) && strs(t.p, 4, 40) && (t.v == null || strs(t.v, 4, 30));
+  if (t.k === 'sv') return str(t.t, 160) && SV_RE.test(t.t) && Array.isArray(t.l) && t.l.length === 3 &&
+    t.l.every((x, i) => x && Array.isArray(x.o) && x.o.length === 4 && x.o.every((y) => str(y, 40)) && Number.isInteger(x.a) && x.a >= 0 && x.a < 4 && (i === 2 || (str(x.r, 40) && !/[[\]{}]/.test(x.r))));
   if (t.k === 'num') return (t.nk === 'god' || t.nk === 'est') && str(t.t, 160) && Number.isInteger(t.a) && t.a >= 0 && t.a <= numMax(t) && (t.u == null || t.u === '' || str(t.u, 20));
   return false;
 }
@@ -265,17 +278,30 @@ export class DailyCore {
     const done = (g, late) => {
       const i = run.i, cl = run.cl;
       const pk = S.picks(n, pid); pk.p = pk.p || {};
-      pk.p[i] = { a: t.k === 'num' ? null : cleanAns(body.ans), cl, ms: Math.max(0, now - run.started) };
+      pk.p[i] = { a: t.k === 'num' || t.k === 'sv' ? null : cleanAns(body.ans), cl, ms: Math.max(0, now - run.started) };
       S.savePicks(n, pid, pk);
       this.finish(p, run, g, n);
       const v = this.view(p, run, n, now);
       const st = S.taskStats(n, i);
       v.last = { i, g, cl, late: late ? 1 : 0, rv: reveal(t, n, i), pct: pct5(st.ok, st.n) };
       if (t.k === 'num') v.last.fb = numFb(t, S.guesses(n, pid)[i]);
+      if (t.k === 'sv') v.last.fb = svFb(t, S.guesses(n, pid)[i]);
       const gh = this.ghostTask(pk.gh, pid, n, i, t);
       if (gh) v.last.gh = gh;
       return { status: 200, value: v };
     };
+    if (action === 'guess' && t.k === 'sv') {
+      // Zapečaćeni svitak: odabir za sljedeći pečat (0–3); nakon trećeg zadatak se zaključuje
+      if (body.i !== run.i) return err('stale', 'Taj zadatak je već završen.', 409);
+      const late = now - run.started > TIME[t.k] * 1000 + GRACE;
+      const all = S.guesses(n, pid), gs = all[run.i] || [];
+      if (late) return done(svGrade(t, gs), true);
+      const g = body.g;
+      if (!Number.isInteger(g) || g < 0 || g > 3 || gs.length >= t.l.length) return err('invalid', 'Neispravan odabir.');
+      gs.push(g); all[run.i] = gs; S.saveGuesses(n, pid, all);
+      if (gs.length >= t.l.length) return done(svGrade(t, gs), false);
+      return { status: 200, value: this.view(p, run, n, now) };
+    }
     if (action === 'guess') {
       // Krčmareva procjena: jedan pokušaj; nakon pogotka ili trećeg pokušaja zadatak se zaključuje
       if (t.k !== 'num') return err('invalid', 'Ovaj zadatak nema pokušaje.');
@@ -294,6 +320,7 @@ export class DailyCore {
       const late = now - run.started > TIME[t.k] * 1000 + GRACE;
       // procjena: kraj vremena ili odustajanje; vrijede pokušaji poslani na vrijeme
       if (t.k === 'num') return done(numGrade(t, S.guesses(n, pid)[run.i]), late);
+      if (t.k === 'sv') return done(svGrade(t, S.guesses(n, pid)[run.i]), late);
       return done(late ? 0 : grade(t, n, run.i, run.cl, body.ans), late);
     }
     return err('invalid', 'Nepoznata radnja.', 404);
@@ -304,7 +331,7 @@ export class DailyCore {
     const ts = this.tasksFor(n);
     let changed = false;
     while (!run.done && run.started && now - run.started > TIME[ts[run.i].k] * 1000 + GRACE) {
-      const t = ts[run.i], g = t.k === 'num' ? numGrade(t, this.store.guesses(n, run.pid)[run.i]) : 0;
+      const t = ts[run.i], gs = t.k === 'num' || t.k === 'sv' ? this.store.guesses(n, run.pid)[run.i] : null, g = t.k === 'num' ? numGrade(t, gs) : t.k === 'sv' ? svGrade(t, gs) : 0;
       this.finish(this.store.player(run.pid), run, g, n, true); changed = true;
     }
     if (changed) this.store.saveRun(run);
@@ -326,7 +353,7 @@ export class DailyCore {
     v.me = p ? { name: p.name, streak: streakNow(p, n), max: p.max, pts: p.pts, played: p.played, frz: p.frz, title: titleOf(p.pts) } : null;
     if (run) {
       v.run = { i: run.i, res: run.res, done: run.done, pts: run.pts, w: run.w };
-      if (!run.done && run.started) { const t = ts[run.i]; v.run.task = stripTask(t, n, run.i, run.cl, t.k === 'num' ? this.store.guesses(n, run.pid)[run.i] : null); v.run.cl = run.cl; v.run.left = Math.max(0, run.started + TIME[t.k] * 1000 - now); }
+      if (!run.done && run.started) { const t = ts[run.i]; v.run.task = stripTask(t, n, run.i, run.cl, t.k === 'num' || t.k === 'sv' ? this.store.guesses(n, run.pid)[run.i] : null); v.run.cl = run.cl; v.run.left = Math.max(0, run.started + TIME[t.k] * 1000 - now); }
     } else v.run = null;
     if (p && (!run || (run.i === 0 && !run.started && !run.done))) v.ghosts = this.ghosts(p, n).map(({ id, name, ch }) => ({ id, name, ch }));
     if (p && run) {
@@ -355,6 +382,7 @@ export class DailyCore {
     const x = (this.store.picks(n, gid).p || {})[i] || null, out = { name: g.f.name, ch: charOf(g.f.id), g: g.r.res[i] };
     if (x && x.ms != null) out.ms = x.ms;
     if (t.k === 'num') out.fb = numFb(t, this.store.guesses(n, gid)[i]);
+    else if (t.k === 'sv') out.ok = svOk(t, this.store.guesses(n, gid)[i]);
     else if (t.k === 'link' || t.k === 'order') { if (x && Array.isArray(x.a)) out.ok = okCount(t, n, i, x.a); }
     else if (x && Number.isInteger(x.a)) out.a = x.a;
     if (t.k === 'who') { const cl = x ? x.cl : i === 0 ? g.r.w : 0; if (cl) out.cl = cl; }

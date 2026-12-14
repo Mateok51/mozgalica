@@ -8,8 +8,8 @@
   const START = '2026-12-06';            // Tura #1 (isto kao raspored na serveru)
   const KEY = 'mz_daily_v1', SEC = 'mz_daily_sec';
   const API_FALLBACK = 'https://trivia-tavern.chaos-ballad.workers.dev';   // GitHub Pages nema vlastiti server
-  const NAME = { who: 'Tko sam ja?', emoji: 'Emoji zagonetka', q: 'Kviz', link: 'Poveži parove', ulj: 'Uljez', order: 'Poredaj', num: 'Krčmareva procjena' };
-  const ICON = { who: '🕵️', emoji: '🎬', q: '❓', link: '🔗', ulj: '🧩', order: '📏', num: '🎯' };
+  const NAME = { who: 'Tko sam ja?', emoji: 'Emoji zagonetka', q: 'Kviz', link: 'Poveži parove', ulj: 'Uljez', order: 'Poredaj', num: 'Krčmareva procjena', sv: 'Zapečaćeni svitak' };
+  const ICON = { who: '🕵️', emoji: '🎬', q: '❓', link: '🔗', ulj: '🧩', order: '📏', num: '🎯', sv: '📜' };
   // Krčmareva procjena: smjer i blizina dolaze sa servera ([broj, 1 više / -1 manje / 0 pogodak, blizina 0–3])
   const NUM_TRIES = 3, HEAT = [['🧊', 'hladno'], ['🌡️', 'toplo'], ['🔥', 'blizu'], ['🎯', 'pogodak']];
   const numFmt = (n, k) => k === 'god' ? n + '.' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
@@ -28,6 +28,14 @@
   }
   const ghPose = (g) => (g === 2 ? 'happy' : g === 1 ? 'idle' : 'sad');
   const numChips = (r, k) => '<div class="nm-chips">' + r.map((y) => '<span class="nm-try h' + y[2] + '"><b>' + esc(numFmt(y[0], k)) + '</b> ' + (y[2] === 3 ? '' : y[1] > 0 ? '⬆️' : '⬇️') + HEAT[y[2]][0] + '</span>').join('') + '</div>';
+  // Zapečaćeni svitak: zatvoreni dio u [ ], otvoreni (točan odgovor sloja) u { }; najdublja zagrada je crveni pečat (isto kao u igri)
+  function svHtml(t, fresh) {
+    const h = esc(t).replace(/\{([^{}]*)\}/g, (_, x) => '<span class="sv-open' + (fresh ? ' fresh' : '') + '">' + x + '</span>')
+      .replace(/\[([^[\]]*)\]/, (_, x) => { const k = x.indexOf(' ') < 0 ? x.length : x.indexOf(' '); return '<span class="sv-seal"><span class="sv-nb"><i class="sv-wax" aria-hidden="true"></i>' + x.slice(0, k) + '</span>' + x.slice(k) + '</span>'; });
+    return h.replace(/\[/g, '<span class="sv-out">').replace(/\]/g, '</span>');
+  }
+  const svDots = (fb, cur) => '<div class="sv-dots" aria-hidden="true">' + [0, 1, 2].map((j) => '<span class="sv-dot' + (j < fb.length ? (fb[j][1] ? ' ok' : ' bad') : j === cur ? ' cur' : '') + '"></span>').join('') + '</div>';
+  const svTrail = (fb) => fb.map((x) => (x[1] ? '✅' : '❌')).join('');
   const SQ = ['🟥', '🟨', '🟩'];
   const SHAPES = ['A', 'B', 'C', 'D', 'E'];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -90,7 +98,7 @@
     if (!v.me) view = 'name';
     else if (r && r.done) { view = view === 'fb' && last ? 'fb' : 'res'; if (!B) loadBoard(); }
     else if (r && r.task) {
-      if (view !== 'task' || !T || T.i !== r.i) { T = { i: r.i, ...r.task }; S = T.k === 'link' ? { m: [-1, -1, -1, -1], sel: -1, selR: -1 } : T.k === 'order' ? { seq: [] } : T.k === 'num' ? { buf: '' } : { pick: -1 }; }
+      if (view !== 'task' || !T || T.i !== r.i) { T = { i: r.i, ...r.task }; S = T.k === 'link' ? { m: [-1, -1, -1, -1], sel: -1, selR: -1 } : T.k === 'order' ? { seq: [] } : T.k === 'num' ? { buf: '' } : T.k === 'sv' ? { at: 0, seen: 0 } : { pick: -1 }; }
       else T = { ...T, ...r.task, i: r.i };
       deadline = Date.now() + r.left; view = 'task';
     }
@@ -219,7 +227,8 @@
   // redak prijatelja ispod otkrivanja: lik, ime, njegov rezultat (trag, parovi, vrijeme) i krčmarov komentar
   function ghLine(t, gh, g, i) {
     let what = SQ[gh.g] || '';
-    if (t.k === 'num' && gh.fb && gh.fb.length) what = gh.fb.map((x) => (x[2] === 3 ? '🎯' : x[1] > 0 ? '⬆️' : '⬇️')).join('') + (gh.fb.some((x) => x[2] === 3) ? '' : HEAT[gh.fb[gh.fb.length - 1][2]][0]);
+    if (t.k === 'sv' && gh.ok != null) what = gh.ok + ' od 3 pečata';
+    else if (t.k === 'num' && gh.fb && gh.fb.length) what = gh.fb.map((x) => (x[2] === 3 ? '🎯' : x[1] > 0 ? '⬆️' : '⬇️')).join('') + (gh.fb.some((x) => x[2] === 3) ? '' : HEAT[gh.fb[gh.fb.length - 1][2]][0]);
     else if ((t.k === 'link' || t.k === 'order') && gh.ok != null) what = gh.ok + ' od 4';
     else if (t.k === 'who' && gh.g && gh.cl) what = SQ[gh.g] + ' iz ' + gh.cl + '. traga';
     const sec = gh.ms != null && gh.ms < 600000 ? ' · ' + Math.max(1, Math.round(gh.ms / 1000)) + ' s' : '';
@@ -255,6 +264,13 @@
         '<div class="nm-pad">' + keys.map(key).join('') + '</div>' +
         '<button class="p-opt o3 nm-ok" data-dl="nk" data-k="ok"' + (s.buf && !busy ? '' : ' disabled') + '><span class="otxt">Pogađaj</span></button></div>' + msgV();
     }
+    if (t.k === 'sv') {
+      const fb = t.fb || [], x = fb[fb.length - 1], ago = performance.now() - (s.at || 0), fresh = fb.length > 0 && ago < 1600;
+      const line = x && ago < 6000 ? '<div class="sv-fb ' + (x[1] ? 'ok' : 'bad') + (fresh ? ' pop' : '') + '" role="status">' + (x[1] ? '✓ Točno! Pečat je otvoren.' : '✗ Točno je: ' + esc(x[2])) + '</div>' : '';
+      return top + '<div class="mg mg-sv dl-sv" style="--ago:' + Math.round(Math.min(ago, 9999)) + 'ms">' + svDots(fb, fb.length) + '<div class="mg-q sv-scroll' + (fresh ? ' sv-new' : '') + '"><div class="sv-txt">' + svHtml(t.t, fresh) + '</div></div>' + line +
+        '<div class="sv-ask">' + (fb.length < 2 ? 'Pečat ' + (fb.length + 1) + '/3: što se krije pod crvenim pečatom?' : 'Svi pečati su otvoreni: odgovori na pitanje!') + '</div>' +
+        '<div class="q-area"><div class="p-opts">' + (t.o || []).map((o, k) => '<button class="p-opt o' + k + '" data-dl="svo" data-i="' + k + '"' + dis + '><span class="shape">' + SHAPES[k] + '</span><span class="otxt">' + esc(o) + '</span></button>').join('') + '</div></div></div>' + msgV();
+    }
     if (t.k === 'order') {
       return top + '<div class="mg"><div class="mg-t">' + esc(t.t) + '</div><div class="mg-s">Dodiruj redom: <b>1 = ' + esc(t.lo) + '</b> … <b>4 = ' + esc(t.hi) + '</b></div><div class="mg-list">' +
         t.it.map((x, j) => { const pos = s.seq.indexOf(j); return '<button class="mg-btn' + (pos >= 0 ? ' set' : '') + '" data-dl="ord" data-i="' + j + '"' + (pos >= 0 || busy ? ' disabled' : '') + '><span class="n">' + (pos >= 0 ? pos + 1 : '') + '</span>' + esc(x) + '</button>'; }).join('') + '</div>' +
@@ -282,6 +298,11 @@
       const nt = timeUp && !r.length ? '⏱ Vrijeme je isteklo' : h >= 0 ? '🎯 Pogodak iz ' + (h + 1) + '. pokušaja!' : g === 1 ? '🔥 Blizu, ali bez pogotka' : (timeUp ? '⏱ ' : '') + 'Promašaj';
       body = '<div class="mg mg-num dl-num"><div class="mg-q">' + esc(t.t) + '</div><div class="nm-disp nm-ans" data-bk="dlna"><i>Točno:</i><b>' + numFmt(rv.a, t.nk) + '</b>' + (t.nk !== 'god' && t.u ? '<small>' + esc(t.u) + '</small>' : '') + '</div>' +
         (r.length ? '<div class="nm-tries">' + numChips(r, t.nk) + '<div class="nm-cap">' + numTrail(r) + '</div></div>' : '') + '</div>' + note(nt) + pts;
+    }
+    else if (t.k === 'sv') {
+      const fb = last.fb || t.fb || [], ok = fb.filter((x) => x[1]).length;
+      const nt = timeUp && !fb.length ? '⏱ Vrijeme je isteklo' : ok === 3 ? '📜 Svitak je otvoren: sva tri pečata!' : (timeUp ? '⏱ ' : '') + 'Točno ' + ok + ' od 3 pečata';
+      body = '<div class="mg mg-sv dl-sv">' + svDots(fb, 3) + '<div class="mg-q sv-scroll"><div class="sv-txt">' + svHtml(rv.t || t.t) + '</div></div><div class="mg-list">' + (rv.w || []).map((w, j) => '<div class="mg-btn set dl-pair' + (fb[j] && fb[j][1] ? ' ok' : ' no') + '"><span class="n">' + (j + 1) + '</span>' + esc(w) + '</div>').join('') + '</div></div>' + note(nt) + pts;
     }
     else if (t.k === 'ulj') body = '<div class="mg"><div class="mg-t">Uljez</div><div class="mg-s">Ostali: ' + esc(rv.t) + '</div></div>' + revHtml(t.o, rv.a, s.pick, last.gh) + note(title) + pts;
     else {
@@ -313,7 +334,7 @@
       '<small class="dl-tk">' + (levelUp ? 'Nova titula' : 'Tvoja titula') + '</small><span class="dl-ribbon"><span>' + esc(TITLES[i][1]) + '</span></span>' +
       '<span class="dl-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(fr * 100) + '"><i style="width:' + (fr * 100).toFixed(1) + '%"></i></span></button>';
   }
-  const MIC = { who: 'ic-mask', link: 'ic-rope', order: 'ic-ladder', ulj: 'ic-scales', kr: 'ic-crown' };
+  const MIC = { who: 'ic-mask', link: 'ic-rope', order: 'ic-ladder', ulj: 'ic-scales', sv: 'ic-seal', kr: 'ic-crown' };
   // Rezultat ture: pet drvenih medaljona (ikona zadatka, oznaka uspjeha)
   // ikona zadatka kao u medaljonima (slika iz igre ili „?”), da redovi i medaljoni izgledaju isto
   function tIco(t) { const m = MIC[t.kr ? 'kr' : t.k]; return m ? '<img class="ic" src="ui/' + m + '.webp" alt="" draggable="false">' : t.k === 'q' ? '<i class="q">?</i>' : '<i>' + (ICON[t.k] || '?') + '</i>'; }
@@ -490,6 +511,7 @@
   function finish(v, timeUp) {
     last = { ...v.last, timeUp, at: performance.now() };
     if (T && T.k === 'num' && last.fb) { const st = load(); st.nt = { n: v.n, t: numTrail(last.fb) }; save(st); }
+    if (T && T.k === 'sv' && last.fb) { const st = load(); st.svt = { n: v.n, t: svTrail(last.fb) }; save(st); }
     V = v; remember(v); view = 'fb';
     if (v.run && v.run.done) loadBoard();
     sfx(last.g === 2 ? 'correct' : last.g === 1 ? 'pop' : 'wrong');
@@ -520,7 +542,7 @@
   }
 
   // trag Krčmareve procjene (samo strelice i blizina, bez brojeva) za dijeljenje
-  function numShare() { const st = load(); return V.plan.some((t) => t.k === 'num') && st.nt && st.nt.n === V.n && st.nt.t ? '🎯 Procjena: ' + st.nt.t + '\n' : ''; }
+  function numShare() { const st = load(); return V.plan.some((t) => t.k === 'num') && st.nt && st.nt.n === V.n && st.nt.t ? '🎯 Procjena: ' + st.nt.t + '\n' : V.plan.some((t) => t.k === 'sv') && st.svt && st.svt.n === V.n && st.svt.t ? '📜 Svitak: ' + st.svt.t + '\n' : ''; }
   async function invite(fresh, onlyCode) {
     if (busy) return;
     if (fresh || !B || !B.code) {
@@ -606,6 +628,15 @@
     const t = T, s = S;
     if (a === 'opt') { s.pick = i; return submit(false); }
     if (a === 'nk' && t.k === 'num') return numKey(b.dataset.k);
+    if (a === 'svo' && t.k === 'sv' && t.o && Number.isInteger(i) && i >= 0 && i < 4) {
+      sfx('tap');
+      return act('guess', { i: t.i, g: i }, (v) => {
+        if (v.last) return finish(v, false);
+        apply(v); S.at = performance.now();
+        const x = (T.fb || [])[(T.fb || []).length - 1];
+        if (x) { sfx(x[1] ? 'crack' : 'wrong'); if (window.MZ_UI) MZ_UI.haptic(x[1] ? 'confirm' : 'error'); }
+      });
+    }
     if (a === 'clue' && t.k === 'who') { sfx('pop'); return act('clue'); }
     if (t.k === 'link') {
       if (a === 'check' && s.m.every((x) => x >= 0)) return submit(false);

@@ -1,7 +1,7 @@
 // Slaganje zadataka Dnevne ture. Rasporeda nema u repozitoriju: server složi dan kad ga prvi put zatraži
 // (nasumično, tajnim slučajnim brojevima) i trajno ga spremi, pa svi igrači tog dana dobiju iste zadatke,
 // a unaprijed ih nitko ne može pročitati. Već složeni dani se nikad ne mijenjaju.
-// Svaki dan: zagonetka (Tko sam ja? ili emoji), kviz, logika (Poveži, Uljez, Poredaj ili Krčmareva procjena), kviz, pitanje za krunu.
+// Svaki dan: zagonetka (Tko sam ja? ili emoji), kviz, logika (Poveži, Uljez, Poredaj, Krčmareva procjena ili Zapečaćeni svitak), kviz, pitanje za krunu.
 
 // Stalna oznaka sadržaja (ne ovisi o redoslijedu u data/questions.js): FNV-1a, 48 bita
 export function contentKey(o) {
@@ -23,6 +23,7 @@ export function pools(DATA) {
     ulj: DATA.ulj.filter((u) => u.y.length >= 4 && u.n.length >= 1).map((u) => ({ src: 'ulj:' + contentKey(u), u })),
     order: DATA.order.filter((o) => o.p.length === 4).map((o) => ({ src: 'ord:' + contentKey(o), o })),
     god: (DATA.god || []).filter((x) => Number.isInteger(x.a) && x.q.length <= 120).map((x) => ({ src: 'god:' + contentKey(x), x })),
+    sv: (DATA.svitak || []).filter((x) => x.t.length <= 160 && x.l.length === 3).map((x) => ({ src: 'sv:' + contentKey(x), x })),
     est: (DATA.est || []).filter((x) => Number.isInteger(x.a) && x.a > 0 && x.q.length <= 120).map((x) => ({ src: 'est:' + contentKey(x), x })),
     q: Object.entries(DATA.cats).flatMap(([c, qs]) => qs.filter((q) => !q.img && q.q.length <= 120 && q.o.every((x) => String(x).length <= 34)).map((q) => ({ src: 'q:' + contentKey(q), c, q }))),
   };
@@ -49,11 +50,12 @@ export function makeDay(DATA, n, last, r = secureRandom) {
   if (d % 2 === 0) { const x = pickFrom(P.who), m = mixOpts(x.w.o, x.w.a, r); z = { k: 'who', src: x.src, c: x.w.c, cl: x.w.cl.slice(0, 4), o: m.o, a: m.a }; }
   else { const x = pickFrom(P.emoji), m = mixOpts(x.e.o, x.e.a, r); z = { k: 'emoji', src: x.src, c: x.e.c, e: x.e.e, o: m.o, a: m.a }; }
   let lg;
-  // logika u krugu od četiri dana; Krčmareva procjena izmjenjuje godine i brojeve
-  const logic = ['link', 'ulj', 'order', 'num'][d % 4];
+  // logika u krugu od pet dana (Zapečaćeni svitak od v203); Krčmareva procjena izmjenjuje godine i brojeve
+  const logic = ['link', 'ulj', 'order', 'num', 'sv'][d % 5];
   if (logic === 'link') { const x = pickFrom(P.link); lg = { k: 'link', src: x.src, t: x.l.t, p: x.l.p.map((p) => p.slice(0, 2)) }; }
   else if (logic === 'ulj') { const x = pickFrom(P.ulj), y = shuffle(x.u.y, r).slice(0, 4), no = shuffle(x.u.n, r)[0], m = mixOpts([no, ...y], 0, r); lg = { k: 'ulj', src: x.src, t: x.u.t, o: m.o, a: m.a }; }
-  else if (logic === 'num') { const nk = Math.floor(d / 4) % 2 ? 'est' : 'god', x = pickFrom(P[nk]); lg = { k: 'num', src: x.src, nk, t: x.x.q, u: x.x.u || '', a: x.x.a }; }
+  else if (logic === 'num') { const nk = Math.floor(d / 5) % 2 ? 'est' : 'god', x = pickFrom(P[nk]); lg = { k: 'num', src: x.src, nk, t: x.x.q, u: x.x.u || '', a: x.x.a }; }
+  else if (logic === 'sv') { const x = pickFrom(P.sv); lg = { k: 'sv', src: x.src, t: x.x.t, l: x.x.l.map((y) => { const m = mixOpts(y.o, y.a, r); return y.r ? { o: m.o, a: m.a, r: y.r } : { o: m.o, a: m.a }; }) }; }
   else { const x = pickFrom(P.order); lg = { k: 'order', src: x.src, t: x.o.t, lo: x.o.lo, hi: x.o.hi, p: x.o.p.slice(), v: x.o.v ? x.o.v.slice() : null }; }
   // tri pitanja iz tri različite kategorije
   const cats = new Set(), qs = [];
