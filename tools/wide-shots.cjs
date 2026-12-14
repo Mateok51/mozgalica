@@ -1,0 +1,78 @@
+// Snimke ekrana mobitelskog prikaza na tabletu i računalu (i mobitel radi usporedbe), za skill tablet-desktop.
+// Pokretanje: CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/wide-shots.cjs [izlazna mapa] [ekrani,odvojeni,zarezom]
+// Izlaz: <mapa>/<veličina>/<ekran>.png i <mapa>/index.html (svi ekrani po veličinama, za pregled jednim pogledom).
+// Stanja dolaze iz jezgre igre (kao u testovima), bez servera i mreže; vanjski zahtjevi se odbijaju.
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), crypto = require('node:crypto');
+let pw; try { pw = require('playwright'); } catch { pw = require('/workspace/trivia-browsers/node_modules/playwright'); }
+const root = path.join(__dirname, '..');
+const out = path.resolve(process.argv[2] || path.join(root, 'shots-wide'));
+const only = (process.argv[3] || '').split(',').filter(Boolean);
+
+// Veličine vidljivog dijela preglednika (bez adresne trake i traka sustava), približno.
+const SIZES = [
+  { id: 'mobitel', w: 390, h: 664, n: 'iPhone 13–15 (referenca)' },
+  { id: 'tablet-usp', w: 820, h: 1106, n: 'iPad Air uspravno' },
+  { id: 'tablet-pol', w: 1180, h: 746, n: 'iPad Air položeno' },
+  { id: 'tablet-mali', w: 744, h: 1059, n: 'iPad mini uspravno' },
+  { id: 'laptop', w: 1366, h: 657, n: 'laptop 1366×768' },
+  { id: 'laptop-mac', w: 1440, h: 789, n: 'MacBook Air 13"' },
+  { id: 'desktop', w: 1920, h: 969, n: 'monitor 1920×1080' },
+];
+
+let html = require('../tests/page-source.cjs');
+html = html.replace('  setInterval(tick, 100);', '  setInterval(tick, 100); window.testUI = (d) => { PID = "one"; mode = d._mode || "player"; applyState(d); if (d._L) { Object.assign(L, d._L); phoneRender(false); } };');
+{ const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map((x) => x[1]).filter((x) => x.trim());
+  const hashes = html.split('</head>')[0].match(/sha256-[A-Za-z0-9+/=]+/g);
+  hashes.forEach((h, i) => { html = html.replace(h, 'sha256-' + crypto.createHash('sha256').update(scripts[i]).digest('base64')); }); }
+
+const box = vm.createContext({ setTimeout, clearTimeout });
+vm.runInContext(require('../tests/engine-source.cjs') + '\nthis.game = createGame({ code: "TEST" });', box);
+const g = box.game;
+[['one', 'Mateo', 7], ['two', 'Iva', 1], ['p3', 'Marko', 3], ['p4', 'Ana', 4]].forEach(([id, n, a]) => g.addPlayer(id, n, a, false));
+Object.assign(g._G, { s: 5, q: { c: 'Videoigre', t: 'Koja je tvrtka napravila igru Minecraft?', o: ['Mojang', 'Valve', 'Nintendo', 'Ubisoft'], a: 0 }, dur: 20000, endsAt: Date.now() + 20000, ev: [] });
+const SC = { one: 2122, two: 3522, p3: 4228, p4: 3367 };
+const view = (ph, extra) => { g._G.ph = ph; g._G.s++; const d = JSON.parse(JSON.stringify(g.view())); d.P.forEach((p) => { p.sc = SC[p.id]; }); return Object.assign(d, extra || {}); };
+
+const SCREENS = {
+  pocetni: { n: 'Početni ekran', home: true },
+  predvorje: { n: 'Predvorje (domaćin)', d: () => Object.assign(view('lobby'), { _mode: 'hostp' }) },
+  glasanje: { n: 'Glasanje za kategoriju', d: () => Object.assign(view('question'), { ph: 'vote', cats: ['Kemija', 'Kuhinje svijeta', 'Moda', 'Videoigre'] }) },
+  pitanje: { n: 'Pitanje (bez TV-a)', d: () => Object.assign(view('question'), { tvq: 0, ntv: 1 }) },
+  ploca: { n: 'Bodovi nakon pitanja', d: () => { const d = view('reveal'); d.ms = Math.max(0, d.dur - 30000); d.P.forEach((p) => { p.g = { one: 120, two: 0, p3: 240, p4: 60 }[p.id]; }); return d; } },
+  poredak: { n: 'Mini igra: Poredaj', d: () => Object.assign(view('question'), { ph: 'order', or: { t: 'Planeti po veličini', lo: 'najmanji', hi: 'najveći', it: ['Zemlja', 'Merkur', 'Jupiter', 'Mars'] } }) },
+  procjena: { n: 'Krčmareva procjena', d: () => Object.assign(view('question'), { ph: 'num', nm: { k: 'est', n: 'Procjena', list: [{ q: 'Koliko je visok Eiffelov toranj?', u: 'm' }, { q: 'Koliko tipki ima klavir?', u: 'tipki' }] } }) },
+};
+
+(async () => {
+  const browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+  const names = Object.keys(SCREENS).filter((k) => !only.length || only.includes(k));
+  const errors = [];
+  try {
+    for (const s of SIZES) {
+      fs.mkdirSync(path.join(out, s.id), { recursive: true });
+      for (const k of names) {
+        const page = await browser.newPage({ viewport: { width: s.w, height: s.h } });
+        page.on('pageerror', (e) => errors.push(s.id + '/' + k + ': ' + e.message));
+        await page.addInitScript(() => { localStorage.setItem('mz_pid', 'one'); });
+        await page.route('**/*', (r) => {
+          const u = new URL(r.request().url());
+          if (u.hostname !== 'game.test') return r.abort();
+          if (u.pathname === '/') return r.fulfill({ body: html, contentType: 'text/html' });
+          const f = path.join(root, decodeURIComponent(u.pathname.slice(1)));
+          return f.startsWith(root) && fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ body: fs.readFileSync(f) }) : r.abort();
+        });
+        await page.goto('http://game.test/');
+        await page.waitForTimeout(300);
+        if (!SCREENS[k].home) await page.evaluate((d) => window.testUI(d), SCREENS[k].d());
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: path.join(out, s.id, k + '.png') });
+        await page.close();
+      }
+    }
+  } finally { await browser.close(); }
+  const rows = names.map((k) => '<h2>' + SCREENS[k].n + '</h2><div class="row">' + SIZES.map((s) =>
+    '<figure><img src="' + s.id + '/' + k + '.png" style="height:' + Math.round(360 * Math.min(1, 1106 / s.h)) + 'px"><figcaption>' + s.n + ' · ' + s.w + '×' + s.h + '</figcaption></figure>').join('') + '</div>').join('');
+  fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Tablet i desktop</title><style>body{font:14px system-ui;background:#222;color:#eee;margin:16px}.row{display:flex;gap:12px;overflow-x:auto;align-items:flex-start}figure{margin:0}img{border:1px solid #555;display:block}figcaption{font-size:12px;color:#aaa;margin-top:4px}</style>' + rows);
+  console.log(names.length * SIZES.length + ' snimki u ' + out + (errors.length ? '\npogreške stranice:\n' + errors.join('\n') : '\npogreške stranice: 0'));
+  if (errors.length) process.exitCode = 1;
+})();
