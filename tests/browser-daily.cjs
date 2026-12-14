@@ -14,14 +14,35 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
 (async () => {
   const srv = await import('../server/daily.mjs');
   const DATA = new Function(fs.readFileSync(path.join(root, 'data', 'questions.js'), 'utf8') + ';return DATA')();
-  const browser = await pw[engine].launch(engine === 'chromium' ? { executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] } : {});
+  const launch = () => pw[engine].launch(engine === 'chromium' ? { executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] } : {});
+  // pad preglednika ili stranice (Playwright ga javlja događajem; čekanje koje je u tijeku ponekad samo istekne)
+  let crashSeen = false;
+  const launchWatched = async () => { const b = await launch(); b.on('disconnected', () => { crashSeen = true; }); return b; };
+  let browser = await launchWatched();
+  // WebKit za Linux (Playwright, WPE) povremeno se sruši u vlastitoj niti ThreadedCompositor (segfault u libWPEWebKit, zapis u dmesg;
+  // isto i na main od v199, neovisno o zvuku, iscrtavanju i broju konteksta). Tada se samo taj dio scenarija ponovi u novom pregledniku.
+  // Neuspjela provjera (assert) ili istek čekanja bez pada preglednika i dalje odmah ruše test; ponavlja se samo pad samog preglednika.
+  const crashed = (e) => /Target page, context or browser has been closed|Target crashed|Browser has been closed|Page crashed/i.test(String((e && e.message) || e));
+  const step = async (name, fn) => {
+    for (let a = 1; ; a++) {
+      crashSeen = false;
+      try { return await fn(); } catch (e) {
+        if (engine !== 'webkit' || a >= 4 || !(crashed(e) || crashSeen)) throw e;
+        console.warn('WebKit se srušio (' + name + '); taj dio se ponavlja u novom pregledniku, pokušaj ' + (a + 1));
+        // zatvaranje srušenog preglednika zna visjeti: najviše 5 s, zatim novi preglednik
+        const old = browser; old.removeAllListeners('disconnected');
+        await Promise.race([old.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
+        browser = await launchWatched(); console.warn('novi preglednik spreman (' + name + ')');
+      }
+    }
+  };
   try {
     // Svaki kontekst ima svoj server; vrijeme servera je vrijeme stranice (lažni sat)
     const open = async (day, vp, opts = {}) => {
       const ctx = await browser.newContext({ viewport: vp, hasTouch: true }), page = await ctx.newPage(), errors = [];
       const core = opts.core || new srv.DailyCore(new srv.MemoryStore(), undefined, DATA);
       const net = { down: false, calls: [] };
-      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('pageerror', (e) => errors.push(e.message)); page.on('crash', () => { crashSeen = true; });
       await page.clock.install({ time: new Date(day + 'T10:00:00+01:00') });
       await page.addInitScript((sec) => { window.__shared = []; try { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); } catch (e) {}
         try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__shared.push(t); } }, configurable: true }); } catch (e) {}
@@ -83,7 +104,7 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
 
     for (const vp of [{ width: 390, height: 664 }, { width: 320, height: 553 }]) {
       // na 320 px umjesto prvog dana ide 4. dan (Krčmareva procjena), da test ne traje dulje
-      for (const day of vp.width === 390 ? ['2026-12-06', '2026-12-07', '2026-12-08'] : ['2026-12-07', '2026-12-08', '2026-12-09']) {
+      for (const day of vp.width === 390 ? ['2026-12-06', '2026-12-07', '2026-12-08'] : ['2026-12-07', '2026-12-08', '2026-12-09']) await step(vp.width + ' px, ' + day, async () => {
         const t = await open(day, vp), p = t.page;
         const n = await p.evaluate(() => MZ_DAILY.homeInfo().n);
         assert.ok((await p.textContent('#daily')).includes('Dnevna tura #' + n));
@@ -143,11 +164,11 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
         assert.equal(await p.locator(G + '[data-dl="go"]').count(), 0);
         assert.equal(t.errors.length, 0, t.errors.join('|'));
         await t.ctx.close();
-      }
+      });
     }
 
     // Istek vremena i nastavak nakon osvježavanja: vrijeme ne kreće ispočetka (dan 2 počinje emoji zagonetkom, 25 s)
-    {
+    await step('istek vremena i nastavak', async () => {
       const t = await open('2026-12-07', { width: 390, height: 664 }), p = t.page;
       await p.click('#daily'); await nameIn(p, 'Spori'); await p.waitForSelector('#app[data-v="intro"]'); await p.click(G + '[data-dl="go"]'); await p.waitForSelector('#app[data-v="task"]');
       const T0 = await p.evaluate(() => Date.now()); await p.clock.runFor(10000);
@@ -165,9 +186,9 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
       assert.equal(await p.locator('.dl-prog .g0').count(), 2, 'oba zadatka bez odgovora su 🟥');
       assert.equal(t.errors.length, 0, t.errors.join('|'));
       await t.ctx.close();
-    }
+    });
     // Nova tura u ponoć: rezultat jučerašnje ture zamjenjuje se novom turom, serija ostaje
-    {
+    await step('nova tura u ponoć', async () => {
       const core = new srv.DailyCore(new srv.MemoryStore(), undefined, DATA), sec = 'test-secret-abcdefghijklmnop';
       core.now = () => Date.parse('2026-12-06T09:00:00+01:00');
       await core.handle('name', { sec, name: 'Jučer' }); await core.handle('start', { sec });
@@ -179,9 +200,9 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
       assert.ok((await p.textContent('.dl-t')).includes('#2'));
       assert.ok((await p.textContent('.dl-streak')).includes('1'), 'serija se vidi uz novu turu');
       await t.ctx.close();
-    }
+    });
     // Bez mreže: jasna poruka i ponovni pokušaj; promjena nadimka i brisanje podataka
-    {
+    await step('bez mreže', async () => {
       const t = await open('2026-12-06', { width: 320, height: 553 }), p = t.page;
       t.net.down = true;
       await p.click('#daily'); await p.waitForSelector('#app[data-v="err"]'); await fits(p, 'bez mreže');
@@ -189,8 +210,8 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
       t.net.down = false;
       await p.click(G + '[data-dl="retry"]'); await nameIn(p, 'Mreža'); await p.waitForSelector('#app[data-v="intro"]');
       await t.ctx.close();
-    }
-    {
+    });
+    await step('nadimak i brisanje podataka', async () => {
       const core = new srv.DailyCore(new srv.MemoryStore(), undefined, DATA), sec = 'test-secret-zyxwvutsrqponml';
       core.now = () => Date.parse('2026-12-06T09:00:00+01:00');
       await core.handle('name', { sec, name: 'Stari' }); await core.handle('start', { sec });
@@ -212,9 +233,9 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
       assert.ok(![...core.store.players.values()].some((r) => r.name === 'Novi'), 'igrač je obrisan sa servera');
       assert.equal(t.errors.length, 0, t.errors.join('|'));
       await t.ctx.close();
-    }
+    });
     // Moja krčma: pozivnica poveznicom, prihvaćanje prije prve ture, kod upisan ručno, uklanjanje; postotak nakon zadatka
-    {
+    await step('Moja krčma', async () => {
       const core = new srv.DailyCore(new srv.MemoryStore(), undefined, DATA), secA = 'krcma-ana-abcdefghijklmn', secC = 'krcma-cvita-abcdefghijkl';
       core.now = () => Date.parse('2026-12-06T09:00:00+01:00');
       await core.handle('name', { sec: secA, name: 'Ana' }); await core.handle('name', { sec: secC, name: 'Cvita' });
@@ -271,7 +292,7 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
       assert.deepEqual(ka, ['Ana', 'Bruno']);
       assert.equal(t.errors.length, 0, t.errors.join('|'));
       await t.ctx.close();
-    }
+    });
     console.log(engine + ': dnevna tura (nadimak, 390 i 320 px, tri vrste dana, procjena, duh prijatelja, ljestvica, istek vremena, nastavak, ponoć, bez mreže, brisanje, dijeljenje, krčma)');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
