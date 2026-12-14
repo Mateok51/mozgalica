@@ -1,5 +1,7 @@
 // Snimke ekrana mobitelskog prikaza na tabletu i računalu (i mobitel radi usporedbe), za skill tablet-desktop.
 // Pokretanje: CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/wide-shots.cjs [izlazna mapa] [ekrani,odvojeni,zarezom]
+// Okolina: SIZES=mobitel,laptop (samo te veličine), CSS=<datoteka> (probni CSS za varijantu, ubacuje se nakon crtanja),
+// DUMP=1 (ispiše strukturu #app, za pisanje probnog CSS-a).
 // Izlaz: <mapa>/<veličina>/<ekran>.png i <mapa>/index.html (svi ekrani po veličinama, za pregled jednim pogledom).
 // Stanja dolaze iz jezgre igre (kao u testovima), bez servera i mreže; vanjski zahtjevi se odbijaju.
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), crypto = require('node:crypto');
@@ -48,7 +50,8 @@ const SCREENS = {
   const names = Object.keys(SCREENS).filter((k) => !only.length || only.includes(k));
   const errors = [];
   try {
-    for (const s of SIZES) {
+    const pick = (process.env.SIZES || '').split(',').filter(Boolean);
+    for (const s of SIZES.filter((x) => !pick.length || pick.includes(x.id))) {
       fs.mkdirSync(path.join(out, s.id), { recursive: true });
       for (const k of names) {
         const page = await browser.newPage({ viewport: { width: s.w, height: s.h } });
@@ -64,15 +67,18 @@ const SCREENS = {
         await page.goto('http://game.test/');
         await page.waitForTimeout(300);
         if (!SCREENS[k].home) await page.evaluate((d) => window.testUI(d), SCREENS[k].d());
+        if (process.env.CSS) { await page.addStyleTag({ content: fs.readFileSync(process.env.CSS, 'utf8') }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); }
         await page.waitForTimeout(900);
+        if (process.env.DUMP) console.log(s.id + '/' + k + '\n' + await page.evaluate(() => { const walk = (e, d) => d > 6 ? '' : '  '.repeat(d) + e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + '\n' + [...e.children].map((c) => walk(c, d + 1)).join(''); return walk(document.querySelector('#app'), 0); }));
         await page.screenshot({ path: path.join(out, s.id, k + '.png') });
         await page.close();
       }
     }
   } finally { await browser.close(); }
+  const shown = SIZES.filter((x) => !(process.env.SIZES || '') || process.env.SIZES.split(',').includes(x.id));
   const rows = names.map((k) => '<h2>' + SCREENS[k].n + '</h2><div class="row">' + SIZES.map((s) =>
     '<figure><img src="' + s.id + '/' + k + '.png" style="height:' + Math.round(360 * Math.min(1, 1106 / s.h)) + 'px"><figcaption>' + s.n + ' · ' + s.w + '×' + s.h + '</figcaption></figure>').join('') + '</div>').join('');
   fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Tablet i desktop</title><style>body{font:14px system-ui;background:#222;color:#eee;margin:16px}.row{display:flex;gap:12px;overflow-x:auto;align-items:flex-start}figure{margin:0}img{border:1px solid #555;display:block}figcaption{font-size:12px;color:#aaa;margin-top:4px}</style>' + rows);
-  console.log(names.length * SIZES.length + ' snimki u ' + out + (errors.length ? '\npogreške stranice:\n' + errors.join('\n') : '\npogreške stranice: 0'));
+  console.log(names.length * shown.length + ' snimki u ' + out + (errors.length ? '\npogreške stranice:\n' + errors.join('\n') : '\npogreške stranice: 0'));
   if (errors.length) process.exitCode = 1;
 })();
