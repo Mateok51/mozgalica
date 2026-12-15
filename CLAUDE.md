@@ -157,3 +157,11 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 
 - Izlaz s početnog ekrana (preglednik i PWA): bez prozora „Izaći iz igre?”, jer se igra ne može zatvoriti iz koda, pa bi potvrda svejedno tražila još jedan „natrag”. Prvi „natrag” pokaže „Pritisni natrag još jednom za izlaz” (`exitHint` u `BACK`, stranica ostaje na `mzBase` bez čuvara), drugi odmah izlazi; nakon 2,6 s čuvar se vraća. APK i dalje ima vlastitu potvrdu (`MainActivity`), koja izlazi odmah. Test: `tests/browser-game-menu.cjs`.
 - Izazov vođi (`krChallenge`): kratka kartica (naslov, „A → B”, dvije pločice s ulogom: izazivaču Pobjeda/Poraz, ostalima Izazivač/Vođa); pravila konopa objašnjava najava dvoboja. Dok izazivač odlučuje, Nastavi nema (prije je nevidljiva tipka držala mjesto i stiskala ploču), nakon odluke gumbi nestaju. Ploča u `mb-scroll` ima visinu od cijelih redaka i pomiče se po retku (`__pitch` u `fitScreen`). Protu-zoom kartice je najviše 1,15 (`.phone .kr-card`), inače se na malom mobitelu ekran smanjivao do najmanjeg mjerila. Snimke: `tools/wide-shots.cjs` `plocaIzazov`, `plocaIzazovDa`, `plocaIzazovCeka`.
+- Ploča bodova: redak sa značkama (`.gain.has-b`) ima bodove gore uz ime, a dobitak i značke cijelom širinom donjeg reda (prije su se „S dna na vrh” i ulog rezali na stupcu bodova).
+- Natpis kategorije na mobitelu: skriveni broj odbrojavanja (`#tnum`) je izvan toka, pa se natpis ne pomiče dok se broj mijenja ili nestane.
+- Isto pitanje zadržava mjerilo i dok je otvoreno (`questionFit` vrijedi za `question` i `reveal`; smije se samo smanjiti): odgovori su rasli kad bi nestao natpis „Brže = više bodova!”.
+- Odabir moći i mete: bez police s likovima.
+- Otkrivanje mini igre (`chalReveal`, Što misli većina, Poveži/Razvrstaj): ploča bodova u istim drvenim retcima kao nakon pitanja (`.rv-b.mg-b`, bez odgođenog ulaska). Zapečaćeni svitak: retci s brojem, točnim odgovorom, tragom u jednom retku i mojim ishodom (✓ +bodovi / ✗) svijetlim slovima.
+- Polica na mobitelu (bez `.up`/`.two-col`) podignuta 34 px iznad svijeća donjeg ukrasa i ima meku sjenu na zidu ispod daske.
+- `tools/wide-shots.cjs`: `WAIT=<ms>` (čekanje prije snimke, zadano 900), zasloni `plocaSdna`, `svitakRez`.
+

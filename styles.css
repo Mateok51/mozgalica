@@ -4643,3 +4643,31 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 #app .pk-inv.kr-ch .kr-st b { font-weight: 900; margin-left: 2px; }
 #app .pk-inv.kr-ch .kr-st .kr-w b { color: #9fe27a; }
 #app .pk-inv.kr-ch .kr-st .kr-l b { color: #ff9a7a; }
+/* v209: skriveni broj odbrojavanja ne zauzima mjesto pokraj natpisa kategorije (natpis se pomicao dok se broj mijenjao ili nestao) */
+.phone .p-top:not(:has(.p-me)) > #tnum, .phone .p-top:not(:has(.p-me)) > #dlnum { position: absolute; right: 0; top: 0; pointer-events: none; }
+/* v209: redak sa značkama (ulog, niz, S dna na vrh…): bodovi gore uz ime, dobitak i značke cijelom širinom donjeg reda
+   (prije su se značke rezale na rubu stupca s bodovima) */
+#app.phone .rv-b .mboard .rank-row:has(.gain.has-b) { grid-template-areas: "pos av nm sc" "pos av gain gain"; }
+#app.phone .rv-b .mboard .rank-row:has(.gain.has-b) .sc { align-self: end; }
+#app.phone .mboard .rank-row .gain.has-b { overflow: visible; }
+/* v209: otkrivanje Zapečaćenog svitka na mobitelu: kratki retci (broj, točan odgovor, trag u jednom retku, moj ishod desno), svijetla slova */
+#app .sv-sol .sv-row { min-height: 0; padding-top: 6px; padding-bottom: 6px; gap: 10px; }
+#app .sv-sol .sv-row .n { flex: none; }
+#app .sv-sol .sv-row .nm-q { display: flex; flex-direction: column; gap: 1px; }
+#app .sv-sol .sv-row .sv-a { font: 400 1.02rem/1.15 var(--font-display); color: #fff1d2; text-shadow: 0 1.5px 0 #3a1e08; }
+#app .sv-sol .sv-row small { display: block; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 0.74rem/1.2 var(--font-body); color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; opacity: 0.9; }
+#app .sv-sol .sv-row .sv-me, #app .sv-sol .sv-row .sv-who { flex: none; font: 900 0.95rem/1 var(--font-body); white-space: nowrap; text-shadow: 0 1.5px 0 #1f1208; }
+#app .sv-sol .sv-row.ok .sv-me { color: #9fe07a; }
+#app .sv-sol .sv-row.bad .sv-me { color: #ff8f72; }
+#app .sv-sol .sv-row.none .sv-me { color: rgba(243, 227, 196, 0.6); }
+#app .sv-sol .sv-row .sv-who { max-width: 40%; overflow: hidden; text-overflow: ellipsis; font-size: 0.8rem; color: #f3dfb6; }
+/* ploča bodova na otkrivanju mini igre: isti drveni retci kao nakon pitanja, vidljiva odmah (bez odgođenog ulaska iz faze reveal) */
+.rv-b.mg-b { opacity: 1; animation: none; }
+/* v209: polica iznad svijeća donjeg ukrasa (nosači su sezali do plamena) i uklopljena u zid: meka sjena na zidu ispod daske,
+   blaža i toplija rasvjeta umjesto oštrog ruba (prije je izgledala kao naljepnica) */
+#app.phone:not(.up):not(.two-col) > .bar-row { margin-bottom: 34px; }
+.phone .bar-row::before {
+  background: url("ui/shelf.webp") center top / 100% auto no-repeat,
+    linear-gradient(180deg, rgba(14, 6, 1, 0.78), rgba(14, 6, 1, 0.3) 45%, rgba(14, 6, 1, 0)) center 15px / 92% 30px no-repeat,
+    radial-gradient(50% 45% at 50% 40%, rgba(18, 8, 2, 0.5), rgba(18, 8, 2, 0.22) 55%, rgba(18, 8, 2, 0) 100%) center 10px / 104% 80% no-repeat;
+  filter: drop-shadow(0 7px 9px rgba(12, 5, 1, 0.55)) brightness(0.9) saturate(0.92) sepia(0.06); }

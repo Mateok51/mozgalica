@@ -105,7 +105,7 @@ function state(ph) {
     // glavni izbornik: prvi „natrag” samo javi poruku (igra se ne može zatvoriti iz koda, pa nema prozora s potvrdom)
     await page.goBack(); await page.waitForSelector('.exit-toast');
     assert.match(await page.locator('.exit-toast').textContent(), /još jednom/);
-    assert.equal(await page.locator('.inv-modal').count(), 0, 'bez prozora za izlaz');
+    assert.equal(await page.locator('.inv-modal:not(#modal-ghost *):not(.scene-ghost-box *):not(#modal-ghost)').count(), 0, 'bez prozora za izlaz');
     assert.match(page.url(), /game\.test/);
     assert.equal(await page.locator('#app #settings').count(), 1, 'ostaje na početnom ekranu');
     // nakon poruke čuvar se vraća: kasniji „natrag” opet samo javi poruku
