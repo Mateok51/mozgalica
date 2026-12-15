@@ -32,7 +32,7 @@ const CFG = {
   ansGrace: 3000, inMax: 4000,
   // izazov vođi: trajanje najave i rezultata
   // upute: nema odbrojavanja, kreće kad svi potvrde; howtoMax je samo nevidljiva sigurnosna granica (npr. netko ode od mobitela)
-  howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24, num: 40, numN: 2, sv: 45,
+  howto: 7, howtoShort: 3.5, howtoMax: 180, order: 25, hilo: 45, blitz: 30, maj: 18, majReveal: 6, majN: 3, ulj: 25, uljVote: 20, uljReveal: 7, hiloN: 8, blitzN: 24, num: 30, numN: 1, sv: 45,
   chal: null, varMax: 2,
   // Smart Game Director (raspored, nikad ishod): udio mini-igara u regularnom dijelu, početak bez posebnih bitaka (udio),
   // najviše posebnih u zadnjih fcLast, broj posebnih bitaka, pomak izazova unutar runde, slabije ponavljanje iste skupine/vrste, težine vrsta
@@ -121,11 +121,14 @@ const KIND = { who: 'assoc', emoji: 'assoc', order: 'logic', hilo: 'logic', sort
 const DATA_KEY = { who: 'who', emoji: 'emoji', order: 'order', hilo: 'hilo', blitz: 'tf', maj: 'maj', sort: 'sort', link: 'link' };
 HOWTO.uljez = { n: 'Uljez u krčmi', i: '🎭', r: ['Odaberi dva pojma uz temu. Uljez ne zna temu.', 'Zatim pogodi tko je uljez.'] };
 KIND.uljez = 'social'; DATA_KEY.uljez = 'ulj'; CHALLENGES.push('uljez');
-// Brojčane igre (zajednička faza 'num', Krčmareva procjena): broj ili godinu pogađaš u 3 pokušaja; nakon svakog
-// server kaže smjer (više/manje) i blizinu (🎯 pogodak, 🔥 blizu, 🌡️ toplo, 🧊 hladno). Točan broj ostaje na serveru do otkrivanja.
-HOWTO.est = { n: 'Krčmareva procjena', i: '📏', r: ['Pogodi broj u 3 pokušaja: ⬆️⬇️ i 🔥🌡️🧊.', 'Pogodak iz prvog +300, drugog +250, trećeg +200.'] };
-HOWTO.god = { n: 'Koje godine?', i: '📜', r: ['Pogodi godinu u 3 pokušaja: ⬆️⬇️ i 🔥🌡️🧊.', 'Pogodak (±2 godine) +300, +250 ili +200.'] };
-// Blizina pokušaja: 3 = 🎯 pogodak, 2 = 🔥 blizu, 1 = 🌡️ toplo, 0 = 🧊 hladno (godine u godinama, procjena u postotku točnog broja).
+// Brojčane igre (zajednička faza 'num', Krčmareva procjena i Koje godine?): broj ili godinu upisuješ na mobitelu. Točan broj
+// ostaje na serveru do otkrivanja.
+HOWTO.est = { n: 'Krčmareva procjena', i: '📏', r: ['Jedno pitanje, jedan odgovor: upiši broj.', 'Najbliži +300, drugi +200, treći +100.'] };
+HOWTO.god = { n: 'Koje godine?', i: '📜', r: ['Jedno pitanje, jedan odgovor: upiši godinu.', 'Najbliži +300, drugi +200, treći +100.'] };
+// Obična partija (od v207): jedan odgovor po pitanju, bez povratne informacije; bodove dobivaju najbliži (NUM_RANK po poretku
+// udaljenosti, jednako udaljeni dijele mjesto). Tri pokušaja s ⬆️⬇️ i blizinom ostaju samo u dnevnoj turi (server/daily.mjs).
+const NUM_RANK = [300, 200, 100];
+// Dnevna tura (3 pokušaja): blizina pokušaja 3 = 🎯 pogodak, 2 = 🔥 blizu, 1 = 🌡️ toplo, 0 = 🧊 hladno (godine u godinama, procjena u postotku točnog broja).
 // Iste granice koristi dnevna tura (server/daily.mjs, NUM_HEAT); tests/num-games.test.cjs provjerava da su jednake.
 const NUM_TRIES = 3;
 const NUM_HEAT = { god: [2, 5, 20], est: [0.05, 0.15, 0.5] };
@@ -133,16 +136,6 @@ function numHeat(k, a, g) {
   const d = Math.abs(g - a), t = NUM_HEAT[k === 'god' ? 'god' : 'est'];
   const x = k === 'god' ? d : (a > 0 ? d / a : (d === 0 ? 0 : Infinity));
   return x <= t[0] ? 3 : x <= t[1] ? 2 : x <= t[2] ? 1 : 0;
-}
-// pokušaji jednog zadatka su gotovi nakon pogotka ili trećeg pokušaja
-function numDone(k, a, r) { return r.length >= NUM_TRIES || r.some((g) => numHeat(k, a, g) === 3); }
-// bodovi zadatka: pogodak iz 1./2./3. pokušaja 300/250/200; bez pogotka po zadnjem pokušaju 🔥 100, 🌡️ 50
-function numScore(k, a, r) {
-  if (!Array.isArray(r) || !r.length) return 0;
-  const hit = r.findIndex((g) => numHeat(k, a, g) === 3);
-  if (hit >= 0) return [300, 250, 200][hit] || 0;
-  const h = numHeat(k, a, r[r.length - 1]);
-  return h === 2 ? 100 : h === 1 ? 50 : 0;
 }
 KIND.est = 'know'; KIND.god = 'know'; DATA_KEY.est = 'est'; DATA_KEY.god = 'god'; CHALLENGES.push('est', 'god');
 // Zapečaćeni svitak: rečenica s ugniježđenim zagradama [vanjsko [unutarnje]]. Igrač otvara pečate iznutra prema van:
@@ -365,17 +358,17 @@ function createGame(o) {
           const a = inp.r;
           if (a.length > L0.length) return false;
           const rows = a.map((x) => (x === null ? [] : Array.isArray(x) ? x : [x]));
-          if (!rows.every((r) => r.length <= NUM_TRIES && r.every(okN))) return false;
-          p.nmA = L0.map((x, i) => { const r = rows[i] || [], h = r.findIndex((g) => numHeat(k, x.a, g) === 3); return h >= 0 ? r.slice(0, h + 1) : r.slice(); });
+          if (!rows.every((r) => r.length <= 1 && r.every(okN))) return false;
+          p.nmA = L0.map((x, i) => (rows[i] || []).slice());
           if (inp.p === 1) { p.lastIn = ''; return 'partial'; }
           break;
         }
-        // jedan pokušaj: { i: zadatak, g: broj }; zadaci idu redom, točan broj igrač ne dobiva, samo smjer i blizinu (priv)
-        const i = inp.i, g = inp.g, cur = p.nmA.findIndex((r, j) => !numDone(k, L0[j].a, r));
-        if (!isInt(i) || i !== cur || !okN(g) || p.nmA[i].includes(g)) return false;
-        p.nmNew = 1; p.nmA[i] = p.nmA[i].concat(g);
-        if (p.nmA.every((r, j) => numDone(k, L0[j].a, r))) break;
-        p.lastIn = ''; return 'fb';
+        // jedan odgovor po zadatku: { i: zadatak, g: broj }; zadaci idu redom, bez povratne informacije do otkrivanja
+        const i = inp.i, g = inp.g, cur = p.nmA.findIndex((r) => !r.length);
+        if (!isInt(i) || i !== cur || !okN(g)) return false;
+        p.nmNew = 1; p.nmA[i] = [g];
+        if (p.nmA.every((r) => r.length)) break;
+        p.lastIn = ''; return 'partial';
       }
       case 'svitak': {
         const l = G.sv.l, ok = (c) => isInt(c) && c >= 0 && c < 4;
@@ -1063,12 +1056,19 @@ function createGame(o) {
     for (const p of list()) { p.nmA = list0.map(() => []); p.nmNew = 0; p.gained = 0; p.cnt = 0; }
     setPhase('num', decisionSecs(k, cfg.num, 50));
   }
+  // najbliži pobjeđuje: poredak po udaljenosti od točnog broja (jednako udaljeni dijele mjesto: 1., 1., 3.)
+  function numRanks(i) {
+    const x = G.nm.list[i], d = list().map((p) => { const r = (p.nmA || [])[i] || []; return r.length ? { pid: p.pid, d: Math.abs(r[0] - x.a) } : null; }).filter(Boolean);
+    const out = {}; for (const y of d) out[y.pid] = 1 + d.filter((z) => z.d < y.d).length;
+    return out;
+  }
   function scoreNum() {
+    const R0 = G.nm.list.map((_, i) => numRanks(i));
     scoreRun('numReveal', (p) => {
-      const a = p.nmA || [];
-      const pts = G.nm.list.map((x, i) => numScore(G.nm.k, x.a, a[i]));
-      p.cnt = G.nm.list.filter((x, i) => (a[i] || []).some((g) => numHeat(G.nm.k, x.a, g) === 3)).length;
-      p.nmP = pts;
+      const rk = R0.map((r) => r[p.pid] || 0);
+      const pts = rk.map((r) => (r ? NUM_RANK[r - 1] || 0 : 0));
+      p.cnt = rk.filter((r) => r === 1).length;
+      p.nmP = pts; p.nmR = rk;
       return pts.reduce((s, v) => s + v, 0);
     });
   }
@@ -1381,22 +1381,29 @@ function createGame(o) {
     }
     if (wp && G.throne) wl = G.tieWin === W ? 'Osvaja prijestolje u izjednačenju!' : (wp.tq0r || 1) > 1 ? 'Preuzima Krčmarovo prijestolje u završnom obračunu!' : 'Čuva Krčmarovo prijestolje do kraja!';
     // kratka priča iz odabranih događaja (predlošci; nikad ne tvrdi uzrok pobjede)
-    const by = (k) => picked.find((x) => x.k === k), v = (T.turn + n) % 2;
+    // rečenice se biraju nasumce iz više inačica (legende se slože jednom po partiji), da priča nije uvijek ista
+    const by = (k) => picked.find((x) => x.k === k), one = (a) => a[rnd(a.length)];
     const ev = [];
     const c1 = by('cb'), r1 = by('rv'), k1 = by('bet'), q1 = by('st') || by('acc');
-    if (r1 && ev.length < 3) ev.push(nmL(r1.who[0]) + ' i ' + nmL(r1.who[1]) + ' cijelu večer ne daju jedno drugom mira.');
-    if (c1 && ev.length < 3) ev.push(c1.line.indexOf('vrha') >= 0 ? nmL(c1.who[0]) + ' se s dna penje sve do vrha ljestvice.' : nmL(c1.who[0]) + ' kreće s dna, ali ne odustaje.');
-    if (k1 && ev.length < 3) ev.push(nmL(k1.who[0]) + ' riskira i odnosi zlato iz uloga.');
-    if (q1 && ev.length < 2) ev.push(nmL(q1.who[0]) + ' odgovara kao da zna pitanja unaprijed.');
+    if (r1 && ev.length < 3) { const a = nmL(r1.who[0]), b = nmL(r1.who[1]);
+      ev.push(one([a + ' i ' + b + ' cijelu večer ne daju jedno drugom mira.', a + ' i ' + b + ' cijelu se večer prestižu za šankom.', 'Između ' + a + ' i ' + b + ' iskri od prvog do zadnjeg pitanja.', a + ' i ' + b + ' vode dvoboj koji je pratila cijela krčma.'])); }
+    if (c1 && ev.length < 3) { const a = nmL(c1.who[0]);
+      ev.push(c1.line.indexOf('vrha') >= 0 ? one([a + ' se s dna penje sve do vrha ljestvice.', a + ' kreće sa začelja i završava na vrhu.', 'Nitko ne vjeruje da ' + a + ' može s dna do vrha. A ipak.'])
+        : one([a + ' kreće s dna, ali ne odustaje.', a + ' dugo kaska za ostalima, a onda se probudi.', a + ' iz zadnjeg reda polako grabi prema vrhu.'])); }
+    if (k1 && ev.length < 3) { const a = nmL(k1.who[0]);
+      ev.push(one([a + ' riskira i odnosi zlato iz uloga.', a + ' stavlja sve na jednu kartu i ne kaje se.', 'Hrabri ulog donosi ' + a + ' pun džep zlata.'])); }
+    if (q1 && ev.length < 2) { const a = nmL(q1.who[0]);
+      ev.push(one([a + ' odgovara kao da zna pitanja unaprijed.', a + ' niže točne odgovore kao od šale.', 'Krčmar se pita je li ' + a + ' potajno vidio pitanja.'])); }
+    const crown = (wl.indexOf('napete') >= 0 ? one(['Nakon napete završnice krunu nosi ', 'U napetoj završnici krunu odnosi ']) : one(['Krunu na kraju nosi ', 'Na kraju krunu odnosi ', 'Kad se prašina slegne, krunu nosi '])) + (wp ? wp.name : '') + '.';
     let story;
-    if (!wp) story = 'Još jedna večer u krčmi je za nama.';
-    else if (ev.length >= 2) story = [['Večer je počela mirno, ali nije dugo ostala takva.', 'Od prvog pitanja krčma je brujala.'][v]].concat(ev, [(wl.indexOf('napete') >= 0 ? 'Nakon napete završnice krunu nosi ' : 'Krunu na kraju nosi ') + wp.name + '.',
-      ['Ova krčma dugo će pamtiti večerašnje goste!', 'Jedni su tražili slavu, drugi zlato, a neki su samo pokušavali preživjeti.'][v]]).join(' ');
-    else if (ev.length === 1) story = ev[0] + ' Krunu na kraju nosi ' + wp.name + '. ' + ['Ova krčma dugo će pamtiti ovu večer!', 'Krčmar briše šank i smiješi se.'][v];
-    else story = 'Još jedna napeta večer u krčmi! Krunu nosi ' + wp.name + ', ali ostali pružaju ozbiljan otpor.';
+    if (!wp) story = one(['Još jedna večer u krčmi je za nama.', 'Svijeće dogorijevaju, a krčma se polako prazni.']);
+    else if (ev.length >= 2) story = [one(['Večer je počela mirno, ali nije dugo ostala takva.', 'Od prvog pitanja krčma je brujala.', 'Tek što je krčmar natočio prvu turu, počelo je nadmetanje.', 'Vani pada snijeg, a unutra se vodi pravi rat znanja.', 'Nitko nije očekivao ovakvu večer.', 'Za šankom se okupila družina i odmah je zaiskrilo.'])].concat(ev, [crown,
+      one(['Ova krčma dugo će pamtiti večerašnje goste!', 'Jedni su tražili slavu, drugi zlato, a neki su samo pokušavali preživjeti.', 'Krčmar briše šank i već zapisuje ovu večer u svoju knjigu.', 'Pjesme o ovoj večeri pjevat će se još dugo.', 'Do sljedeće večeri, kad se karte opet dijele ispočetka.'])]).join(' ');
+    else if (ev.length === 1) story = ev[0] + ' ' + crown + ' ' + one(['Ova krčma dugo će pamtiti ovu večer!', 'Krčmar briše šank i smiješi se.', 'Netko već traži revanš.', 'Šank je ostao pun, a priče tek počinju.']);
+    else story = one(['Još jedna napeta večer u krčmi! Krunu nosi ' + wp.name + ', ali ostali pružaju ozbiljan otpor.', 'Bila je to večer bez predaha. Krunu odnosi ' + wp.name + ', a ostali već traže revanš.', 'Pitanje po pitanje, korak po korak, a krunu na kraju odnosi ' + wp.name + '.']);
     let kl = '';
     if (wp) {
-      const sec2 = sorted.find((p) => p.pid !== W), v2 = (T.turn + n) % 2;
+      const sec2 = sorted.find((p) => p.pid !== W), v2 = rnd(2);
       const cb2 = n >= 3 && T.lowRank[W] === n && (T.worst[W] || 0) >= 800;
       const tight2 = G.throne ? !!(sec2 && wp.score - sec2.score <= 1500) || !!G.tieWin : G.crownWin === W || (sec2 && wp.fstep - sec2.fstep <= 1);
       const dom2 = (T.leadTurns[W] || 0) >= Math.max(3, T.turn * 0.7);
@@ -2046,7 +2053,7 @@ function createGame(o) {
     const answers = p0 && !p0.bot && fields[G.ph] && p0[fields[G.ph]];
     if (Array.isArray(answers)) pr = Object.assign(pr || { note: p0.note }, { progress: { s: G.s, ph: G.ph, r: answers.slice() } });
     // Krčmareva procjena: za svaki pokušaj smjer (1 = više, -1 = manje, 0 = pogodak) i blizina; točan broj ne
-    if (p0 && !p0.bot && G.ph === 'num' && G.nm && Array.isArray(p0.nmA)) pr = Object.assign(pr || { note: p0.note }, { nmF: G.nm.list.map((x, i) => (p0.nmA[i] || []).map((g) => { const h = numHeat(G.nm.k, x.a, g); return [g, h === 3 ? 0 : g < x.a ? 1 : -1, h]; })) });
+    if (p0 && !p0.bot && G.ph === 'num' && G.nm && Array.isArray(p0.nmA)) pr = Object.assign(pr || { note: p0.note }, { nmF: G.nm.list.map((x, i) => (p0.nmA[i] || []).map((g) => [g, 0, -1])) });   // samo moj odgovor, bez smjera i blizine do otkrivanja
     // Zapečaćeni svitak: trenutni sloj (tekst i ponuđeni odgovori) i dosadašnji odabiri s točnim odgovorom; sljedeći slojevi ostaju na serveru
     if (p0 && !p0.bot && G.ph === 'svitak' && G.sv) { const a = p0.svA || [], l = G.sv.l, i = a.length; pr = Object.assign(pr || { note: p0.note }, { svF: { i, t: svStage(G.sv.t, l, i), o: i < l.length ? l[i].o : null, h: a.map((c, j) => [c, c === l[j].a ? 1 : 0, l[j].o[l[j].a]]) } }); }
     if (p0 && p0.cp && G.ph === 'reveal') pr = Object.assign(pr || { note: p0.note }, { cpt: p0.cpT || '' });
@@ -2085,16 +2092,10 @@ function createGame(o) {
     return 2000;
   }
   // bot pogađa kao igrač: prvi pokušaj s greškom, zatim se po strelici i blizini približava (bez savršenog prepolovljavanja)
+  // bot daje jedan odgovor: godine oko ±30, broj do otprilike dvostruko više ili manje
   function botNum(k, a) {
-    const out = [];
-    if (k === 'god') {
-      let e = Math.round((Math.random() - 0.5) * 90);
-      for (let t = 0; t < NUM_TRIES; t++) { const g = Math.max(0, Math.min(2100, a + e)); if (!out.includes(g)) out.push(g); if (numHeat(k, a, g) === 3) break; e = Math.round(e * (0.15 + Math.random() * 0.5)) * (Math.random() < 0.2 ? -1 : 1) || (Math.random() < 0.5 ? 3 : -3); }
-    } else {
-      let f = (Math.random() - 0.5) * 2.4;
-      for (let t = 0; t < NUM_TRIES; t++) { const g = Math.max(0, Math.round(a * Math.exp(f))); if (!out.includes(g)) out.push(g); if (numHeat(k, a, g) === 3) break; f = f * (0.15 + Math.random() * 0.5) * (Math.random() < 0.2 ? -1 : 1); }
-    }
-    return out;
+    if (k === 'god') return [Math.max(0, Math.min(2100, a + Math.round((Math.random() - 0.5) * 60)))];
+    return [Math.max(0, Math.round(a * Math.exp((Math.random() - 0.5) * 1.4)))];
   }
   function botInput(b) {
     const s = G.s;
@@ -2168,7 +2169,7 @@ function createGame(o) {
       if (ph === 'blitzReveal') e.x = p.bad;
       if (ph === 'majReveal') { e.mv = p.mjV; e.g = p.gained; }
       if (ph === 'uljezReveal') e.g = p.gained;
-      if (ph === 'numReveal') { e.g = p.gained; e.k = p.cnt; e.na = p.nmA || []; e.np = p.nmP || []; }
+      if (ph === 'numReveal') { e.g = p.gained; e.k = p.cnt; e.na = p.nmA || []; e.np = p.nmP || []; e.nr = p.nmR || []; }
       if (ph === 'svitakReveal') { e.g = p.gained; e.k = p.cnt; e.sa = p.svA || []; e.sp = p.svP || []; }
       if (G.throne && ph === 'reveal' && p.tst > 0) e.ts = p.tst;
       if (G.inFinale && !G.throne) { e.st = p.fstep; const so = stepOf(p.fu || 0); e.fu = p.fu || 0; e.fp = so.p; e.fr = so.r; if ((p.fu || 0) >= pyrTop() && p.fstep < cfg.steps) e.top = 1; if (ph === 'fr') { e.ug = p.ug; if (p.fb) e.fb = p.fb; } if (ph === 'fstart') e.fsc = p.fsc; }

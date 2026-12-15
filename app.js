@@ -1179,7 +1179,7 @@
         return true;
       }
       const tap = (sel) => { const el = $app.querySelector(sel); if (el) el.click(); return !!el; };
-      if (mode === 'home') { if (homeMenu) { tap('#homeBack'); return true; } return false; }
+      if (mode === 'home') { if (homeMenu) tap('#homeBack'); else openExitConfirm(); return true; }
       if (mode === 'join' || mode === 'hostform') { tap('#back'); return true; }
       if (mode === 'daily') { tap('[data-dl="back"]') || tap('[data-dl="home"]'); return true; }   // usred zadatka ostaje na zadatku
       openGameMenu();
@@ -1193,8 +1193,25 @@
     });
     addEventListener('pointerdown', arm, { capture: true }); addEventListener('keydown', arm, { capture: true });
     // povratak na zapis sa starim fragmentom (#KOD, #krcma-…) nije nova pozivnica
-    return { arm, recent: () => performance.now() - at < 800 };
+    // potvrđen izlaz: preskoči oba zapisa (čuvar i donji); instalirana aplikacija bez prethodne stranice pokuša se zatvoriti
+    const leave = () => { try { history.go(-2); } catch (e) {} setTimeout(() => { try { window.close(); } catch (e) {} }, 400); };
+    return { arm, leave, recent: () => performance.now() - at < 800 };
   })();
+  // Natrag na početnom ekranu: prije izlaska iz igre pita (kao u igrama); sigurna radnja je prva i označena
+  function openExitConfirm() {
+    if (document.getElementById('exitModal')) return;
+    const modal = document.createElement('div'); modal.id = 'exitModal'; modal.className = 'inv-modal';
+    modal.__returnFocus = document.activeElement;
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izlaz iz igre');
+    modal.innerHTML = '<div class="inv-card diag-card"><h2>Izaći iz igre?</h2><p>Trivia Tavern će se zatvoriti.</p><button class="btn" id="exNo">Ostani</button><button class="btn" id="exYes">Izađi</button></div>';
+    document.body.appendChild(modal);
+    const close = () => { modal.remove(); const f = modal.__returnFocus; if (f && f.isConnected && f.focus) f.focus({ preventScroll: true }); };
+    modal.querySelector('#exNo').onclick = close;
+    modal.querySelector('#exYes').onclick = () => { modal.remove(); BACK.leave(); };
+    modal.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+    modal.onclick = (e) => { if (e.target === modal) close(); };
+    modal.querySelector('#exNo').focus();
+  }
   // domaćin usred igre: preglednik pita prije osvježavanja ili zatvaranja kartice (igra bi se prekinula za sve)
   addEventListener('beforeunload', (e) => { const v = liveView(); if ((mode === 'host' || mode === 'hostp') && v && v.ph !== 'lobby' && v.ph !== 'final') { e.preventDefault(); e.returnValue = ''; } });
   function closeSeasonSettings(restoreFocus = true) {
@@ -1469,7 +1486,7 @@
       if (!n) { hostErr = 'Upiši svoje ime.'; return hostFormV(); }
       startHostPhone(n);
     };
-    bind('back', reset);
+    bind('back', () => { homeReturn = 'play'; reset(); });   // natrag u izbornik „Igraj”, ne na prvi ekran
   }
   function startHostPhone(name) {
     store.set('mz_name', name);
@@ -2288,7 +2305,7 @@
     // jednako velika kao „Igraj s društvom”: dnevna tura je ravnopravan način igre
     return '<div class="home-daily"><button class="btn home-cta dl-home' + (i.played ? ' done' : '') + '" id="daily"><span class="hb-t"><img class="ic" src="ui/ic-calendar.webp" alt="" draggable="false"> Dnevna tura #' + i.n + '</span><span class="hb-s">' + esc(sub) + '</span></button></div>';
   }
-  let homeSeen = false, homeMenu = '', lobSetSc = 0, homeAnimNext = false;
+  let homeSeen = false, homeMenu = '', homeReturn = '', lobSetSc = 0, homeAnimNext = false;
   function homeV() {
     delete $app.dataset.fk; phaseFit = null; // ključ ekrana dnevne ture ne smije ostati na početnom ekranu
     // ulazna koreografija samo pri prvom prikazu; kasnija iscrtavanja (npr. ponuda instalacije) ne ponavljaju je
@@ -2303,7 +2320,7 @@
     const install = standalone || (!installEvt && !iosInstallable()) ? '' : '<button class="home-link" id="install">Instaliraj kao aplikaciju</button>';
     // Tri izbora: Igraj (otvara podizbornik: soba, pridruživanje, solo, TV), Dnevna tura, Postavke.
     // Podizbornik ostaje otvoren dok je igrač na početnom ekranu (npr. ispod dijaloga), a povratak s drugog ekrana ga zatvara.
-    if (!wasHome) homeMenu = '';
+    if (!wasHome) homeMenu = homeReturn; homeReturn = '';
     // povratak (Natrag iz podizbornika ili s drugog ekrana) ima isti kratki ulazak kao otvaranje podizbornika
     const animIn = homeSeenBefore && (!wasHome || homeAnimNext); homeAnimNext = false;
     let menu;
@@ -2322,7 +2339,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v206</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v207</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2361,7 +2378,7 @@
       if (!/^[A-Z]{4}$/.test(c) || !n) { perr = 'Upiši četveroslovni kod sobe i svoje ime.'; pcode = c; pname = n; return joinV(); }
       joinGame(c, n);
     };
-    bind('back', () => { clearCloudRecovery(); clearNativeRecovery(); perr = ''; pcode = ''; mode = 'home'; render(); });
+    bind('back', () => { clearCloudRecovery(); clearNativeRecovery(); perr = ''; pcode = ''; homeReturn = 'play'; mode = 'home'; render(); });
     if (code && !name) { const el = document.getElementById('name'); if (el) el.focus(); }
   }
 
@@ -2460,6 +2477,14 @@
   const krSend = (a) => (typeof pactSend === 'function' ? pactSend(a) : game && game.pactAction(PID, a));
   // ===================== KRČMAR 2.0: sučelje ploče bodova =====================
   // Ispod poretka: privatni dio (samo ovaj igrač) i „Nastavi”. Igra ide dalje kad svi potvrde (domaćin odlučuje).
+  // Power Pick (i bota): zvuk i ulazna animacija oznake samo prvi put; isti odabir ostaje vidljiv i na rezultatu glasanja (nova faza),
+  // gdje se prije sve ponovilo. Ključ je igrač i ponuđene kategorije (jedno glasanje), ne broj faze.
+  function ppSeen(d, ppBy) {
+    if (!ppBy) return false;
+    const k = ppBy.id + ':' + (d.cats || []).join('|'), w = window.__ppS;
+    if (!w || w.k !== k) { window.__ppS = { k, s: d.s }; AUDIO.play('pick'); return false; }
+    return w.s !== d.s;
+  }
   function krReadyCount(d) { const ps = d.P.filter((p) => p.c && !p.b); return [ps.filter((p) => p.ok).length, ps.length]; }
   // ishod Oklade vidi se kao značka u retku ploče (🎲 +bodovi ili 🎲 promašaj), bez posebne obavijesti ispod
   function krBox(d, me) {
@@ -2985,11 +3010,11 @@
         const counts = d.cats.map((_, i) => d.P.filter((p) => p.vt === i).length);
         const max = Math.max(0, ...counts);
         const rl = roulette(d), ppBy = d.P.find((p) => p.pk);
-        if (ppBy && window.__ppS !== d.s) { window.__ppS = d.s; AUDIO.play('pick'); }
+        const ppOld = ppSeen(d, ppBy);
         const doors = d.cats.map((c, i) => {
           const voters = voterFaces(d.P.filter((p) => p.vt === i), 5);
           const cls = d.ph === 'voteResult' ? (i === d.cw ? ' win' : ' lose') : (max > 0 && counts[i] === max ? ' lead' : '');
-          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + '</span><span class="pp-lb"> Power pick</span></span>' : '';
+          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag' + (ppOld ? ' pp-old' : '') + '"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + '</span><span class="pp-lb"> Power pick</span></span>' : '';
           return '<div class="door o' + i + cls + (ppT ? ' pp-on' : '') + '"' + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="vcount' + (counts[i] ? '' : ' zero') + '" data-bk="vc' + i + '">' + counts[i] + '</span>' + catIll(c) + '<div class="dn"><span>' + esc(c) + '</span></div><div class="voters">' + voters + '</div><span class="knob"></span></div>';
         }).join('');
         const voted = d.P.filter((p) => p.vt !== undefined).length;
@@ -3006,7 +3031,7 @@
       case 'orderReveal': h = tvTop(d, 'Točan poredak') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div>' + orderSolution(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'hilo': h = tvTop(d, 'Igrajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Svatko ima 3 života. Tko će imati najviše točnih?</div></div></div>' + lineup(d, { check: true }); break;
       case 'hiloReveal': h = tvTop(d, 'Rezultati') + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-list">' + d.hl.list.slice(0, 4).map((x) => '<div class="mg-q">' + esc(x.q) + ' <b>' + esc(x.a[x.w]) + '</b>' + (x.v ? ' (' + esc(x.v[x.w]) + ')' : '') + '</div>').join('') + '</div>' + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
-      case 'num': h = tvTop(d, 'Upišite na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div><div class="mg-s">' + (d.nm.k === 'god' ? 'Tri pokušaja: ⬆️ kasnije · ⬇️ ranije · 🔥 blizu · 🌡️ toplo · 🧊 hladno. Pogodak (±2 godine) +300 / +250 / +200' : 'Tri pokušaja: ⬆️ više · ⬇️ manje · 🔥 blizu · 🌡️ toplo · 🧊 hladno. Pogodak (±5 %) +300 / +250 / +200') + '</div><div class="mg-list">' + d.nm.list.map((x, i) => '<div class="mg-btn"><span class="n">' + (i + 1) + '</span>' + esc(x.q) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
+      case 'num': h = tvTop(d, 'Upišite na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div><div class="mg-s">' + 'Jedan odgovor na mobitelu · ' + NUM_RANK_TXT + '</div><div class="mg-list">' + d.nm.list.map((x, i) => '<div class="mg-btn"><span class="n">' + (i + 1) + '</span>' + esc(x.q) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'svitak': h = tvTop(d, 'Odgovarajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg mg-sv"><div class="mg-t">' + esc(d.sv.n) + '</div><div class="mg-s">Tri pečata, iznutra prema van: svaki odgovor otvara dio pitanja. +100 / +150 / +250, sva tri još +100</div><div class="mg-q sv-scroll"><div class="sv-txt">' + svHtml(d.sv.t) + '</div></div></div></div>' + lineup(d, { check: true }); break;
       case 'svitakReveal': h = tvTop(d, 'Svitak je otvoren') + '<div class="tv-mid"><div class="mg mg-sv"><div class="mg-t">' + esc(d.sv.n) + '</div>' + svSolution(d, null) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'numReveal': h = tvTop(d, 'Točni odgovori') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.nm.n) + '</div>' + numSolution(d, null) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
@@ -3277,7 +3302,7 @@
         const res = d.ph === 'voteResult', rl = roulette(d);
         const mine = L.sent ? L.sent.v : (me.vt !== undefined ? me.vt : (me.ok ? -2 : -1));
         const ppBy = d.P.find((p) => p.pk), ppMe = d.P.find((p) => p.id === PID), ppAvail = !res && !ppBy && mine === -1 && ppMe && ppMe.pa !== 0 && !d.fin, ppShow = !!ppMe && !d.fin;
-        if (ppBy && window.__ppS !== d.s) { window.__ppS = d.s; AUDIO.play('pick'); }
+        const ppOld = ppSeen(d, ppBy);
         // gumb je uvijek na istom mjestu (ekran se ne pomiče); kad se ne može iskoristiti, siv je i kaže zašto
         const ppWhy = ppAvail ? (L.ppOn ? 'Sad dodirni vrata koja želiš' : 'Ti biraš kategoriju, bez glasanja · jednom po igri') : ppMe && ppMe.pa === 0 ? 'Već iskorišten u ovoj igri' : ppBy ? 'U ovoj rundi: ' + esc(ppBy.n) : res ? 'Ti biraš kategoriju, bez glasanja · jednom po igri' : 'Glas je predan';
         const ppBar = ppShow ? (ppAvail ? '<button class="pp-bar' + (L.ppOn ? ' on' : '') + '" id="ppBtn" aria-pressed="' + (L.ppOn ? 'true' : 'false') + '">'
@@ -3287,7 +3312,7 @@
           const faces = voterFaces(who, 4);
           const cls = res ? (i === d.cw ? ' win' : ' lose') : (mine === i ? ' picked' : '');
           const dst = !res && mine !== -1 ? (mine === i ? 'picked' : 'dim') : '';
-          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + '</span><span class="pp-lb"> Power pick</span></span>' : '';
+          const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag' + (ppOld ? ' pp-old' : '') + '"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + '</span><span class="pp-lb"> Power pick</span></span>' : '';
           return '<button class="door-btn o' + i + cls + (ppT ? ' pp-on' : '') + (L.ppOn && !res && mine === -1 ? ' pp-arm' : '') + '" data-v="' + i + '" data-bk="dv' + i + '" data-bv="' + dst + '"' + (dst ? ' data-ba="' + (dst === 'picked' ? 'pickIn' : 'dimIn') + '"' : '') + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + (res || mine !== -1 || ppBy ? ' disabled' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + catIll(c) + '<span class="dname"><span>' + esc(c) + '</span></span>' +
             '<span class="dvoters">' + faces + '</span>' + '</button>';
         }).join('');
@@ -3312,7 +3337,7 @@
       case 'num': h = head + timerHtml() + numPhone(d, me); break;
       case 'svitak': h = head + timerHtml() + svPhone(d, me); break;
       case 'svitakReveal': h = head + chalReveal(d, me, esc(d.sv.n), svSolution(d, me), me.g ? 'Osvojeni bodovi' : 'Pečati su ostali zatvoreni', (me.sp && me.sp.length ? me.sp.join(' + ') + (me.k === 3 ? ' + 100' : '') : '0')); break;
-      case 'numReveal': h = head + chalReveal(d, me, esc(d.nm.n), numSolution(d, me), me.g ? 'Osvojeni bodovi' : 'Predaleko ovaj put', (me.np && me.np.length ? me.np.join(' + ') : '0')); break;
+      case 'numReveal': h = head + chalReveal(d, me, esc(d.nm.n), numSolution(d, me), me.g ? ((me.nr || [])[0] === 1 ? 'Najbliži odgovor!' : 'Osvojeni bodovi') : 'Drugi su bili bliže', (me.np && me.np.length ? me.np.join(' + ') : '0')); break;
       case 'blitz': h = head + timerHtml() + blitzPhone(d, me); break;
       case 'maj': h = head + timerHtml() + majPhone(d, me); break;
       case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', orderSolution(d, L.sent && L.sent.r), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
@@ -3673,48 +3698,44 @@
   // Procjena / Koje godine?: vlastita brojčana tipkovnica (nema skakanja sustavne tipkovnice ni decimalnih znakova)
   function numFmt(n, k) { return n === null || n === undefined ? '—' : k === 'god' ? n + '.' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
   function numUnit(x, k) { return k === 'god' || !x.u ? '' : ' ' + esc(x.u); }
-  // Krčmareva procjena: pokušaji i povratna informacija (smjer, blizina) dolaze sa servera (PV.nmF); točan broj tek na otkrivanju
-  const NUM_HEAT_UI = [['🧊', 'hladno'], ['🌡️', 'toplo'], ['🔥', 'blizu'], ['🎯', 'pogodak']];
-  const numDir = (k, dir) => (dir > 0 ? '⬆️ ' + (k === 'god' ? 'kasnije' : 'više') : dir < 0 ? '⬇️ ' + (k === 'god' ? 'ranije' : 'manje') : '');
-  const numRowDone = (r) => r.length >= NUM_TRIES || r.some((x) => x[2] === 3);
-  // trag pokušaja za prikaz i dijeljenje: strelice, na kraju 🎯 (ili blizina zadnjeg pokušaja)
-  function numTrail(r) { return r.map((x, j) => (x[2] === 3 ? '🎯' : (x[1] > 0 ? '⬆️' : '⬇️') + (j === r.length - 1 && r.length >= NUM_TRIES ? NUM_HEAT_UI[x[2]][0] : ''))).join(''); }
+  // Krčmareva procjena: moj odgovor dolazi sa servera (PV.nmF); točan broj i tuđi odgovori tek na otkrivanju
+  // obična partija: jedan odgovor po zadatku (tri pokušaja s ⬆️⬇️ ostaju u dnevnoj turi, daily.js)
+  const numRowDone = (r) => r.length >= 1;
+  const NUM_RANK_TXT = 'Najbliži +300 · drugi +200 · treći +100';
   function numPhone(d, me) {
     const nm = d.nm, list = nm.list, st = L.nm || (L.nm = { buf: '', wait: null, seen: [] });
     const F = (PV && Array.isArray(PV.nmF) && PV.nmF.length === list.length) ? PV.nmF : list.map(() => []);
-    if (st.wait && ((F[st.wait.i] || []).length > st.wait.n || Date.now() - st.wait.t > 4000)) {
-      const r = F[st.wait.i] || [], x = r.length > st.wait.n ? r[r.length - 1] : null;
-      st.wait = null;
-      if (x) { if (x[2] === 3) { AUDIO.play('score'); HAPTIC.impact(); } else AUDIO.play(x[2] >= 2 ? 'tap' : 'tick'); }
-    }
+    if (st.wait && ((F[st.wait.i] || []).length > st.wait.n || Date.now() - st.wait.t > 4000)) st.wait = null;
     const cur = F.findIndex((r) => !numRowDone(r));
     // tek završen zadatak: kratka poruka iznad sljedećeg
-    for (let i = 0; i < list.length; i++) if (numRowDone(F[i]) && !st.seen[i]) { st.seen[i] = 1; const r = F[i], h = r.findIndex((x) => x[2] === 3); st.fl = { t: Date.now(), txt: h >= 0 ? '🎯 Pogodak iz ' + (h + 1) + '. pokušaja!' : 'Pokušaji potrošeni · ' + NUM_HEAT_UI[r[r.length - 1][2]].join(' ') }; }
+    for (let i = 0; i < list.length; i++) if (numRowDone(F[i]) && !st.seen[i]) { st.seen[i] = 1; st.fl = { t: Date.now(), txt: 'Odgovor zapisan ✓' }; }
     if (me.ok || cur < 0) {
-      return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-list">' + list.map((x, i) => '<div class="mg-btn set"><span class="n">' + (i + 1) + '</span><span class="nm-q">' + esc(x.q) + '</span><span class="val nm-trail">' + (numTrail(F[i]) || '—') + '</span></div>').join('') + '</div>' +
-        '<div class="waiting">Gotovo <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Točne brojeve krčmar otkriva na kraju…</div></div>';
+      return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-list">' + list.map((x, i) => '<div class="mg-btn set"><span class="nm-q">' + esc(x.q) + '</span><span class="val">' + (F[i] && F[i].length ? esc(numFmt(F[i][0][0], nm.k)) + '<small class="nm-u">' + numUnit(x, nm.k) + '</small>' : '—') + '</span></div>').join('') + '</div>' +
+        '<div class="waiting">Odgovor zapisan <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> ' + NUM_RANK_TXT + '. Krčmar otkriva na kraju…</div></div>';
     }
     const x = list[cur], rows = F[cur], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', nm.k === 'god' ? '' : '000', '0', 'b'];
     const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši"><span>⌫</span></button>' : !k ? '<span class="nm-k nm-gap" aria-hidden="true"></span>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
     const ago = st.fl ? Date.now() - st.fl.t : 1e9;
-    const last = rows[rows.length - 1];
-    const tries = '<div class="nm-tries" aria-live="polite"><div class="nm-chips">' + rows.map((y) => '<span class="nm-try h' + y[2] + '"><b>' + esc(numFmt(y[0], nm.k)) + '</b> ' + (y[1] > 0 ? '⬆️' : '⬇️') + NUM_HEAT_UI[y[2]][0] + '</span>').join('') + '</div>' +
-      '<div class="nm-cap">' + (st.wait ? 'Krčmar provjerava…' : last ? numDir(nm.k, last[1]) + ' · ' + NUM_HEAT_UI[last[2]].join(' ') : NUM_TRIES + ' pokušaja · nakon svakog ⬆️⬇️ i 🔥 🌡️ 🧊') + '</div></div>';
-    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span></div>' + (ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status">' + esc(st.fl.txt) + '</div>' : '<div class="nm-qbox">') + '<span class="nm-tab">Pitanje ' + (cur + 1) + '/' + list.length + ' · pokušaj ' + Math.min(NUM_TRIES, rows.length + 1) + '/' + NUM_TRIES + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
+    const tries = '<div class="nm-tries" aria-live="polite"><div class="nm-cap">' + (st.wait ? 'Zapisujem…' : 'Jedan odgovor · ' + NUM_RANK_TXT) + '</div></div>';
+    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span></div>' + (ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status">' + esc(st.fl.txt) + '</div>' : '<div class="nm-qbox">') + '<span class="nm-tab">' + (list.length > 1 ? 'Pitanje ' + (cur + 1) + '/' + list.length : 'Jedan odgovor') + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
       '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div></div>' + tries + '<div class="nm-pad">' + keys.map(key).join('') + '</div>' +
-      '<button class="p-opt o3 nm-ok" data-nk="ok"' + (st.buf && !st.wait ? '' : ' disabled') + '><span class="otxt">Pogađaj</span></button></div>';
+      '<button class="p-opt o3 nm-ok" data-nk="ok"' + (st.buf && !st.wait ? '' : ' disabled') + '><span class="otxt">Zaključaj odgovor</span></button></div>';
   }
   function numDisp(buf, x, k) {
     return buf ? '<b>' + (k === 'god' ? buf + '.' : numFmt(+buf, k)) + '</b>' + (k !== 'god' && x.u ? '<small>' + esc(x.u) + '</small>' : '') : '<i>' + (k === 'god' ? 'upiši godinu' : 'upiši broj') + '</i>';
   }
+  // otkrivanje: točan broj i svi odgovori po blizini (najbliži prvi), uz mjesto i bodove
   function numSolution(d, me) {
-    const nm = d.nm, pts = me && me.np ? me.np : [];
-    const rowsOf = (p, i, x) => (p && p.na && Array.isArray(p.na[i]) ? p.na[i] : []).map((g) => { const h = numHeat(nm.k, x.a, g); return [g, h === 3 ? 0 : g < x.a ? 1 : -1, h]; });
+    const nm = d.nm;
     return '<div class="mg-list nm-sol">' + nm.list.map((x, i) => {
-      let sub;
-      if (me) { const r = rowsOf(me, i, x); sub = '<small class="nm-me">Ti: ' + (r.length ? numTrail(r) + ' ' + numFmt(r[r.length - 1][0], nm.k) + numUnit(x, nm.k) : 'bez pokušaja') + (pts[i] ? ' · <b>+' + pts[i] + '</b>' : '') + '</small>'; }
-      else { const all = d.P.map((p) => ({ n: p.n, r: rowsOf(p, i, x) })).filter((y) => y.r.length); sub = all.length ? '<small class="nm-all">' + all.map((y) => '<span>' + esc(y.n) + ' ' + numTrail(y.r) + '</span>').join('') + '</small>' : ''; }
-      return '<div class="mg-btn' + (!me || pts[i] ? ' set' : '') + '"><span class="n">' + (i + 1) + '</span><span class="nm-q">' + esc(x.q) + sub + '</span><span class="val">' + numFmt(x.a, nm.k) + '<small class="nm-u">' + numUnit(x, nm.k) + '</small></span></div>';
+      const all = d.P.map((p) => ({ p, g: p.na && p.na[i] && p.na[i].length ? p.na[i][0] : null, r: (p.nr || [])[i] || 0, pts: (p.np || [])[i] || 0 })).filter((y) => y.g !== null).sort((a, b) => a.r - b.r);
+      // na mobitelu najviše tri retka s bodovima i moj redak; na TV-u svi
+      const mi = me ? all.findIndex((y) => y.p.id === me.id) : -1;
+      const show = !me ? all : all.filter((y, j) => j < 3 || j === mi);
+      const row = (y) => '<div class="nm-row' + (y.r >= 1 && y.r <= 3 ? ' r' + y.r : '') + (me && y.p.id === me.id ? ' me' : '') + '"><i class="nm-pos">' + (y.r ? y.r + '.' : '–') + '</i><span class="mini">' + avSvg(y.p.a, 'idle') + '</span><span class="nm-n">' + esc(y.p.n) + (me && y.p.id === me.id ? '<span class="you">Ti</span>' : '') + '</span><span class="nm-v">' + esc(numFmt(y.g, nm.k)) + (nm.k !== 'god' && x.u ? ' ' + esc(x.u) : '') + '</span><b class="nm-p' + (y.pts ? '' : ' zero') + '">+' + y.pts + '</b></div>';
+      const rows = all.length ? show.map((y, j) => (all.indexOf(y) !== j ? '<div class="nm-gap">⋯</div>' : '') + row(y)).join('') : '<div class="nm-row none"><span class="nm-n">Nitko nije odgovorio</span></div>';
+      const mine = me && mi < 0 ? '<div class="nm-row none me"><span class="nm-n">Ti: bez odgovora</span></div>' : '';
+      return '<div class="mg-btn set"><span class="nm-q">' + esc(x.q) + '</span><span class="val">' + numFmt(x.a, nm.k) + '<small class="nm-u">' + numUnit(x, nm.k) + '</small></span></div><div class="nm-rank" style="--nr:' + Math.max(1, Math.ceil(show.length / 2)) + '">' + rows + mine + '</div>';
     }).join('') + '</div>';
   }
   // Zapečaćeni svitak: zatvoreni dio u [ ], otvoreni (točan odgovor) u { }; najdublja zagrada je pečat koji se sada lomi
@@ -4100,6 +4121,19 @@
     // a daska zaglavlja ide od ruba do ruba prozora (--side: koliko je prozor širi od stupca, u pikselima stupca)
     const wide = phone && innerWidth >= 700 && innerHeight >= 600;
     A.classList.toggle('up', wide);
+    // prazna polica na otkrivanju (likovi su sišli na odgovore) stoji na dnu; kad visok ekran (npr. prijestolje s ljestvicom i tipkom
+    // Nastavi) dođe do nje, polica se skrije, inače bi daska bila preko tipke
+    const shelfClear = (sc) => {
+      const hold = A.querySelector(':scope > .bar-row.rv-hold'); if (!hold) return;
+      hold.classList.remove('shelf-off');
+      let bottom = 0;
+      for (const c of A.children) {
+        if (c === hold || c.classList.contains('bar-row') || c.classList.contains('scene-ghost-box')) continue;
+        const cs = getComputedStyle(c); if (cs.position === 'absolute' || cs.position === 'fixed' || cs.display === 'none') continue;
+        bottom = Math.max(bottom, c.getBoundingClientRect().bottom);
+      }
+      if (bottom > hold.getBoundingClientRect().bottom - 24 * sc - 2) hold.classList.add('shelf-off');
+    };
     const setSide = (sc) => { if (!wide) return; const r = A.getBoundingClientRect(); A.style.setProperty('--side', Math.max(0, Math.floor(Math.min(r.left, innerWidth - r.right) / sc)) + 'px'); };
     const bodyStyle = getComputedStyle(document.body);
     // iPhone (osobito aplikacija s početnog zaslona pri povratku iz pozadine) zna kratko javiti premalu širinu prikaza; tada se
@@ -4153,7 +4187,7 @@
       else if (!phone) A.style.minHeight = Math.floor(available / scale) + 'px';
       if (phone && S && S.ph === 'question') questionFit = { key, scale };
       phaseFit = { key: pk, scale };
-      setSide(scale);
+      setSide(scale); shelfClear(scale);
     };
     if (phone) {
       if (S && ['sortReveal', 'linkReveal', 'orderReveal'].includes(S.ph)) {
@@ -4261,7 +4295,7 @@
         // polica u sredini kad sa strane ima mjesta za tipke zvuka (na mobitelu je pomaknuta ulijevo zbog njih)
         const r = A.getBoundingClientRect();
         A.classList.toggle('mid-shelf', innerWidth - r.right >= 110);
-        setSide(lo);
+        setSide(lo); shelfClear(lo);
         phaseFit = null; return;
       }
     }
@@ -4291,7 +4325,9 @@
   if (window.ResizeObserver) { let rw = 0; new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w && w !== rw) { const first = !rw; rw = w; if (!first) resetViewportFit(); } }).observe(document.documentElement); }
   addEventListener('orientationchange', resetViewportFit);
   addEventListener('pageshow', resetViewportFit);
-  document.addEventListener('focusout', resetViewportFit);
+  // samo nakon polja za unos (zatvaranje tipkovnice): tipka koja se onemogući nakon dodira (npr. Nastavi na ploči) također gubi
+  // fokus, a novo mjerenje od nule tada je ploču usred ekrana povećalo
+  document.addEventListener('focusout', (e) => { const t = e.target; if (t && t.matches && t.matches('input, textarea, select, [contenteditable]')) resetViewportFit(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) resetViewportFit(); });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', scheduleFit);

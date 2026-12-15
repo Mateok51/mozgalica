@@ -13,6 +13,8 @@ const only = (process.argv[3] || '').split(',').filter(Boolean);
 // Veličine vidljivog dijela preglednika (bez adresne trake i traka sustava), približno.
 const SIZES = [
   { id: 'mobitel', w: 390, h: 664, n: 'iPhone 13–15 (referenca)' },
+  { id: 'mobitel-mali', w: 375, h: 553, n: 'mali mobitel (Safari s trakama)' },
+  { id: 'mobitel-visok', w: 412, h: 860, n: 'visok Android' },
   { id: 'tablet-usp', w: 820, h: 1106, n: 'iPad Air uspravno' },
   { id: 'tablet-pol', w: 1180, h: 746, n: 'iPad Air položeno' },
   { id: 'tablet-mali', w: 744, h: 1059, n: 'iPad mini uspravno' },
@@ -22,7 +24,7 @@ const SIZES = [
 ];
 
 let html = require('../tests/page-source.cjs');
-html = html.replace('  setInterval(tick, 100);', '  setInterval(tick, 100); window.testUI = (d) => { PID = "one"; mode = d._mode || "player"; applyState(d); if (d._L) { Object.assign(L, d._L); phoneRender(false); } };');
+html = html.replace('  setInterval(tick, 100);', '  setInterval(tick, 100); window.testUI = (d) => { if (d._mode === "tv") { mode = "host"; applyState(d); tvV(d); return; } PID = "one"; mode = d._mode || "player"; applyState(d); if (d._L) { Object.assign(L, d._L); phoneRender(false); } };');
 { const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map((x) => x[1]).filter((x) => x.trim());
   const hashes = html.split('</head>')[0].match(/sha256-[A-Za-z0-9+/=]+/g);
   hashes.forEach((h, i) => { html = html.replace(h, 'sha256-' + crypto.createHash('sha256').update(scripts[i]).digest('base64')); }); }
@@ -41,8 +43,12 @@ const SCREENS = {
   glasanje: { n: 'Glasanje za kategoriju', d: () => Object.assign(view('question'), { ph: 'vote', cats: ['Kemija', 'Kuhinje svijeta', 'Moda', 'Videoigre'] }) },
   pitanje: { n: 'Pitanje (bez TV-a)', d: () => Object.assign(view('question'), { tvq: 0, ntv: 1 }) },
   ploca: { n: 'Bodovi nakon pitanja', d: () => { const d = view('reveal'); d.ms = Math.max(0, d.dur - 30000); d.P.forEach((p) => { p.g = { one: 120, two: 0, p3: 240, p4: 60 }[p.id]; }); return d; } },
+  plocaTron: { n: 'Bodovi nakon pitanja (prijestolje)', d: () => { const d = view('reveal'); d.ms = Math.max(0, d.dur - 30000); d.P.forEach((p) => { p.g = { one: 120, two: 0, p3: 240, p4: 60 }[p.id]; }); d.th = { n: 5, lead: 'p3', cat: 'Povijest' }; d.rw = 1; return d; } },
   poredak: { n: 'Mini igra: Poredaj', d: () => Object.assign(view('question'), { ph: 'order', or: { t: 'Planeti po veličini', lo: 'najmanji', hi: 'najveći', it: ['Zemlja', 'Merkur', 'Jupiter', 'Mars'] } }) },
-  procjena: { n: 'Krčmareva procjena', d: () => Object.assign(view('question'), { ph: 'num', nm: { k: 'est', n: 'Procjena', list: [{ q: 'Koliko je visok Eiffelov toranj?', u: 'm' }, { q: 'Koliko tipki ima klavir?', u: 'tipki' }] } }) },
+  procjena: { n: 'Krčmareva procjena', d: () => Object.assign(view('question'), { ph: 'num', nm: { k: 'est', n: 'Krčmareva procjena', list: [{ q: 'Koliko je visok Eiffelov toranj?', u: 'm' }] } }) },
+  procjenaRez: { n: 'Procjena: otkrivanje', d: () => { const d = view('question'); d.ph = 'numReveal'; d.nm = { k: 'est', n: 'Krčmareva procjena', list: [{ q: 'Koliko je visok Eiffelov toranj?', u: 'm', a: 330 }] }; const G = { one: [300, 2, 200], two: [350, 3, 100], p3: [320, 1, 300], p4: [900, 4, 0] }; d.P.forEach((p) => { const x = G[p.id]; p.na = [[x[0]]]; p.nr = [x[1]]; p.np = [x[2]]; p.g = x[2]; }); return d; } },
+  procjenaTv: { n: 'Procjena: otkrivanje na TV-u', d: () => { const d = view('question'); d.ph = 'numReveal'; d.nm = { k: 'est', n: 'Krčmareva procjena', list: [{ q: 'Koliko je visok Eiffelov toranj?', u: 'm', a: 330 }] }; const G = { one: [300, 2, 200], two: [350, 3, 100], p3: [320, 1, 300], p4: [900, 4, 0] }; d.P.forEach((p) => { const x = G[p.id]; p.na = [[x[0]]]; p.nr = [x[1]]; p.np = [x[2]]; p.g = x[2]; }); d._mode = 'tv'; return d; } },
+  procjenaJa4: { n: 'Procjena: otkrivanje, ja četvrti', d: () => { const d = view('question'); d.ph = 'numReveal'; d.nm = { k: 'est', n: 'Krčmareva procjena', list: [{ q: 'Koliko je visok Eiffelov toranj?', u: 'm', a: 330 }] }; const G = { one: [900, 4, 0], two: [350, 3, 100], p3: [320, 1, 300], p4: [300, 2, 200] }; d.P.forEach((p) => { const x = G[p.id]; p.na = [[x[0]]]; p.nr = [x[1]]; p.np = [x[2]]; p.g = x[2]; }); return d; } },
 };
 
 (async () => {

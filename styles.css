@@ -4143,8 +4143,6 @@ body:has(#app .lob-set-ov) .audio-controls { visibility: hidden; }
 @keyframes nmSavedCalm { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 /* v169: Koje godine? rezultat: tvoj odgovor čitljiv, s oznakom točno/netočno; prazno polje bez lomljenja */
 #app .mg-num .nm-qbox .nm-disp i { white-space: nowrap; font-size: 1.15rem; }
-#app.phone .nm-sol .nm-q small.nm-me { display: block; margin-top: 3px; font: 800 0.9rem/1.2 var(--font-body); color: #f3dfb6; opacity: 1; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
-#app.phone .nm-sol .nm-q small.nm-me b { color: #9be07a; }
 /* v169: Prijestolje: „Tema N. pitanja od 5” na mobitelu se ne ponavlja (gornja traka već piše Prijestolje N/5) */
 #app.phone .risk-theme > small { display: none; }
 /* v169: kraj igre na mobitelu: samo Legende (drvena pločica s natpisom) i Početna (zelena) */
@@ -4432,8 +4430,6 @@ html[data-season] { --mz-y: 200; }
 #app .mg-num .nm-try.h0 { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)) saturate(0.7); }
 #app .mg-num .nm-cap { font-weight: 800; font-size: 0.86rem; color: #f6dfae; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); text-align: center; }
 #app .nm-trail { font-family: inherit; letter-spacing: 0.04em; }
-#app .nm-sol .nm-all { display: flex; flex-wrap: wrap; gap: 2px 10px; }
-#app .nm-sol .nm-all span { white-space: nowrap; }
 /* dnevna tura, Krčmareva procjena: točan broj nakon pokušaja */
 .dl-num .nm-ans { margin: 8px auto 2px; width: min(100%, 300px); box-sizing: border-box; }
 .dl-num .nm-ans i { font-size: 0.95rem; color: rgba(246, 223, 174, 0.75); }
@@ -4592,3 +4588,33 @@ html[data-season] { --mz-y: 200; }
 html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type { background-size: calc(var(--side, 0px) + 48px) 58px, calc(var(--side, 0px) + 48px) 58px, calc(100% - 2 * var(--side, 0px)) 100px, 100% calc(var(--e) + 1px); }
 html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type:has(+ .timer) { background-size: calc(var(--side, 0px) + 48px) 86px, calc(var(--side, 0px) + 48px) 86px, calc(100% - 2 * var(--side, 0px)) 124px, 100% calc(var(--e) + 1px); }
 html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { left: var(--side, 0px); width: calc(100% - 2 * var(--side, 0px)); }
+/* Power Pick: na rezultatu glasanja oznaka je već poznata, bez ponovne ulazne animacije */
+.pp-tag.pp-old { animation: none; }
+/* Krčmareva procjena (v207): ispod daske s točnim brojem poredak po blizini u okviru i drvenim retcima kao ploča bodova */
+#app .nm-sol .nm-rank { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 8px 0 0; padding: 2px 0;
+  border: 22px solid transparent; border-image: url("ui/qframe.webp") 92 fill / 22px / 0 stretch; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.45)); }
+#app .nm-sol .nm-row { position: relative; isolation: isolate; display: grid; grid-template-columns: 32px 38px minmax(0, 1fr) 54px; grid-template-areas: "pos av nm pts" "pos av v pts";
+  align-items: center; column-gap: 7px; min-height: 50px; padding: 4px 12px 4px 8px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+#app .nm-sol .nm-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("ui/btn3-wood.webp") center / 100% 100% no-repeat; }
+#app .nm-sol .nm-row.me::before { filter: brightness(1.35) saturate(1.15) sepia(0.15); }
+#app .nm-sol .nm-row.none { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nm"; padding-left: 16px; }
+#app .nm-sol .nm-pos { grid-area: pos; justify-self: center; font: 900 1rem/1 var(--font-body); font-style: normal; color: #f3e3c4; text-shadow: 0 1.5px 0 #3a1e08; }
+#app .nm-sol .nm-row.r1 .nm-pos, #app .nm-sol .nm-row.r2 .nm-pos, #app .nm-sol .nm-row.r3 .nm-pos { width: 32px; height: 29px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
+#app .nm-sol .nm-row.r2 .nm-pos { background-image: url("ui/medal2.webp"); }
+#app .nm-sol .nm-row.r3 .nm-pos { background-image: url("ui/medal3.webp"); }
+#app .nm-sol .nm-row .mini { grid-area: av; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: #6b3d1c; box-shadow: 0 0 0 2px #c9933f, 0 0 0 3.5px rgba(42, 22, 8, 0.85); }
+#app .nm-sol .nm-row .mini svg, #app .nm-sol .nm-row .mini img { width: 100%; height: 100%; }
+#app .nm-sol .nm-n { grid-area: nm; align-self: end; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 900 0.98rem/1.15 var(--font-body); color: #fff4dc; text-shadow: 0 1.5px 0 #3a1e08; }
+#app .nm-sol .nm-n .you { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.04em; color: #e8cf9c; box-shadow: inset 0 0 0 1px rgba(232, 207, 156, 0.55); vertical-align: 1px; }
+#app .nm-sol .nm-row.none .nm-n { align-self: center; }
+#app .nm-sol .nm-v { grid-area: v; align-self: start; white-space: nowrap; font: 800 0.9rem/1.15 var(--font-body); color: #f3e3c4; text-shadow: 0 1px 0 #3a1e08; }
+#app .nm-sol .nm-p { grid-area: pts; text-align: right; font: 900 1.05rem/1 var(--font-body); color: #9fe07a; text-shadow: 0 1.5px 0 #1f3a10; }
+#app .nm-sol .nm-p.zero { color: rgba(243, 227, 196, 0.6); text-shadow: 0 1px 0 #3a1e08; }
+#app .nm-sol .nm-gap { text-align: center; line-height: 0.5; font-weight: 900; color: #6b4320; }
+#app.tv .nm-sol .nm-rank { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--nr, 4), auto); grid-auto-flow: column; gap: 10px 18px; margin-top: 14px; border-width: 30px; }
+#app.tv .nm-sol .nm-row { grid-template-columns: 46px 56px minmax(0, 1fr) 84px; min-height: 74px; column-gap: 12px; padding: 6px 18px 6px 12px; }
+#app.tv .nm-sol .nm-row.r1 .nm-pos, #app.tv .nm-sol .nm-row.r2 .nm-pos, #app.tv .nm-sol .nm-row.r3 .nm-pos { width: 46px; height: 42px; }
+#app.tv .nm-sol .nm-row .mini { width: 56px; height: 56px; }
+#app.tv .nm-sol .nm-n { font-size: 1.45rem; } #app.tv .nm-sol .nm-v { font-size: 1.25rem; } #app.tv .nm-sol .nm-p { font-size: 1.55rem; }
+/* prazna polica na otkrivanju se skrije kad bi bila preko sadržaja (fitScreen, shelfClear) */
+.phone .bar-row.rv-hold.shelf-off::before { visibility: hidden; }
