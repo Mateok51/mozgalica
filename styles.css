@@ -4671,3 +4671,7 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
     linear-gradient(180deg, rgba(14, 6, 1, 0.78), rgba(14, 6, 1, 0.3) 45%, rgba(14, 6, 1, 0)) center 15px / 92% 30px no-repeat,
     radial-gradient(50% 45% at 50% 40%, rgba(18, 8, 2, 0.5), rgba(18, 8, 2, 0.22) 55%, rgba(18, 8, 2, 0) 100%) center 10px / 104% 80% no-repeat;
   filter: drop-shadow(0 7px 9px rgba(12, 5, 1, 0.55)) brightness(0.9) saturate(0.92) sepia(0.06); }
+
+/* v210: polica na istom mjestu u svim fazama; na otkrivanju nestane kad dođe ploča bodova; bez savjeta „Brže = više bodova” */
+.phone .bar-row.rv-hold::before { animation: rvOut 0.35s ease forwards; animation-delay: calc(1650ms + var(--rvo, 0ms) - var(--el, 0ms)); }
+.phone .waiting.q-hint { display: none; }

@@ -42,6 +42,7 @@ const SCREENS = {
   predvorje: { n: 'Predvorje (domaćin)', d: () => Object.assign(view('lobby'), { _mode: 'hostp' }) },
   glasanje: { n: 'Glasanje za kategoriju', d: () => Object.assign(view('question'), { ph: 'vote', cats: ['Kemija', 'Kuhinje svijeta', 'Moda', 'Videoigre'] }) },
   pitanje: { n: 'Pitanje (bez TV-a)', d: () => Object.assign(view('question'), { tvq: 0, ntv: 1 }) },
+  otkrivanjeHod: { n: 'Otkrivanje: likovi na odgovorima', d: () => { const d = Object.assign(view('reveal'), { tvq: 0, ntv: 1 }); d.ms = Math.max(0, d.dur - 400); return d; } },
   ploca: { n: 'Bodovi nakon pitanja', d: () => { const d = view('reveal'); d.ms = Math.max(0, d.dur - 30000); d.P.forEach((p) => { p.g = { one: 120, two: 0, p3: 240, p4: 60 }[p.id]; }); return d; } },
   plocaTron: { n: 'Bodovi nakon pitanja (prijestolje)', d: () => { const d = view('reveal'); d.ms = Math.max(0, d.dur - 30000); d.P.forEach((p) => { p.g = { one: 120, two: 0, p3: 240, p4: 60 }[p.id]; }); d.th = { n: 5, lead: 'p3', cat: 'Povijest' }; d.rw = 1; return d; } },
   plocaZnacke: { n: 'Bodovi nakon pitanja (prijestolje, značke)', d: () => { const d = view('reveal'); d.ms = Math.max(0, d.dur - 30000); d.P.forEach((p) => { p.g = { one: 120, two: 0, p3: 240, p4: 60 }[p.id]; }); d.th = { n: 5, lead: 'p3', cat: 'Povijest' }; d.rw = 1; d.P.forEach((p, k) => { p.br = [2350, 0, -320, 960][k]; }); return d; } },
