@@ -4314,6 +4314,10 @@
     // Isti ekran kao prije (npr. novi trag, onemogućene tipke, svaka promjena tijekom pitanja): ako sadržaj i dalje stane
     // u već odabrano mjerilo, finish ga ionako zadrži (ne raste natrag u istoj fazi), pa nema potrebe za ponovnom potragom
     // od desetak punih mjerenja rasporeda (na sporijem Androidu i do pola sekunde zastoja). Pejzaž (donja granica 0,72) ide punim putem.
+    // Polica podignuta iznad svijeća donjeg ukrasa samo kad to ne smanjuje ekran (inače ostaje uz dno).
+    const lift = phone && !wide && !twoCol && !!A.querySelector(':scope > .bar-row');
+    A.classList.toggle('shelf-up', lift);
+    if (lift && measure(1) > available) A.classList.remove('shelf-up');
     if (phaseFit && pk !== null && phaseFit.key === pk && phaseFit.scale < 1 && !(phone && innerWidth > innerHeight) && measure(phaseFit.scale) <= available) { finish(phaseFit.scale); return; }
     if (measure(1) <= available) { finish(1); return; }
     let low = 0.1, high = 1;

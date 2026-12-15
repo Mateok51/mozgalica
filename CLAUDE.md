@@ -162,6 +162,6 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Isto pitanje zadržava mjerilo i dok je otvoreno (`questionFit` vrijedi za `question` i `reveal`; smije se samo smanjiti): odgovori su rasli kad bi nestao natpis „Brže = više bodova!”.
 - Odabir moći i mete: bez police s likovima.
 - Otkrivanje mini igre (`chalReveal`, Što misli većina, Poveži/Razvrstaj): ploča bodova u istim drvenim retcima kao nakon pitanja (`.rv-b.mg-b`, bez odgođenog ulaska). Zapečaćeni svitak: retci s brojem, točnim odgovorom, tragom u jednom retku i mojim ishodom (✓ +bodovi / ✗) svijetlim slovima.
-- Polica na mobitelu (bez `.up`/`.two-col`) podignuta 34 px iznad svijeća donjeg ukrasa i ima meku sjenu na zidu ispod daske.
+- Polica na mobitelu (bez `.up`/`.two-col`) podignuta 34 px iznad svijeća donjeg ukrasa (klasa `shelf-up` samo kad zbog toga ekran ne bi bio smanjen; inače ostaje uz dno) i ima meku sjenu na zidu ispod daske.
 - `tools/wide-shots.cjs`: `WAIT=<ms>` (čekanje prije snimke, zadano 900), zasloni `plocaSdna`, `svitakRez`.
 

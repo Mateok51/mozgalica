@@ -4665,7 +4665,7 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 .rv-b.mg-b { opacity: 1; animation: none; }
 /* v209: polica iznad svijeća donjeg ukrasa (nosači su sezali do plamena) i uklopljena u zid: meka sjena na zidu ispod daske,
    blaža i toplija rasvjeta umjesto oštrog ruba (prije je izgledala kao naljepnica) */
-#app.phone:not(.up):not(.two-col) > .bar-row { margin-bottom: 34px; }
+#app.phone.shelf-up:not(.up):not(.two-col) > .bar-row { margin-bottom: 34px; }
 .phone .bar-row::before {
   background: url("ui/shelf.webp") center top / 100% auto no-repeat,
     linear-gradient(180deg, rgba(14, 6, 1, 0.78), rgba(14, 6, 1, 0.3) 45%, rgba(14, 6, 1, 0)) center 15px / 92% 30px no-repeat,
