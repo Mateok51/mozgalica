@@ -162,6 +162,13 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Isto pitanje zadržava mjerilo i dok je otvoreno (`questionFit` vrijedi za `question` i `reveal`; smije se samo smanjiti): odgovori su rasli kad bi nestao natpis „Brže = više bodova!”.
 - Odabir moći i mete: bez police s likovima.
 - Otkrivanje mini igre (`chalReveal`, Što misli većina, Poveži/Razvrstaj): ploča bodova u istim drvenim retcima kao nakon pitanja (`.rv-b.mg-b`, bez odgođenog ulaska). Zapečaćeni svitak: retci s brojem, točnim odgovorom, tragom u jednom retku i mojim ishodom (✓ +bodovi / ✗) svijetlim slovima.
-- Polica na mobitelu (bez `.up`/`.two-col`) podignuta 34 px iznad svijeća donjeg ukrasa (klasa `shelf-up` samo kad zbog toga ekran ne bi bio smanjen; inače ostaje uz dno) i ima meku sjenu na zidu ispod daske.
+- Polica na mobitelu (bez `.up`/`.two-col`) podignuta 34 px iznad svijeća donjeg ukrasa (klasa `shelf-up`; od v210 ovisi samo o visini ekrana, vidi niže) i ima meku sjenu na zidu ispod daske.
 - `tools/wide-shots.cjs`: `WAIT=<ms>` (čekanje prije snimke, zadano 900), zasloni `plocaSdna`, `svitakRez`.
 
+
+## Sitnice v210
+
+- Polica na mobitelu stoji na istom mjestu cijelu partiju: `shelf-up` (podignuta 34 px iznad svijeća) ovisi samo o visini ekrana (`available >= 720` u `fitScreen`), ne o sadržaju. U v209 se odlučivala po sadržaju, pa je polica skakala na pitanju, dok likovi hodaju i na otkrivanju. Provjera: `tools/wide-shots.cjs` zaslon `otkrivanjeHod` s `PROBE` na `#app > .bar-row`.
+- Otkrivanje pitanja: prazna polica (`.bar-row.rv-hold::before`) nestane zajedno s odgovorima, kad dođe ploča bodova (`rvOut`, isti `--el`/`--rvo` kao `.rv-a`, postavljeni u `barRow`).
+- Ploča bodova: od Krčmarovih komentara ostaju samo vatrica za niz (🔥×3/×5) i rival (⚔️); Novi vođa, Odbijanac i ostali komentari nemaju značku (`moBadge`), a nema ni retka „Novo vodstvo” ispod ploče na mobitelu. Bodovi izvan dobitka imaju samo ikonu (`pxBadge` u `miniBoard`, klasa `.pxb`): utjeha `ui/pwm-utjeha`, oklada `ui/pwm-oklada` (neuspjela siva), ulog prijestolja `ui/ic-dice` (zeleni ili crveni rub); dodir otvori `#moNotice` s objašnjenjem i brojem bodova. Klasa za dobiveni ulog je `won`, ne `pos` (`.rank-row .pos` je medalja mjesta). Snimka: `tools/wide-shots.cjs` `plocaSve`.
+- „Brže = više bodova!” nije više ispod odgovora na mobitelu (`.phone .waiting.q-hint` skriven); napomena je u podnaslovu najave prve runde (`ANN_SUB['Runda 1']`).

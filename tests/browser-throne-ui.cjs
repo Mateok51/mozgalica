@@ -25,7 +25,9 @@ await show('tbet');if(!(await p.locator('.risk-cat').innerText()).trim()||!/Tema
 await show('reveal+mo',300);const mo=S['reveal+mo'].mo;
 if(await p.locator('#app .tdl').count())throw Error('Phone still shows the large commentary card');
 const rival=/^RIVAL/.test(mo.k);
-if(rival&&!mo.a.includes('one')){if(await p.locator('.mob, #app .tdl').count())throw Error('Rivalry between other players is shown to this player');}
+const badged=rival||/^STREAK/.test(mo.k);
+if(!badged){if(await p.locator('.mob').count())throw Error('Only streak and rival badges stay on the board (v210): '+mo.k);}
+else if(rival&&!mo.a.includes('one')){if(await p.locator('.mob, #app .tdl').count())throw Error('Rivalry between other players is shown to this player');}
 else{if(await p.locator('.mboard .rank-row[data-id="'+(rival?mo.a.find(x=>x!=='one'):mo.a[0])+'"] .mob').count()!==1)throw Error('Commentary badge missing in the row of '+mo.a[0]+' '+JSON.stringify(mo));
 await p.locator('.mob').first().click();await p.waitForTimeout(100);if(!(await p.locator('#moNotice').innerText()).includes(mo.s)&&!/zaredom|rival/.test(await p.locator('#moNotice').innerText()))throw Error('Tapping the badge does not show the full line');}
 // vatrica: 🔥×3, dodir objašnjava
