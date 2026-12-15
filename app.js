@@ -1570,12 +1570,23 @@
   const isLocalHost = () => mode === 'demo' || (mode === 'hostp' && !cloudSession);
   const phoneShown = () => mode === 'player' || mode === 'hostp' || (mode === 'demo' && demoView === 'phone');
   // značke uz ime (niz, kockica, ulog…): u zasebnom redu ispod imena, sve iste visine
+  const pxBadge = (cls, ic, t, txt) => '<button class="betb sh pxb' + cls + '" type="button" aria-label="' + esc(t + ': ' + txt) + '" data-t="' + esc(t) + '" data-s="' + esc(txt) + '">' + ic + '</button>';
+  document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('.pxb'); if (!b) return; AUDIO.play('tap');
+    let el = document.getElementById('moNotice');
+    if (!el) { el = document.createElement('div'); el.id = 'moNotice'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.innerHTML = '<b>' + esc(b.dataset.t || '') + '</b><span>' + esc(b.dataset.s || '') + '</span>';
+    el.onclick = () => el.remove(); clearTimeout(el.timer); el.timer = setTimeout(() => el.remove(), 4500); });
   const nmBadges = (h) => h ? '<span class="nm-bs">' + h + '</span>' : '';
   function miniBoard(d, gain) {
     const mob = phoneShown() ? moBadge(d) : null;
     const r = d.P.slice().sort((a, b) => b.sc - a.sc);
     const before = gain ? d.P.slice().sort((a, b) => (b.sc - (b.g || 0) - (b.ub || 0) - (b.br || 0) - (b.rx || 0) - (b.tb || 0) - (b.ob || 0)) - (a.sc - (a.g || 0) - (a.ub || 0) - (a.br || 0) - (a.rx || 0) - (a.tb || 0) - (a.ob || 0))).map((p) => p.id) : [];
-    return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => { const bh = (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : ''); return '<div class="rank-row' + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + (i + 1) + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (gain ? '' : nmBadges(bh)) + '</span>' +
+    return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => { const bh = (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '')
+          // značke za bodove koji nisu u dobitku ili trebaju objašnjenje (v210): samo ikona, dodir otvori objašnjenje
+          + (gain && p.ub ? pxBadge('', ICON.utjeha, 'Novčić utjehe', p.n + ': netočan odgovor, a ipak +' + fmtN(p.ub) + ' bodova.') : '')
+          + (gain && p.ob ? pxBadge(' krb', ICON.oklada, 'Oklada uspjela', p.n + ' se kladio na igrača koji je također točno odgovorio: +' + fmtN(p.ob) + ' bodova.') : '')
+          + (gain && p.oq < 0 ? pxBadge(' krb neg', ICON.oklada, 'Oklada nije uspjela', p.n + ': oklada ovaj put ne donosi bodove.') : '')
+          + (gain && p.br ? pxBadge(p.br < 0 ? ' neg' : ' won', icImg('dice'), p.br > 0 ? 'Ulog dobiven' : 'Ulog izgubljen', p.n + ': ulog na ovo pitanje ' + (p.br > 0 ? '+' : '−') + fmtN(Math.abs(p.br)) + ' bodova.') : ''); return '<div class="rank-row' + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + (i + 1) + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (gain ? '' : nmBadges(bh)) + '</span>' +
       (gain ? '<span class="gain' + ((p.g || p.ub) ? '' : ' zero') + (bh ? ' has-b' : '') + '">+' + ((p.g || 0) + (p.ub || 0)) + nmBadges(bh) + '</span>' : '') + '<span class="sc"' + (gain ? ' data-ck="mb' + esc(p.id) + '" data-cu="' + (p.sc - (p.g || 0) - (p.ub || 0) - (p.br || 0) - (p.rx || 0) - (p.tb || 0) - (p.kb || 0) - (p.ob || 0)) + '" data-to="' + p.sc + '" data-cud="' + (gain === true ? 450 : gain) + '" data-cdur="900"' : '') + '>' + p.sc + '</span></div>'; }).join('') + '</div>';
   }
 
@@ -4511,7 +4522,7 @@
     const wh = wheel(d);
     return '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill pl-sw" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms"><span class="pl-a">' + esc(d.q.c) + '</span></span><span aria-hidden="true"></span></div><style>' + wh.css + '</style><div class="rv wheel" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms;--rvw:' + whT(d).walk + 'ms">' +
       '<div class="rv-a">' + qTextHtml(d, false) + revOpts(d, me.ch, false) + pts + (me.br ? '<div class="rv-bet' + (me.br < 0 ? ' neg' : '') + '">Ulog: ' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</div>' : '') + (me.cp ? '<div class="rv-bet">🕵️ Kopirao si odgovor: <b>' + (PV && PV.cpt ? esc(nameOf(d, PV.cpt)) : 'meta nije odgovorila, bez bodova') + '</b></div>' : '') + '</div>' +
-      '<div class="rv-b">' + (d.th ? throneHtml(d, { mini: 1 }) : '') + '<div class="rv-sum">' + sum + '</div>' + b.html + (d.mo ? tdLine(d) : b.lead ? '<div class="rv-lead">Novo vodstvo: ' + esc(b.lead.id === PID ? 'ti' : b.lead.n) + '!</div>' : '') + krBox(d, me) + '</div></div>';
+      '<div class="rv-b">' + (d.th ? throneHtml(d, { mini: 1 }) : '') + '<div class="rv-sum">' + sum + '</div>' + b.html + (d.mo ? tdLine(d) : '') + krBox(d, me) + '</div></div>';
   }
 
   function progress(n, done) { let s = ''; for (let i = 0; i < n; i++) s += '<i class="' + (i < done ? 'done' : '') + '"></i>'; return '<div class="progress">' + s + '</div>'; }

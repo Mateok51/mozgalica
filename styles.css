@@ -4675,3 +4675,10 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 /* v210: polica na istom mjestu u svim fazama; na otkrivanju nestane kad dođe ploča bodova; bez savjeta „Brže = više bodova” */
 .phone .bar-row.rv-hold::before { animation: rvOut 0.35s ease forwards; animation-delay: calc(1650ms + var(--rvo, 0ms) - var(--el, 0ms)); }
 .phone .waiting.q-hint { display: none; }
+/* kratke značke na ploči (v210): ikona moći bez riječi */
+#app .mboard .betb.sh { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 30px; height: 24px; padding: 0; cursor: pointer; font: inherit; }
+#app .mboard .rank-row .nm-bs > .betb.sh img.ic { width: 24px; height: 24px; margin: 0; vertical-align: 0; }
+#app .mboard .betb.sh.won { border-color: rgba(140, 220, 110, 0.7); }
+#app .mboard .betb.sh.neg { border-color: rgba(255, 130, 100, 0.75); }
+#app .mboard .rank-row .nm-bs > .betb.sh img.pwm { width: 26px; height: 26px; }
+#app .mboard .betb.sh.krb.neg img { filter: grayscale(1) brightness(0.75); }
