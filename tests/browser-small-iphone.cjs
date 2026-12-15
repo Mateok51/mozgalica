@@ -50,7 +50,7 @@ function state(ph) {
         assert.equal(m.hint, false, 'zadani savjet skriven na najmanjem ekranu');
       } else {
         assert.equal(m.bar, true, 'traka s igračima ostaje na većim ekranima');
-        assert.equal(m.hint, true, 'savjet ostaje na većim ekranima');
+        assert.equal(m.hint, false, 'savjet „Brže = više bodova” nije ispod odgovora ni na većim ekranima (v210)');
       }
       assert.deepEqual(errors, []);
       await context.close();
