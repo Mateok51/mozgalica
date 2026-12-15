@@ -148,7 +148,12 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 
 ## Sitnice v208
 
-- Izlaz iz igre: preglednik i instalirana aplikacija (PWA) ne dopuštaju zatvaranje iz koda, a `history.go(-2)` preko početka povijesti ne radi ništa (u v207 je „Izađi” zato samo zatvorio prozor). Sad „Izađi” vrati na donji zapis (`mzBase`) bez čuvara i pokaže „Pritisni natrag još jednom za izlaz” (`.exit-toast`); sljedeći „natrag” sustav zatvara aplikaciju ili kartica ide na prethodnu stranicu. Tipka Izađi je crvena. Test: `tests/browser-game-menu.cjs`.
+- Izlaz iz igre (zamijenjeno u v209, vidi niže): „Izađi” u prozoru vraćao je na donji zapis i tražio još jedan „natrag”.
 - Ploča bodova: značke (ulog, niz, kockica, utjeha) su u retku s dobitkom (`.gain.has-b`), ne u trećem retku ispod imena; redak ostaje u dvije linije unutar daske.
 - Izazov vođi (`krChallenge`, `.pk-inv.kr-ch`): drveni okvir `ui/set-panel.webp` kao prozori igre umjesto tamnocrvene kartice.
 - Snimke za provjeru: `tools/wide-shots.cjs` (`plocaZnacke`, `plocaIzazov`, `plocaTron`, `procjenaRez`, `procjenaTv`; drugi argument je popis zaslona odvojen zarezom).
+
+## Sitnice v209
+
+- Izlaz s početnog ekrana (preglednik i PWA): bez prozora „Izaći iz igre?”, jer se igra ne može zatvoriti iz koda, pa bi potvrda svejedno tražila još jedan „natrag”. Prvi „natrag” pokaže „Pritisni natrag još jednom za izlaz” (`exitHint` u `BACK`, stranica ostaje na `mzBase` bez čuvara), drugi odmah izlazi; nakon 2,6 s čuvar se vraća. APK i dalje ima vlastitu potvrdu (`MainActivity`), koja izlazi odmah. Test: `tests/browser-game-menu.cjs`.
+- Izazov vođi (`krChallenge`): kratka kartica (naslov, „A → B”, dvije pločice s ulogom: izazivaču Pobjeda/Poraz, ostalima Izazivač/Vođa); pravila konopa objašnjava najava dvoboja. Dok izazivač odlučuje, Nastavi nema (prije je nevidljiva tipka držala mjesto i stiskala ploču), nakon odluke gumbi nestaju. Ploča u `mb-scroll` ima visinu od cijelih redaka i pomiče se po retku (`__pitch` u `fitScreen`). Protu-zoom kartice je najviše 1,15 (`.phone .kr-card`), inače se na malom mobitelu ekran smanjivao do najmanjeg mjerila. Snimke: `tools/wide-shots.cjs` `plocaIzazov`, `plocaIzazovDa`, `plocaIzazovCeka`.

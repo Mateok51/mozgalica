@@ -1179,7 +1179,7 @@
         return true;
       }
       const tap = (sel) => { const el = $app.querySelector(sel); if (el) el.click(); return !!el; };
-      if (mode === 'home') { if (homeMenu) tap('#homeBack'); else openExitConfirm(); return true; }
+      if (mode === 'home') { if (homeMenu) { tap('#homeBack'); return true; } exitHint(); return 'hint'; }
       if (mode === 'join' || mode === 'hostform') { tap('#back'); return true; }
       if (mode === 'daily') { tap('[data-dl="back"]') || tap('[data-dl="home"]'); return true; }   // usred zadatka ostaje na zadatku
       openGameMenu();
@@ -1189,38 +1189,25 @@
       const st = e.state || {};
       if (!st.mzBase && !st.mzBack) return;   // navigacija na fragment (pozivnica) ide svojim putem (hashchange)
       armed = false; at = performance.now();
-      if (leaving) { leaving = false; return; }   // potvrđen izlaz: ostani na donjem zapisu, sljedeći „natrag” napušta igru
-      if (step()) arm(); else if (st.mzBase) history.back();
+      const r = step();
+      if (r === 'hint') return;   // početni ekran: ostani na donjem zapisu bez čuvara, sljedeći „natrag” napušta igru
+      if (r) arm(); else if (st.mzBase) history.back();
     });
     addEventListener('pointerdown', arm, { capture: true }); addEventListener('keydown', arm, { capture: true });
     // povratak na zapis sa starim fragmentom (#KOD, #krcma-…) nije nova pozivnica
-    // potvrđen izlaz: preskoči oba zapisa (čuvar i donji); instalirana aplikacija bez prethodne stranice pokuša se zatvoriti
-    // Instalirana aplikacija (PWA) i kartica preglednika ne smiju se zatvoriti iz koda, a skok preko početka povijesti ne radi ništa:
-    // zato se vrati na donji zapis bez čuvara i javi da sljedeći „natrag” izlazi (sustav tada zatvara aplikaciju ili karticu ide natrag)
-    let leaving = false;
-    const leave = () => {
-      try { window.close(); } catch (e) {}
-      if (armed && history.state && history.state.mzBack) { leaving = true; history.back(); }
+    // Natrag na početnom ekranu: preglednik i instalirana aplikacija (PWA) ne smiju se zatvoriti iz koda, pa prozor „Izaći?” s
+    // potvrdom ne bi mogao izaći (trebao bi još jedan „natrag”). Zato kao u Android aplikacijama: prvi „natrag” javi poruku i
+    // ostavi stranicu na donjem zapisu bez čuvara, drugi „natrag” odmah izlazi. Nakon isteka poruke čuvar se vraća.
+    // APK ima vlastitu potvrdu (MainActivity), koja izlazi odmah.
+    let hintT = 0;
+    const exitHint = () => {
+      document.querySelectorAll('.exit-toast').forEach((t) => t.remove());
       const t = document.createElement('div'); t.className = 'exit-toast'; t.setAttribute('role', 'status'); t.textContent = 'Pritisni natrag još jednom za izlaz';
-      document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+      document.body.appendChild(t); clearTimeout(hintT);
+      hintT = setTimeout(() => { t.remove(); if (history.state && history.state.mzBase) arm(); }, 2600);
     };
-    return { arm, leave, recent: () => performance.now() - at < 800 };
+    return { arm, recent: () => performance.now() - at < 800 };
   })();
-  // Natrag na početnom ekranu: prije izlaska iz igre pita (kao u igrama); sigurna radnja je prva i označena
-  function openExitConfirm() {
-    if (document.getElementById('exitModal')) return;
-    const modal = document.createElement('div'); modal.id = 'exitModal'; modal.className = 'inv-modal';
-    modal.__returnFocus = document.activeElement;
-    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Izlaz iz igre');
-    modal.innerHTML = '<div class="inv-card diag-card"><h2>Izaći iz igre?</h2><p>Trivia Tavern će se zatvoriti.</p><button class="btn" id="exNo">Ostani</button><button class="btn" id="exYes">Izađi</button></div>';
-    document.body.appendChild(modal);
-    const close = () => { modal.remove(); const f = modal.__returnFocus; if (f && f.isConnected && f.focus) f.focus({ preventScroll: true }); };
-    modal.querySelector('#exNo').onclick = close;
-    modal.querySelector('#exYes').onclick = () => { modal.remove(); BACK.leave(); };
-    modal.onkeydown = (e) => { if (e.key === 'Escape') close(); };
-    modal.onclick = (e) => { if (e.target === modal) close(); };
-    modal.querySelector('#exNo').focus();
-  }
   // domaćin usred igre: preglednik pita prije osvježavanja ili zatvaranja kartice (igra bi se prekinula za sve)
   addEventListener('beforeunload', (e) => { const v = liveView(); if ((mode === 'host' || mode === 'hostp') && v && v.ph !== 'lobby' && v.ph !== 'final') { e.preventDefault(); e.returnValue = ''; } });
   function closeSeasonSettings(restoreFocus = true) {
@@ -2348,7 +2335,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v208</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v209</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2500,9 +2487,10 @@
     if (!d.rw || !me) return '';
     const [r, n] = krReadyCount(d), mine = me.ok || (L && L.sent);
     const ph0 = '', block = !!(d.lc && d.lc.st === 'o' && d.lc.a === me.id);   // tko odlučuje o izazovu, prvo odlučuje
-    // nakon potvrde tipka ostaje na istom mjestu (samo zatamnjena), da se ekran ne pomakne ni ne promijeni veličinu
-    // dok se odlučuje o izazovu, tipka postoji ali je nevidljiva: drži mjesto, pa se nakon odluke ploča ne stisne
-    const go = block ? '<button class="btn win-cta kr-go kr-hold" disabled tabindex="-1" aria-hidden="true">Nastavi</button>' + (n > 1 ? '<div class="kr-wait kr-hold" aria-hidden="true">Spremno <b>' + r + '/' + n + '</b></div>' : '') : (mine ? '<button class="btn win-cta kr-go" id="krok" disabled>Čekamo ostale…</button>' : '<button class="btn win-cta kr-go" id="krok">Nastavi</button>') + (n > 1 ? '<div class="kr-wait">Spremno <b class="kr-cnt">' + r + '/' + n + '</b></div>' : '');
+    // nakon potvrde tipka ostaje na istom mjestu (samo zatamnjena), da se ekran ne pomakne ni ne promijeni veličinu.
+    // Dok izazivač odlučuje, Nastavi nema: gumbi izazova stoje na njegovu mjestu, a nakon odluke kartica se skrati
+    // za redak gumba otprilike koliko Nastavi doda, pa ploča ostaje gotovo iste visine.
+    const go = block ? '' : (mine ? '<button class="btn win-cta kr-go" id="krok" disabled>Čekamo ostale…</button>' : '<button class="btn win-cta kr-go" id="krok">Nastavi</button>') + (n > 1 ? '<div class="kr-wait">Spremno <b class="kr-cnt">' + r + '/' + n + '</b></div>' : '');
     const dev = PV && PV.bs && game && mode !== 'player' ? (sfDev() ? sfScn(d) : '<button class="kr-dev" data-sfdev="1" aria-label="Testni način"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"></button>') : '';
     return '<div class="kr-box">' + krChallenge(d, me) + ph0 + go + dev + '</div>';
   }
@@ -2519,14 +2507,18 @@
   function krChallenge(d, me) {
     const o = d.lc; if (!o) return '';
     const A = pById(d, o.a), B = pById(d, o.b), mine = me && me.id === o.a;
-    const head = '<div class="pk-inv kr-card kr-ch"><div class="pk-inv-h"><span class="mini">' + (A ? avSvg(A.a, 'attack') : '') + '</span><b><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> ' + esc(A ? A.n : '?') + ', izazivaš li vođu ' + esc(B ? B.n : '?') + '?</b></div>' +
-      '<div class="pk-inv-s">Točno vuče konop, netočno vraća. Pobjeda izazivača: uzima do ' + fmtN(o.sb) + ' od vođe. Pobjeda vođe: uzima do ' + fmtN(o.sa) + ' i bonus ' + fmtN(o.g) + '. Neriješeno: bez prijenosa.</div>';
-    // gumbi i poruka dijele isto mjesto (grid): nakon odluke gumbi ostaju nevidljivi i drže visinu, pa kartica ne skoči
-    const row = (on) => '<div class="pk-row' + (on ? '' : ' kr-hold') + '" aria-hidden="' + (on ? 'false' : 'true') + '"><button class="btn pk-acc" data-krc="1"' + (on ? '' : ' disabled tabindex="-1"') + '>Izazovi</button><button class="btn ghost pk-dec" data-krc="0"' + (on ? '' : ' disabled tabindex="-1"') + '>Ne ovaj put</button></div>';
+    // kratko: tko koga izaziva i što se dobiva ili gubi (pravila konopa objašnjava najava dvoboja)
+    const st = mine ? [['Pobjeda', '+' + fmtN(o.sb), 'w'], ['Poraz', '−' + fmtN(o.sa), 'l']]
+      : [['Izazivač', '+' + fmtN(o.sb), 'w'], ['Vođa', '+' + fmtN(o.sa + o.g), 'w']];
+    const head = '<div class="pk-inv kr-card kr-ch"><div class="pk-inv-h"><span class="mini">' + (A ? avSvg(A.a, 'attack') : '') + '</span><span class="kr-tt"><b><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Izazov vođi</b>' +
+      '<span class="kr-who">' + esc(A ? A.n : '?') + ' → ' + esc(B ? B.n : '?') + '</span></span></div>' +
+      '<div class="kr-st">' + st.map(([t, v, c]) => '<span class="kr-' + c + '">' + t + ' <b>do ' + v + '</b></span>').join('') + '</div>';
+    // gumbi samo dok izazivač odlučuje; nakon odluke ostaje poruka, a ispod kartice dolazi Nastavi
+    const row = () => '<div class="pk-row"><button class="btn pk-acc" data-krc="1">Izazovi</button><button class="btn ghost pk-dec" data-krc="0">Ne ovaj put</button></div>';
     const note = o.st === 'o' ? (mine ? '' : '<div class="kr-note">' + esc(A ? A.n : '?') + ' odlučuje…</div>')
-      : o.st === 'y' ? '<div class="kr-note"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Izazov prihvaćen! Dvoboj kreće nakon ploče.</div>'
+      : o.st === 'y' ? '<div class="kr-note"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Izazov prihvaćen!</div>'
       : '<div class="kr-note"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Možda drugi put…</div>';
-    return head + '<div class="kr-act">' + (mine ? row(o.st === 'o') : '') + note + '</div></div>';
+    return head + '<div class="kr-act">' + (mine && o.st === 'o' ? row() : '') + note + '</div></div>';
   }
   // ----- nadvlačenje konopa -----
   function ropeBar(d) {
@@ -4271,12 +4263,21 @@
           // inače bi većina igrača bila skrivena bez ikakve koristi, a ekran bi se svejedno smanjio.
           const helped = over - (measure(1) - available) >= 4;
           if (!helped) { mb.style.maxHeight = ''; mb.classList.remove('mb-scroll'); }
+          // samo cijeli retci: visina popisa zaokruži se na cijeli broj redaka (inače vrh ploče pokaže pola retka)
+          const rr = mb.querySelectorAll('.rank-row'), z0 = parseFloat(A.style.zoom || '1') || 1;
+          if (helped && rr.length > 1) {
+            const top = mb.getBoundingClientRect().top, t0 = (rr[0].getBoundingClientRect().top - top) / z0 + mb.scrollTop;
+            const pitch = (rr[1].getBoundingClientRect().top - rr[0].getBoundingClientRect().top) / z0, rh = rr[0].getBoundingClientRect().height / z0;
+            const k = Math.max(1, Math.floor((mb.clientHeight - 2 * t0 - rh) / pitch) + 1);
+            mb.style.maxHeight = Math.ceil(2 * t0 + rh + (k - 1) * pitch + (mb.offsetHeight - mb.clientHeight)) + 'px'; mb.__pitch = pitch; mb.__t0 = t0;
+          }
           // moj red ostaje vidljiv (dok igrač sam ne pomakne popis)
           if (helped && !mb.__user) { mb.onscroll = () => { if (mb.__auto) { mb.__auto = 0; return; } mb.__user = 1; };
             // poredak se presloži animacijom: moj red (prema stvarnom, vidljivom položaju) ostaje u vidu
             const keep = () => { if (mb.__user || !mb.isConnected) return false; const me = mb.querySelector('.rank-row.me'); if (!me) return false;
               const z = parseFloat(A.style.zoom || '1') || 1, a = mb.getBoundingClientRect(), c = me.getBoundingClientRect();
-              const st = Math.max(0, Math.min(mb.scrollHeight - mb.clientHeight, mb.scrollTop + ((c.top + c.height / 2) - (a.top + a.height / 2)) / z));
+              let st = Math.max(0, Math.min(mb.scrollHeight - mb.clientHeight, mb.scrollTop + ((c.top + c.height / 2) - (a.top + a.height / 2)) / z));
+              if (mb.__pitch && st > 0 && st < mb.scrollHeight - mb.clientHeight) st = Math.round(st / mb.__pitch) * mb.__pitch;   // poravnato na redak
               if (Math.abs(mb.scrollTop - st) > 2) { mb.__auto = 1; mb.scrollTop = st; } return true; };
             keep(); clearInterval(mb.__kt); let n = 0; mb.__kt = setInterval(() => { if (!keep() || ++n > 30) clearInterval(mb.__kt); }, 300); }
         }

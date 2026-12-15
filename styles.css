@@ -3884,7 +3884,7 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 .inv-modal .diag-card .btn, .inv-modal .cat-card .lob-cta { box-sizing: border-box; width: 100%; min-height: 52px; border: 0 solid transparent; border-width: 0 30px 0 27px; border-radius: 0; background: none; box-shadow: none;
   border-image: url("ui/btn-green4.webp") 0 125 0 110 fill / 0 30px 0 27px / 0 stretch; font: 400 1.1rem/1 var(--font-display); color: #fbecc4; text-transform: uppercase; text-shadow: 0 2px 0 #20380e, 0 0 2px #20380e; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
 .inv-modal .diag-card .btn.ghost, .inv-modal .cat-card .cat-bulk .btn { min-height: 46px; border-width: 0 12px; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; font-size: 1rem; }
-.inv-modal .diag-card #gmLeave, .inv-modal .diag-card #gmYes, .inv-modal .diag-card #exYes { border: 0; border-image: none; background: url("ui/btn-red4.webp") center / 100% 100% no-repeat; text-shadow: 0 2px 0 #4a0f08, 0 0 2px #4a0f08; }
+.inv-modal .diag-card #gmLeave, .inv-modal .diag-card #gmYes { border: 0; border-image: none; background: url("ui/btn-red4.webp") center / 100% 100% no-repeat; text-shadow: 0 2px 0 #4a0f08, 0 0 2px #4a0f08; }
 .inv-modal .diag-card .haptic-options { gap: 6px; }
 .inv-modal .diag-card .haptic-options .btn.ghost { flex: 1; min-width: 0; padding: 0 2px; font: 900 .82rem/1.1 var(--font-body); text-transform: none; outline: none; box-shadow: none; }
 .inv-modal .diag-card .btn.ghost[aria-pressed="true"], .inv-modal .season-card [aria-pressed="true"] { border-image-source: url("ui/chip-on.webp"); color: #fff3d6; filter: drop-shadow(0 0 4px rgba(255, 200, 80, .8)); outline: none; box-shadow: none; }
@@ -4284,11 +4284,9 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 /* izazov vođe: gumbi i poruka u istoj ćeliji, visina kartice se ne mijenja nakon odluke */
 .kr-ch .kr-act { display: grid; align-items: center; justify-items: stretch; }
 .kr-ch .kr-act > * { grid-area: 1 / 1; }
-.kr-ch .kr-act .kr-hold { visibility: hidden; pointer-events: none; }
 .kr-ch .kr-act .kr-note { justify-self: stretch; text-align: center; }
 /* pozornica moći: natpis uvijek visok za dva retka */
 .phone .cast-banner { min-height: 70px; align-content: center; }
-.kr-box .kr-hold { visibility: hidden; pointer-events: none; }
 
 /* predvorje: brojač igrača ne mijenja širinu (znamenke iste širine) */
 .lob-count { font-variant-numeric: tabular-nums; display: inline-block; min-width: 3.4ch; text-align: center; }
@@ -4634,3 +4632,14 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 #app .pk-inv.kr-ch .pk-inv-h .mini { width: 38px; height: 38px; box-shadow: 0 0 0 2px #c9933f, 0 0 0 3.5px rgba(42, 22, 8, 0.85); background: #6b3d1c; }
 #app .pk-inv.kr-ch .pk-inv-s { color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; }
 #app .pk-inv.kr-ch .kr-note { color: #fbecc8; text-shadow: 0 1px 0 #2a1606; }
+/* izazov vođi (v209): kratko, naslov, tko koga izaziva i ulog u dvije pločice; protu-zoom kartice ograničen, da se na malom
+   mobitelu cijeli ekran može smanjiti (bez ograničenja kartica ne bi nikad stala i ekran bi pao na najmanje mjerilo) */
+.phone .kr-card { zoom: min(calc(1 / var(--fitz, 1)), 1.15); }
+#app .pk-inv.kr-ch .kr-tt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#app .pk-inv.kr-ch .kr-who { font: 800 0.86rem/1.2 var(--font-body); color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; }
+#app .pk-inv.kr-ch .kr-st { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+#app .pk-inv.kr-ch .kr-st > span { padding: 4px 12px; border: 0 solid transparent; border-width: 0 12px; margin: 0 -6px;
+  border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; font: 700 0.8rem/1.3 var(--font-body); color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; white-space: nowrap; }
+#app .pk-inv.kr-ch .kr-st b { font-weight: 900; margin-left: 2px; }
+#app .pk-inv.kr-ch .kr-st .kr-w b { color: #9fe27a; }
+#app .pk-inv.kr-ch .kr-st .kr-l b { color: #ff9a7a; }
