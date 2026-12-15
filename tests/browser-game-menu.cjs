@@ -102,26 +102,25 @@ function state(ph) {
     await page.waitForSelector('#app #homeBack');
     await page.goBack(); await page.waitForSelector('#app #settings');
     assert.equal(await page.locator('#app #homeBack').count(), 0);
-    // glavni izbornik: natrag pita prije izlaska; „Ostani” ostaje u igri
-    await page.goBack(); await page.waitForSelector('#exitModal #exNo');
-    assert.match(await page.locator('#exitModal h2').textContent(), /Izaći/);
-    await page.locator('#exitModal #exNo').click();
-    assert.equal(await page.locator('#exitModal').count(), 0);
+    // glavni izbornik: prvi „natrag” samo javi poruku (igra se ne može zatvoriti iz koda, pa nema prozora s potvrdom)
+    await page.goBack(); await page.waitForSelector('.exit-toast');
+    assert.match(await page.locator('.exit-toast').textContent(), /još jednom/);
+    assert.equal(await page.locator('.inv-modal:not(#modal-ghost *):not(.scene-ghost-box *):not(#modal-ghost)').count(), 0, 'bez prozora za izlaz');
     assert.match(page.url(), /game\.test/);
     assert.equal(await page.locator('#app #settings').count(), 1, 'ostaje na početnom ekranu');
+    // nakon poruke čuvar se vraća: kasniji „natrag” opet samo javi poruku
+    await page.waitForSelector('.exit-toast', { state: 'detached', timeout: 5000 });
+    await page.waitForFunction(() => history.state && history.state.mzBack);
     // Pridruži se: Natrag vraća u izbornik „Igraj”, ne na prvi ekran
     await page.locator('#app #play').click(); await page.waitForSelector('#app #join');
     await page.locator('#app #join').click(); await page.waitForSelector('#app #back');
     await page.locator('#app #back').click(); await page.waitForSelector('#app #homeBack');
     assert.equal(await page.locator('#app #join').count(), 1, 'natrag u izbornik Igraj');
-    // „Izađi”: igra se ne može zatvoriti iz koda, pa se vrati na donji zapis i javi da sljedeći „natrag” izlazi (bez ponovnog pitanja)
+    // dva „natrag” zaredom na glavnom izborniku: drugi odmah napušta igru
     await page.locator('#app #homeBack').click(); await page.waitForSelector('#app #settings');
-    await page.goBack(); await page.waitForSelector('#exitModal #exYes');
-    await page.locator('#exitModal #exYes').click();
-    await page.waitForSelector('.exit-toast');
-    await page.waitForFunction(() => history.state && history.state.mzBase && !history.state.mzBack);
-    assert.equal(await page.locator('#exitModal').count(), 0);
+    await page.goBack(); await page.waitForSelector('.exit-toast');
     assert.deepEqual(errors, []);
+    await page.goBack(); await page.waitForURL((u) => !/game\.test/.test(u.href), { timeout: 5000 });
     await context.close();
     console.log('game menu ok');
   } finally { await browser.close(); }
