@@ -94,7 +94,7 @@ function state(ph, extra) {
     {
       const page = await open(390, 664, state('question', { tvq: 0, ntv: 1 }));
       const g = await geo(page);
-      assert.ok(!g.main && !/\b(two-col|up)\b/.test(g.cls) && g.zoom <= 1, 'mobitel ostaje jedan stupac bez povećanja (' + g.cls + ', ' + g.zoom + ')');
+      assert.ok(!g.main && !/(^|\s)(two-col|up)(\s|$)/.test(g.cls) && g.zoom <= 1, 'mobitel ostaje jedan stupac bez povećanja (' + g.cls + ', ' + g.zoom + ')');
       assert.ok(g.q.b <= g.opts.t, 'mobitel: pitanje iznad odgovora');
       await page.close();
     }
