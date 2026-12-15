@@ -1189,12 +1189,21 @@
       const st = e.state || {};
       if (!st.mzBase && !st.mzBack) return;   // navigacija na fragment (pozivnica) ide svojim putem (hashchange)
       armed = false; at = performance.now();
+      if (leaving) { leaving = false; return; }   // potvrđen izlaz: ostani na donjem zapisu, sljedeći „natrag” napušta igru
       if (step()) arm(); else if (st.mzBase) history.back();
     });
     addEventListener('pointerdown', arm, { capture: true }); addEventListener('keydown', arm, { capture: true });
     // povratak na zapis sa starim fragmentom (#KOD, #krcma-…) nije nova pozivnica
     // potvrđen izlaz: preskoči oba zapisa (čuvar i donji); instalirana aplikacija bez prethodne stranice pokuša se zatvoriti
-    const leave = () => { try { history.go(-2); } catch (e) {} setTimeout(() => { try { window.close(); } catch (e) {} }, 400); };
+    // Instalirana aplikacija (PWA) i kartica preglednika ne smiju se zatvoriti iz koda, a skok preko početka povijesti ne radi ništa:
+    // zato se vrati na donji zapis bez čuvara i javi da sljedeći „natrag” izlazi (sustav tada zatvara aplikaciju ili karticu ide natrag)
+    let leaving = false;
+    const leave = () => {
+      try { window.close(); } catch (e) {}
+      if (armed && history.state && history.state.mzBack) { leaving = true; history.back(); }
+      const t = document.createElement('div'); t.className = 'exit-toast'; t.setAttribute('role', 'status'); t.textContent = 'Pritisni natrag još jednom za izlaz';
+      document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+    };
     return { arm, leave, recent: () => performance.now() - at < 800 };
   })();
   // Natrag na početnom ekranu: prije izlaska iz igre pita (kao u igrama); sigurna radnja je prva i označena
@@ -1579,8 +1588,8 @@
     const mob = phoneShown() ? moBadge(d) : null;
     const r = d.P.slice().sort((a, b) => b.sc - a.sc);
     const before = gain ? d.P.slice().sort((a, b) => (b.sc - (b.g || 0) - (b.ub || 0) - (b.br || 0) - (b.rx || 0) - (b.tb || 0) - (b.ob || 0)) - (a.sc - (a.g || 0) - (a.ub || 0) - (a.br || 0) - (a.rx || 0) - (a.tb || 0) - (a.ob || 0))).map((p) => p.id) : [];
-    return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => '<div class="rank-row' + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + (i + 1) + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + nmBadges((mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '') + (gain && p.ub ? '<span class="betb">Utjeha +' + p.ub + '</span>' : '') + (gain && p.ob ? '<span class="betb krb">🎲 +' + p.ob + '</span>' : '') + (gain && p.oq < 0 ? '<span class="betb krb neg">🎲 promašaj</span>' : '') + (gain && p.br ? '<span class="betb' + (p.br < 0 ? ' neg' : '') + '">ulog ' + (p.br > 0 ? '+' : '−') + Math.abs(p.br) + '</span>' : '')) + '</span>' +
-      (gain ? '<span class="gain' + ((p.g || p.ub) ? '' : ' zero') + '">+' + ((p.g || 0) + (p.ub || 0)) + '</span>' : '') + '<span class="sc"' + (gain ? ' data-ck="mb' + esc(p.id) + '" data-cu="' + (p.sc - (p.g || 0) - (p.ub || 0) - (p.br || 0) - (p.rx || 0) - (p.tb || 0) - (p.kb || 0) - (p.ob || 0)) + '" data-to="' + p.sc + '" data-cud="' + (gain === true ? 450 : gain) + '" data-cdur="900"' : '') + '>' + p.sc + '</span></div>').join('') + '</div>';
+    return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => { const bh = (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '') + (gain && p.ub ? '<span class="betb">Utjeha +' + p.ub + '</span>' : '') + (gain && p.ob ? '<span class="betb krb">🎲 +' + p.ob + '</span>' : '') + (gain && p.oq < 0 ? '<span class="betb krb neg">🎲 promašaj</span>' : '') + (gain && p.br ? '<span class="betb' + (p.br < 0 ? ' neg' : '') + '">ulog ' + (p.br > 0 ? '+' : '−') + Math.abs(p.br) + '</span>' : ''); return '<div class="rank-row' + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + (i + 1) + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (gain ? '' : nmBadges(bh)) + '</span>' +
+      (gain ? '<span class="gain' + ((p.g || p.ub) ? '' : ' zero') + (bh ? ' has-b' : '') + '">+' + ((p.g || 0) + (p.ub || 0)) + nmBadges(bh) + '</span>' : '') + '<span class="sc"' + (gain ? ' data-ck="mb' + esc(p.id) + '" data-cu="' + (p.sc - (p.g || 0) - (p.ub || 0) - (p.br || 0) - (p.rx || 0) - (p.tb || 0) - (p.kb || 0) - (p.ob || 0)) + '" data-to="' + p.sc + '" data-cud="' + (gain === true ? 450 : gain) + '" data-cdur="900"' : '') + '>' + p.sc + '</span></div>'; }).join('') + '</div>';
   }
 
   function applyState(d, resuming = false) {
@@ -2339,7 +2348,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v207</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v208</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -4121,18 +4130,16 @@
     // a daska zaglavlja ide od ruba do ruba prozora (--side: koliko je prozor širi od stupca, u pikselima stupca)
     const wide = phone && innerWidth >= 700 && innerHeight >= 600;
     A.classList.toggle('up', wide);
-    // prazna polica na otkrivanju (likovi su sišli na odgovore) stoji na dnu; kad visok ekran (npr. prijestolje s ljestvicom i tipkom
-    // Nastavi) dođe do nje, polica se skrije, inače bi daska bila preko tipke
+    // prazna polica na otkrivanju (likovi su sišli na odgovore) stoji na dnu i ostaje vidljiva; skrije se samo kad bi daska bila preko
+    // tipke (npr. Nastavi ispod ljestvice prijestolja na niskom ekranu)
     const shelfClear = (sc) => {
       const hold = A.querySelector(':scope > .bar-row.rv-hold'); if (!hold) return;
       hold.classList.remove('shelf-off');
-      let bottom = 0;
-      for (const c of A.children) {
-        if (c === hold || c.classList.contains('bar-row') || c.classList.contains('scene-ghost-box')) continue;
-        const cs = getComputedStyle(c); if (cs.position === 'absolute' || cs.position === 'fixed' || cs.display === 'none') continue;
-        bottom = Math.max(bottom, c.getBoundingClientRect().bottom);
+      const top = hold.getBoundingClientRect().bottom - 24 * sc - 2;
+      for (const b of A.querySelectorAll('.kr-go, .win-cta, .kr-wait, .actions .btn')) {
+        if (b.closest('.bar-row, .scene-ghost-box')) continue;
+        const r = b.getBoundingClientRect(); if (r.height && r.bottom > top) { hold.classList.add('shelf-off'); return; }
       }
-      if (bottom > hold.getBoundingClientRect().bottom - 24 * sc - 2) hold.classList.add('shelf-off');
     };
     const setSide = (sc) => { if (!wide) return; const r = A.getBoundingClientRect(); A.style.setProperty('--side', Math.max(0, Math.floor(Math.min(r.left, innerWidth - r.right) / sc)) + 'px'); };
     const bodyStyle = getComputedStyle(document.body);

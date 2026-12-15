@@ -144,4 +144,11 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Power Pick bota: animacija i zvuk `pick` samo jednom po odabiru (`ppSeen` u `app.js`, ključ igrač + kategorije), i kad se faza promijeni.
 - Natrag na početnom ekranu (preglednik i PWA) otvara „Izaći iz igre?” (`openExitConfirm`); Natrag iz Otvori sobu i Pridruži se vraća na izbornik Igraj (`homeReturn`). APK ima vlastitu potvrdu (`MainActivity`).
 - `focusout` poništava zapamćeno mjerilo (`resetViewportFit`) samo nakon polja za unos: tipka koja se nakon dodira onemogući (Nastavi na ploči) gubila je fokus, pa je ploča nakon klika narasla.
-- Prazna polica na otkrivanju (`.bar-row.rv-hold`) dobiva `shelf-off` kad bi bila preko sadržaja (`shelfClear` u `fitScreen`).
+- Prazna polica na otkrivanju (`.bar-row.rv-hold`) ostaje vidljiva; `shelf-off` dobiva samo kad bi daska bila preko tipke (`.kr-go`, `.win-cta`, `.kr-wait`, `.actions .btn`; `shelfClear` u `fitScreen`, od v208). U v207 se skrivala čim je sadržaj došao do nje, pa je nestajala na gotovo svakom otkrivanju.
+
+## Sitnice v208
+
+- Izlaz iz igre: preglednik i instalirana aplikacija (PWA) ne dopuštaju zatvaranje iz koda, a `history.go(-2)` preko početka povijesti ne radi ništa (u v207 je „Izađi” zato samo zatvorio prozor). Sad „Izađi” vrati na donji zapis (`mzBase`) bez čuvara i pokaže „Pritisni natrag još jednom za izlaz” (`.exit-toast`); sljedeći „natrag” sustav zatvara aplikaciju ili kartica ide na prethodnu stranicu. Tipka Izađi je crvena. Test: `tests/browser-game-menu.cjs`.
+- Ploča bodova: značke (ulog, niz, kockica, utjeha) su u retku s dobitkom (`.gain.has-b`), ne u trećem retku ispod imena; redak ostaje u dvije linije unutar daske.
+- Izazov vođi (`krChallenge`, `.pk-inv.kr-ch`): drveni okvir `ui/set-panel.webp` kao prozori igre umjesto tamnocrvene kartice.
+- Snimke za provjeru: `tools/wide-shots.cjs` (`plocaZnacke`, `plocaIzazov`, `plocaTron`, `procjenaRez`, `procjenaTv`; drugi argument je popis zaslona odvojen zarezom).

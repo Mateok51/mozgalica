@@ -114,6 +114,13 @@ function state(ph) {
     await page.locator('#app #join').click(); await page.waitForSelector('#app #back');
     await page.locator('#app #back').click(); await page.waitForSelector('#app #homeBack');
     assert.equal(await page.locator('#app #join').count(), 1, 'natrag u izbornik Igraj');
+    // „Izađi”: igra se ne može zatvoriti iz koda, pa se vrati na donji zapis i javi da sljedeći „natrag” izlazi (bez ponovnog pitanja)
+    await page.locator('#app #homeBack').click(); await page.waitForSelector('#app #settings');
+    await page.goBack(); await page.waitForSelector('#exitModal #exYes');
+    await page.locator('#exitModal #exYes').click();
+    await page.waitForSelector('.exit-toast');
+    await page.waitForFunction(() => history.state && history.state.mzBase && !history.state.mzBack);
+    assert.equal(await page.locator('#exitModal').count(), 0);
     assert.deepEqual(errors, []);
     await context.close();
     console.log('game menu ok');
