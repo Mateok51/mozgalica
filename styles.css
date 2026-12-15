@@ -4682,3 +4682,6 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 #app .mboard .rank-row .nm-bs > .betb.sh.neg { box-shadow: inset 0 0 0 1.5px rgba(255, 125, 95, 0.85); }
 #app .mboard .rank-row .nm-bs > .betb.sh img.pwm { width: 21px; height: 21px; }
 #app .mboard .betb.sh.krb.neg img { filter: grayscale(1) brightness(0.75); }
+/* v211: podignuta polica je iznad tipki izbornika i zvuka, pa stoji u sredini (prije pomaknuta ulijevo zbog tipke zvuka) */
+#app.phone.shelf-up:not(.up):not(.two-col) > .bar-row { justify-content: center; padding-left: 40px; padding-right: 40px; }
+#app.phone.shelf-up:not(.up):not(.two-col) > .bar-row::before { left: 30px; right: 30px; }

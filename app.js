@@ -2346,7 +2346,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v210</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v211</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -4328,9 +4328,9 @@
     // Isti ekran kao prije (npr. novi trag, onemogućene tipke, svaka promjena tijekom pitanja): ako sadržaj i dalje stane
     // u već odabrano mjerilo, finish ga ionako zadrži (ne raste natrag u istoj fazi), pa nema potrebe za ponovnom potragom
     // od desetak punih mjerenja rasporeda (na sporijem Androidu i do pola sekunde zastoja). Pejzaž (donja granica 0,72) ide punim putem.
-    // Polica podignuta iznad svijeća donjeg ukrasa. Odluka ovisi samo o visini ekrana (ne o sadržaju), pa polica stoji
+    // Polica podignuta iznad svijeća donjeg ukrasa i u sredini, na svakom mobitelu (v211; prije samo od 720 px). Ne ovisi o sadržaju, pa polica stoji
     // na istom mjestu na pitanju, dok likovi hodaju i na otkrivanju; na niskom mobitelu ostaje uz dno (v210).
-    A.classList.toggle('shelf-up', phone && !wide && !twoCol && available >= 720);
+    A.classList.toggle('shelf-up', phone && !wide && !twoCol);
     if (phaseFit && pk !== null && phaseFit.key === pk && phaseFit.scale < 1 && !(phone && innerWidth > innerHeight) && measure(phaseFit.scale) <= available) { finish(phaseFit.scale); return; }
     if (measure(1) <= available) { finish(1); return; }
     let low = 0.1, high = 1;

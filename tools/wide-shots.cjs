@@ -15,6 +15,7 @@ const SIZES = [
   { id: 'mobitel', w: 390, h: 664, n: 'iPhone 13–15 (referenca)' },
   { id: 'mobitel-mali', w: 375, h: 553, n: 'mali mobitel (Safari s trakama)' },
   { id: 'mobitel-visok', w: 412, h: 860, n: 'visok Android' },
+  { id: 'mobitel-pwa', w: 412, h: 827, n: 'Android, aplikacija s početnog zaslona' },
   { id: 'tablet-usp', w: 820, h: 1106, n: 'iPad Air uspravno' },
   { id: 'tablet-pol', w: 1180, h: 746, n: 'iPad Air položeno' },
   { id: 'tablet-mali', w: 744, h: 1059, n: 'iPad mini uspravno' },

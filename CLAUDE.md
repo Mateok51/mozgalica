@@ -172,3 +172,7 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Otkrivanje pitanja: prazna polica (`.bar-row.rv-hold::before`) nestane zajedno s odgovorima, kad dođe ploča bodova (`rvOut`, isti `--el`/`--rvo` kao `.rv-a`, postavljeni u `barRow`).
 - Ploča bodova: od Krčmarovih komentara ostaju samo vatrica za niz (🔥×3/×5) i rival (⚔️); Novi vođa, Odbijanac i ostali komentari nemaju značku (`moBadge`), a nema ni retka „Novo vodstvo” ispod ploče na mobitelu. Bodovi izvan dobitka imaju samo ikonu (`pxBadge` u `miniBoard`, klasa `.pxb`): utjeha `ui/pwm-utjeha`, oklada `ui/pwm-oklada` (neuspjela siva), ulog prijestolja `ui/ic-dice` (zeleni ili crveni rub); dodir otvori `#moNotice` s objašnjenjem i brojem bodova. Klasa za dobiveni ulog je `won`, ne `pos` (`.rank-row .pos` je medalja mjesta). Snimka: `tools/wide-shots.cjs` `plocaSve`.
 - „Brže = više bodova!” nije više ispod odgovora na mobitelu (`.phone .waiting.q-hint` skriven); napomena je u podnaslovu najave prve runde (`ANN_SUB['Runda 1']`).
+
+## Sitnice v211
+
+- Polica na mobitelu (bez `.up`/`.two-col`) je podignuta na svakoj visini ekrana (`shelf-up` bez uvjeta `available >= 720` iz v210, koji na Androidu 412×827 kao aplikaciji s početnog zaslona nije vrijedio, pa je daska stajala na svijećama) i stoji u sredini (`padding` 40 px s obje strane; prije pomaknuta ulijevo zbog tipke zvuka, koja je sada ispod nje). Snimke: `tools/wide-shots.cjs` veličina `mobitel-pwa` (412×827).
