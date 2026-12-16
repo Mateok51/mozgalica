@@ -2053,7 +2053,7 @@
     .phone .fs .phone-pyr.big .pyramid { --H: clamp(22px, 4.2svh, 31px); }
     .phone .winscr { padding-bottom: 0; }
     .phone .win-hero { max-width: 220px; }
-    .phone.final-question > .q-area { max-height: 32svh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .phone.final-question > .q-area, .phone > .rv.fin-rv > .rv-a > .q-area { max-height: 32svh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   }
   @media (prefers-reduced-motion: reduce) { .th-glow, .th-crown, .th-crown.th-drop, .th-king.th-new, .th-ch, .th-ch.th-old { animation: none !important; } }
   html .p-opts.two .p-opt, html .rv-opts.two .p-opt { font-size: clamp(0.95rem, 4.8vw, 1.3rem); letter-spacing: 0; padding-left: 6px; padding-right: 6px; }
@@ -4705,3 +4705,17 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 /* v212: razmak između pitanja i odgovora na otkrivanju je isti kao na pitanju (razmak stupca #app), na svakoj visini
    ekrana; prije je --question-gap (16 px) na visinama 700–820 px bio veći od razmaka #app (8–10 px), pa su odgovori skočili */
 #app.phone:not(.two-col) > .rv.wheel, #app.phone:not(.two-col) > .rv.wheel > .rv-a { gap: inherit; }
+/* v213: finale piramide — rezultat pitanja (fr) ima isti raspored kao pitanje (fq), pa prijelaz ide bez novog ekrana (CONT) */
+#app.phone:not(.two-col) > .rv.fin-rv, #app.phone:not(.two-col) > .rv.fin-rv > .rv-a { gap: inherit; }
+.crown-k.still { animation: none; }
+#app .rv.fin-rv > .rv-a > :not(.fin-note), #app .rv.fin-rv > .rv-a .p-opt:not(.rv-ok.mine) { animation: none; }
+/* v213: Što misli većina — rezultat prije zadnjeg pitanja u istom rasporedu kao glasanje (CONT 'p:maj>p:majReveal') */
+#app .mg-maj.mj-same .p-opt { display: flex; align-items: center; }
+#app .mg-maj.mj-same .p-opt .cnt { font-family: var(--font-display); font-size: 1.15rem; line-height: 1; margin-left: auto; margin-right: 30px; }
+#app .mj-opts .p-opt { position: relative; cursor: default; }
+#app .mj-opts .p-opt.rv-dim { filter: brightness(0.55) saturate(0.6); opacity: 0.85; }
+#app .mj-opts .p-opt.rv-ok { filter: drop-shadow(0 0 2px #f0c66e) drop-shadow(0 0 10px rgba(240,198,110,.8)); }
+#app .mj-opts .p-opt.rv-ok::after { content: ""; position: absolute; right: 6px; top: 50%; width: 27px; height: 27px; transform: translateY(-50%); pointer-events: none; z-index: 3;
+  background: url("ui/mark-ok.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+#app .mg-maj.mj-same .p-opt.mine .otxt { text-decoration: underline 2px rgba(255, 226, 160, 0.85); text-underline-offset: 4px; }
+#app .mg-maj.mj-same > :not(.mg-fb), #app .mg-maj.mj-same .p-opt { animation: none; }
