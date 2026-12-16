@@ -2812,7 +2812,9 @@
       setNote('Slika je spremljena (trivia-tavern-legende.png).');
     } catch (e) { LEGV.busy = false; setNote('Spremanje nije uspjelo. Pokušaj ponovno.'); }
   }
-  const CONT = { 't:vote>t:voteResult': 1, 'p:vote>p:voteResult': 1 };
+  // Nastavak bez prijelaza (bez duha i bez ulaznih animacija): isti raspored na oba ekrana. Pitanje → otkrivanje na mobitelu (v212):
+  // pitanje i odgovori ostaju na mjestu, dolaze samo hod likova i oznake; na tabletu (.up) i u dva stupca raspored nije provjeren.
+  const CONT = { 't:vote>t:voteResult': 1, 'p:vote>p:voteResult': 1, 'p:question>p:reveal': (cls) => !/(^|\s)(up|two-col)(\s|$)/.test(cls) };
   // ---------- KEEP: isti ekran iscrtan ponovno -> animacije se nastavljaju gdje su stale ----------
   // (bez ovoga svako osvježavanje unutar iste faze ponovno pokrene ulazne animacije pa elementi "zatitraju")
   const KEEP = (() => {
@@ -2915,7 +2917,7 @@
     }
     function swap(html, fresh, ph) {
       const now = performance.now();
-      const cont = fresh && ph0 !== null && !!CONT[ph0 + '>' + ph];
+      const cf = CONT[ph0 + '>' + ph], cont = fresh && ph0 !== null && !!(typeof cf === 'function' ? cf(cls0) : cf);
       const changed = !cont && fresh && ph0 !== null && ph !== ph0 && !!$app.firstElementChild;
       if (fresh) t0 = now;
       if (changed) {
@@ -2974,6 +2976,7 @@
       if (hold && window.__sceneFreeze) $app.classList.add('scene-frz');   // samo alat tools/scene-ghost.cjs: i ulazak nove scene stoji
       ph0 = ph; cls0 = $app.className;
       PRELOAD.on(ph);
+      return cont;
     }
     function reset() { ph0 = null; }
     function sync() { if (ph0 !== null) cls0 = $app.className; }
@@ -3420,10 +3423,23 @@
     if (freshP && me) { phoneStep = L.s; phoneSound(d, me); }
     if (me && (!d.ntv || d.ph !== 'fq') && (d.ph === 'question' || d.ph === 'reveal' || d.ph === 'fq')) h += barRow(d); // odabir moći i mete: bez police s likovima (tu nemaju ulogu)
     KEEP.grab(freshP);
-    SCENE.swap(demoBar + h, freshP, 'p:' + d.ph);
+    const contP = SCENE.swap(demoBar + h, freshP, 'p:' + d.ph);
     $app.classList.toggle('lobfit', !!d && d.ph === 'lobby');
     $app.classList.toggle('final-question', !!d && d.ph === 'fq');
     fitScreen();
+    // v212: pitanje → otkrivanje bez novog ekrana (CONT): neodabrani odgovori bili su zatamnjeni, a moj zlatno obrubljen; to se glatko vraća,
+    // a ne naglo (WAAPI je iznad CSS animacija otkrivanja, kraj prelazi u njihovu vrijednost)
+    // imena na postoljima pobjednika: dulje ime se smanji da stane (prije „MAR…” već za pet slova na bočnom postolju)
+    $app.querySelectorAll('.wp-n span').forEach(shrinkFit);
+    if (contP && d.ph === 'reveal' && me && me.ch >= 0 && !reduceMotion) undimRv = { s: d.s, ch: me.ch, t0: performance.now() };
+    // ponovni crtež tijekom otkrivanja stvara nove elemente: animacija se nastavlja gdje je stala
+    if (undimRv && undimRv.s === d.s && d.ph === 'reveal') {
+      const dt = performance.now() - undimRv.t0;
+      if (dt < 420) $app.querySelectorAll('.rv-opts > .p-opt').forEach((e, i) => { try {
+        const a = e.animate(i === undimRv.ch ? [{ boxShadow: 'inset 0 0 0 3px rgba(232, 170, 80, 0.95), inset 0 0 18px rgba(232, 170, 80, 0.28)' }, {}] : [{ filter: 'brightness(0.55) saturate(0.6)', opacity: 0.85 }, {}], { duration: 420, easing: 'ease-out' });
+        a.currentTime = dt;
+      } catch (x) {} });
+    }
     if (d.ph === 'fq') {
       const area = $app.querySelector('.q-area');
       if (area) {
@@ -4273,7 +4289,9 @@
       if (mb) {
         mb.style.maxHeight = ''; mb.classList.remove('mb-scroll');
         const over = measure(1) - available;
-        if (over > 1) {
+        // malo prekoračenje (do 6 %): ekran se malo smanji, a ploča ostaje cijela. Popis se skraćuje na cijele retke,
+        // pa je i manjak od nekoliko piksela sakrivao cijeli redak (npr. vođu nakon Krčmareve procjene, v212)
+        if (over > 1 && over > available * 0.06) {
           const row = mb.querySelector('.rank-row'), minH = row ? row.getBoundingClientRect().height * (A.querySelector('.kr-card') ? 1.3 : 2.6) : 100;
           let mh = mb.getBoundingClientRect().height - over - 4;
           for (let k = 0; k < 3; k++) {   // visina popisa tako da sve ostalo stane bez smanjivanja
@@ -4520,7 +4538,13 @@
       ], { duration: 700, easing: 'cubic-bezier(0.5, 0, 0.75, 0)' }).onfinish = done;
     }, 1500 + whT(d).end);
   }
-  let qExtra = null;   // redak pojačanja zadnjeg pitanja (L se briše na svakom koraku partije)
+  let qExtra = null, undimRv = null;
+  // smanji slova elementa dok tekst ne stane u njegovu širinu (najviše na 55 %), a tek onda ostavi trotočje
+  function shrinkFit(e) {
+    e.style.fontSize = ''; if (e.scrollWidth <= e.clientWidth + 1) return;
+    const f0 = parseFloat(getComputedStyle(e).fontSize);
+    for (let f = f0 * 0.92; f >= f0 * 0.55; f *= 0.92) { e.style.fontSize = f.toFixed(1) + 'px'; if (e.scrollWidth <= e.clientWidth + 1) return; }
+  }   // redak pojačanja zadnjeg pitanja (L se briše na svakom koraku partije)
   function revealPhone(d, me) {
     const el = Math.max(0, d.dur - d.ms), ok = me.ch === d.cor, none = me.ch < 0;
     const pts = '<div class="rv-pts' + ((me.g || me.ub) ? '' : ' zero') + '">+' + ((me.g || 0) + (me.ub || 0)) + ' <small>bodova</small>' + (me.d && me.g ? '<span class="x2">×2</span>' : '') + (me.ub ? '<span class="x2"> Novčić utjehe</span>' : '') + '</div>';
