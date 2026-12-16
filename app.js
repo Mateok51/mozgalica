@@ -3436,7 +3436,7 @@
     if (undimRv && undimRv.s === d.s && d.ph === 'reveal') {
       const dt = performance.now() - undimRv.t0;
       if (dt < 420) $app.querySelectorAll('.rv-opts > .p-opt').forEach((e, i) => { try {
-        const a = e.animate(i === undimRv.ch ? [{ boxShadow: 'inset 0 0 0 3px rgba(232, 170, 80, 0.95), inset 0 0 18px rgba(232, 170, 80, 0.28)' }, {}] : [{ filter: 'brightness(0.55) saturate(0.6)', opacity: 0.85 }, {}], { duration: 420, easing: 'ease-out' });
+        const a = e.animate(i === undimRv.ch ? [{ boxShadow: 'inset 0 0 0 3px rgba(232, 170, 80, 0.95), inset 0 0 18px rgba(232, 170, 80, 0.28)' }, {}] : [{ opacity: 0.6 }, {}], { duration: 420, easing: 'ease-out' });
         a.currentTime = dt;
       } catch (x) {} });
     }
