@@ -3361,7 +3361,7 @@
       case 'numReveal': h = head + chalReveal(d, me, esc(d.nm.n), numSolution(d, me), me.g ? ((me.nr || [])[0] === 1 ? 'Najbliži odgovor!' : 'Osvojeni bodovi') : 'Drugi su bili bliže', (me.np && me.np.length ? me.np.join(' + ') : '0')); break;
       case 'blitz': h = head + timerHtml() + blitzPhone(d, me); break;
       case 'maj': h = head + timerHtml() + majPhone(d, me); break;
-      case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', orderSolution(d, L.sent && L.sent.r), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
+      case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', '<div class="mg-s">' + esc(d.or.t) + '</div>' + orderSolution(d, L.sent && L.sent.r), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
       case 'hiloReveal': h = head + chalReveal(d, me, 'Više ili manje', '', 'Točnih: ' + (me.k || 0), (me.k || 0) + ' × 120' + (d.hl && me.k === d.hl.list.length && me.k > 0 ? ' + 200 bonus' : '')); break;
       case 'blitzReveal': h = head + chalReveal(d, me, 'Munjeviti krug', '', mkImg(1) + ' ' + (me.k || 0) + ' · ' + mkImg(0) + ' ' + (me.x || 0), (me.k || 0) + ' × 100 − ' + (me.x || 0) + ' × 50' + ((me.k || 0) * 100 - (me.x || 0) * 50 < 0 ? ' · najmanje 0' : '')); break;
       case 'majReveal': {
@@ -3399,6 +3399,14 @@
         if (d.ph === 'linkReveal' && lastLink && lastLink.k === d.li.L.join('|') + '#' + d.li.R.join('|')) sol = '<div class="lnk rev pairs">' + lnkHtml(d, lastLink.p, d.li.key, true) + '</div>';
         if (d.ph === 'linkReveal' && sol) personal = true;
         if (!sol && d.ph === 'linkReveal') sol = '<div class="pairs" style="width:100%">' + d.li.L.map((l, i) => '<div class="pair" style="font-size:1rem"><span>' + esc(l) + '</span><span class="arrow">→</span><span>' + esc(d.li.R[d.li.key[i]]) + '</span></div>').join('') + '</div>';
+        if (d.ntv) {   // v214: rješenje preko cijelog ekrana, zatim rezultat i ploča (mgSplit)
+          const t = '<div class="mg-t">' + (d.ph === 'sortReveal' ? 'Razvrstaj pojmove' : 'Spoji parove') + '</div>', res = 'Točno ' + (me.k || 0) + ' od ' + tot;
+          const mySort = d.ph === 'sortReveal' && lastSort && lastSort.k === d.so.it.join('|');
+          const full = d.ph === 'sortReveal' ? (sol || (mySort ? '<div class="mg-s srt-all">Sve kartice su u pravoj košari!</div>' : sortKeyHtml(d))) : (personal ? '' : '<div class="score-detail">Točno rješenje</div>') + sol;
+          h = head + mgSplit(d, '<div class="mg">' + t + full + mgSum(res, me) + '</div>',
+            '<div class="mg">' + t + '<div class="result ' + (me.k ? 'ok' : 'none') + '"><div class="p-title">' + res + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + (me.k || 0) + ' × ' + (d.ph === 'sortReveal' ? 150 : 200) + ' bodova</div></div></div>');
+          break;
+        }
         h = head + '<div class="result ' + (me.k ? 'ok' : 'none') + '"><div class="p-title">Točno ' + (me.k || 0) + ' od ' + tot + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + (me.k || 0) + ' × ' + (d.ph === 'sortReveal' ? 150 : 200) + ' bodova</div></div>' +
           (d.ph === 'linkReveal' && !personal ? '<div class="score-detail">Točno rješenje</div>' : '') + sol + (d.ntv ? '<div class="rv-b mg-b">' + miniBoard(d, true) + '</div>' : rankStat(d, me)) + tdLine(d);
         if (!d.ntv) h = center(h);
@@ -3880,7 +3888,20 @@
     if (phoneShown()) return '<div class="rv-opts mj-rv">' + m.q.o.map((o, i) => '<div class="p-opt o' + i + (m.win.includes(i) ? ' rv-ok' : m.win.length ? ' rv-dim' : '') + (meV === i ? ' mine' : '') + '"><span class="otxt">' + esc(o) + (meV === i ? ' <span class="you">ti</span>' : '') + '</span><b class="cnt">' + m.cnt[i] + '</b></div>').join('') + '</div>';
     return '<div class="mj-bars">' + m.q.o.map((o, i) => '<div class="mj-bar' + (m.win.includes(i) ? ' win' : '') + (meV === i ? ' me' : '') + '" style="--w:' + Math.round((m.cnt[i] / tot) * 100) + '%"><i></i><span>' + esc(o) + '</span><b>' + m.cnt[i] + '</b></div>').join('') + '</div>';
   }
+  // v214: na mobitelu bez TV-a rješenje mini igre dobije cijeli ekran (kao odgovori nakon pitanja),
+  // a nakon MG_RVO ms zamijeni ga rezultat s pločom bodova (.rv: rv-a -> rv-b, isti --el kao otkrivanje pitanja)
+  const MG_RVO = 2200;
+  function mgSplit(d, a, b) {
+    const el = Math.max(0, d.dur - d.ms);
+    return '<div class="rv mg-rv" style="--el:' + el + 'ms;--rvo:' + MG_RVO + 'ms"><div class="rv-a">' + a + '</div><div class="rv-b">' + b + revBoard(d, el, MG_RVO).html + tdLine(d) + '</div></div>';
+  }
+  const mgSum = (res, me) => '<div class="rv-sum mg-sum">' + res + ' · <b>+' + (me.g || 0) + '</b></div>';
   function chalReveal(d, me, title, sol, res, detail) {
+    if (d.ntv && sol) {
+      const t = '<div class="mg-t">' + title + '</div>';
+      return mgSplit(d, '<div class="mg">' + t + sol + mgSum(res, me) + '</div>',
+        '<div class="mg">' + t + '<div class="result ' + (me.g ? 'ok' : 'none') + '"><div class="p-title">' + res + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + detail + ' bodova</div></div></div>');
+    }
     return '<div class="mg"><div class="mg-t">' + title + '</div>' + (sol || '') + '<div class="result ' + (me.g ? 'ok' : 'none') + '"><div class="p-title">' + res + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + detail + ' bodova</div></div></div>' +
       (d.ntv ? '<div class="rv-b mg-b">' + miniBoard(d, true) + '</div>' : rankStat(d, me)) + tdLine(d);
   }
@@ -4246,7 +4267,8 @@
     if (phone) {
       if (S && ['sortReveal', 'linkReveal', 'orderReveal'].includes(S.ph)) {
         const solution = A.querySelector(S.ph === 'orderReveal' ? '.mg-list' : S.ph === 'linkReveal' ? '.pairs' : '.sort-cols');
-        if (solution) {
+        const sa = solution && solution.closest('.rv-a'), sb = sa && sa.parentElement.querySelector(':scope > .rv-b');
+        if (solution && !(sb && sb.scrollHeight >= sa.scrollHeight)) {
           solution.style.maxHeight = ''; solution.classList.remove('solution-scroll');
           const over = measure(1) - available;
           if (over > 1) {
@@ -4519,10 +4541,10 @@
       return '<div class="' + (tv ? 'opt' : 'p-opt') + ' o' + i + c + '">' + (wh ? wheel(d).spot(i) : '') + '<span class="shape">' + SHAPES[i] + '</span><span class="' + (tv ? 'txt' : 'otxt') + '">' + esc(o) + '</span>' + (wh ? walkers(d, i, tv) : '') + (tv && d.cnt ? '<span class="cnt">' + d.cnt[i] + '</span>' : '') + '</div>';
     }).join('') + '</div>';
   }
-  function revBoard(d, el) {
+  function revBoard(d, el, off0) {
     const r = d.P.slice().sort((a, b) => b.sc - a.sc), before = d.P.slice().sort((a, b) => (b.sc - (b.g || 0) - (b.ub || 0) - (b.br || 0) - (b.rx || 0) - (b.tb || 0) - (b.ob || 0)) - (a.sc - (a.g || 0) - (a.ub || 0) - (a.br || 0) - (a.rx || 0) - (a.tb || 0) - (a.ob || 0)));
     const newLead = r.length > 1 && before[0] && r[0].id !== before[0].id && (r[0].g || r[0].ub) > 0 ? r[0] : null;
-    const off = d.ph === 'reveal' ? whT(d).end : 0, done = el > 2550 + off, delay = done ? 'x' : 1950 + off - el;
+    const off = off0 != null ? off0 : d.ph === 'reveal' ? whT(d).end : 0, done = el > 2550 + off, delay = done ? 'x' : 1950 + off - el;
     return { html: miniBoard(d, done ? true : 2000 + off).replace('<div class="mboard', '<div data-delay="' + delay + '" class="mboard'), lead: newLead };
   }
   // nakon otkrivanja: "+N" se odvoji od broja bodova i odleti u HUD, HUD se kratko "primi"
