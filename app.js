@@ -1570,11 +1570,12 @@
   const isLocalHost = () => mode === 'demo' || (mode === 'hostp' && !cloudSession);
   const phoneShown = () => mode === 'player' || mode === 'hostp' || (mode === 'demo' && demoView === 'phone');
   // značke uz ime (niz, kockica, ulog…): u zasebnom redu ispod imena, sve iste visine
-  const pxBadge = (cls, ic, t, txt) => '<button class="betb sh pxb' + cls + '" type="button" aria-label="' + esc(t + ': ' + txt) + '" data-t="' + esc(t) + '" data-s="' + esc(txt) + '">' + ic + '</button>';
+  // oznake data-xt/data-xs, ne data-t: [data-t] su tipke za odabir mete moći (sendInput)
+  const pxBadge = (cls, ic, t, txt) => '<button class="betb sh pxb' + cls + '" type="button" aria-label="' + esc(t + ': ' + txt) + '" data-xt="' + esc(t) + '" data-xs="' + esc(txt) + '">' + ic + '</button>';
   document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('.pxb'); if (!b) return; AUDIO.play('tap');
     let el = document.getElementById('moNotice');
     if (!el) { el = document.createElement('div'); el.id = 'moNotice'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.innerHTML = '<b>' + esc(b.dataset.t || '') + '</b><span>' + esc(b.dataset.s || '') + '</span>';
+    el.innerHTML = '<b>' + esc(b.dataset.xt || '') + '</b><span>' + esc(b.dataset.xs || '') + '</span>';
     el.onclick = () => el.remove(); clearTimeout(el.timer); el.timer = setTimeout(() => el.remove(), 4500); });
   const nmBadges = (h) => h ? '<span class="nm-bs">' + h + '</span>' : '';
   function miniBoard(d, gain) {
@@ -2878,7 +2879,7 @@
     // pojavi. Blijeđenje je WAAPI animacija, čije vrijeme kreće tek s prvom nacrtanom sličicom (prvo iscrtavanje teške scene
     // zna trajati i 200 ms; CSS animacija duha ranije se za to vrijeme potrošila pa se vidio samo skok). Dijelovi koji su isti na oba ekrana
     // (logo, ploča, HUD) ne trepnu: nova scena brzo dođe do pune vidljivosti dok je duh još gotovo neproziran.
-    const OUT = 220, IN = 150;
+    const OUT = 170, IN = 120;   // v211: brže (bilo 220/150)
     let ph0 = null, t0 = 0, tIn = -1e9, cls0 = '', hold = false, ghostCss = false, keep = [], curBox = null;
     // pravila „#app …” vrijede i za duha (inače bi stara scena u prijelazu izgubila dio izgleda)
     function cloneCss() {
@@ -4466,8 +4467,9 @@
     const hit = attackers.length ? '<div class="p-sub">' + attackers.map((e) => esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + (e.cap ? ' (limit napada)' : e.b ? ' (odbijeno štitom)' : '')).join(' · ') + '</div>' : '';
     return timerHtml() + '<div class="p-top"><span class="pill">' + esc(d.q.c) + '</span><span id="tnum">' + (clockDur ? Math.ceil(timerNow().ms / 1000) : '') + '</span></div>' +
       (wideQ() ? '<div class="q-main"><div class="q-l">' : '') + qTextHtml(d, false) + (buffs ? '<div class="buffs">' + buffs + '</div>' : '') + hit + (wideQ() ? '</div><div class="q-r">' : '') +
-      '<div class="q-area"><div class="p-opts">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + '</div>' + (expired ? '' : boomCover()) +
-      '<div class="waiting' + (!answered && !expired && !L.fx && !locked && !(L.bombs && L.bombs.some((b) => b.on)) ? ' q-hint' : '') + '"' + (answered ? ' id="answerReceipt" role="status"' : '') + ' data-bk="qwait" data-ba="subIn">' + (answered ? answerReceipt(me) : expired ? icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…' : L.fx ? '' : locked ? 'Očišćeno! Odgovori se otključavaju…' : L.bombs && L.bombs.some((b) => b.on) ? '💣 Ne diraj bombe — dodirni odgovor.' : '') + '</div>' + (wideQ() ? '</div></div>' : '');
+      '<div class="q-area"><div class="p-opts">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + (wideQ() ? '</div>' + (expired ? '' : boomCover()) : '') +
+      '<div class="waiting' + (!answered && !expired && !L.fx && !locked && !(L.bombs && L.bombs.some((b) => b.on)) ? ' q-hint' : '') + '"' + (answered ? ' id="answerReceipt" role="status"' : '') + ' data-bk="qwait" data-ba="subIn">' + (answered ? answerReceipt(me) : expired ? icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…' : L.fx ? '' : locked ? 'Očišćeno! Odgovori se otključavaju…' : L.bombs && L.bombs.some((b) => b.on) ? '💣 Ne diraj bombe — dodirni odgovor.' : '') + '</div>' + (wideQ() ? '</div></div>' : '</div>' + (expired ? '' : boomCover()));
+    // v211: na mobitelu je poruka (.waiting) unutar .q-area, izvan toka (styles.css), pa odgovor ne mijenja visinu ni mjerilo
   }
 
   function revOpts(d, mine, tv) {

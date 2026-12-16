@@ -53,8 +53,8 @@ function diff(a, b) { const A = png(a), B = png(b); let n = 0, tot = 0; for (let
   await click('#play', 'početni > Igraj'); await click('#homeBack', 'Igraj > početni'); await click('#settings', 'početni > Postavke');
   await click('#homeSeason', 'Postavke > prozor Tema'); await click('#seasonClose', 'prozor Tema zatvoren');
   await click('#homeBack', 'Postavke > početni'); await click('#play', 'početni > Igraj'); await click('#join', 'Igraj > Pridruži se');
-  await click('#back', 'Pridruži se > početni'); await click('#play', 'početni > Igraj'); await click('#hostp', 'Igraj > Nova igra');
-  await click('#back', 'Nova igra > početni'); await click('#daily', 'početni > Dnevna tura'); await click('[data-dl="home"]', 'Dnevna tura > početni');
+  await click('#back', 'Pridruži se > Igraj'); await click('#hostp', 'Igraj > Nova igra');
+  await click('#back', 'Nova igra > Igraj'); await click('#homeBack', 'Igraj > početni'); await click('#daily', 'početni > Dnevna tura'); await click('[data-dl="home"]', 'Dnevna tura > početni');
   await click('#play', 'početni > Igraj'); await click('#demo', 'Igraj > demo');
   if (process.env.TV) await click('#toTv', 'demo > TV');
   // partija: prije svakog koraka slika; kad se pojavi duh, usporedi ga s posljednjom slikom
