@@ -180,3 +180,8 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Prijelazi ekrana brži: `OUT` 170 ms, `IN` 120 ms (`SCENE`), isto u `sceneOut`/`sceneBgOut`/`sceneIn`. `tools/scene-ghost.cjs` prati izbornike od v207 (Natrag iz Pridruži se i Nova igra vodi na Igraj).
 - Ikone na ploči (`pxBadge`) nose `data-xt`/`data-xs`, ne `data-t`: `[data-t]` su tipke mete moći (`sendInput`), pa je dodir na novčić utjehe slao unos („Čekamo ostale…”).
 - Poruka nakon odgovora (`.waiting[data-bk="qwait"]`, „Odgovor zaprimljen”, istek vremena, bombe) je na mobitelu (`questionPhone`, bez `wideQ`) unutar `.q-area`, apsolutno ispod odgovora, izvan toka. Prije je odgovor mijenjao mjerilo (412×827: 1 → 0,94) ili spuštao policu za 10–15 px. Provjera: mjerilo, položaj odgovora i police prije i nakon odgovora jednaki (demo, 412×827, 390×664, 360×640). Poznato, nije popravljeno: s retkom pojačanja (`.buffs`, npr. ×2, Štit) pitanje i otkrivanje nisu iste visine, pa se na otkrivanju sadržaj pomakne.
+
+## Sitnice v212
+
+- Otkrivanje pitanja na mobitelu ima isti raspored kao pitanje: razmak u `.rv.wheel > .rv-a` je `inherit` od `#app` (prije `--question-gap` 16 px, a `#app` na visinama 700–820 px 8–10 px, pa su odgovori skočili 6 px dolje), a redak pojačanja i napada (`.buffs`, `hit`) ostaje i na otkrivanju (`qExtra` u `app.js`, ključ je tekst pitanja; `L` se briše na svakom koraku).
+- Kopija stare scene (`SCENE`, prijelaz) dobiva klase koje postavlja `fitScreen` (`SCENE.sync()` u `finish`): prije je uzimala klase iz trenutka crtanja, bez `shelf-up`, pa je polica u kopiji stajala 34 px niže i prijelaz pitanje → otkrivanje skakao (scene-ghost 6,9 %, sad 0 skokova na 412×815, 390×664, 360×640).

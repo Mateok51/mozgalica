@@ -2347,7 +2347,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v211</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v212</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2976,6 +2976,7 @@
       PRELOAD.on(ph);
     }
     function reset() { ph0 = null; }
+    function sync() { if (ph0 !== null) cls0 = $app.className; }
     // zatvoreni prozor (.inv-modal) ne nestaje odjednom: kratko izblijedi
     new MutationObserver((recs) => {
       for (const rec of recs) for (const n0 of rec.removedNodes) {
@@ -2996,7 +2997,7 @@
         else setTimeout(rm, 200);
       }
     }).observe(document.body, { childList: true, subtree: true });
-    return { swap, reset };
+    return { swap, reset, sync };
   })();
 
   // ---------- TV ----------
@@ -4206,6 +4207,7 @@
       if (phone && S && S.ph === 'question' && !(questionFit && questionFit.key === key && questionFit.scale <= scale)) questionFit = { key, scale };
       phaseFit = { key: pk, scale };
       setSide(scale); shelfClear(scale);
+      SCENE.sync();   // v212: kopija stare scene (prijelaz) dobiva klase koje je postavio fitScreen (shelf-up, shelf-off …)
     };
     if (phone) {
       if (S && ['sortReveal', 'linkReveal', 'orderReveal'].includes(S.ph)) {
@@ -4465,6 +4467,8 @@
     }).join('');
     const attackers = (d.ev || []).filter((e) => e.t === PID);
     const hit = attackers.length ? '<div class="p-sub">' + attackers.map((e) => esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + (e.cap ? ' (limit napada)' : e.b ? ' (odbijeno štitom)' : '')).join(' · ') + '</div>' : '';
+    // v212: isti redak pojačanja i napada ostaje i na otkrivanju, pa pitanje i odgovori ne skaču
+    qExtra = { k: d.q.t, h: (buffs ? '<div class="buffs">' + buffs + '</div>' : '') + hit };
     return timerHtml() + '<div class="p-top"><span class="pill">' + esc(d.q.c) + '</span><span id="tnum">' + (clockDur ? Math.ceil(timerNow().ms / 1000) : '') + '</span></div>' +
       (wideQ() ? '<div class="q-main"><div class="q-l">' : '') + qTextHtml(d, false) + (buffs ? '<div class="buffs">' + buffs + '</div>' : '') + hit + (wideQ() ? '</div><div class="q-r">' : '') +
       '<div class="q-area"><div class="p-opts">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + (wideQ() ? '</div>' + (expired ? '' : boomCover()) : '') +
@@ -4516,6 +4520,7 @@
       ], { duration: 700, easing: 'cubic-bezier(0.5, 0, 0.75, 0)' }).onfinish = done;
     }, 1500 + whT(d).end);
   }
+  let qExtra = null;   // redak pojačanja zadnjeg pitanja (L se briše na svakom koraku partije)
   function revealPhone(d, me) {
     const el = Math.max(0, d.dur - d.ms), ok = me.ch === d.cor, none = me.ch < 0;
     const pts = '<div class="rv-pts' + ((me.g || me.ub) ? '' : ' zero') + '">+' + ((me.g || 0) + (me.ub || 0)) + ' <small>bodova</small>' + (me.d && me.g ? '<span class="x2">×2</span>' : '') + (me.ub ? '<span class="x2"> Novčić utjehe</span>' : '') + '</div>';
@@ -4523,7 +4528,7 @@
     const sum = (none ? icImg('hourglass') + ' Vrijeme je isteklo · <b>+0</b>' : ok ? 'Točno! <b>+' + me.g + '</b>' + (me.d ? ' (×2)' : '') : me.ub ? 'Netočno · <b>+' + me.ub + '</b> (Novčić utjehe)' : 'Netočno · <b>+0</b>') + (me.br ? ' · ulog <b>' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</b>' : '');
     const wh = wheel(d);
     return '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill pl-sw" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms"><span class="pl-a">' + esc(d.q.c) + '</span></span><span aria-hidden="true"></span></div><style>' + wh.css + '</style><div class="rv wheel" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms;--rvw:' + whT(d).walk + 'ms">' +
-      '<div class="rv-a">' + qTextHtml(d, false) + revOpts(d, me.ch, false) + pts + (me.br ? '<div class="rv-bet' + (me.br < 0 ? ' neg' : '') + '">Ulog: ' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</div>' : '') + (me.cp ? '<div class="rv-bet">🕵️ Kopirao si odgovor: <b>' + (PV && PV.cpt ? esc(nameOf(d, PV.cpt)) : 'meta nije odgovorila, bez bodova') + '</b></div>' : '') + '</div>' +
+      '<div class="rv-a">' + qTextHtml(d, false) + (!wideQ() && qExtra && qExtra.k === d.q.t ? qExtra.h : '') + revOpts(d, me.ch, false) + pts + (me.br ? '<div class="rv-bet' + (me.br < 0 ? ' neg' : '') + '">Ulog: ' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</div>' : '') + (me.cp ? '<div class="rv-bet">🕵️ Kopirao si odgovor: <b>' + (PV && PV.cpt ? esc(nameOf(d, PV.cpt)) : 'meta nije odgovorila, bez bodova') + '</b></div>' : '') + '</div>' +
       '<div class="rv-b">' + (d.th ? throneHtml(d, { mini: 1 }) : '') + '<div class="rv-sum">' + sum + '</div>' + b.html + (d.mo ? tdLine(d) : '') + krBox(d, me) + '</div></div>';
   }
 

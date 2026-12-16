@@ -4701,3 +4701,7 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 /* v211: poruka nakon odgovora („Odgovor zaprimljen”, „Vrijeme je isteklo…”) je na mobitelu unutar .q-area i izvan toka,
    ispod odgovora, pa odgovor ne mijenja visinu stupca, mjerilo ni položaj police */
 #app.phone:not(.up):not(.two-col) .q-area > .waiting[data-bk="qwait"] { position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 4px 0 0; z-index: 3; line-height: 1.25; font-size: .86rem; pointer-events: none; }
+
+/* v212: razmak između pitanja i odgovora na otkrivanju je isti kao na pitanju (razmak stupca #app), na svakoj visini
+   ekrana; prije je --question-gap (16 px) na visinama 700–820 px bio veći od razmaka #app (8–10 px), pa su odgovori skočili */
+#app.phone:not(.two-col) > .rv.wheel, #app.phone:not(.two-col) > .rv.wheel > .rv-a { gap: inherit; }
