@@ -3412,9 +3412,9 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
 #app.phone .rv-b .mboard .rank-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("ui/btn3-wood.webp") center / 100% 100% no-repeat; }
 #app.phone .rv-b .mboard .rank-row.me::before { filter: brightness(1.35) saturate(1.15) sepia(.15); }
 #app.phone .rv-b .mboard .rank-row .pos { grid-area: pos; justify-self: center; font: 900 1.05rem/1 var(--font-body); color: #f3e3c4; text-shadow: 0 1.5px 0 #3a1e08; }
-#app.phone .rv-b .mboard .rank-row:nth-child(-n+3) .pos { width: 34px; height: 31px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
-#app.phone .rv-b .mboard .rank-row:nth-child(2) .pos { background-image: url("ui/medal2.webp"); }
-#app.phone .rv-b .mboard .rank-row:nth-child(3) .pos { background-image: url("ui/medal3.webp"); }
+#app.phone .rv-b .mboard .rank-row.rk-m .pos { width: 34px; height: 31px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
+#app.phone .rv-b .mboard .rank-row.rk2 .pos { background-image: url("ui/medal2.webp"); }
+#app.phone .rv-b .mboard .rank-row.rk3 .pos { background-image: url("ui/medal3.webp"); }
 #app.phone .rv-b .mboard .rank-row:first-child .pos::after { content: none; }
 #app.phone .rv-b .mboard .rank-row .mini { grid-area: av; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #6b3d1c; box-shadow: 0 0 0 2px #c9933f, 0 0 0 3.5px rgba(42, 22, 8, 0.85); }
 #app.phone .rv-b .mboard .rank-row .nm { grid-area: nm; align-self: end; font: 900 1.02rem/1.15 var(--font-body); color: #fff4dc; text-shadow: 0 1.5px 0 #3a1e08; }
@@ -3427,7 +3427,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   #app.phone .rv-b .mboard { border-width: 20px; border-image-width: 20px; gap: 5px; }
   #app.phone .rv-b .mboard .rank-row, #app.phone .rv-b .mboard .rank-row:first-child, #app.phone .rv-b .mboard .rank-row.me { min-height: 44px; padding-block: 3px; grid-template-columns: 28px 34px minmax(0, 1fr) auto; }
   #app.phone .rv-b .mboard .rank-row .mini { width: 34px; height: 34px; }
-  #app.phone .rv-b .mboard .rank-row:nth-child(-n+3) .pos { width: 28px; height: 25px; }
+  #app.phone .rv-b .mboard .rank-row.rk-m .pos { width: 28px; height: 25px; }
   #app.phone .rv-b .mboard .rank-row .nm, #app.phone .rv-b .mboard .rank-row .gain { font-size: 0.88rem; }
 }
 
@@ -3505,23 +3505,23 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   position: relative; isolation: isolate; display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
   min-height: 52px; padding: 4px 16px 4px 10px; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 #app.phone .winscr .mboard .rank-row::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent; border-width: 12px 14px; border-image: url("ui/btn3-wood.webp") 40 60 fill / 12px 14px / 0 stretch; }
-#app.phone .winscr .mboard .rank-row:nth-child(1)::before { border-image: url("ui/bet-gold.webp") 52 fill / 12px 14px / 0 stretch; }
-#app.phone .winscr .mboard .rank-row:nth-child(2)::before { border-image: url("ui/bet-silver.webp") 52 fill / 12px 14px / 0 stretch; }
-#app.phone .winscr .mboard .rank-row:nth-child(3)::before { border-image: url("ui/bet-bronze.webp") 52 fill / 12px 14px / 0 stretch; }
+#app.phone .winscr .mboard .rank-row.rk1::before { border-image: url("ui/bet-gold.webp") 52 fill / 12px 14px / 0 stretch; }
+#app.phone .winscr .mboard .rank-row.rk2::before { border-image: url("ui/bet-silver.webp") 52 fill / 12px 14px / 0 stretch; }
+#app.phone .winscr .mboard .rank-row.rk3::before { border-image: url("ui/bet-bronze.webp") 52 fill / 12px 14px / 0 stretch; }
 #app.phone .winscr .mboard .rank-row .pos { justify-self: center; font: 900 1.05rem/1 var(--font-body); color: #f3e3c4; text-shadow: 0 1.5px 0 #3a1e08; }
-#app.phone .winscr .mboard .rank-row:nth-child(-n+3) .pos { width: 34px; height: 31px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
-#app.phone .winscr .mboard .rank-row:nth-child(2) .pos { background-image: url("ui/medal2.webp"); }
-#app.phone .winscr .mboard .rank-row:nth-child(3) .pos { background-image: url("ui/medal3.webp"); }
+#app.phone .winscr .mboard .rank-row.rk-m .pos { width: 34px; height: 31px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
+#app.phone .winscr .mboard .rank-row.rk2 .pos { background-image: url("ui/medal2.webp"); }
+#app.phone .winscr .mboard .rank-row.rk3 .pos { background-image: url("ui/medal3.webp"); }
 #app.phone .winscr .mboard .rank-row .pos::after { content: none; }
 #app.phone .winscr .mboard .rank-row .mini { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #6b3d1c; box-shadow: 0 0 0 2px #c9933f, 0 0 0 3.5px rgba(42, 22, 8, 0.85); }
 #app.phone .winscr .mboard .rank-row .nm { font: 900 1.05rem/1.15 var(--font-body); color: #fff4dc; text-shadow: 0 1.5px 0 #3a1e08; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #app.phone .winscr .mboard .rank-row .sc { font: 900 1rem/1 var(--font-body); color: #fff1d2; text-shadow: 0 1.5px 0 #3a1e08; }
-#app.phone .winscr .mboard .rank-row:nth-child(-n+3) .nm, #app.phone .winscr .mboard .rank-row:nth-child(-n+3) .sc { text-shadow: 0 1.5px 0 rgba(40,20,6,.9), 0 0 3px rgba(40,20,6,.6); }
+#app.phone .winscr .mboard .rank-row.rk-m .nm, #app.phone .winscr .mboard .rank-row.rk-m .sc { text-shadow: 0 1.5px 0 rgba(40,20,6,.9), 0 0 3px rgba(40,20,6,.6); }
 @media (max-height: 720px) {
   #app.phone .winscr .mboard { border-width: 16px; border-image-width: 16px; gap: 4px; }
   #app.phone .winscr .mboard .rank-row, #app.phone .winscr .mboard .rank-row:first-child, #app.phone .winscr .mboard .rank-row.me { min-height: 40px; grid-template-columns: 28px 32px minmax(0, 1fr) auto; padding-block: 2px; }
   #app.phone .winscr .mboard .rank-row .mini { width: 32px; height: 32px; }
-  #app.phone .winscr .mboard .rank-row:nth-child(-n+3) .pos { width: 28px; height: 25px; }
+  #app.phone .winscr .mboard .rank-row.rk-m .pos { width: 28px; height: 25px; }
   #app.phone .winscr .mboard .rank-row .nm, #app.phone .winscr .mboard .rank-row .sc { font-size: .9rem; }
 }
 @media (max-height: 640px) {
@@ -3530,7 +3530,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   #app.phone .winscr .mboard .rank-row, #app.phone .winscr .mboard .rank-row:first-child, #app.phone .winscr .mboard .rank-row.me { min-height: 36px; padding: 1px 12px 1px 6px; }
   #app.phone .winscr .mboard .rank-row::before { border-width: 9px 11px; border-image-width: 9px 11px; }
   #app.phone .winscr .mboard .rank-row .mini { width: 28px; height: 28px; }
-  #app.phone .winscr .mboard .rank-row:nth-child(-n+3) .pos { width: 26px; height: 23px; }
+  #app.phone .winscr .mboard .rank-row.rk-m .pos { width: 26px; height: 23px; }
 }
 
 /* Pobjednik v2 (mockup 1000078930): naslov na drvenoj ploči, likovi na postolju, poredak na pergamentu, zelena tipka */
@@ -3558,11 +3558,11 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
 #app.phone .wp-sub span { font: 800 clamp(.6rem, 3vw, .82rem)/1 var(--font-body); color: #4a2a10; white-space: nowrap; }
 /* poredak: prva tri na pergamentu s rozetom, ostali na drvenoj dasci */
 #app.phone .wsv2 .mboard .rank-row::before, #app.phone .wsv2 .mboard .rank-row:nth-child(n)::before { border-width: 0 12px 0 15px; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 12px 0 15px / 0 stretch; }
-#app.phone .wsv2 .mboard .rank-row:nth-child(-n+3)::before { border-width: 0 11px 0 9px; border-image: url("ui/row-parch.webp") 0 40 0 34 fill / 0 11px 0 9px / 0 stretch; }
-#app.phone .wsv2 .mboard .rank-row:nth-child(-n+3) .pos { width: 30px; height: 34px; background: url("ui/rosette1.webp") center / contain no-repeat; }
-#app.phone .wsv2 .mboard .rank-row:nth-child(2) .pos { background-image: url("ui/rosette2.webp"); }
-#app.phone .wsv2 .mboard .rank-row:nth-child(3) .pos { background-image: url("ui/rosette3.webp"); }
-#app.phone .wsv2 .mboard .rank-row:nth-child(-n+3) .nm, #app.phone .wsv2 .mboard .rank-row:nth-child(-n+3) .sc { color: #3a2410; text-shadow: none; }
+#app.phone .wsv2 .mboard .rank-row.rk-m::before { border-width: 0 11px 0 9px; border-image: url("ui/row-parch.webp") 0 40 0 34 fill / 0 11px 0 9px / 0 stretch; }
+#app.phone .wsv2 .mboard .rank-row.rk-m .pos { width: 30px; height: 34px; background: url("ui/rosette1.webp") center / contain no-repeat; }
+#app.phone .wsv2 .mboard .rank-row.rk2 .pos { background-image: url("ui/rosette2.webp"); }
+#app.phone .wsv2 .mboard .rank-row.rk3 .pos { background-image: url("ui/rosette3.webp"); }
+#app.phone .wsv2 .mboard .rank-row.rk-m .nm, #app.phone .wsv2 .mboard .rank-row.rk-m .sc { color: #3a2410; text-shadow: none; }
 #app.phone .wsv2 .mboard .rank-row .nm, #app.phone .wsv2 .mboard .rank-row .sc { color: #fff1d2; text-shadow: 0 1.5px 0 #3a1e08, 0 0 2px #3a1e08; }
 /* tipke: zelena sa zlatnim kutovima */
 #app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 54px; border: 0 solid transparent; border-width: 0 34px 0 30px; border-radius: 0; background: none; box-shadow: none;
@@ -3596,7 +3596,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
   #app.phone .wp-n.n1 span { font-size: .72rem; } #app.phone .wp-n span { font-size: .62rem; } #app.phone .wp-sub span { font-size: .5rem; }
   #app.phone .winscr.wsv2 { gap: 4px; }
   #app.phone .wsv2 .mboard .rank-row, #app.phone .wsv2 .mboard .rank-row:first-child, #app.phone .wsv2 .mboard .rank-row.me { min-height: 33px; }
-  #app.phone .wsv2 .mboard .rank-row:nth-child(-n+3) .pos { width: 24px; height: 27px; }
+  #app.phone .wsv2 .mboard .rank-row.rk-m .pos { width: 24px; height: 27px; }
   #app.phone .wsv2 .mboard .rank-row .mini { width: 26px; height: 26px; }
   #app.phone .wsv2 .win-act .btn#leave, #app.phone .wsv2 .win-act .btn#dagain { min-height: 44px !important; }
 }
@@ -4719,3 +4719,6 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
   background: url("ui/mark-ok.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 #app .mg-maj.mj-same .p-opt.mine .otxt { text-decoration: underline 2px rgba(255, 226, 160, 0.85); text-underline-offset: 4px; }
 #app .mg-maj.mj-same > :not(.mg-fb), #app .mg-maj.mj-same .p-opt { animation: none; }
+/* v214: Točan poredak — vrijednost (1033 m) odvojena od naziva, uz desni rub retka */
+#app .mg-list .mg-btn.set .val { margin-left: auto; padding-left: 10px; white-space: nowrap; }
+#app .mg-list .mg-btn.set .val + .or-mk { margin-left: 0; }
