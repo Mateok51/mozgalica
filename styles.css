@@ -1145,10 +1145,10 @@
   /* duh stare scene (app.js SCENE) izblijedi preko nove; nova je skrivena dok se ne nacrta, zatim brzo uđe (samo opacity, da fixed slojevi ostanu na mjestu) */
   .scene-ghost-box, .scene-bg-ghost { will-change: opacity; }
   /* blijeđenje kreće klasom .go (app.js SCENE.start, trajanje = OUT) */
-  .scene-ghost-box.go { animation: sceneOut 220ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
-  .scene-bg-ghost.go { animation: sceneBgOut 220ms ease-in-out forwards; }
-  .scene-ghost-box.go.quick, .scene-bg-ghost.go.quick { animation-duration: 150ms; }
-  @keyframes sceneOut { 0% { opacity: 1; } 25% { opacity: 0.8; } 100% { opacity: 0; } }
+  .scene-ghost-box.go { animation: sceneOut 170ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
+  .scene-bg-ghost.go { animation: sceneBgOut 170ms ease-in-out forwards; }
+  .scene-ghost-box.go.quick, .scene-bg-ghost.go.quick { animation-duration: 120ms; }
+  @keyframes sceneOut { 0% { opacity: 1; } 20% { opacity: 0.82; } 100% { opacity: 0; } }
   @keyframes sceneBgOut { to { opacity: 0; } }
   /* zatvoreni prozor: kratko izblijedi i lagano se smanji */
   #modal-ghost .inv-modal.modal-out { animation: modalOut 150ms ease-in forwards; }
@@ -1158,13 +1158,13 @@
   @keyframes modalCardOut { to { transform: scale(0.97) translateY(4px); } }
   /* kopija stare scene i zatvorenog prozora nikad ne prima dodir (gumbi u njoj inače imaju pointer-events: auto) */
   .scene-ghost-box, .scene-ghost-box *, #modal-ghost, #modal-ghost * { pointer-events: none !important; }
-  #app.scene-in > :not(.scene-keep) { animation: sceneIn 150ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: var(--sid, 0ms); }
+  #app.scene-in > :not(.scene-keep) { animation: sceneIn 120ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: var(--sid, 0ms); }
   @keyframes sceneIn { from { opacity: 0; } }
   /* samo alat tools/scene-ghost.cjs (window.__sceneFreeze): dok duh stoji, stoje i animacije nove scene */
   #app.scene-frz.scene-in > :not(.scene-keep), #app.scene-frz.scene-in > :not(.scene-keep) *, #app.scene-frz.scene-in > :not(.scene-keep) *::before, #app.scene-frz.scene-in > :not(.scene-keep) *::after { animation-play-state: paused !important; }
   /* ulaz elemenata nove scene: kratko i bez odskakivanja */
-  .fresh .opt, .fresh .p-opt, .fresh .door, .fresh .door-btn { animation-name: softIn; animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  .fresh .q-text, .fresh .p-q { animation-name: softIn; animation-duration: 0.3s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  .fresh .opt, .fresh .p-opt, .fresh .door, .fresh .door-btn { animation-name: softIn; animation-duration: 0.26s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  .fresh .q-text, .fresh .p-q { animation-name: softIn; animation-duration: 0.24s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
   @keyframes softIn { from { opacity: 0; transform: translateY(8px); } }
   /* No artificial breathing, hopping or recoil of the entire 2D illustration.
      Character poses and separate surrounding effects carry the event. */
@@ -4682,3 +4682,22 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 #app .mboard .rank-row .nm-bs > .betb.sh.neg { box-shadow: inset 0 0 0 1.5px rgba(255, 125, 95, 0.85); }
 #app .mboard .rank-row .nm-bs > .betb.sh img.pwm { width: 21px; height: 21px; }
 #app .mboard .betb.sh.krb.neg img { filter: grayscale(1) brightness(0.75); }
+/* v211: podignuta polica je iznad tipki izbornika i zvuka, pa stoji u sredini (prije pomaknuta ulijevo zbog tipke zvuka) */
+#app.phone.shelf-up:not(.up):not(.two-col) > .bar-row { justify-content: center; padding-left: 40px; padding-right: 40px; }
+#app.phone.shelf-up:not(.up):not(.two-col) > .bar-row::before { left: 30px; right: 30px; }
+/* v211: svijeće u donjem ukrasu pozadine trepere. Sjaj je sloj iste veličine i položaja kao pozadina (ui/candle-glow-*.webp,
+   center bottom / cover); plamenovi su na istim mjestima u svim prigodnim pozadinama. Dva sloja trepere neovisno. */
+.candles { display: none; }
+@media (orientation: portrait) {
+  .candles { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .candles > i { position: absolute; inset: 0; background: center bottom / cover no-repeat; will-change: opacity; }
+  .candles > .cg-a { background-image: url("ui/candle-glow-a.webp"); animation: candleA 2.9s linear infinite; }
+  .candles > .cg-b { background-image: url("ui/candle-glow-b.webp"); animation: candleB 2.1s linear infinite -0.7s; }
+}
+@keyframes candleA { 0% { opacity: 0.8; } 9% { opacity: 0.55; } 16% { opacity: 0.95; } 27% { opacity: 0.7; } 36% { opacity: 1; } 47% { opacity: 0.6; } 55% { opacity: 0.88; } 68% { opacity: 0.5; } 77% { opacity: 0.95; } 89% { opacity: 0.72; } 100% { opacity: 0.8; } }
+@keyframes candleB { 0% { opacity: 0.75; } 12% { opacity: 1; } 22% { opacity: 0.6; } 34% { opacity: 0.9; } 45% { opacity: 0.5; } 58% { opacity: 0.95; } 71% { opacity: 0.65; } 83% { opacity: 1; } 100% { opacity: 0.75; } }
+@media (prefers-reduced-motion: reduce) { .candles > i { animation: none !important; opacity: 0.8; } }
+
+/* v211: poruka nakon odgovora („Odgovor zaprimljen”, „Vrijeme je isteklo…”) je na mobitelu unutar .q-area i izvan toka,
+   ispod odgovora, pa odgovor ne mijenja visinu stupca, mjerilo ni položaj police */
+#app.phone:not(.up):not(.two-col) .q-area > .waiting[data-bk="qwait"] { position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 4px 0 0; z-index: 3; line-height: 1.25; font-size: .86rem; pointer-events: none; }
