@@ -1578,16 +1578,19 @@
     el.innerHTML = '<b>' + esc(b.dataset.xt || '') + '</b><span>' + esc(b.dataset.xs || '') + '</span>';
     el.onclick = () => el.remove(); clearTimeout(el.timer); el.timer = setTimeout(() => el.remove(), 4500); });
   const nmBadges = (h) => h ? '<span class="nm-bs">' + h + '</span>' : '';
+  // medalja po mjestu, ne po retku: s jednakim bodovima dva igrača imaju isto mjesto
+  const rkCls = (n) => n <= 3 ? ' rk-m rk' + n : '';
   function miniBoard(d, gain) {
     const mob = phoneShown() ? moBadge(d) : null;
     const r = d.P.slice().sort((a, b) => b.sc - a.sc);
     const before = gain ? d.P.slice().sort((a, b) => (b.sc - (b.g || 0) - (b.ub || 0) - (b.br || 0) - (b.rx || 0) - (b.tb || 0) - (b.ob || 0)) - (a.sc - (a.g || 0) - (a.ub || 0) - (a.br || 0) - (a.rx || 0) - (a.tb || 0) - (a.ob || 0))).map((p) => p.id) : [];
+    const rk = r.map((p) => 1 + r.filter((q) => q.sc > p.sc).length);   // jednaki bodovi dijele mjesto (i medalju)
     return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => { const bh = (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '')
           // značke za bodove koji nisu u dobitku ili trebaju objašnjenje (v210): samo ikona, dodir otvori objašnjenje
           + (gain && p.ub ? pxBadge('', ICON.utjeha, 'Novčić utjehe', p.n + ': netočan odgovor, a ipak +' + fmtN(p.ub) + ' bodova.') : '')
           + (gain && p.ob ? pxBadge(' krb', ICON.oklada, 'Oklada uspjela', p.n + ' se kladio na igrača koji je također točno odgovorio: +' + fmtN(p.ob) + ' bodova.') : '')
           + (gain && p.oq < 0 ? pxBadge(' krb neg', ICON.oklada, 'Oklada nije uspjela', p.n + ': oklada ovaj put ne donosi bodove.') : '')
-          + (gain && p.br ? pxBadge(p.br < 0 ? ' neg' : ' won', icImg('dice'), p.br > 0 ? 'Ulog dobiven' : 'Ulog izgubljen', p.n + ': ulog na ovo pitanje ' + (p.br > 0 ? '+' : '−') + fmtN(Math.abs(p.br)) + ' bodova.') : ''); return '<div class="rank-row' + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + (i + 1) + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (gain ? '' : nmBadges(bh)) + '</span>' +
+          + (gain && p.br ? pxBadge(p.br < 0 ? ' neg' : ' won', icImg('dice'), p.br > 0 ? 'Ulog dobiven' : 'Ulog izgubljen', p.n + ': ulog na ovo pitanje ' + (p.br > 0 ? '+' : '−') + fmtN(Math.abs(p.br)) + ' bodova.') : ''); return '<div class="rank-row' + rkCls(rk[i]) + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + rk[i] + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (gain ? '' : nmBadges(bh)) + '</span>' +
       (gain ? '<span class="gain' + ((p.g || p.ub) ? '' : ' zero') + (bh ? ' has-b' : '') + '">+' + ((p.g || 0) + (p.ub || 0)) + nmBadges(bh) + '</span>' : '') + '<span class="sc"' + (gain ? ' data-ck="mb' + esc(p.id) + '" data-cu="' + (p.sc - (p.g || 0) - (p.ub || 0) - (p.br || 0) - (p.rx || 0) - (p.tb || 0) - (p.kb || 0) - (p.ob || 0)) + '" data-to="' + p.sc + '" data-cud="' + (gain === true ? 450 : gain) + '" data-cdur="900"' : '') + '>' + p.sc + '</span></div>'; }).join('') + '</div>';
   }
 
@@ -2347,7 +2350,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v213</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v214</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2551,9 +2554,9 @@
   function ropeTv(d) { return '<div class="tv-mid du-tvw"><div class="du-tvp"><div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + ropeBar(d) + crowdLine(d) + '<div class="du-note">Točan odgovor vuče konop, netočan ga vraća.</div></div></div>'; }
   const signed = (n) => (n < 0 ? '−' + Math.abs(n) : String(n));
   function ropeResult(d) {
-    const du = d.du, rr = du.rr || {}, W = du.w ? pById(d, du.w) : null, Lp = du.w ? pById(d, du.w === du.a ? du.b : du.a) : null;
+    const du = d.du, rr = du.rr || {}, W = du.w ? pById(d, du.w) : null;
     const pose = (id) => (!du.w ? 'idle' : id === du.w ? 'victory' : 'sad');
-    const res = !W ? 'Neriješeno — nitko ne gubi bodove.' : du.w === du.a ? '<img class="ic" src="ui/ic-trophy.webp" alt="" draggable="false"> <b>' + esc(W.n) + '</b> ruši vođu! +' + rr.t + ' od ' + esc(Lp ? Lp.n : '') : '<img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> <b>' + esc(W.n) + '</b> brani krunu! +' + rr.t + ' od ' + esc(Lp ? Lp.n : '') + ' · obrana krune +' + rr.g;
+    const res = !W ? 'Neriješeno — nitko ne gubi bodove.' : du.w === du.a ? '<img class="ic" src="ui/ic-trophy.webp" alt="" draggable="false"> <b>' + esc(W.n) + '</b> ruši vođu! +' + rr.t : '<img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> <b>' + esc(W.n) + '</b> brani krunu! +' + rr.t + ' · obrana krune +' + rr.g;
     return '<div class="du-k"><img class="ic" src="ui/ic-swords.webp" alt="" draggable="false"> Nadvlačenje konopa</div>' + duelVs(d, pose) + '<div class="du-res">' + res + '</div><div class="du-ms">Snaga vuče: ' + esc((pById(d, du.a) || {}).n || '') + ' <b>' + signed(rr.pa || 0) + '</b> · ' + esc((pById(d, du.b) || {}).n || '') + ' <b>' + signed(rr.pb || 0) + '</b></div>' + (du.o ? '<div class="du-note">' + esc(du.o) + '</div>' : '');
   }
   // ----- oklada publike u izazovu vođi: ostali biraju pobjednika (besplatno), pogodak donosi d.du.bet bodova -----
@@ -3524,7 +3527,9 @@
     const hero = '<div class="win-hero">' + fig(others[0], 'side', 'idle', others[0] ? '2. ' + esc(others[0].n) : '') + fig(w, 'main', 'victory', '') + fig(others[1], 'side', 'idle', others[1] ? '3. ' + esc(others[1].n) : '') + '</div>';
     const me = d.P.find((p) => p.id === PID);
     const sub = !tv && me ? (w.id === PID ? 'Tvoja je kruna! Vladar Trivia Taverna!' : 'Vladar Trivia Taverna!') : 'Vladar Trivia Taverna!';
-    const board = '<div class="mboard wide">' + ranked.map((p, i) => '<div class="rank-row' + (p.id === PID ? ' me' : '') + '"><span class="pos">' + (i + 1) + '.</span><span class="mini">' + avSvg(p.a) + '</span><span class="nm">' + esc(p.n) + (!tv && p.id === PID ? '<span class="you">Ti</span>' : '') + '</span><span class="sc">' + esc(finalPosition(d, p)) + '</span></div>').join('') + '</div>';
+    // pobjednik je uvijek prvi (i kad je ždrijeb ili prijestolje odlučio); ostali s istim rezultatom dijele mjesto
+    const rk = []; ranked.forEach((p, i) => { rk.push(i > 1 && finalPosition(d, p) === finalPosition(d, ranked[i - 1]) ? rk[i - 1] : i + 1); });
+    const board = '<div class="mboard wide">' + ranked.map((p, i) => '<div class="rank-row' + rkCls(rk[i]) + (p.id === PID ? ' me' : '') + '"><span class="pos">' + rk[i] + '.</span><span class="mini">' + avSvg(p.a) + '</span><span class="nm">' + esc(p.n) + (!tv && p.id === PID ? '<span class="you">Ti</span>' : '') + '</span><span class="sc">' + esc(finalPosition(d, p)) + '</span></div>').join('') + '</div>';
     const act = tv ? '<div class="win-act">' + legBtn + '<button class="btn win-cta" id="again">Igraj ponovno</button><button class="btn ghost" id="quit">Početni ekran</button></div>'
       // mobitel: sve tipke u jednom redu (glavna šira), da likovi i cijeli poredak stanu
       : '<div class="win-act win-row">' +

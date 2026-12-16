@@ -198,3 +198,9 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Nakon neprekinutog prijelaza ekran zadržava mjerilo prethodnog (`contZoom`, smije se samo smanjiti ako sadržaj stvarno ne stane).
 - Provjera: položaji naslova, pitanja i odgovora prije i odmah nakon prijelaza jednaki na 412×827, 390×664, 360×640 i 320×568 (piramida i sa TV-om, 20 pitanja), bez duha.
 - Prijava „likovi promijene položaj prije hoda na otkrivanju” nije ponovljena (demo i prava soba na Workeru, Chromium i WebKit, 390×664 i 412×827: likovi kreću točno s mjesta na polici).
+
+## Sitnice v214
+
+- Jednaki bodovi dijele mjesto: ploča bodova (`miniBoard`) i ploča na ekranu pobjednika daju isti broj i istu medalju igračima s istim rezultatom (prije su tri igrača s 0 b dobila srebro, broncu i „4.”). Medalje i pergamentni retci idu po klasama `rk-m`/`rk1`–`rk3` (`rkCls`), ne po `:nth-child`. Pobjednik je uvijek 1. (i kad je odlučio ždrijeb ili prijestolje). Postolje (`win-pod`) i dalje stavlja igrače redom. Snimke: `tools/wide-shots.cjs` `plocaIsti`, `pobjednikIsti`.
+- Izazov vođi, rezultat: „X ruši vođu! +300” bez „od <ime>” (ime nije bilo u genitivu); tko je koliko izgubio piše u retku ispod.
+- Točan poredak: vrijednost (npr. 1033 m) stoji uz desni rub retka, ne zalijepljena uz naziv. Snimka: `poredakRez`.
