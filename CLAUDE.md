@@ -189,3 +189,12 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - Ploča bodova (`.mboard`) se skraćuje na cijele retke samo kad ekranu nedostaje više od 6 % visine; manji manjak rješava malo smanjenje mjerila. Prije je manjak od nekoliko piksela sakrio cijeli redak (npr. vođu nakon Krčmareve procjene na 412×827).
 - Ekran pobjednika: imena na postoljima (`.wp-n span`) smanje slova da stanu (`shrinkFit`, do 55 %), tek onda trotočje; prije je „MAR…” bilo odrezano već na pet slova.
 - `tools/wide-shots.cjs`: zasloni `upute`, `pobjednik`, `pobjednikImena`, `procjenaJa4Bez`.
+
+## Sitnice v213
+
+- Neprekinuti prijelazi (`CONT` u `SCENE`, funkcija prima klase stare scene i novi HTML) i za finale piramide i Što misli većina. Popis kandidata: mjerenje promjene ekrana po prijelazu kroz demo i kroz sva stanja jezgre (alat u scratchpadu); većina ostalih prijelaza ide između stvarno različitih ekrana, a dijelovi koji su isti na oba (naslov, zaglavlje) pretope se nevidljivo.
+- Finale piramide (`fq` → `fr`, 16 puta po finalu): rezultat ima isti raspored kao pitanje (spent timer, isti vrh `finExtra.top` sa stepenicom ili krunom, pitanje, odgovori `.p-opts.two.fin2` kao `rv-ok`/`rv-bad`, poruka na mjestu potvrde), sve u `.rv.fin-rv > .rv-a`; piramida (`rv-b`) dolazi kasnije kao prije. Ulazne animacije u `rv-a` su isključene (klasa `fresh` se vraća nakon crtanja). Polica (s TV-om) je i na `fr`. Na niskom ekranu odgovori na rezultatu imaju isto ograničenje od 32svh kao na pitanju. `questionFit` vrijedi i za `fq`/`fr`.
+- Što misli većina (`maj` → `majReveal`), osim zadnjeg pitanja (tamo dolazi ploča bodova): isti naslov, podnaslov, pitanje i odgovori (`.mg-maj.mj-same`, `.p-opts.mj-opts`, bez `rv-opts` jer ta klasa mijenja razmak i visinu), dodaju se broj glasova, oznaka većine i poruka.
+- Nakon neprekinutog prijelaza ekran zadržava mjerilo prethodnog (`contZoom`, smije se samo smanjiti ako sadržaj stvarno ne stane).
+- Provjera: položaji naslova, pitanja i odgovora prije i odmah nakon prijelaza jednaki na 412×827, 390×664, 360×640 i 320×568 (piramida i sa TV-om, 20 pitanja), bez duha.
+- Prijava „likovi promijene položaj prije hoda na otkrivanju” nije ponovljena (demo i prava soba na Workeru, Chromium i WebKit, 390×664 i 412×827: likovi kreću točno s mjesta na polici).
