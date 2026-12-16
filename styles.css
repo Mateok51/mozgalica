@@ -4722,3 +4722,7 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 /* v214: Točan poredak — vrijednost (1033 m) odvojena od naziva, uz desni rub retka */
 #app .mg-list .mg-btn.set .val { margin-left: auto; padding-left: 10px; white-space: nowrap; }
 #app .mg-list .mg-btn.set .val + .or-mk { margin-left: 0; }
+/* v215: poruka nakon odgovora bi pala na likove (visoko pitanje, npr. sa slikom): pločica na donjem rubu zadnjeg odgovora */
+#app.phone.qw-pill:not(.up):not(.two-col) .q-area > .waiting[data-bk="qwait"] { top: auto; bottom: calc(var(--qwup, 0px) - 7px); left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 88%;
+  padding: 3px 14px; border-radius: 999px; background: rgba(36, 18, 6, 0.9); box-shadow: 0 0 0 1.5px #c9933f, 0 2px 6px rgba(0, 0, 0, 0.5); }
+#app.phone.qw-hide:not(.up):not(.two-col) .q-area > .waiting[data-bk="qwait"] { visibility: hidden; }

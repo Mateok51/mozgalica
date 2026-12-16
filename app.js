@@ -2350,7 +2350,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v214</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v215</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -4206,6 +4206,22 @@
         const r = b.getBoundingClientRect(); if (r.height && r.bottom > top) { hold.classList.add('shelf-off'); return; }
       }
     };
+    // v215: „Odgovor zaprimljen” stoji ispod odgovora; kad je pitanje visoko (npr. sa slikom), padne na glave likova na polici.
+    // Tada postaje tamna pločica na donjem rubu zadnjeg odgovora (.qw-pill), izvan likova.
+    const qwFit = () => {
+      A.classList.remove('qw-pill', 'qw-hide');
+      const w = phone && A.querySelector(':scope .q-area > .waiting[data-bk="qwait"]'); if (!w) return;
+      const wr = w.getBoundingClientRect(); if (!wr.height) return;
+      // vrh lika: okvir ima prozirni rub, najviši lik (kapa) počinje ~17 % visine okvira niže
+      let top = Infinity, head = Infinity; for (const f of A.querySelectorAll(':scope > .bar-row .character-frame')) { const r = f.getBoundingClientRect(); if (r.height && r.top < innerHeight) { top = Math.min(top, r.top); head = Math.min(head, r.top + r.height * 0.17); } }
+      if (wr.bottom <= top + 2) return;
+      // pločica sjedi na donjem rubu zadnjeg odgovora (.q-area zna biti viša od samih odgovora)
+      const qa = w.parentElement.getBoundingClientRect(), opts = w.parentElement.querySelectorAll('.p-opt'), last = opts[opts.length - 1], z = parseFloat(A.style.zoom || '1') || 1;
+      A.style.setProperty('--qwup', Math.max(0, last ? (qa.bottom - last.getBoundingClientRect().bottom) / z : 0) + 'px');
+      A.classList.add('qw-pill');
+      // ni pločica ne stane (odgovori sjede na glavama likova): potvrdu odgovora ionako pokazuje kvačica ispod mog lika
+      if (w.id === 'answerReceipt' && w.getBoundingClientRect().bottom > head) A.classList.add('qw-hide');
+    };
     const setSide = (sc) => { if (!wide) return; const r = A.getBoundingClientRect(); A.style.setProperty('--side', Math.max(0, Math.floor(Math.min(r.left, innerWidth - r.right) / sc)) + 'px'); };
     const bodyStyle = getComputedStyle(document.body);
     // iPhone (osobito aplikacija s početnog zaslona pri povratku iz pozadine) zna kratko javiti premalu širinu prikaza; tada se
@@ -4261,7 +4277,7 @@
       else if (!phone) A.style.minHeight = Math.floor(available / scale) + 'px';
       if (phone && S && (S.ph === 'question' || S.ph === 'fq') && !(questionFit && questionFit.key === key && questionFit.scale <= scale)) questionFit = { key, scale };
       phaseFit = { key: pk, scale };
-      setSide(scale); shelfClear(scale);
+      setSide(scale); shelfClear(scale); qwFit();
       SCENE.sync();   // v212: kopija stare scene (prijelaz) dobiva klase koje je postavio fitScreen (shelf-up, shelf-off …)
     };
     if (phone) {
