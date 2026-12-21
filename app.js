@@ -268,10 +268,10 @@
     const bufs = {}, loading = {};
     function load(n) {
       if (loading[n] || AUDIO_FILES.indexOf(n) < 0) return;
-      loading[n] = 1;
       const c = ac(); if (!c || !window.fetch || location.protocol === 'file:') return;
+      loading[n] = 1;
       fetch('audio/' + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => new Promise((ok, no) => c.decodeAudioData(ab, ok, no)))
-        .then((b) => { bufs[n] = b; }).catch(() => { bufs[n] = null; });
+        .then((b) => { bufs[n] = b; }).catch(() => { delete loading[n]; bufs[n] = null; });
     }
     function playBuf(n) {
       const c = ac(), b = bufs[n]; if (!c || !b || muted) return false;
@@ -431,9 +431,9 @@
     function loadMusic(c) {
       if (mload || !window.fetch || location.protocol === 'file:') return; mload = true;
       fetch('audio/music.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => new Promise((ok, no) => c.decodeAudioData(ab, ok, no)))
-        .then((b) => { mbuf = b; if (playing) { stopSynth(); startBuf(c); } }).catch(() => {});
+        .then((b) => { mbuf = b; if (playing) { stopSynth(); startBuf(c); } }).catch(() => { mload = false; });
     }
-    function stopSynth() { clearInterval(timer); timer = null; if (gain) { const c = SFX.ctx(); gain.gain.setTargetAtTime(0, c.currentTime, 0.3); } }
+    function stopSynth() { clearInterval(timer); timer = null; if (gain) { const c = SFX.ctx(); if (c) gain.gain.setTargetAtTime(0, c.currentTime, 0.3); } }
     function startBuf(c) {
       if (!mgain) { mgain = c.createGain(); mgain.gain.value = 0; mgain.connect(c.destination); }
       if (msrc) { try { msrc.stop(); } catch (e) {} }
@@ -936,7 +936,7 @@
           // Prvo spajanje (još nema stanja igre) nije gubitak veze: bez lažne poruke „Veza obnovljena”.
           if (S || cloudView || status !== 'connecting') connectionWasLost = true;
         }
-        if (S && phoneShown()) phoneRender(true);
+        if (S) { if (phoneShown()) phoneRender(true); else render(); }
       },
       onError(error) {
         if (error.reason === 'identity') {
@@ -1396,6 +1396,7 @@
     stopFxTimer();
     game = null; S = null; PV = null;
     hostErr = ''; perr = ''; netNote = ''; lastSig = '';
+    lastSort = null; lastLink = null; roulStep = -1; fsSoundKey = ''; wheelStep = -1;
     L = freshLocal(-1);
     try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     mode = 'home';
@@ -1867,8 +1868,8 @@
       el.onpointerdown = (e) => e.preventDefault();
       if (!L.fxTimer) L.fxTimer = setInterval(() => {
         const f = L.fx; if (!f || f.k !== 'grick') return stopFxTimer();
-        document.querySelectorAll('.bug').forEach((b) => {
-          const bug = f.bugs[+b.dataset.b];
+        $app.querySelectorAll('.bug').forEach((b) => {
+          const bug = f.bugs[+b.dataset.b]; if (!bug) return;
           bug.x = Math.max(8, Math.min(92, bug.x + (Math.random() - 0.5) * 30));
           bug.y = Math.max(10, Math.min(90, bug.y + (Math.random() - 0.5) * 30));
           b.style.left = bug.x + '%'; b.style.top = bug.y + '%';
@@ -2350,7 +2351,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v215</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v216</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2648,10 +2649,11 @@
   let fsSoundKey = '';
   function fstartSound(d) {
     if (fsSoundKey === d.s) return; fsSoundKey = d.s;
+    const s0 = d.s, live = () => { const v = S || (game && game.view()); return v && v.s === s0 && v.ph === 'fstart'; };
     const el = Math.max(0, d.dur - d.ms), ends = d.P.map((p) => fsEnd(d, p)), last = Math.max(...ends);
-    for (let t = 200; t < last; t += 170) if (t > el) setTimeout(() => { if (fsSoundKey === d.s) AUDIO.play('tick'); }, t - el);
-    ends.forEach((t) => { if (t > el) setTimeout(() => { if (fsSoundKey === d.s) AUDIO.play('step'); }, t - el); });
-    if (last + 900 > el) setTimeout(() => { if (fsSoundKey === d.s) AUDIO.play('stingUp'); }, last + 900 - el);
+    for (let t = 200; t < last; t += 170) if (t > el) setTimeout(() => { if (live()) AUDIO.play('tick'); }, t - el);
+    ends.forEach((t) => { if (t > el) setTimeout(() => { if (live()) AUDIO.play('step'); }, t - el); });
+    if (last + 900 > el) setTimeout(() => { if (live()) AUDIO.play('stingUp'); }, last + 900 - el);
   }
   // napredak za igrača: jasna jedna rečenica
   function progTxt(d, me) {
@@ -3622,7 +3624,7 @@
     const lv = m.lv === 3 ? ' lv3' : m.lv === 2 ? ' lv2' : '';
     return '<div class="tdl' + (m.t === 'Krčma pamti' ? ' mem' : '') + lv + '" data-mo="' + (+m.id || 0) + '" style="--el:' + el + 'ms"><span class="figs">' + figs + '</span><span class="tx"><b>' + icx(esc(m.t)) + '</b><span>' + esc(m.s || '') + '</span></span></div>';
   }
-  function tdSting(d) { if (!d.mo || moHidden(d)) return; const at = 2700 + (d.ph === 'reveal' ? whT(d).end : 0), el0 = Math.max(0, d.dur - d.ms); if (el0 > at + 800) return; const s0 = d.s, wait = Math.max(0, at - el0); setTimeout(() => { if (s0 === d.s) AUDIO.play(d.mo.snd || 'stingSmall'); }, wait); }
+  function tdSting(d) { if (!d.mo || moHidden(d)) return; const at = 2700 + (d.ph === 'reveal' ? whT(d).end : 0), el0 = Math.max(0, d.dur - d.ms); if (el0 > at + 800) return; const s0 = d.s, wait = Math.max(0, at - el0); setTimeout(() => { const v = S || (game && game.view()); if (v && v.s === s0) AUDIO.play(d.mo.snd || 'stingSmall'); }, wait); }
   function duelIntroMo(d) { return { t: '⚔️ Izazov vođi!', s: 'Nadvlačenje konopa: točno vuče, netočno vraća · ulog ' + d.du.sa + ' protiv ' + d.du.sb, a: [d.du.a, d.du.b], pose: ['attack', 'attack'], vs: 1 }; }
   function duelVs(d, pose) {
     const du = d.du;
@@ -4155,8 +4157,9 @@
   let roulStep = -1;
   function rouletteSound(d) {
     const r = roulette(d); if (!r || roulStep === d.s) return; roulStep = d.s;
-    r.steps.forEach((t, k) => setTimeout(() => AUDIO.play('tap'), t + (k ? 0 : 10)));
-    setTimeout(() => AUDIO.play('step'), r.R + 40);
+    const s0 = d.s, live = () => { const v = S || (game && game.view()); return v && v.s === s0 && v.ph === 'voteResult'; };
+    r.steps.forEach((t, k) => setTimeout(() => { if (live()) AUDIO.play('tap'); }, t + (k ? 0 : 10)));
+    setTimeout(() => { if (live()) AUDIO.play('step'); }, r.R + 40);
   }
   let questionFit = null, phaseFit = null, contZoom = null;
   // hodači u otkrivanju: početak = položaj istog lika u (nevidljivom) redu likova
@@ -4242,7 +4245,8 @@
     const colW = phone ? (twoCol ? 1040 : 520) : 1600;
     A.style.width = Math.min(colW, width) + 'px';
     const top = A.getBoundingClientRect().top;
-    const controls = document.querySelector('#mute').getBoundingClientRect();
+    const muteEl = document.querySelector('#mute');
+    const controls = muteEl ? muteEl.getBoundingClientRect() : { top: layoutHeight };
     const visibleBottom = viewport && viewport.height > 0 && !oddH ? viewport.offsetTop + viewport.height : layoutHeight;
     const music = document.querySelector('#music'), mr = music ? music.getBoundingClientRect() : null;
     const ctop = mr && mr.height > 0 ? Math.min(controls.top, mr.top) : controls.top;
@@ -4384,7 +4388,7 @@
       if (up(1) <= available) {
         let lo = 1, hi = 1.45;
         if (up(hi) <= available) lo = hi; else for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (up(mid) <= available) lo = mid; else hi = mid; }
-        up(lo); phaseFit = null; return;
+        up(lo); SCENE.sync(); phaseFit = null; return;
       }
     } else if (wide) {
       // Tablet i računalo: ekran mobitela poveća se koliko stane po visini i širini (najviše 1,7×, u dva stupca 1,35×). Zaglavlje,
@@ -4398,7 +4402,7 @@
         // polica u sredini kad sa strane ima mjesta za tipke zvuka (na mobitelu je pomaknuta ulijevo zbog njih)
         const r = A.getBoundingClientRect();
         A.classList.toggle('mid-shelf', innerWidth - r.right >= 110);
-        setSide(lo); shelfClear(lo);
+        setSide(lo); shelfClear(lo); qwFit(); SCENE.sync();
         phaseFit = null; return;
       }
     }
@@ -4963,7 +4967,7 @@
         if (F[cur].some((y) => y[0] === g)) { st.fl = { t: Date.now(), txt: 'Taj broj si već probao' }; st.buf = ''; phoneRender(true); return; }
         st.wait = { i: cur, n: F[cur].length, t: Date.now() }; st.buf = ''; AUDIO.play('tap');
         sendPartial({ i: cur, g });
-        setTimeout(() => { if (st.wait && Date.now() - st.wait.t >= 4000 && S && S.ph === 'num') phoneRender(true); }, 4100);
+        setTimeout(() => { if (L.nm === st && st.wait && Date.now() - st.wait.t >= 4000 && S && S.ph === 'num') phoneRender(true); }, 4100);
         phoneRender(true);
         return;
       }
@@ -5064,8 +5068,10 @@
       if (ms > 0 && sec <= 5 && key + ':' + sec !== lastTickSec) { lastTickSec = key + ':' + sec; SFX.play(sec <= 3 ? 'beep' : 'tick', sec); }
       if (ms <= 0 && lastTickSec !== key + ':end') { lastTickSec = key + ':end'; SFX.play('timeup'); }
     }
-    MUSIC.want(MUSIC.on && !SFX.muted && (mode === 'host' || mode === 'hostp' || mode === 'demo'));
+    const wantMusic = !!(MUSIC.on && !SFX.muted && (mode === 'host' || mode === 'hostp' || mode === 'demo'));
+    if (wantMusic !== lastWantMusic) { lastWantMusic = wantMusic; MUSIC.want(wantMusic); }
   }
+  let lastWantMusic = false;
   setInterval(tick, 100);
 
   // Pozivnica u „Moju krčmu” dnevne ture (#krcma-KOD): otvara dnevnu turu, prihvaća se tek na potvrdu

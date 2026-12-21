@@ -34,7 +34,12 @@ export function zagrebOffsetH(ms) {
   return ms >= lastSun(2) && ms < lastSun(9) ? 2 : 1;
 }
 export function dayNo(ms) { const local = ms + zagrebOffsetH(ms) * 3600e3; return Math.floor((local - startUtc) / 864e5) + 1; }
-export function msToNext(ms) { const local = ms + zagrebOffsetH(ms) * 3600e3; return (Math.floor(local / 864e5) + 1) * 864e5 - local; }
+export function msToNext(ms) {
+  const off = zagrebOffsetH(ms), local = ms + off * 3600e3, next = (Math.floor(local / 864e5) + 1) * 864e5;
+  let utc = next - off * 3600e3;
+  const off2 = zagrebOffsetH(utc); if (off2 !== off) utc = next - off2 * 3600e3;
+  return utc - ms;
+}
 export function weekStart(n) { const wd = new Date(startUtc + (n - 1) * 864e5).getUTCDay(); return n - ((wd + 6) % 7); }   // ponedjeljak
 
 // ---------- zadaci ----------
@@ -272,6 +277,7 @@ export class DailyCore {
     const t = ts[run.i];
     if (action === 'clue') {
       if (t.k !== 'who') return err('invalid', 'Ovaj zadatak nema tragove.');
+      if (body.i !== undefined && body.i !== run.i) return err('stale', 'Zadatak je promijenjen.', 409);
       run.cl = Math.min(4, run.cl + 1); S.saveRun(run);
       return { status: 200, value: this.view(p, run, n, now) };
     }

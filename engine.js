@@ -426,6 +426,7 @@ function createGame(o) {
       case 'link': {
         const a = inp.r;
         if (!Array.isArray(a) || a.length !== G.li.L.length || !a.every((x) => isInt(x) && x >= -1 && x < G.li.R.length)) return false;
+        const used = new Set(); for (const x of a) if (x >= 0) { if (used.has(x)) return false; used.add(x); }
         p.linkA = a.slice();
         if (inp.p === 1) { p.lastIn = ''; return 'partial'; }
         break;
@@ -466,7 +467,7 @@ function createGame(o) {
       if (x.in) {
         let k = ''; try { k = JSON.stringify(x.in); } catch (e) { k = ''; }
         if (!k || k.length > cfg.inMax) continue;   // prevelik ili neispravan unos se odbacuje prije obrade
-        if (k !== p.lastIn) { p.lastIn = k; const r = accept(p, x.in); if (r === 'partial') p.lastIn = k; else if (r) changed = true; }
+        if (k !== p.lastIn) { const r = accept(p, x.in); if (r === 'partial') p.lastIn = k; else if (r) { p.lastIn = k; changed = true; } }
       }
     }
     for (const p of list()) if (!p.bot && !p.local && p.on && !seen.has(p.pid)) { p.on = false; changed = true; }
@@ -797,7 +798,7 @@ function createGame(o) {
       p.offers = firstQ ? [] : offersFor(p, st.has(p.pid) ? st.get(p.pid) : 0.5, multi);
       if (p.offers.includes('copy')) { p.cpOffers = (p.cpOffers || 0) + 1; p.cpLastOff = G.bdone || 0; }
     }
-    if (firstQ) { G.ev = []; return afterPower(); }
+    if (firstQ || !active().some((p) => p.offers && p.offers.length)) { G.ev = []; return afterPower(); }
     setPhase('power', decisionSecs(G.inFinale ? 'fpower' : 'power', G.inFinale ? cfg.fpower : cfg.power, G.inFinale ? 18 : 25));
   }
   function resolvePower() {
@@ -826,7 +827,12 @@ function createGame(o) {
         if (k === 'pola') p.pola = true;
         if (k === 'utjeha') p.uc = true;
         if (k === 'oklada') p.okl = p.pw.t;
-        if (k === 'copy') { if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; } copiers++; p.cp = 1; p.cpSel = p.pw.t; }
+        if (k === 'copy') {
+          const ct = R.get(p.pw.t);
+          if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; }
+          if (!ct || !ct.on || ct.cp || ct.pid === p.pid) { p.pw = null; note(p, '🕵️ Copy nije uspio: meta ne odgovara sama.', 'no'); continue; }
+          copiers++; p.cp = 1; p.cpSel = p.pw.t;
+        }
         G.ev.push({ f: p.pid, p: k });
       }
     }
@@ -1142,6 +1148,7 @@ function createGame(o) {
   }
   function ulBotVote(b) {
     const others = active().filter((q) => q.pid !== b.pid);
+    if (!others.length) return null;
     if (b.pid !== G.ul.imp) {
       const sus = others.filter((q) => q.ulP && q.ulP.some((i) => !G.ul.terms[i].ok));
       if (sus.length) return pick(sus).pid;
@@ -1502,7 +1509,7 @@ function createGame(o) {
     return ids.map((id) => R.get(id)).filter(Boolean).sort((a, b) => (b.tok || 0) - (a.tok || 0) || (b.tq0 || 0) - (a.tq0 || 0) || (a.name < b.name ? -1 : 1))[0].pid;
   }
   function throneEnd() {
-    const ps = active(), top = Math.max(0, ...ps.map((p) => p.score)), tied = ps.filter((p) => p.score === top).map((p) => p.pid);
+    const ps = active(), all = list(), top = Math.max(0, ...all.map((p) => p.score)), tied = ps.filter((p) => p.score === top).map((p) => p.pid);
     if (tied.length > 1 && !G.tieWin) { G.tieP = tied; return throneTieQ(); }
     finish();
   }
@@ -1524,7 +1531,7 @@ function createGame(o) {
   }
   function finish() {
     clear();
-    const ranked = G.throne ? list().slice().sort((a, b) => (b.pid === G.tieWin) - (a.pid === G.tieWin) || b.score - a.score || (b.tok || 0) - (a.tok || 0) || (b.tq0 || 0) - (a.tq0 || 0) || (a.name < b.name ? -1 : 1))
+    const ranked = G.throne ? list().slice().sort((a, b) => b.score - a.score || (b.pid === G.tieWin) - (a.pid === G.tieWin) || (b.tok || 0) - (a.tok || 0) || (b.tq0 || 0) - (a.tq0 || 0) || (a.name < b.name ? -1 : 1))
       : list().slice().sort((a, b) => b.fstep - a.fstep || (b.fu || 0) - (a.fu || 0) || b.score - a.score);
     G.finalRank = ranked.map((p) => p.pid);
     G.win = ranked.length ? ranked[0].pid : null;
@@ -1775,7 +1782,7 @@ function createGame(o) {
       const ok = cands.filter((c) => {
         if (T.shown[c.key] != null && (c.key.length <= 3 ? turn - T.shown[c.key] < 6 : true)) return false;
         const gap = turn - T.lastAny;
-        if (G.throne) return ['NEW_LEADER', 'THRONE', 'LEAD_HABIT', 'RIVAL_LEAD', 'COMEBACK', 'COMEBACK_BIG', 'CB_RISE', 'STREAK3', 'STREAK5'].includes(c.type) && gap >= 1;
+        if (G.throne) return ['NEW_LEADER', 'THRONE', 'BET_WIN', 'LEAD_HABIT', 'RIVAL_LEAD', 'COMEBACK', 'COMEBACK_BIG', 'CB_RISE', 'STREAK3', 'STREAK5'].includes(c.type) && gap >= 1;
         if (G.inFinale) return ['CLOSE_RACE', 'RIVAL_LEAD', 'RIVALRY', 'COMEBACK', 'COMEBACK_BIG'].includes(c.type) && gap >= 2;
         if (c.score >= 9) return gap >= 1;
         if (c.score >= 7) return gap >= 2;
@@ -2102,8 +2109,9 @@ function createGame(o) {
     switch (G.ph) {
       case 'vote': { const o = { s, v: rnd(G.cats.length) }; if (b.pp !== 0 && !G.ppv && !G.inFinale && (G.bdone || 0) >= 1 && Math.random() < 0.2) o.pp = 1; return o; }
       case 'power': {
-        if (Math.random() < 0.15) return { s, p: '' };
+        if (Math.random() < 0.15 || !b.offers || !b.offers.length) return { s, p: '' };
         const k = pick(b.offers);
+        if (!k || !POWERS[k]) return { s, p: '' };
         if (!POWERS[k].atk && !POWERS[k].tg) return { s, p: k };
         const others = active().filter((p) => p.pid !== b.pid);
         if (!others.length) return { s, p: '' };

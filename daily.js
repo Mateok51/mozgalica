@@ -52,7 +52,13 @@
   const startUtc = Date.UTC(+START.slice(0, 4), +START.slice(5, 7) - 1, +START.slice(8, 10));
   function offH(ms) { const y = new Date(ms).getUTCFullYear(); const ls = (m) => { const e = new Date(Date.UTC(y, m + 1, 0)); return Date.UTC(y, m, e.getUTCDate() - e.getUTCDay(), 1); }; return ms >= ls(2) && ms < ls(9) ? 2 : 1; }
   function dayNo(ms) { ms = ms == null ? Date.now() : +ms; return Math.floor((ms + offH(ms) * 3600e3 - startUtc) / 864e5) + 1; }
-  function msToNext(ms) { ms = ms == null ? Date.now() : +ms; const l = ms + offH(ms) * 3600e3; return (Math.floor(l / 864e5) + 1) * 864e5 - l; }
+  function msToNext(ms) {
+    ms = ms == null ? Date.now() : +ms;
+    const o = offH(ms), l = ms + o * 3600e3, nx = (Math.floor(l / 864e5) + 1) * 864e5;
+    let u = nx - o * 3600e3;
+    const o2 = offH(u); if (o2 !== o) u = nx - o2 * 3600e3;
+    return u - ms;
+  }
   function untilText(ms) { const m = Math.ceil(ms / 60e3), h = Math.floor(m / 60); return h ? h + ' h ' + (m % 60) + ' min' : m + ' min'; }
   function untilShort(ms) { const m = Math.ceil(ms / 60e3), h = Math.floor(m / 60); return h ? h + ' h' : m + ' min'; }
 
@@ -114,22 +120,23 @@
     msg = '';
     try { const v = await call(action, body); if (after) after(v); else apply(v); }
     catch (e) {
-      if (e.view && view === 'name') V = e.view; else if (e.view) { last = null; apply(e.view); }
+      if (e.view && (view === 'name' || action === 'peek' || action === 'join')) V = e.view; else if (e.view) { last = null; apply(e.view); }
       msg = e.net ? 'Nema veze sa serverom. Provjeri internet i pokušaj ponovno.' : e.message;
       if (!V) view = 'err';
     } finally { busy = false; redraw(v0); }
   }
   // isti ekran s pločom krčme: osvježi samo ploču (vrh se ne animira ponovno)
   function redraw(v0) { if (view === v0 && (view === 'res' || view === 'krcma')) refreshBoard(); else draw(); }
-  let boardBusy = false;
+  let boardBusy = false, peekTimer = null;
   // pri ulasku ekran s pločom čeka i ploču (hold), da se ne pokaže prazan pa popuni
   let hold = null;
   function release() { if (view === 'load' && hold) { view = hold; hold = null; draw(); return true; } hold = null; return false; }
   async function loadBoard() { if (boardBusy) return; boardBusy = true; try { B = await call('board'); } catch (e) { B = { err: 1 }; } boardBusy = false; if (release()) return; if (view === 'res' || view === 'krcma') refreshBoard(); else if (view === 'set') draw(); }
-  function open() { hold = null; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; confirmForget = false; unf = ''; draw(); act('state', {}, (v) => { apply(v); if ((view === 'res' || view === 'krcma') && !B && boardBusy) { hold = view; view = 'load'; setTimeout(release, 3000); } if (pend && v.me) setTimeout(peek, 0); }); }
+  function open() { hold = null; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; confirmForget = false; unf = ''; draw(); act('state', {}, (v) => { apply(v); if ((view === 'res' || view === 'krcma') && !B && boardBusy) { hold = view; view = 'load'; setTimeout(release, 3000); } if (pend && v.me) { clearTimeout(peekTimer); peekTimer = setTimeout(peek, 0); } }); }
   // Pozivnica u krčmu: prvo pokaži čija je, prihvaća se tek na potvrdu
   function peek(code) {
     code = typeof code === 'string' ? code : pend; pend = null;
+    if (!code || !INV_RE.test(code)) return;
     act('peek', { code }, (p) => { inv = { ...p, code }; view = 'inv'; });
   }
   function afterInvite() { inv = null; if (V.run && V.run.done) view = 'res'; else { view = 'krcma'; } }
@@ -523,6 +530,7 @@
     if (k === 'ok') {
       if (!s.buf) return;
       const g = +s.buf;
+      if (t.nk === 'god' && g > 2100) { s.buf = ''; msg = 'Upiši godinu do 2100.'; return draw(); }
       if ((t.fb || []).some((y) => y[0] === g)) { s.buf = ''; msg = 'Taj broj si već probao.'; return draw(); }
       s.buf = ''; sfx('tap');
       return act('guess', { i: t.i, g }, (v) => {
@@ -579,7 +587,7 @@
     if (el) el.blur();
     try { if (name) localStorage.setItem('mz_name', name.slice(0, 12)); } catch (x) {}
     const renaming = !!(V && V.me);
-    act('name', { name }, (v) => { apply(v); if (renaming && v.run && v.run.done) { view = 'res'; B = null; loadBoard(); } if (pend) setTimeout(peek, 0); });
+    act('name', { name }, (v) => { apply(v); if (renaming && v.run && v.run.done) { view = 'res'; B = null; loadBoard(); } if (pend) { clearTimeout(peekTimer); peekTimer = setTimeout(peek, 0); } });
   }
   // Poveži: isto kao u glavnoj igri, dodirni pojam s bilo koje strane pa njegov par; dodir na spojeni pojam ga odspaja
   function linkTap(left, i) {
@@ -637,7 +645,7 @@
         if (x) { sfx(x[1] ? 'crack' : 'wrong'); if (window.MZ_UI) MZ_UI.haptic(x[1] ? 'confirm' : 'error'); }
       });
     }
-    if (a === 'clue' && t.k === 'who') { sfx('pop'); return act('clue'); }
+    if (a === 'clue' && t.k === 'who') { sfx('pop'); return act('clue', { i: t.i }); }
     if (t.k === 'link') {
       if (a === 'check' && s.m.every((x) => x >= 0)) return submit(false);
     }
@@ -658,7 +666,7 @@
     },
     // Poveznica #krcma-KOD (app.js): pozivnica čeka dok igrač nema nadimak, zatim se pokaže na potvrdu
     invite(code) { code = String(code || '').toUpperCase(); if (INV_RE.test(code)) pend = code; },
-    leave() { hideTip(); invOpen = false; drawInv(); stopClock(); pend = null; inv = null; hold = null; lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
+    leave() { clearTimeout(peekTimer); peekTimer = null; hideTip(); invOpen = false; drawInv(); stopClock(); pend = null; inv = null; hold = null; lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
     // Za gumb na početnom ekranu (bez mreže; iz lokalne kopije zadnjeg odgovora servera)
     homeInfo() {
       const s = load(), n = dayNo(), h = s.h[n];
