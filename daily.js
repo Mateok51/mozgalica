@@ -194,7 +194,7 @@
   function introV(n) {
     const s = V.me.streak;
     return head(n, '<div class="dl-streak">' + esc(V.me.name) + (s ? ' · 🔥 ' + s + ' ' + dani(s) + ' zaredom' : '') + '</div>') +
-      '<ol class="dl-plan">' + V.plan.map((t) => '<li><span class="dl-ic">' + (t.kr ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : ICON[t.k]) + '</span><span>' + esc(t.kr ? 'Pitanje za krunu' : NAME[t.k]) + (t.c ? '<small>' + esc(t.c) + '</small>' : '') + '</span><em>' + t.s + ' s</em></li>').join('') + '</ol>' +
+      '<ol class="dl-plan">' + V.plan.map((t) => '<li><span class="dl-ic">' + (t.kr ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false">' : ICON[t.k]) + '</span><span>' + esc(t.kr ? 'Pitanje za krunu' : t.k === 'num' && t.nk === 'god' ? 'Koje godine?' : NAME[t.k]) + (t.c ? '<small>' + esc(t.c) + '</small>' : '') + '</span><em>' + t.s + ' s</em></li>').join('') + '</ol>' +
       (V.ghosts && V.ghosts.length ? ghPick() : '<div class="dl-rules"><p>Jedan pokušaj dnevno, zadaci su isti za sve.</p><p>Bodovi: 🟩 2, 🟨 1. Titula: ' + esc(TITLES[titleOf(V.me.pts)][1]) + '.</p></div>') + msgV() +
       '<div class="dl-act"><button class="btn home-cta dl-go" data-dl="go"' + (busy ? ' disabled' : '') + '><span class="hb-t">Kreni</span></button><button class="btn ghost" data-dl="krcma">🍺 Moja krčma</button><button class="home-link" data-dl="home">Natrag</button></div>';
   }
@@ -293,7 +293,7 @@
     if (!last || !T) { view = V.run && V.run.done ? 'res' : 'ready'; return view === 'res' ? resV(n) : readyV(n); }
     const t = T, s = S, g = last.g, rv = last.rv || {}, done = V.run && V.run.done;
     const timeUp = (last.timeUp || last.late) && g === 0;
-    const pts = '<div class="rv-pts' + (g ? '' : ' zero') + '" data-bk="dlrv" data-ba="pop">+' + g + ' <small>' + bodova(g) + '</small></div>';
+    const pts = '<div class="rv-pts' + (g ? '' : ' zero') + '" data-bk="dlrv">+' + g + ' <small>' + bodova(g) + '</small></div>';
     const note = (x) => '<div class="p-sub dl-verdict g' + g + '">' + x + '</div>';
     const title = timeUp ? '⏱ Vrijeme je isteklo' : g === 2 ? '✔︎ Točno!' : g === 1 ? 'Djelomično točno' : '✘ Netočno';
     let body = '';
@@ -314,7 +314,7 @@
     else if (t.k === 'ulj') body = '<div class="mg"><div class="mg-t">Uljez</div><div class="mg-s">Ostali: ' + esc(rv.t) + '</div></div>' + revHtml(t.o, rv.a, s.pick, last.gh) + note(title) + pts;
     else {
       const ok = t.k === 'link' ? s.m.filter((j, l) => j === rv.R[l]).length : s.seq.filter((j, k) => j === rv.seq[k]).length;
-      const result = '<div class="result ' + (g ? 'ok' : 'none') + '"><div class="p-title">' + (timeUp ? '⏱ Vrijeme je isteklo' : 'Točno ' + ok + ' od 4') + '</div><div class="pts" data-bk="dlrv" data-ba="pop">+' + g + '</div><div class="score-detail">' + bodova(g) + ' · ' + SQ[g] + '</div></div>';
+      const result = '<div class="result ' + (g ? 'ok' : 'none') + '"><div class="p-title">' + (timeUp ? '⏱ Vrijeme je isteklo' : 'Točno ' + ok + ' od 4') + '</div><div class="pts" data-bk="dlrv">+' + g + '</div><div class="score-detail">' + bodova(g) + ' · ' + SQ[g] + '</div></div>';
       if (t.k === 'link') body = '<div class="lnk sent"><div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + esc(t.t) + '</div></div>' + MZ_UI.lnk(t.L, t.R, s.m, rv.R, null) + '</div>' + result;
       else body = '<div class="mg"><div class="mg-t">' + esc(t.t) + '</div><div class="mg-list">' + rv.seq.map((j, k) => '<div class="mg-btn set dl-pair' + (s.seq[k] === j ? ' ok' : ' no') + '"><span class="n">' + (k + 1) + '</span>' + esc(t.it[j]) + (rv.v ? '<span class="val">' + esc(rv.v[k]) + '</span>' : '') + '</div>').join('') + '</div></div>' + result;
     }
@@ -384,7 +384,7 @@
     const row = (t, i) => { const rv = rev[i], ok = res[i] === 2, part = res[i] === 1, p = d.pct[i];
       const tipText = rv ? rv.q + '\n✓ ' + rv.a + (rv.x ? '\n' + rv.x : '') : 'Pitanje i odgovor vidiš kad završiš turu.';
       return '<button type="button" class="dl-pr" data-dl="tip" data-tip="' + esc(tipText) + '"><i class="dl-pr-bar" aria-hidden="true"><i style="width:' + (p || 0) + '%"></i></i><span class="dl-pr-m ' + (ok ? 'ok' : part ? 'half' : 'no') + '">' + (part ? '½' : '<img src="ui/' + (ok ? 'mark-ok' : 'mark-no') + '.webp" alt="' + (ok ? 'točno' : 'netočno') + '" draggable="false">') + '</span>' +
-        '<span class="dl-pr-i" aria-hidden="true">' + tIco(t) + '</span><span class="dl-pr-n">' + esc(t.kr ? 'Pitanje za krunu' : t.k === 'q' && t.c ? t.c : NAME[t.k]) + '</span><span class="dl-pr-p">' + (p == null ? '—' : p + ' %') + '</span></button>'; };
+        '<span class="dl-pr-i" aria-hidden="true">' + tIco(t) + '</span><span class="dl-pr-n">' + esc(t.kr ? 'Pitanje za krunu' : t.k === 'q' && t.c ? t.c : t.k === 'num' && t.nk === 'god' ? 'Koje godine?' : NAME[t.k]) + '</span><span class="dl-pr-p">' + (p == null ? '—' : p + ' %') + '</span></button>'; };
     // na računalu su položaj i postoci jedno do drugog (CSS .dl-all), na mobitelu jedno ispod drugog
     return '<div class="dl-all"><div class="dl-all-a"><div class="dl-h">Tvoje mjesto među svim igračima</div><div class="dl-stats">' + stat(d.rank, 'Danas') + stat(B.week.rank, 'Tjedan') + stat(B.all.rank, 'Ukupno') + '</div></div>' +
       '<div class="dl-all-b"><div class="dl-h">Koliko je igrača znalo</div><div class="dl-prs">' + V.plan.map(row).join('') + '</div>' +
@@ -456,8 +456,11 @@
       m.addEventListener('click', (e) => { if (e.target === m) { closeInv(); return; } onClick(e); });
       m.addEventListener('submit', onSubmit); m.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInv(); });
       document.body.appendChild(m);
+      m.innerHTML = invHtml();
+    } else {
+      m.classList.add('ready');
+      m.innerHTML = invHtml();
     }
-    m.innerHTML = invHtml();
     const c = document.getElementById('dlcode'); if (c && f !== null) { c.value = f; c.focus(); }
   }
   function openInv() {
@@ -492,7 +495,7 @@
 
 
   // ---------- sat ----------
-  function startClock() { if (!clock) clock = setInterval(tickClock, 200); }
+  function startClock() { if (!clock) clock = setInterval(tickClock, 100); }
   function stopClock() { if (clock) { clearInterval(clock); clock = 0; } }
   function tickClock() {
     if (!active()) return stopClock();
@@ -531,7 +534,7 @@
       if (!s.buf) return;
       const g = +s.buf;
       if (t.nk === 'god' && g > 2100) { s.buf = ''; msg = 'Upiši godinu do 2100.'; return draw(); }
-      if ((t.fb || []).some((y) => y[0] === g)) { s.buf = ''; msg = 'Taj broj si već probao.'; return draw(); }
+      if ((t.fb || []).some((y) => y[0] === g)) { s.buf = ''; msg = 'Taj je broj već isproban.'; return draw(); }
       s.buf = ''; sfx('tap');
       return act('guess', { i: t.i, g }, (v) => {
         if (v.last) return finish(v, false);
@@ -564,7 +567,7 @@
     const link = (API.url ? API.url() : location.origin + location.pathname) + '#krcma-' + B.code;
     // nakon ture pozivnica nosi i današnji rezultat (bez odgovora), da prijatelj ima s čime se usporediti
     const r = V.run, done = r && r.done;
-    const text = (done ? 'Trivia Tavern · Dnevna tura #' + V.n + '\n' + r.res.map((g) => SQ[g]).join('') + ' ' + r.res.filter((x) => x === 2).length + '/5' + (V.me.streak ? ' · 🔥 ' + V.me.streak : '') + '\n' + numShare() + (V.gh && V.gh.res ? '🍺 Dvoboj za šankom ' + r.pts + ':' + V.gh.pts + '\n' : '') : '') + 'Dođi u moju krčmu u Trivia Taverni i uspoređujmo dnevnu turu: ' + link;
+    const text = (done ? 'Trivia Tavern · Dnevna tura #' + V.n + '\n' + r.res.map((g) => SQ[g]).join('') + ' ' + r.res.filter((x) => x === 2).length + '/5' + (V.me.streak ? ' · 🔥 ' + V.me.streak : '') + '\n' + numShare() + (V.gh && V.gh.res ? '🍺 Dvoboj za šankom ' + r.pts + ':' + V.gh.pts + '\n' : '') : '') + 'Dođi u moju krčmu u Trivia Tavernu i uspoređujmo dnevnu turu: ' + link;
     try {
       if (navigator.share) { await navigator.share({ text }); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); flash('Pozivnica je kopirana. Pošalji je prijatelju.'); return; }

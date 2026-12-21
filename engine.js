@@ -1365,7 +1365,7 @@ function createGame(o) {
       if (c[0] && c[0].ok / c[0].n >= 0.7) add('acc', 30 + (c[0].ok / c[0].n) * 25, [c[0].pid], c[0].ok + ' od ' + c[0].n + ' točno (' + Math.round((c[0].ok / c[0].n) * 100) + ' %)'); }
     // najdulji niz
     { let best = null; for (const pid in S.maxSt) if (R.get(pid) && (!best || S.maxSt[pid] > S.maxSt[best] || (S.maxSt[pid] === S.maxSt[best] && pid < best))) best = pid;
-      if (best && S.maxSt[best] >= 4) add('st', 34 + S.maxSt[best] * 4, [best], plN(S.maxSt[best], 'točan', 'točna', 'točnih') + ' odgovora zaredom'); }
+      if (best && S.maxSt[best] >= 4) add('st', 34 + S.maxSt[best] * 4, [best], plN(S.maxSt[best], 'točan odgovor', 'točna odgovora', 'točnih odgovora') + ' zaredom'); }
     // izbor: najvažnije prvo; ista priča samo jednom; isti igrač najviše dvaput (uz krunu)
     aw.sort((x, y) => y.score - x.score || LEG_ORDER.indexOf(x.k) - LEG_ORDER.indexOf(y.k) || (x.who.join() < y.who.join() ? -1 : 1));
     const W = G.win, picked = [], stories = new Set(), feat = {};
@@ -1393,14 +1393,14 @@ function createGame(o) {
     const ev = [];
     const c1 = by('cb'), r1 = by('rv'), k1 = by('bet'), q1 = by('st') || by('acc');
     if (r1 && ev.length < 3) { const a = nmL(r1.who[0]), b = nmL(r1.who[1]);
-      ev.push(one([a + ' i ' + b + ' cijelu večer ne daju jedno drugom mira.', a + ' i ' + b + ' cijelu se večer prestižu za šankom.', 'Između ' + a + ' i ' + b + ' iskri od prvog do zadnjeg pitanja.', a + ' i ' + b + ' vode dvoboj koji je pratila cijela krčma.'])); }
+      ev.push(one([a + ' i ' + b + ' cijelu večer ne daju jedno drugom mira.', a + ' i ' + b + ' cijelu se večer prestižu za šankom.', a + ' i ' + b + ': iskri od prvog do zadnjeg pitanja.', a + ' i ' + b + ' vode dvoboj koji je pratila cijela krčma.'])); }
     if (c1 && ev.length < 3) { const a = nmL(c1.who[0]);
       ev.push(c1.line.indexOf('vrha') >= 0 ? one([a + ' se s dna penje sve do vrha ljestvice.', a + ' kreće sa začelja i završava na vrhu.', 'Nitko ne vjeruje da ' + a + ' može s dna do vrha. A ipak.'])
         : one([a + ' kreće s dna, ali ne odustaje.', a + ' dugo kaska za ostalima, a onda se probudi.', a + ' iz zadnjeg reda polako grabi prema vrhu.'])); }
     if (k1 && ev.length < 3) { const a = nmL(k1.who[0]);
-      ev.push(one([a + ' riskira i odnosi zlato iz uloga.', a + ' stavlja sve na jednu kartu i ne kaje se.', 'Hrabri ulog donosi ' + a + ' pun džep zlata.'])); }
+      ev.push(one([a + ' riskira i odnosi zlato iz uloga.', a + ' stavlja sve na jednu kartu i ne kaje se.', 'Hrabri ulog se isplatio: ' + a + ' odnosi pun džep zlata.'])); }
     if (q1 && ev.length < 2) { const a = nmL(q1.who[0]);
-      ev.push(one([a + ' odgovara kao da zna pitanja unaprijed.', a + ' niže točne odgovore kao od šale.', 'Krčmar se pita je li ' + a + ' potajno vidio pitanja.'])); }
+      ev.push(one([a + ' odgovara kao da zna pitanja unaprijed.', a + ' niže točne odgovore kao od šale.', 'Krčmar sumnja da ' + a + ' već zna sva pitanja.'])); }
     const crown = (wl.indexOf('napete') >= 0 ? one(['Nakon napete završnice krunu nosi ', 'U napetoj završnici krunu odnosi ']) : one(['Krunu na kraju nosi ', 'Na kraju krunu odnosi ', 'Kad se prašina slegne, krunu nosi '])) + (wp ? wp.name : '') + '.';
     let story;
     if (!wp) story = one(['Još jedna večer u krčmi je za nama.', 'Svijeće dogorijevaju, a krčma se polako prazni.']);
@@ -1555,7 +1555,7 @@ function createGame(o) {
   // ===================== TAVERN DIRECTOR =====================
   // Prati što se događa u partiji i povremeno pretvara zanimljive trenutke u kratki "show" (bez promjene pravila igre).
   // Sve je lokalno i determinističko iz stanja igre; pamti se samo unutar trenutne partije.
-  const PW_ACC = { oklada: 'Okladu', led: 'Led', sluz: 'Sluz', grick: 'Grickalice', bomba: 'Bombu', dupli: 'Dupli bodove', pola: 'Pola-pola', stit: 'Štit', utjeha: 'Novčić utjehe', copy: 'Copy' };
+  const PW_ACC = { oklada: 'Okladu', led: 'Led', sluz: 'Sluz', grick: 'Grickalice', bomba: 'Bombu', dupli: 'Duple bodove', pola: 'Pola-pola', stit: 'Štit', utjeha: 'Novčić utjehe', copy: 'Copy' };
   const TD = (() => {
     let T = null;
     const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
@@ -1572,7 +1572,7 @@ function createGame(o) {
       RIVAL_FIRST: [['⚔️ Prva krv', '{A} → {B}: krčma je to zapamtila'], ['⚔️ Netko traži nevolju', '{A} prvi put cilja: {B}']],
       REPEAT_TARGET: [['🔥 Omiljena meta?', '{A} opet cilja istu osobu: {B}'], ['🔥 Opet ista meta', '{A} → {B}, već {K}. put']],
       REVENGE: [['⚔️ {B} uzvraća udarac!', '{A} sada plaća za svoje napade'], ['⚔️ Osveta!', 'Nakon {K} napada {B} prestiže napadača: {A}'], ['⚔️ Tko se zadnji smije…', '{B} je sada ispred, a {A} gleda u leđa']],
-      BOUNCE: [['🛡️ Odbijanac!', '{B} vraća napad: {A} dobiva {X}'], ['🛡️ Štit uzvraća', '{A} cilja {B}, a dobiva {X}']],
+      BOUNCE: [['🛡️ Odbijanac!', '{B} vraća napad: {A} dobiva {X}'], ['🛡️ Štit uzvraća', '{A} cilja: {B}, a dobiva {X}']],
       POWER_REVENGE: [['⚔️ {B} vraća milo za drago!', '{A} dobiva vlastiti lijek'], ['⚔️ Uzvrat!', '{B} napokon cilja natrag: {A}']],
       CB_RISE: [['🔥 {X} se vraća iz mrtvih!', 'Zaostatak se topi: {G} → {H}. Ostali, oprez!'], ['🔥 Povratak se zahuktava', '{X} topi zaostatak: {G} → {H}']],
       COMEBACK: [['🔥 Povratak u igru!', '{X}: {L}. → {R}.'], ['🔥 Netko je otpisan prerano', '{X} skače s {L}. na {R}. mjesto']],
@@ -1594,10 +1594,10 @@ function createGame(o) {
       STREAK3: [['🎯 {X} ne griješi', 'Krčmar sumnjičavo provjerava ima li špijunke u rukavu']],
       STREAK5: [['📚 {X} zna cijelu enciklopediju', 'Pet zaredom. Krčmar više ne nudi pomoć, nego se boji']],
       WRONG3: [['🍺 {X} danas pije za hrabrost', 'Tri pogrešna zaredom. Krčma suosjeća, ali ne previše'], ['🫗 {X} pije za utjehu', 'Tri pogrešna zaredom. Krčmar već priprema račun za žalovanje']],
-      STREAK_BROKEN: [['🧊 {X} spušten na zemlju', 'Niz od {K} prekinut. Žao nam je. Zapravo ne baš']],
+      STREAK_BROKEN: [['🧊 {X}: natrag na zemlju', 'Niz od {K} prekinut. Žao nam je. Zapravo ne baš']],
       NEW_LEADER: [['👑 Stolica je promijenila stražnjicu', '{N} sjeda na vrh, a prethodno sjedenje se još hladi']],
       THRONE: [['👑 Stolica je promijenila stražnjicu', '{N} sjeda na vrh, a {O} se još grije od prethodnog sjedenja']],
-      RIVAL_SWAP: [['⚔️ {A} opet pretiče {B}', 'Već {K}. put ove večeri. {B} počinje to shvaćati osobno']],
+      RIVAL_SWAP: [['⚔️ {A} opet ispred: {B}', 'Već {K}. put ove večeri. {B} počinje to shvaćati osobno']],
       COMEBACK_BIG: [['🧟 Mrtvi su ustali', 'Dno je ostalo iza, a {X} je na vrhu. Krčmar je upravo promijenio okladu']],
       COMEBACK: [['🧟 Mrtvi su ustali', '{X} skače s {L}. na {R}. mjesto. Krčmar je upravo promijenio okladu']],
       RIVALRY: [['⚔️ {A} i {B} imaju stari račun', 'Krčma je prestala brojati. Računi ne staju']],
@@ -1773,7 +1773,7 @@ function createGame(o) {
       const tg = Object.entries(T.targeted).sort((x, y) => y[1] - x[1]);
       if (tg[0] && tg[0][1] >= 4 && (!tg[1] || tg[0][1] - tg[1][1] >= 2)) cands.push({ type: 'MOST_TARGETED', score: 4, key: 'mt:' + tg[0][0], t: 'Krčma pamti', s: nm(tg[0][0]) + ' je danas svima omiljena meta', a: [tg[0][0]], pose: ['shocked'] });
       for (const k in T.bugs) if (T.bugs[k] >= 2 && G.ev.some((e) => e.t === k && e.p === 'grick' && !e.b)) cands.push({ type: 'BUGS', score: 3, key: 'bg:' + k, t: 'Krčma pamti', s: nm(k) + ' stvarno nema sreće s bubama', a: [k], pose: ['shocked'] });
-      for (const k in T.fastest) if (T.fastest[k] >= 3 && T.lastFast === k) cands.push({ type: 'FASTEST', score: 3, key: 'fs:' + k, t: 'Krčma pamti', s: nm(k) + ' opet prvi reagira', a: [k], pose: ['happy'] });
+      for (const k in T.fastest) if (T.fastest[k] >= 3 && T.lastFast === k) cands.push({ type: 'FASTEST', score: 3, key: 'fs:' + k, t: 'Krčma pamti', s: nm(k) + ' opet najbrže reagira', a: [k], pose: ['happy'] });
       for (const k in T.powerUse) for (const pw in T.powerUse[k]) if (T.powerUse[k][pw] >= 3 && G.ev.some((e) => e.f === k && e.p === pw)) cands.push({ type: 'POWER_HABIT', score: 2, key: 'ph:' + k, t: 'Krčma pamti', s: nm(k) + ' očito voli ' + PW_ACC[pw], a: [k], pose: ['idle'] });
       for (const k in T.catVotes) for (const c in T.catVotes[k]) if (T.catVotes[k][c] >= 3 && T.lastCat === c && R.get(k) && R.get(k).vote >= 0 && G.cats && G.cats[R.get(k).vote] === c) cands.push({ type: 'CATEGORY_HABIT', score: 2, key: 'ch:' + k, t: 'Krčma pamti', s: nm(k) + ' se opet vraća: ' + c, a: [k], pose: ['idle'] });
     }
@@ -2235,7 +2235,7 @@ function createGame(o) {
     if (ph === 'reveal' && G.lc) v.lc = { id: G.lc.id, a: G.lc.a, b: G.lc.b, st: G.lc.st, sa: G.lc.sa, sb: G.lc.sb, g: G.lc.g };
     if (ph === 'rope' && G.rp) v.rp = { pa: G.rp.pa, pb: G.rp.pb, m: cfg.kr.ropeWin, list: G.rp.list };
     if (ph === 'reveal' && G.revMin) { v.rw = 1; v.rmin = Math.max(0, G.revMin - now()); }
-    if ((ph === 'reveal' || ph === 'sortReveal' || ph === 'linkReveal' || ph === 'fr') && G.pend && G.pend.mo) v.mo = G.pend.mo;
+    if (/^(?:reveal|sortReveal|linkReveal|orderReveal|hiloReveal|blitzReveal|majReveal|uljezReveal|numReveal|svitakReveal|fr)$/.test(ph) && G.pend && G.pend.mo) v.mo = G.pend.mo;
     if ((ph === 'duelIntro' || ph === 'rope' || ph === 'duelResult') && G.du) {
       v.du = { a: G.du.a, b: G.du.b };
       if (G.du.rope) { v.du.rope = 1; v.du.sa = cfg.kr.chStakeA; v.du.sb = cfg.kr.chStakeB; v.du.g = cfg.kr.chGuard; if (G.du.rr) v.du.rr = G.du.rr; }
