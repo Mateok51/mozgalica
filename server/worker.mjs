@@ -94,8 +94,10 @@ export class RoomDirectory {
     const secret=randomSecret();r.rooms[code]=now+ROOM_TTL;
     await this.ctx.storage.put('directory',r);
     const room=this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
-    const response=await room.fetch('https://room/init',{method:'POST',body:JSON.stringify({code,secret,owner:value,history:historyList(value.history).join(' '),created:now,expires:now+ROOM_TTL})});
-    if(!response.ok)return internal();
+    let response;
+    try { response=await room.fetch('https://room/init',{method:'POST',body:JSON.stringify({code,secret,owner:value,history:historyList(value.history).join(' '),created:now,expires:now+ROOM_TTL})}); }
+    catch { delete r.rooms[code]; await this.ctx.storage.put('directory',r); return internal(); }
+    if(!response.ok){ delete r.rooms[code]; await this.ctx.storage.put('directory',r); return internal(); }
     return json({code,secret});
   }
 }
@@ -182,8 +184,8 @@ export class GameRoom {
   }
   failRoom() {
     for(const ws of this.sockets.keys())this.error(ws,'server','Soba je zaustavljena zbog greške spremanja. Pokušaj ponovno.',true);
-    this.expired=true;if(this.game)this.game.stop();clearInterval(this.heartbeat);this.heartbeat=null;
-    this.ctx.waitUntil(this.ctx.storage.deleteAll());
+    this.expired=true;if(this.game)this.game.stop();clearInterval(this.heartbeat);this.heartbeat=null;clearTimeout(this.broadcastTimer);this.broadcastTimer=null;
+    this.ctx.waitUntil(Promise.all([this.ctx.storage.deleteAll(),this.ctx.storage.deleteAlarm()]));
   }
   sendState(ws,info) {
     if(!info.authenticated||!this.game)return;
@@ -262,8 +264,9 @@ export class GameRoom {
       const p=this.game._p(info.pid);
       if(!p||p.done||!m.in||typeof m.in!=='object'||Array.isArray(m.in)||m.in.s!==this.game._G.s||!bounded(m.in))return;
       const input=gamePayload(m.in);if(!input)return;
-      const signature=JSON.stringify(input);if(signature===info.lastInput)return;info.lastInput=signature;
+      const signature=JSON.stringify(input);if(signature===info.lastInput)return;
       if(this.game.setInput(info.pid,input)===false)return;
+      info.lastInput=signature;
       // Krčmareva procjena (strelica i blizina) i svitak (odgovor otvorenog sloja): povratna informacija ide igraču odmah, ne tek sa sljedećim (prigušenim) slanjem svima
       if(this.game._G.ph==='num'||this.game._G.ph==='svitak'){await this.commit();this.sendState(ws,info);return;}
     } else if(m.t==='av'&&info.role==='player'&&validAvatar(m.av)) {
@@ -277,9 +280,9 @@ export class GameRoom {
   async webSocketClose(ws) {this.sockets.delete(ws);if(this.expired||!this.meta||!this.game)return;this.sync();await this.commit();if(!this.sockets.size){this.meta.idleSince=Date.now();await this.persist();await this.ctx.storage.setAlarm(Math.min(this.meta.expires,Date.now()+IDLE_TTL));}}
   async webSocketError(ws) {this.disconnect(ws,1011,'Veza je prekinuta.');await this.webSocketClose(ws);}
   async expire() {
-    this.expired=true;if(this.game)this.game.stop();clearInterval(this.heartbeat);this.heartbeat=null;clearTimeout(this.broadcastTimer);
+    this.expired=true;if(this.game)this.game.stop();clearInterval(this.heartbeat);this.heartbeat=null;clearTimeout(this.broadcastTimer);this.broadcastTimer=null;
     for(const ws of this.sockets.keys())this.error(ws,'expired','Soba je istekla. Otvori novu igru.',true);
-    await this.ctx.storage.deleteAll();
+    await this.ctx.storage.deleteAll();await this.ctx.storage.deleteAlarm();
   }
   async alarm() {
     if(!this.meta)return;

@@ -37,9 +37,10 @@
     function open(expected) {
       if (stopped || expected !== generation) return;
       let ws;
+      admitted = false;
       try { ws = new WebSocket(base.replace(/^http/, 'ws') + '/api/rooms/' + credentials.code); }
       catch (_) { schedule(expected); return; }
-      socket = ws; admitted = false; attemptAt = Date.now();
+      socket = ws; attemptAt = Date.now();
       const current = () => !stopped && expected === generation && socket === ws;
       const lose = () => {
         if (!current()) return;
@@ -82,7 +83,16 @@
         }
         if (value.code !== credentials.code || !Array.isArray(value.P) || value.P.length > 12 ||
             typeof value.ph !== 'string' || !Number.isSafeInteger(value.s) || !Number.isFinite(value.ms) || !Number.isFinite(value.dur) || !value.cloud) return;
-        if (credentials.role !== 'host' && !value.P.some(p => p.id === credentials.pid)) { foreign = true; return; }   // soba odgovara, ali nas u njoj nema
+        if (credentials.role !== 'host' && !value.P.some(p => p.id === credentials.pid)) {
+          foreign = true;
+          if (!admission) {
+            admission = setTimeout(() => {
+              if (stopped || generation !== expected || admitted) return;
+              close(); if (options.onError) options.onError({ t: 'error', reason: 'not_member' });
+            }, 30000);
+          }
+          return;
+        }   // soba odgovara, ali nas u njoj nema
         if (!admitted) { admitted = true; retries = 0; clearTimeout(login); clearTimeout(admission); admission = null; status('connected'); }
         if (options.onState) options.onState(value);
       };
@@ -116,7 +126,7 @@
           body: JSON.stringify(value), signal: controller.signal, credentials: 'omit', redirect: 'error' });
         const text = await response.text();
         if (text.length > 4096) throw Error('Neispravan odgovor servera.');
-        const data = JSON.parse(text);
+        let data; try { data = JSON.parse(text); } catch (_) { throw Error('Neispravan odgovor servera.'); }
         if (!response.ok) throw Error(typeof data.message === 'string' ? data.message.slice(0, 180) : 'Server trenutačno ne može otvoriti sobu.');
         if (!/^[A-Z]{4}$/.test(data.code) || !/^[A-Za-z0-9_-]{22}$/.test(data.secret)) throw Error('Neispravan odgovor servera.');
         return { code: data.code, secret: data.secret };
@@ -142,7 +152,7 @@
           return;
         }
         if (retry) { clearTimeout(retry); retry = null; }
-        const old = socket; socket = null; if (old) try { old.close(); } catch (_) {}
+        const old = socket; socket = null; admitted = false; if (old) try { old.close(); } catch (_) {}
         clearTimeout(login); clearTimeout(probe); clearInterval(heartbeat); login = probe = heartbeat = null;
         status('reconnecting'); open(generation);
       },
