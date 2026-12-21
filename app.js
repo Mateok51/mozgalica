@@ -258,11 +258,12 @@
     };
     // Zvučni assetovi: kad postoji datoteka u audio/<ime>.mp3, upiši ime u AUDIO_FILES i igra je koristi umjesto sintetiziranog zvuka.
     // Dok datoteka ne postoji (ili se ne uspije učitati), svira postojeći sintetizirani zvuk.
-    const AUDIO_FILES = ["beep", "boom", "confirm", "correct", "crack", "fanfare", "freeze", "pop", "score", "splat", "squish", "step", "stingDuel", "stingRise", "stingSmall", "stingTension", "stingUp", "tap", "tick", "timeup", "whoosh", "wrong", "zap"];
+    const AUDIO_FILES = ["beep", "boom", "confirm", "correct", "crack", "fanfare", "freeze", "pick", "pop", "score", "splat", "squish", "step", "stingDuel", "stingRise", "stingSmall", "stingTension", "stingUp", "tap", "tick", "timeup", "whoosh", "wrong", "zap"];
     const ALIAS = { powerIce: 'freeze', powerSlime: 'splat', powerBug: 'squish', powerBomb: 'boom', powerZap: 'zap', victory: 'fanfare',
       stingLeader: 'stingUp', stingComeback: 'stingRise', stingRival: 'stingTension', stingStreak: 'stingSmall' };
-    // datoteke su već ujednačene po glasnoći; ovdje samo fino podešavanje
-    const VOL = { tap: 0.7, tick: 0.6, pop: 0.8, whoosh: 0.7 };
+    // datoteke su već ujednačene po glasnoći; ovdje samo fino podešavanje za ugodno slušanje tijekom cijele večeri
+    const VOL = { tap: 0.65, tick: 0.45, beep: 0.55, pop: 0.7, whoosh: 0.6, wrong: 0.7, timeup: 0.75, freeze: 0.7 };
+    const JITTER = { tap: 0.04, pop: 0.04, crack: 0.05, squish: 0.06, step: 0.03 };
     const fileOf = (n) => (AUDIO_FILES.indexOf(n) >= 0 ? n : ALIAS[n] && AUDIO_FILES.indexOf(ALIAS[n]) >= 0 ? ALIAS[n] : null);
     let preloaded = false;
     const bufs = {}, loading = {};
@@ -276,6 +277,7 @@
     function playBuf(n) {
       const c = ac(), b = bufs[n]; if (!c || !b || muted) return false;
       const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = VOL[n] != null ? VOL[n] : 0.8;
+      if (JITTER[n]) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * JITTER[n];
       src.connect(g); g.connect(c.destination); src.start(); return true;
     }
     let serial = 0; const lastAt = {};
@@ -2351,7 +2353,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v216</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v217</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
