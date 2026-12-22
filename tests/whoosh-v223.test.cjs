@@ -11,9 +11,8 @@ test('v223 version strings stay synchronized across sw.js, app.js, and diagnosti
   const app = read('app.js').match(/home-ver">v(\d+)</);
   const diag = read('diagnostics.js').match(/webVersion:\s*'(\d+)'/);
   assert.ok(sw && app && diag, 'version strings must exist');
-  assert.equal(sw[1], '223');
-  assert.equal(app[1], '223');
-  assert.equal(diag[1], '223');
+  assert.equal(sw[1], app[1]);
+  assert.equal(sw[1], diag[1]);
 });
 
 test('v223 audio/whoosh.mp3 is replaced with a compact valid MP3 file', () => {
