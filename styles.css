@@ -569,10 +569,10 @@
 
   /* paneli: tamno drvo sa zlatnim okvirom */
   .card, .result, .av-pick, .pw-mini { background: none; box-shadow: none; border-style: solid; border-radius: 0; border-width: 20px;
-    border-image: url("ui/panel.webp") 92 fill / 20px / 0 stretch; filter: drop-shadow(0 8px 12px rgba(14, 6, 1, 0.48)); }
+    border-image: url("ui/set-panel.webp") 48 fill / 20px / 0 stretch; filter: drop-shadow(0 8px 12px rgba(14, 6, 1, 0.48)); }
   .result { padding: 12px 10px; }
-  .result.ok { border-image-source: url("ui/ans-green.webp"); border-image-slice: 58 86 fill; border-width: 18px 24px; }
-  .result.bad { border-image-source: url("ui/ans-red.webp"); border-image-slice: 58 86 fill; border-width: 18px 24px; }
+  .result.ok { border-image-source: url("ui/ans3-green.webp"); border-image-slice: 140 175 fill; border-width: 18px 24px; }
+  .result.bad { border-image-source: url("ui/ans3-red.webp"); border-image-slice: 140 175 fill; border-width: 18px 24px; }
   .av-pick { border-width: 12px; border-image-width: 12px; padding: 2px; }
   .av-pick.me { box-shadow: none; filter: drop-shadow(0 0 12px rgba(255, 180, 70, 0.85)); transform: scale(1.05); }
   .av-pick:disabled { filter: grayscale(1) brightness(0.55); opacity: 0.6; }
@@ -586,8 +586,8 @@
   .ev { border-image-source: url("ui/btn3-purple.webp"); }
   .stat { border-width: 14px 18px; border-image-width: 14px 18px; }
   .pw-card, .target { background: none; box-shadow: none; border-style: solid; border-radius: 0; border-width: 16px 20px; padding: 4px 6px; filter: drop-shadow(0 5px 10px rgba(14, 6, 1, 0.44));
-    border-image: url("ui/ans-blue.webp") 58 86 fill / 16px 24px / 0 stretch; }
-  .pw-card.atk, .target { border-image-source: url("ui/ans-red.webp"); }
+    border-image: url("ui/ans3-blue.webp") 140 175 fill / 16px 24px / 0 stretch; }
+  .pw-card.atk, .target { border-image-source: url("ui/ans3-red.webp"); }
   .sort-col.a, .sort-col.b { border-style: solid; border-width: 20px; }
   .form input { background: none; box-shadow: none; border-style: solid; border-width: 12px 16px; border-radius: 0; border-image: url("ui/btn3-wood.webp") 44 52 fill / 12px 16px / 0 stretch; }
   .form input:focus { box-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 180, 70, 0.7)); }
@@ -2737,7 +2737,7 @@
   /* v141: oslikana kvačica (ui/ic-check.webp) umjesto zelenih CSS točaka */
   html .bar-row .bw .ok, html .who .badge:not(.gain), html .lob .av-pick.me::after, html .pw-card.sel::after, html .opt.correct::after, html .rv-opts .rv-ok::after {
     content: ""; color: transparent; font-size: 0; text-shadow: none; padding: 0; border: 0; border-radius: 50%; box-shadow: none;
-    background: url("ui/ic-check.webp") center / contain no-repeat; filter: drop-shadow(0 2px 4px rgba(14, 6, 1, 0.48)); }
+    background: url("ui/mark-ok.webp") center / contain no-repeat; filter: drop-shadow(0 2px 4px rgba(14, 6, 1, 0.48)); }
   html .bar-row .bw .ok { width: 20px; height: 20px; left: calc(50% - 10px); }
   html .who .badge:not(.gain) { min-width: 0; width: 30px; height: 30px; }
   html .lob .av-pick.me::after, html .pw-card.sel::after { width: 24px; height: 24px; }
@@ -2748,7 +2748,7 @@
   /* na mobitelu vrijeme pokazuje samo traka; broj sekundi uz kategoriju bio je drugo, suvišno odbrojavanje */
   .phone .p-top #tnum, .phone .p-top #dlnum { visibility: hidden; }
   /* v142: tipke za povratak i izlaz su crvena ploča, da se razlikuju od ostalih */
-  html #homeBack, html #back, html [data-dl="home"], html [data-dl="back"], html .home-link#leave, html #quit, html #pwback, html .home-link#home { border-image-source: url("ui/btn3-red.webp"); }
+  html #homeBack, html #back, html [data-dl="home"], html [data-dl="back"], html .home-link#leave, html #quit, html #pwback, html .home-link#home { border-image-source: url("ui/btn-red4.webp"); }
   /* povratak je svugdje ista mala crvena tipka na sredini (kao u Postavkama i predvorju), nikad razvučena preko cijele širine */
   html .home-link#back, html .home-link#pwback, html .home-link#home, html .home-link[data-dl] { align-self: center; width: auto; flex: none; }
   /* v142: u finalu (otkrivanje) stepenište zauzima slobodnu visinu ekrana */
@@ -3013,7 +3013,7 @@ button.dl-title.dl-title { border: 0; background: none; font: inherit; color: in
 .dl-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: url(ui/round3.webp) center / contain no-repeat; color: #ffe9c0; font: 900 0.95rem/1 var(--font-body); text-shadow: 0 1px 2px #000; cursor: pointer; }
 .dl-back { display: flex; justify-content: center; margin-top: 2px; }
 .dl-back .home-link { min-height: 44px; padding: 0 26px; }
-html .daily-screen .dl-back .home-link[data-dl="home"] { border-image-source: url("ui/btn3-red.webp"); }
+html .daily-screen .dl-back .home-link[data-dl="home"] { border-image-source: url("ui/btn-red4.webp"); }
 .daily-screen .dl-board .dl-st { width: 66px; height: 66px; }
 .daily-screen .dl-board .dl-st b { font-size: 1.15rem; }
 .daily-screen .dl-board .dl-h { font-size: 0.85rem; }
@@ -3394,8 +3394,8 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
 #app.phone .rv-b .mboard { box-sizing: border-box; border: 26px solid transparent; border-image: url("ui/qframe.webp") 92 fill / 26px / 0 stretch; padding: 4px 2px; display: flex; flex-direction: column; gap: 8px; filter: drop-shadow(0 5px 10px rgba(14, 6, 1, 0.4)); }
 #app.phone .rv-b .mboard .rank-row, #app.phone .rv-b .mboard .rank-row:first-child, #app.phone .rv-b .mboard .rank-row.me {
   position: relative; isolation: isolate; grid-template-columns: 34px 44px minmax(0, 1fr) auto; grid-template-areas: "pos av nm sc" "pos av gain sc"; column-gap: 8px; row-gap: 0;
-  min-height: 58px; padding: 5px 14px 5px 8px; border: 0; background: none; border-radius: 0; filter: drop-shadow(0 2px 4px rgba(14, 6, 1, 0.31)); }
-#app.phone .rv-b .mboard .rank-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("ui/btn3-wood.webp") center / 100% 100% no-repeat; }
+  min-height: 58px; padding: 3px 14px 9px 8px; border: 0; background: none; border-radius: 0; filter: drop-shadow(0 2px 4px rgba(14, 6, 1, 0.31)); }
+#app.phone .rv-b .mboard .rank-row::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent; border-width: 0 12px 0 15px; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 12px 0 15px / 0 stretch; }
 #app.phone .rv-b .mboard .rank-row.me::before { filter: brightness(1.35) saturate(1.15) sepia(.15); }
 #app.phone .rv-b .mboard .rank-row .pos { grid-area: pos; justify-self: center; font: 900 1.05rem/1 var(--font-body); color: #f3e3c4; text-shadow: 0 1.5px 0 #3a1e08; }
 #app.phone .rv-b .mboard .rank-row.rk-m .pos { width: 34px; height: 31px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
@@ -3547,9 +3547,9 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
 #app.phone .wsv2 .mboard .rank-row:not(.rk-m) { padding-top: 1px; padding-bottom: 7px; }
 #app.phone .wsv2 .mboard .rank-row::before, #app.phone .wsv2 .mboard .rank-row:nth-child(n)::before { border-width: 0 12px 0 15px; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 12px 0 15px / 0 stretch; }
 #app.phone .wsv2 .mboard .rank-row.rk-m::before { border-width: 0 11px 0 9px; border-image: url("ui/row-parch.webp") 0 40 0 34 fill / 0 11px 0 9px / 0 stretch; }
-#app.phone .wsv2 .mboard .rank-row.rk-m .pos { width: 30px; height: 34px; background: url("ui/rosette1.webp") center / contain no-repeat; }
-#app.phone .wsv2 .mboard .rank-row.rk2 .pos { background-image: url("ui/rosette2.webp"); }
-#app.phone .wsv2 .mboard .rank-row.rk3 .pos { background-image: url("ui/rosette3.webp"); }
+#app.phone .wsv2 .mboard .rank-row.rk-m .pos { width: 32px; height: 30px; background: url("ui/medal1.webp") center / contain no-repeat; }
+#app.phone .wsv2 .mboard .rank-row.rk2 .pos { background-image: url("ui/medal2.webp"); }
+#app.phone .wsv2 .mboard .rank-row.rk3 .pos { background-image: url("ui/medal3.webp"); }
 #app.phone .wsv2 .mboard .rank-row.rk-m .nm, #app.phone .wsv2 .mboard .rank-row.rk-m .sc { color: #3a2410; text-shadow: none; }
 #app.phone .wsv2 .mboard .rank-row .nm, #app.phone .wsv2 .mboard .rank-row .sc { color: #fff1d2; text-shadow: 0 1.5px 0 #3a1e08, 0 0 2px #3a1e08; }
 /* tipke: zelena sa zlatnim kutovima */
@@ -3739,7 +3739,7 @@ body:has(#app.phone .lob.waiting-room) #app.phone + .audio-controls > * { pointe
 #invModal .lob-code-l { margin-top: 4px; color: #f3dfb6; font-weight: 900; letter-spacing: .08em; }
 #invModal .inv-code { box-sizing: border-box; min-width: 170px; padding: 10px 22px 12px; border: 0 solid transparent; border-width: 0 16px; border-image: url("ui/code-plaque.webp") 0 44 0 44 fill / 0 16px / 0 stretch;
   color: #3a2410; text-shadow: none; text-align: center; letter-spacing: .14em; text-indent: .14em; font-size: 2rem; line-height: 1; filter: drop-shadow(0 3px 6px rgba(14, 6, 1, 0.35)); }
-#invModal .inv-qr { box-sizing: border-box; border: 0 solid transparent; border-width: 14px 12px 12px; border-image: url("ui/lob-card.webp") 48 fill / 14px 12px 12px / 0 stretch; border-radius: 0; background: none; padding: 4px; filter: drop-shadow(0 3px 6px rgba(14, 6, 1, 0.35)); }
+#invModal .inv-qr { box-sizing: border-box; border: 0 solid transparent; border-width: 14px 12px 12px; border-image: url("ui/lob-card2.webp") 48 fill / 14px 12px 12px / 0 stretch; border-radius: 0; background: none; padding: 4px; filter: drop-shadow(0 3px 6px rgba(14, 6, 1, 0.35)); }
 #invModal .inv-qr svg { display: block; width: 100%; height: auto; background: #fff8e8; border-radius: 4px; padding: 6px; box-sizing: border-box; }
 #invModal .lob-addr { color: #f3dfb6; }
 #invModal #shareInvite { box-sizing: border-box; width: 100%; min-height: 56px; border: 0 solid transparent; border-width: 0 32px; border-radius: 0; background: none; box-shadow: none;
@@ -4242,8 +4242,8 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 .daily-screen .dl-km .rank-row .nm small { margin-top: 1px; }
 .daily-screen .dl-km .rank-row .sc { justify-self: end; min-width: 1.4em; text-align: center; }
 /* v173: kartice dnevne ture (Moja krčma / Svi igrači) iste daske u oba stanja; neodabrana je samo zatamnjena */
-.daily-screen .dl-tabs button { border-image: url(ui/btn3-orange.webp) 44 52 fill / 9px 13px / 0 stretch; filter: brightness(0.55) saturate(0.75); color: #f3e3c4; }
-.daily-screen .dl-tabs button.on { border-image-source: url(ui/btn3-orange.webp); filter: drop-shadow(0 0 7px rgba(232, 170, 80, 0.5)); color: #fff4dc; }
+.daily-screen .dl-tabs button { border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; filter: none; color: #f3dfb6; }
+.daily-screen .dl-tabs button.on { border-image-source: url("ui/chip-on.webp"); filter: drop-shadow(0 0 5px rgba(255, 200, 80, 0.65)); color: #fff4dc; }
 /* Početak uspona (v174): bez tablice; bodovi pod likovima odbrojavaju do nule, a lik tada skoči na svoju stepenicu */
 .phone .fs .phone-pyr.big .pyramid.intro { --H: clamp(30px, calc((100svh - 400px) / 9.5), 50px); padding-bottom: calc(var(--H) * 0.5); }
 .phone .fs .phone-pyr.big .pyramid.intro.expanded { --H: clamp(26px, calc((100svh - 420px) / 9), 52px); --ov: calc(var(--H) * 0.45); padding-top: calc(var(--H) * 0.9); }
@@ -4329,10 +4329,10 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 /* TV: tipke (Dalje, kraj igre) kao drvene i obojene ploče */
 #app.tv .actions .btn.ghost, #app.tv .win-act .btn { border: 0 solid transparent; border-width: 12px 15px; border-radius: 0; background: none; box-shadow: none;
   border-image: url("ui/btn3-wood.webp") 44 52 fill / 12px 15px / 0 stretch; color: #fbecc8; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 3px 6px rgba(14, 6, 1, 0.44)); }
-#app.tv .win-act .btn.win-cta { border-image-source: url("ui/btn3-green.webp"); }
-#app.tv .win-act #quit { border-image-source: url("ui/btn3-red.webp"); }
+#app.tv .win-act .btn.win-cta { border-image: url("ui/btn-green4.webp") 0 118 fill / 0 28px / 0 stretch; border-width: 0 28px; }
+#app.tv .win-act #quit { border-image-source: url("ui/btn-red4.webp"); }
 /* TV predvorje: mjesta i pozivnica u oslikanim okvirima */
-#app .tvlob-slot { border: 0 solid transparent; border-width: 16px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/lob-card.webp") 48 fill / 16px / 0 stretch; padding: 0; }
+#app .tvlob-slot { border: 0 solid transparent; border-width: 16px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/lob-card2.webp") 48 fill / 16px / 0 stretch; padding: 0; }
 #app .tvlob-inv { border: 0 solid transparent; border-width: 26px 25px 24px 28px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/lob-card.webp") 80 76 80 92 fill / 26px 25px 24px 28px / 0 stretch; }
 /* imena i natpisi: običan tekst, bez kapsula */
 .tm-nm, .tm-nm.tm-nm { background: none; box-shadow: none; padding: 0; border-radius: 0; text-shadow: 0 1px 0 #1d0f04, 0 0 6px rgba(0,0,0,.8); }
@@ -4341,7 +4341,7 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 #app.tv .ul-chip:not(.ok):not(.bad):not(.none) { background: none; }
 /* TV Poveži: okvir i pojmovi kao na mobitelu (panel s metalnim kutovima, pločice pojmova) */
 #app.tv .pairs.card { border: 0 solid transparent; border-width: 20px 18px 16px; border-radius: 0; background: none; box-shadow: none; outline: 0; border-image: url("ui/set-panel.webp") 48 fill / 20px 18px 16px / 0 stretch; }
-#app.tv .pair > span:not(.arrow) { border: 0 solid transparent; border-width: 0 11px 0 9px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/row-parch.webp") 0 40 0 34 fill / 0 11px 0 9px / 0 stretch; color: #3a2410; }
+#app.tv .pair > span:not(.arrow) { border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; }
 /* TV: imena ispod likova kao običan tekst, bez drvene kapsule */
 #app.tv .who .nm { background: none; box-shadow: none; border: 0; padding: 0; text-shadow: 0 1px 0 #1d0f04, 0 0 6px rgba(0,0,0,.85); }
 /* Finale bez TV piramide (mobitel uz TV): mjerač stepenica od iste oslikane stepenice */
