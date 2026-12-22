@@ -36,7 +36,7 @@ test('v225: PLAN and makePlan carry clear round names and escalating multipliers
   assert.ok(eng.includes('mults: [1, 1.25, 1.5, 1.75]'));
   assert.ok(eng.includes('moveChal: 0'));
   assert.ok(eng.includes('thMaxByQ: [1000, 1250, 1500, 1500, 2000]'));
-  assert.ok(eng.includes('thCap: [0.25, 0.25, 0.5, 0.5, 0.75]'));
+  assert.ok(eng.includes('thCap: [0.25, 0.25, 0.5, 0.5, 0.5]'));
 });
 
 test('v225: round 1 offers only basic powers, round multiplier and streak bonus apply', () => {

@@ -47,7 +47,7 @@ const CFG = {
   // posljednji poziv: koliko zadnjih običnih pitanja prije piramide krčma prati utrku prema piramidi
   fcLast: 3,
   // Krčmarovo prijestolje: broj pitanja, najveći bodovi po pitanju (zadnje), ulozi, trajanje uvoda / odluke, najviše pitanja za izjednačenje
-  thN: 5, thMax: 1500, thMaxByQ: [1000, 1250, 1500, 1500, 2000], thStake: [0, 0.1, 0.25, 0.5, 0.75], thCap: [0.25, 0.25, 0.5, 0.5, 0.75], tstart: 8, tbet: 15, thTieMax: 3,
+  thN: 5, thMax: 1500, thMaxByQ: [1000, 1250, 1500, 1500, 2000], thStake: [0, 0.1, 0.25, 0.5], thCap: [0.25, 0.25, 0.5, 0.5, 0.5], tstart: 8, tbet: 15, thTieMax: 3,
   // Krčmar 2.0: sigurnosna granica čekanja na ploči bodova (s)
   kr: { wait: 45,
     // izazov vođi: od kojeg odigranog pitanja, najmanji zaostatak, vrijeme za odluku (s), ulozi, obrana krune, trajanje konopa (s), prednost za pobjedu prije kraja
@@ -1537,7 +1537,6 @@ function createGame(o) {
     const left = Math.max(1, cfg.thN - G.tq + 1), qmax = (cfg.thMaxByQ && cfg.thMaxByQ[Math.max(0, (G.tq || 1) - 1)]) || cfg.thMax;
     const need = (lead.score - b.score) / (left * qmax * 0.9 + b.score * cap * 0.5 + 1);
     const r = Math.random();
-    if (left === 1 && lead.score > b.score) return r < 0.78 ? top : Math.max(0, top - 1);
     if (need > 0.7) return r < 0.7 ? top : Math.max(0, top - 1);
     if (need > 0.35) return r < 0.6 ? Math.max(0, top - 1) : Math.min(2, top);
     return r < 0.3 ? 0 : Math.min(1, top);

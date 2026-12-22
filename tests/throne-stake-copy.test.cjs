@@ -18,7 +18,7 @@ test('throne: the theme is shown before the stake and the question stays hidden 
     const v = g.view();
     assert.equal(typeof v.th.cat, 'string');
     assert.equal(v.q, undefined, 'No question text or options during the stake phase');
-    assert.deepEqual(Array.from(v.th.stk), [0, 0.1, 0.25, 0.5, 0.75]);
+    assert.deepEqual(Array.from(v.th.stk), [0, 0.1, 0.25, 0.5]);
     assert.equal(v.th.cap, 0.25, 'First questions allow at most 25 %');
     assert.equal(g.setInput('a', { s: g._G.s, r: 3 }), false, '50 % is not allowed on question 1');
     assert.equal(g.setInput('a', { s: g._G.s, r: 7 }), false);
@@ -52,7 +52,7 @@ test('throne: a correct answer wins the stake 1:1, a wrong one loses it, and que
   } finally { g.stop(); }
 });
 
-test('throne: later questions escalate points and stake caps up to 75 % on question 5', () => {
+test('throne: later questions escalate points with stake cap staying at 50 %', () => {
   const g = mk(['a', 'b', 'c']);
   try {
     g._throneStart(); toPhase(g, 'tbet');
@@ -68,7 +68,7 @@ test('throne: later questions escalate points and stake caps up to 75 % on quest
       assert.equal(g._p('a').gained, expectedMax[q - 1], 'throne q' + q + ' max ' + expectedMax[q - 1]);
       if (q === 5) break;
     }
-    assert.deepEqual(seen, [0.25, 0.25, 0.5, 0.5, 0.75]);
+    assert.deepEqual(seen, [0.25, 0.25, 0.5, 0.5, 0.5]);
     assert.equal(context.CFG.thLast, undefined);
   } finally { g.stop(); }
 });
