@@ -84,6 +84,13 @@ const LENS = {
     kr: { chFrom: 7, chGap: 1000 } },
 };
 const ROUND_BASIC_POWERS = new Set(['led', 'sluz', 'pola', 'stit', 'utjeha']);
+const TWISTS = {
+  munja:   { n: 'Munja',        d: '10 s · 2× bodovi', sec: 10 },
+  pljacka: { n: 'Pljačka',      d: 'Najbrži točan uzima 250 vodećem' },
+  cisto:   { n: 'Čisto znanje', d: 'Bez moći na ovom pitanju' },
+};
+const TWIST_KEYS = Object.keys(TWISTS);
+const RUSH_Q = [20, 16, 13];
 const CHAL_TIER = { sort: 1, link: 1, order: 1, hilo: 2, maj: 2, blitz: 3 };
 const NUM_W = ['', 'Jedno', 'Dva', 'Tri', 'Četiri', 'Pet'];
 const fmtMult = (m) => '×' + String(m).replace('.', ',');
@@ -205,7 +212,7 @@ function createGame(o) {
     win: null, finalRank: null, fact: '', inFinale: false, fqn: 0,
     seenTasks: new Set(), readyIntro: false,
     used: { q: new Set(), sort: new Set(), link: new Set(), tf: new Set() }, catRec: [],
-    opt: { cm: o.cm !== undefined ? !!o.cm : true, clips: !!o.clips, bs: o.bs !== undefined ? !!o.bs : false, len: LENS[o.len] ? o.len : 'std', end: o.end === 'pyr' ? 'pyr' : 'throne', off: [], offMg: Array.isArray(o.offMg) ? MG_ALL.filter((c) => o.offMg.includes(c)) : MG_OFF_DEFAULT.slice(), tvq: !o.noTv && o.tvq !== false },
+    opt: { cm: o.cm !== undefined ? !!o.cm : true, clips: !!o.clips, bs: o.bs !== undefined ? !!o.bs : false, twists: o.twists !== undefined ? !!o.twists : true, rush: o.rush !== undefined ? !!o.rush : true, len: LENS[o.len] ? o.len : 'std', end: o.end === 'pyr' ? 'pyr' : 'throne', off: [], offMg: Array.isArray(o.offMg) ? MG_ALL.filter((c) => o.offMg.includes(c)) : MG_OFF_DEFAULT.slice(), tvq: !o.noTv && o.tvq !== false },
   };
   const rnd = (n) => Math.floor(Math.random() * n);
   const pick = (a) => a[rnd(a.length)];
@@ -637,6 +644,21 @@ function createGame(o) {
       const ok = Array.from({ length: nb }, (_, b) => b).filter((b) => !taken.has(b) && b >= first);
       if (ok.length) G.imgAt = pick(ok);
     }
+    G.twAt = new Map(); G.tw = null; G.tws = null;
+    if (!fixedPlan && G.opt.twists) {
+      const byRnd = new Map(); let br = 1, bno = 0;
+      for (const it of plan) {
+        if (it.t === 'intro' && it.r) br = it.r;
+        else if (it.t === 'battle') {
+          if (br >= 2 && !(G.qvAt && G.qvAt.has(bno))) { if (!byRnd.has(br)) byRnd.set(br, []); byRnd.get(br).push(bno); }
+          bno++;
+        }
+      }
+      const bag = shuffle(TWIST_KEYS.slice()); let bi = 0;
+      for (const [, slots] of [...byRnd.entries()].sort((a, b) => a[0] - b[0])) {
+        if (slots.length) G.twAt.set(pick(slots), bag[bi++ % bag.length]);
+      }
+    }
     G.seenHow = new Set(); G.seenTasks = new Set();
     TD.reset();
     krReset();
@@ -719,6 +741,8 @@ function createGame(o) {
     if (!avail.length) return next();
     G.bn = (G.bn == null ? -1 : G.bn) + 1;
     G.qv = G.qvAt && G.qvAt.get(G.bn) || null;
+    G.tws = null;
+    G.tw = (!G.qv && !fixedPlan && G.opt.twists && G.twAt && G.twAt.get(G.bn)) || null;
     if (G.qv) { G.cats = null; G.cw = -1; return startHowto(G.qv); }
     const imgA = G.bn === G.imgAt && !G.opt.clips ? imgCats() : [];
     G.imgR = imgA.length ? 1 : 0;
@@ -799,6 +823,7 @@ function createGame(o) {
     return m;
   }
   function startPower() {
+    if (!G.inFinale && G.tw === 'cisto') { for (const p of list()) { p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; } G.ev = []; return afterPower(); }
     const multi = active().length > 1, st = standing(), firstQ = !G.inFinale && !(G.bdone > 0);
     for (const p of list()) {
       p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null;
@@ -881,7 +906,8 @@ function createGame(o) {
       p.ans = -1; p.ansMs = 0; p.gained = 0; p.ch = -1;
       if (p.pola) p.hide = shuffle([0, 1, 2, 3].filter((i) => i !== G.q.a)).slice(0, 2);
     }
-    setPhase('question', questionSecs(cfg.q));
+    const qBase = G.tw === 'munja' ? TWISTS.munja.sec : (G.opt.rush && !fixedPlan ? (RUSH_Q[Math.min(RUSH_Q.length - 1, Math.max(0, (G.rnd || 1) - 1))] || cfg.q) : cfg.q);
+    setPhase('question', questionSecs(qBase));
     markCopiers();
   }
   // koliko običnih pitanja (bitaka) još nije odigrano; projekcija samo ako partija ima piramidu
@@ -914,7 +940,8 @@ function createGame(o) {
         const ratio = Math.min(1, Math.max(0, 1 - p.ansMs / G.dur));
         p.streak = (p.streak || 0) + 1;
         p.stBonus = !fixedPlan ? (p.streak === 3 ? 150 : p.streak >= 4 ? 250 : 0) : 0;
-        p.gained = Math.round((500 + 500 * ratio) * rmult) * (p.dbl ? 2 : 1) + p.stBonus;
+        const twMult = G.tw === 'munja' ? 2 : 1;
+        p.gained = Math.round((500 + 500 * ratio) * rmult * twMult) * (p.dbl ? 2 : 1) + p.stBonus;
         p.score += p.gained;
       } else { p.streak = 0; p.stBonus = 0; p.gained = 0; }
       // Utjeha nije točan odgovor ni osnovna nagrada za pitanje.
@@ -929,6 +956,16 @@ function createGame(o) {
       if (X && mine && theirs) { p.ob = X.gained; p.score += p.ob; p.oq = 1; }
       else p.oq = -1;
       p.okr = { t: p.okl, w: p.ob, why: p.oq > 0 ? '' : (!mine ? 'me' : 'x') };
+    }
+    G.tws = null;
+    if (G.tw === 'pljacka') {
+      const fast = list().filter((p) => p.ans === G.q.a).sort((a, b) => a.ansMs - b.ansMs)[0];
+      const lead = active().slice().sort((a, b) => b.score - a.score)[0];
+      if (fast && lead && lead.pid !== fast.pid && lead.score > 0) {
+        const amt = Math.min(250, lead.score);
+        lead.score -= amt; fast.score += amt;
+        G.tws = { f: lead.pid, t: fast.pid, a: amt };
+      }
     }
     krChallengeMaybe();
     TD.afterQuestion();
@@ -1559,7 +1596,7 @@ function createGame(o) {
     clear();
     for (const [id, p] of R) if (!p.on) R.delete(id);
     for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.done = false; p.uc = false; p.ub = 0; }
-    G.ph = 'lobby'; G.s += 1; G.pi = -1; G.rnd = 1; G.rmult = 1; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.rl = ''; G.leg = null; G.crownWin = null; TD.reset(); krReset();
+    G.ph = 'lobby'; G.s += 1; G.pi = -1; G.rnd = 1; G.rmult = 1; G.tw = null; G.tws = null; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.rl = ''; G.leg = null; G.crownWin = null; TD.reset(); krReset();
     onChange();
   }
   function skip() { if (SKIPPABLE[G.ph]) endPhase(); }
@@ -2086,7 +2123,7 @@ function createGame(o) {
   }
   function mgOn(k) { return !(G.opt && G.opt.offMg && G.opt.offMg.indexOf(k) >= 0); }
   function enabledCats() { const all = Object.keys(D.cats), off = G.opt && G.opt.off ? G.opt.off : []; const on = all.filter((c) => off.indexOf(c) < 0); return on.length >= 4 ? on : all; }
-  function setOpt(k, v) { if (G.ph !== 'lobby') return; if (k === 'mg') { if (!Array.isArray(v)) return; const off = MG_ALL.filter((c) => v.indexOf(c) >= 0); if (!CHALLENGES.some((c) => off.indexOf(c) < 0 && (D[DATA_KEY[c]] || []).length)) return; G.opt.offMg = off; onChange(); return; } if (k === 'cats') { if (!Array.isArray(v)) return; const off = Object.keys(D.cats).filter((c) => v.indexOf(c) >= 0); G.opt.off = off; onChange(); return; } if (k === 'end' && (v === 'pyr' || v === 'throne')) { G.opt.end = v; applyLen(G.opt.len); onChange(); return; } if (k === 'len' && LENS[v]) { G.opt.len = v; applyLen(v); onChange(); return; } if (k === 'cm') { G.opt.cm = !!v; onChange(); } if (k === 'clips') { G.opt.clips = !!v; onChange(); } if (k === 'bs') { G.opt.bs = !!v; onChange(); }
+  function setOpt(k, v) { if (G.ph !== 'lobby') return; if (k === 'mg') { if (!Array.isArray(v)) return; const off = MG_ALL.filter((c) => v.indexOf(c) >= 0); if (!CHALLENGES.some((c) => off.indexOf(c) < 0 && (D[DATA_KEY[c]] || []).length)) return; G.opt.offMg = off; onChange(); return; } if (k === 'cats') { if (!Array.isArray(v)) return; const off = Object.keys(D.cats).filter((c) => v.indexOf(c) >= 0); G.opt.off = off; onChange(); return; } if (k === 'end' && (v === 'pyr' || v === 'throne')) { G.opt.end = v; applyLen(G.opt.len); onChange(); return; } if (k === 'len' && LENS[v]) { G.opt.len = v; applyLen(v); onChange(); return; } if (k === 'cm') { G.opt.cm = !!v; onChange(); } if (k === 'clips') { G.opt.clips = !!v; onChange(); } if (k === 'twists') { G.opt.twists = !!v; onChange(); } if (k === 'rush') { G.opt.rush = !!v; onChange(); } if (k === 'bs') { G.opt.bs = !!v; onChange(); }
     // pitanje samo na TV-u: odlučuje domaćin, i samo kad igru vodi TV (u igri s mobitela opcija ne postoji)
     if (k === 'tvq' && !o.noTv) { G.opt.tvq = !!v; onChange(); } }
 
@@ -2243,7 +2280,9 @@ function createGame(o) {
     if (ph === 'linkReveal') v.li.key = G.li.key;
     if (ph === 'final') { v.win = G.win; v.rank = G.finalRank; v.fact = G.fact; if (G.leg) v.lg = G.leg; }
     if (!o.noTv && G.opt.tvq) v.tvq = 1;
-    if (G.ph === 'lobby') v.opt = { cm: G.opt.cm ? 1 : 0, clips: G.opt.clips ? 1 : 0, bs: G.opt.bs ? 1 : 0, tvq: !o.noTv ? (G.opt.tvq ? 1 : 0) : -1, len: G.opt.len, end: G.opt.end, off: G.opt.off.slice(), all: Object.keys(D.cats), mgOff: G.opt.offMg.slice(), mg: MG_ALL.filter((k) => (D[DATA_KEY[k]] || []).length).map((k) => [k, HOWTO[k].i, HOWTO[k].n, CHALLENGES.indexOf(k) >= 0 ? 1 : 0]) };
+    if (!G.inFinale && G.tw && (ph === 'voteResult' || ph === 'power' || ph === 'cast' || ph === 'question' || ph === 'reveal')) v.tw = { k: G.tw, n: TWISTS[G.tw].n, d: TWISTS[G.tw].d };
+    if (ph === 'reveal' && G.tws) v.tws = { f: G.tws.f, t: G.tws.t, a: G.tws.a };
+    if (G.ph === 'lobby') v.opt = { cm: G.opt.cm ? 1 : 0, clips: G.opt.clips ? 1 : 0, twists: G.opt.twists ? 1 : 0, rush: G.opt.rush ? 1 : 0, bs: G.opt.bs ? 1 : 0, tvq: !o.noTv ? (G.opt.tvq ? 1 : 0) : -1, len: G.opt.len, end: G.opt.end, off: G.opt.off.slice(), all: Object.keys(D.cats), mgOff: G.opt.offMg.slice(), mg: MG_ALL.filter((k) => (D[DATA_KEY[k]] || []).length).map((k) => [k, HOWTO[k].i, HOWTO[k].n, CHALLENGES.indexOf(k) >= 0 ? 1 : 0]) };
     if (ph === 'reveal' && G.lc) v.lc = { id: G.lc.id, a: G.lc.a, b: G.lc.b, st: G.lc.st, sa: G.lc.sa, sb: G.lc.sb, g: G.lc.g };
     if (ph === 'rope' && G.rp) v.rp = { pa: G.rp.pa, pb: G.rp.pb, m: cfg.kr.ropeWin, list: G.rp.list };
     if (ph === 'reveal' && G.revMin) { v.rw = 1; v.rmin = Math.max(0, G.revMin - now()); }
