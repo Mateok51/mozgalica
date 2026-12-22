@@ -22,7 +22,7 @@ const AV_COUNT = 8;
 const CFG = {
   // Vrijeme za odluke: faze završavaju čim svi odaberu, pa dulji rok ne usporava igru; dobiva ga samo tko čita prvi put.
   // Mjerilo: igrač mora stići pročitati sve na ekranu (oko 2 riječi u sekundi) i još odlučiti.
-  intro: 3.5, vote: 15, voteShow: 3, roul: 2.6, power: 18, cast: 1.25, fpower: 18, fstart: 11, fqCrown: 20,
+  intro: 3.5, introFinale: 2.8, vote: 15, voteShow: 3, roul: 2.6, power: 18, cast: 1.25, fpower: 18, fstart: 11, fqCrown: 20,
   // piramida: 12 jednakih stepenica, točan +1 (dupli +2); različiti bodovi daju različite početke do 6. stepenice.
   pyrReq: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], pyrMaxStart: 6, pyrFxCap: 2, q: 20, reveal: null,
   sort: 40, link: 40, chReveal: 8, fq: 10, fr: 5,
@@ -73,6 +73,7 @@ const PLAN = [
   { t: 'intro', title: 'Runda 2 · Zaplet', sub: 'Sve taktičke moći · Bodovi ×1,25', r: 2, mult: 1.25 }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
   { t: 'challenge' },
   { t: 'intro', title: 'Runda 3 · Završni zalet', sub: 'Zadnja prilika pred finale · Bodovi ×1,5', r: 3, mult: 1.5 }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
+  { t: 'intro', fin: 1, title: 'Veliko finale', sub: 'Piramida — utrka do krune!' },
   { t: 'finale' },
 ];
 // Trajanje partije: runde (r), obična pitanja po rundi (q), posebni izazovi (c, nakon prvih c rundi), množitelji bodova po rundi i prilagodbe mehanika.
@@ -106,6 +107,7 @@ function makePlan(k) {
   }
   // više izazova nego međurundi (ne događa se u zadanim načinima): ostatak prije zadnje runde
   for (let n = out.filter((x) => x.t === 'challenge').length; n < L.c; n++) out.splice(out.map((x) => x.title).lastIndexOf('Runda ' + L.r), 0, { t: 'challenge' });
+  out.push({ t: 'intro', fin: 1, title: 'Veliko finale', sub: 'Piramida — utrka do krune!' });
   out.push({ t: 'finale' });
   return out;
 }
@@ -193,7 +195,7 @@ function createGame(o) {
   const fixedPlan = !!o.plan, oc = o.cfg || {}, CB = { fcLast: cfg.fcLast, sgd: cfg.sgd, kr: cfg.kr };
   function applyLen(k) {
     const L = fixedPlan ? {} : LENS[k] || LENS.std;
-    if (!fixedPlan) { planBase.splice(0, planBase.length, ...makePlan(k)); if (G.opt && G.opt.end === 'throne') { const fi = planBase.findIndex((it) => it.t === 'intro' && it.title === 'Veliko finale'); if (fi >= 0) planBase[fi] = { t: 'intro', title: 'Krčmarovo prijestolje', sub: 'Posljednja runda večeri. Tko će sjesti na prijestolje?' }; } }
+    if (!fixedPlan) { planBase.splice(0, planBase.length, ...makePlan(k)); if (G.opt && G.opt.end === 'throne') { const fi = planBase.findIndex((it) => it.t === 'intro' && it.fin); if (fi >= 0) planBase[fi] = { t: 'intro', fin: 1, title: 'Krčmarovo prijestolje', sub: 'Zadnja borba večeri!' }; } }
     plan.splice(0, plan.length, ...planBase);
     for (const key of ['fcLast']) cfg[key] = oc[key] !== undefined || L[key] === undefined ? CB[key] : L[key];
     // načinske vrijednosti preko zadanih, a ono što test/poziv izričito zada (o.cfg) ima prednost po ključu
@@ -722,7 +724,7 @@ function createGame(o) {
     G.pi += 1;
     const it = plan[G.pi];
     if (!it) return finish();
-    if (it.t === 'intro') { if (it.r) G.rnd = it.r; if (it.mult) G.rmult = it.mult; G.intro = { t: it.title, sub: it.sub }; G.rl = it.title; return setPhase('intro', cfg.intro); }
+    if (it.t === 'intro') { if (it.r) G.rnd = it.r; if (it.mult) G.rmult = it.mult; G.intro = { t: it.title, sub: it.sub }; G.rl = it.title; return setPhase('intro', it.fin ? cfg.introFinale : cfg.intro); }
     if (it.t === 'battle') return startVote();
     if (it.t === 'sort') return startSort();
     if (it.t === 'link') return startLink();
