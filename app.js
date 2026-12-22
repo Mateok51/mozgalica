@@ -2359,7 +2359,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v225</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v226</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -3256,7 +3256,7 @@
     for (let k = d.P.length; k < d.max; k++) slots += '<div class="tvlob-slot empty"><span class="pick-img"><span class="tvlob-free">Slobodno mjesto</span></span><span class="pick-nm" aria-hidden="true">&nbsp;</span></div>';
     const fsBtn = mode !== 'demo' && document.fullscreenEnabled && !document.fullscreenElement ? '<button class="btn ghost" id="fs">Cijeli zaslon</button>' : '';
     SCENE.swap(demoBar +
-      '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + tvqToggle(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d, 1) : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
+      '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + tvqToggle(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + twistsToggle(d) + rushToggle(d) + lobDev(d, 1) : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
       '<div class="tvlob-grid">' + slots + '</div>' +
       '<div class="tvlob-act"><button class="btn lob-cta" id="start"' + (on < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + fsBtn + '<button class="home-link" id="quit">Odustani</button></div></div></div>', fresh, 't:lobby');
     bind('tvSettings', () => lobbyChange('tvSettings', () => { L.tvSettings = !L.tvSettings; render(); }, L.tvSettings ? '.tvlob-act' : '.tvlob-side'));
@@ -3307,12 +3307,12 @@
           invite = '<button class="btn ghost lob-toggle" id="lobInv" aria-haspopup="dialog" aria-expanded="' + open + '">Pozovi igrače <span class="lob-chip">Kod <b class="lob-code">' + esc(d.code) + '</b></span></button>' +
             (open ? '<div class="inv-modal" id="invModal" role="dialog" aria-modal="true" aria-label="Pozivnica"><div class="inv-card"><span class="inv-tt">Pozovi igrače</span><span class="lob-code-l">Kod sobe</span><span class="inv-code">' + esc(d.code) + '</span>' + (qr ? '<div class="lob-qr inv-qr">' + qr + '</div>' : '') +
               '<span class="lob-addr">Skeniraj QR ili otvori ' + esc(location.host + location.pathname.replace(/index\.html$/, '')) + ' i upiši kod.</span><button class="btn" id="shareInvite">Podijeli pozivnicu</button><input id="inviteLink" class="invite-link" readonly hidden aria-label="Poveznica za pridruživanje"><span class="p-sub" id="shareNotice" role="status"></span><button class="btn lob-cta" id="invClose">Zatvori</button></div></div>' : '');
-          cta = setTop(d, true) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Nema nikoga? <button class="btn ghost lob-addbots" data-botsset="3"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Igraj s 3 bota</button></div>' : '');
+          cta = setTop(d, true) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + twistsToggle(d) + rushToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Nema nikoga? <button class="btn ghost lob-addbots" data-botsset="3"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Igraj s 3 bota</button></div>' : '');
         } else if (mode === 'demo') {
           const nb = d.P.filter((p) => p.b).length;
-          cta = setTop(d, true) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
+          cta = setTop(d, true) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + twistsToggle(d) + rushToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
         } else {
-          cta = setTop(d, false) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<div class="lob-wait">Igra počinje kad domaćin pritisne „Započni igru“.</div><div class="lob-codepl">Kod sobe: <b>' + esc(d.code) + '</b></div>';
+          cta = setTop(d, false) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + twistsToggle(d) + rushToggle(d) + lobDev(d) + '<div class="lob-wait">Igra počinje kad domaćin pritisne „Započni igru“.</div><div class="lob-codepl">Kod sobe: <b>' + esc(d.code) + '</b></div>';
         }
         const startAt = cta.indexOf('<button class="btn lob-cta"');
         const settingsAt = startAt >= 0 ? startAt : cta.indexOf('<div class="lob-wait"');
@@ -3679,7 +3679,8 @@
         (q.cl || []).map((t, i) => '<li style="--cd:' + (i * step) + 'ms"><i>' + (i + 1) + '.</i>' + esc(t) + '</li>').join('') + '</ol></div>';
     }
     if (q.k === 'emoji') return '<div class="emo">' + esc(q.t) + '</div>';
-    return qImgHtml(q, tv) + '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
+    const twH = d.tw ? '<div class="tw-badge"><b>' + esc(d.tw.n) + '</b> · ' + esc(d.tw.d) + '</div>' : '';
+    return twH + qImgHtml(q, tv) + '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
   }
   const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?', know: 'Ne mora biti točno, ali mora biti blizu!', svitak: 'Otvaraj pečate iznutra prema van!' };
   // Primjer uz upute: konkretan, animiran prikaz zadatka (podaci su iz same igre) da se vidi što se točno radi.
@@ -4097,7 +4098,21 @@
     if (!game) return d.opt.cm ? '<div class="lob-info">Povezane kategorije su uključene</div>' : '';
     return '<div class="lob-opt"><span class="lob-opt-l">Povezane kategorije<small>Srodne teme dolaze češće</small></span>' + tglBtn(d.opt.cm, 'cmopt') + '</div>';
   }
+  function twistsToggle(d) {
+    if (!d.opt) return '';
+    const on = d.opt.twists !== 0;
+    if (!game) return on ? '<div class="lob-info">Krčmarevi obrati su uključeni</div>' : '';
+    return '<div class="lob-opt"><span class="lob-opt-l">Krčmarevi obrati<small>Munja, Pljačka i Čisto znanje</small></span>' + tglBtn(on, 'twistsopt') + '</div>';
+  }
+  function rushToggle(d) {
+    if (!d.opt) return '';
+    const on = d.opt.rush !== 0;
+    if (!game) return on ? '<div class="lob-info">Ubrzanje rundi je uključeno</div>' : '';
+    return '<div class="lob-opt"><span class="lob-opt-l">Ubrzanje rundi<small>Kraći sat u kasnijim rundama (20→16→13 s)</small></span>' + tglBtn(on, 'rushopt') + '</div>';
+  }
   function bindOpt() { document.querySelectorAll('#app [data-clipsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('clips', b.dataset.clipsopt === '1'); } }; }); document.querySelectorAll('#app [data-cmopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('cm', b.dataset.cmopt === '1'); } }; });
+    document.querySelectorAll('#app [data-twistsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('twists', b.dataset.twistsopt === '1'); } }; });
+    document.querySelectorAll('#app [data-rushopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('rush', b.dataset.rushopt === '1'); } }; });
     document.querySelectorAll('#app [data-rcopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('rc', b.dataset.rcopt === '1'); } }; });
     document.querySelectorAll('#app [data-tvqopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('tvq', b.dataset.tvqopt === '1'); } }; });
     document.querySelectorAll('#app [data-bsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('bs', b.dataset.bsopt === '1'); } }; });

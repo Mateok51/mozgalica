@@ -4756,3 +4756,8 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 #app.phone .rv-b .mboard,
 #app.phone .risk-box,
 #app .mg-num .nm-qbox { filter: drop-shadow(0 5px 10px rgba(14, 6, 1, 0.42)) brightness(0.96) sepia(0.04); }
+
+/* v226: oznaka aktivnog Krčmarevog obrata iznad pitanja */
+.tw-badge { align-self: center; margin: 0 auto 4px; padding: 4px 12px; border: 0 solid transparent; border-width: 0 12px; border-image: url("ui/chip-on.webp") 0 40 0 40 fill / 0 12px / 0 stretch; font: 800 0.8rem/1.2 var(--font-body); color: #fff4dc; text-align: center; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 3px 6px rgba(14, 6, 1, 0.4)); }
+.tw-badge b { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.03em; color: #ffe29a; }
+.tv .tw-badge { font-size: clamp(0.95rem, 1.3vw, 1.25rem); padding: 6px 18px; }
