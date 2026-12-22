@@ -14,6 +14,81 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  # Brza provjera promijenjenih datoteka: audio i sitni popravci bez promjene UI-ja/servera
+  # preskaču skupe Playwright i cloud poslove. Sam test (unit) uvijek se pokreće.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ui: ${{ steps.filter.outputs.ui }}
+      cloud: ${{ steps.filter.outputs.cloud }}
+      glitch: ${{ steps.filter.outputs.glitch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        shell: python3 {0}
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          import os, re, subprocess
+
+          def set_out(ui, cloud, glitch):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write(f"ui={'true' if ui else 'false'}\n")
+                  fh.write(f"cloud={'true' if cloud else 'false'}\n")
+                  fh.write(f"glitch={'true' if glitch else 'false'}\n")
+              print(f"outputs: ui={ui} cloud={cloud} glitch={glitch}")
+
+          event = os.environ.get("EVENT", "")
+          if event == "pull_request":
+              base = f"origin/{os.environ['BASE_REF']}"
+              range_spec = f"{base}...HEAD"
+          else:
+              before = os.environ.get("BEFORE", "")
+              if not before or set(before) == {"0"}:
+                  set_out(True, True, True)
+                  raise SystemExit(0)
+              range_spec = f"{before}..{os.environ['SHA']}"
+
+          res = subprocess.run(["git", "diff", "--name-only", range_spec], capture_output=True, text=True)
+          if res.returncode != 0:
+              print("git diff failed; running all jobs:", res.stderr)
+              set_out(True, True, True)
+              raise SystemExit(0)
+
+          files = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+          print("changed files:", files)
+
+          def app_js_only_version_bump():
+              d = subprocess.run(["git", "diff", "-U0", range_spec, "--", "app.js"], capture_output=True, text=True)
+              if d.returncode != 0:
+                  return False
+              lines = [l for l in d.stdout.splitlines() if (l.startswith("+") and not l.startswith("+++")) or (l.startswith("-") and not l.startswith("---"))]
+              return bool(lines) and all(re.search(r'home-ver">v\d+<', l) for l in lines)
+
+          ui = False
+          cloud = False
+          glitch = False
+
+          for f in files:
+              if f == "app.js" and app_js_only_version_bump():
+                  continue
+              if f in ("styles.css", "index.html", "app.js", "daily.js", "season.js", "tests/page-source.cjs", "tests/engine-source.cjs") \
+                  or f.startswith(("ui/", "chars/", "fonts/")) \
+                  or (f.startswith("tests/browser-") and f.endswith(".cjs")):
+                  ui = True
+              if f in ("styles.css", "index.html", "app.js", "tests/browser-viewport-glitch.cjs"):
+                  glitch = True
+              if f in ("engine.js", "questions.js", "cloud-transport.js", "runtime-config.js", "package.json", "package-lock.json") \
+                  or f.startswith(("server/", "tools/", "wrangler")):
+                  cloud = True
+
+          set_out(ui, cloud, glitch)
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -22,9 +97,12 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.cjs
+
   # Browser testovi idu paralelno u 4 dijela (skripte se dijele po rednom broju, pa nova skripta ulazi sama).
-  # Zbirni posao "browser" zadržava staro ime provjere i prolazi samo ako prođu svi dijelovi.
+  # Zbirni posao "browser" zadržava staro ime provjere i prolazi ako su dijelovi uspjeli ili preskočeni.
   browser-shards:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -44,42 +122,65 @@ jobs:
           done
   browser:
     if: always()
-    needs: browser-shards
+    needs: [changes, browser-shards]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.browser-shards.result }}" = success
+      - run: |
+          if [ "${{ needs.changes.outputs.ui }}" != "true" ]; then
+            echo "UI unchanged — browser checks skipped."
+            exit 0
+          fi
+          test "${{ needs.browser-shards.result }}" = success
+
   # Motor Safarija: fontovi, debljine i raspored na veličinama popularnih mobitela. Nije isto što i pravi iPhone, ali hvata razlike motora.
-  # Dva dijela uravnotežena po trajanju; zbirni posao "webkit" zadržava staro ime provjere.
+  # Zasebni dio za browser-viewport-glitch pokreće se samo kad se mijenja layout (styles.css, index.html, app.js ili sam test).
   webkit-shards:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - tests: 'browser-phones browser-safari-effects browser-safari-viewport browser-safari-cloud-recovery browser-ios-gestures browser-ios-invitation-navigation browser-ios-recovery-followup browser-ios-dialogs browser-social-ui'
-          - tests: 'browser-pyramid-layout browser-season browser-daily browser-ios-answer-expiry browser-ios-input-lifecycle browser-ios-answer-recovery browser-ios-host-invitation browser-ios-multiroom-recovery browser-game-ui'
+          - key: 'ui'
+            tests: 'browser-phones browser-safari-effects browser-safari-viewport browser-safari-cloud-recovery browser-ios-gestures browser-ios-invitation-navigation browser-ios-recovery-followup browser-ios-dialogs browser-social-ui'
+          - key: 'ui'
+            tests: 'browser-pyramid-layout browser-season browser-daily browser-ios-answer-expiry browser-ios-input-lifecycle browser-ios-answer-recovery browser-ios-host-invitation browser-ios-multiroom-recovery browser-game-ui'
           # svi ekrani uz kratko pogrešnu veličinu prikaza (iPhone): dug test, zaseban dio da ne usporava ostale
-          - tests: 'browser-viewport-glitch'
+          - key: 'glitch'
+            tests: 'browser-viewport-glitch'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.63.0
-      - run: npx playwright install --with-deps webkit
-      - run: |
+      - if: matrix.key != 'glitch' || needs.changes.outputs.glitch == 'true'
+        run: npm install --no-save --no-package-lock playwright@1.63.0
+      - if: matrix.key != 'glitch' || needs.changes.outputs.glitch == 'true'
+        run: npx playwright install --with-deps webkit
+      - if: matrix.key != 'glitch' || needs.changes.outputs.glitch == 'true'
+        run: |
           for t in ${{ matrix.tests }}; do
             echo "== $t"
             BROWSER=webkit node "tests/$t.cjs" || exit 1
           done
+      - if: matrix.key == 'glitch' && needs.changes.outputs.glitch != 'true'
+        run: echo "Layout unchanged — browser-viewport-glitch skipped."
   webkit:
     if: always()
-    needs: webkit-shards
+    needs: [changes, webkit-shards]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.webkit-shards.result }}" = success
+      - run: |
+          if [ "${{ needs.changes.outputs.ui }}" != "true" ]; then
+            echo "UI unchanged — webkit checks skipped."
+            exit 0
+          fi
+          test "${{ needs.webkit-shards.result }}" = success
 
   cloud:
+    needs: changes
+    if: needs.changes.outputs.cloud == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
