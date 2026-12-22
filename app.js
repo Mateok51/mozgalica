@@ -1704,7 +1704,10 @@
     if (cleanup) cleanup();
   }
   function questionExpired() {
-    return S && ['question', 'fq'].includes(S.ph) && clockDur > 0 && Date.now() >= clockEnds;
+    if (!(S && ['question', 'fq'].includes(S.ph) && clockDur > 0)) return false;
+    const me = meOf(S);
+    const cut = me && me.fx && me.fx.includes('fitilj') ? Math.min(5000, Math.max(0, clockDur - 2000)) : 0;
+    return Date.now() >= clockEnds - cut;
   }
   function fxDone(expected = L.fx, local = L) {
     // Queued pointer events can outlive a replaced surface or even this round.
@@ -2181,20 +2184,27 @@
         const end = e.b ? pt(ta, 0.5 - 0.5 * dir, 0.45) : pt(ta, 0.5, e.p === 'bomba' ? 0.88 : 0.5);
         await fly(hand, end, per * 0.38, e.p, my); if (my !== run) return;
         if (e.b) {
-          if (!e.cap) { const sh = ta.querySelector('.cshield'); sh.classList.remove('hit'); void sh.offsetWidth; sh.classList.add('hit'); }
-          burst(end.x, end.y, 20, { color: '#fff', shape: 'spark', v: 8 }); burst(end.x, end.y, 10, { color: COL.stit, v: 5 });
-          // odbijanac: napad se vraća napadaču (ako on ima štit ili već dosta napada, raspline se)
-          if (e.rb && !e.fz) {
-            snd('step'); banner('<b class="pw-stit">Odbijanac!</b> ' + esc(tp.n) + ' vraća napad');
-            pose(ta, tp.a, 'victory', 'cheer');
-            const back = pt(fa, 0.5, e.p === 'bomba' ? 0.88 : 0.5);
-            await fly(end, back, per * 0.34, e.p, my); if (my !== run) return;
-            hitFx(fa, fp, e.p, back, snd);
-            banner('<b class="pw-stit">Odbijanac!</b> ' + esc(fp.n) + ' dobiva vlastiti napad');
+          if (e.cap) {
+            burst(end.x, end.y, 14, { color: '#d8c39a', v: 4, shape: 'spark' });
+            snd('pop');
+            banner('<b>Limit (2)</b> · ' + esc(tp.n) + ' već ima 2 napada');
+            pose(fa, fp.a, 'idle');
           } else {
-            flyAway(end, dir, e.p); snd('step');
-            banner(e.cap ? '<b>Stop!</b> ' + esc(tp.n) + ' ima dosta napada' : '<b class="pw-stit">' + esc(tp.n) + ' ima štit!</b>');
-            pose(fa, fp.a, 'shocked', 'jolt'); pose(ta, tp.a, 'victory', 'cheer');
+            const sh = ta.querySelector('.cshield'); sh.classList.remove('hit'); void sh.offsetWidth; sh.classList.add('hit');
+            burst(end.x, end.y, 20, { color: '#fff', shape: 'spark', v: 8 }); burst(end.x, end.y, 10, { color: COL.stit, v: 5 });
+            // odbijanac: napad se vraća napadaču (ako on ima štit ili već dosta napada, raspline se)
+            if (e.rb && !e.fz) {
+              snd('step'); banner('<b class="pw-stit">Odbijanac!</b> ' + esc(tp.n) + ' vraća napad');
+              pose(ta, tp.a, 'victory', 'cheer');
+              const back = pt(fa, 0.5, e.p === 'bomba' ? 0.88 : 0.5);
+              await fly(end, back, per * 0.34, e.p, my); if (my !== run) return;
+              hitFx(fa, fp, e.p, back, snd);
+              banner('<b class="pw-stit">Odbijanac!</b> ' + esc(fp.n) + ' dobiva vlastiti napad');
+            } else {
+              flyAway(end, dir, e.p); snd('step');
+              banner('<b class="pw-stit">' + esc(tp.n) + ' ima štit!</b>');
+              pose(fa, fp.a, 'shocked', 'jolt'); pose(ta, tp.a, 'victory', 'cheer');
+            }
           }
         } else {
           hitFx(ta, tp, e.p, end, snd);
@@ -2213,6 +2223,9 @@
       if (k === 'sluz') { burst(end.x, end.y, 26, { color: '#7ed63b', v: 7, g: 0.35 }); ta.classList.add('slimed'); persist(ta, 'sluz'); }
       if (k === 'grick') { burst(end.x, end.y, 10, { color: '#e0a86a', v: 4 }); persist(ta, 'grick'); }
       if (k === 'bomba') { burst(end.x, end.y, 16, { color: '#c9b9a0', v: 4, up: 2, g: 0.2 }); ta.insertAdjacentHTML('beforeend', '<span class="cbomb">' + bombSvg + '</span>'); }
+      if (k === 'zrcalo') { burst(end.x, end.y, 18, { color: '#a8d4e8', shape: 'shard', v: 6 }); badge(ta, 'ZRCALO', 'b-pola'); }
+      if (k === 'fitilj') { burst(end.x, end.y, 18, { color: '#e87842', shape: 'spark', v: 6 }); badge(ta, '−5 s', 'b-dupli'); }
+      if (k === 'ples') { burst(end.x, end.y, 18, { color: '#e06c65', shape: 'star', v: 5 }); badge(ta, 'PLESAČ', 'b-copy'); }
       pose(ta, tp.a, 'shocked', 'jolt');
     }
     function start(el, d, sound) {
@@ -5112,13 +5125,24 @@
       L.bombRaf = 0;
       phoneRender(true);
     }
+    const qMe = phoneShown() && S && (S.ph === 'question' || S.ph === 'fq') ? meOf(S) : null;
+    const fitCut = qMe && qMe.fx && qMe.fx.includes('fitilj') ? Math.min(5000, Math.max(0, clockDur - 2000)) : 0;
+    const msShow = fitCut ? Math.max(0, ms - fitCut) : ms;
+    const durShow = fitCut ? Math.max(1000, clockDur - fitCut) : clockDur;
+    if (qMe && qMe.fx && qMe.fx.includes('ples') && !L.sent && !qMe.ok && msShow > 0 && S.q && S.q.o) {
+      const n = S.q.o.length, sh = Math.floor(Date.now() / 1800) % n;
+      if (L.plesSh !== sh) {
+        L.plesSh = sh;
+        document.querySelectorAll('.p-opts .p-opt').forEach((el, idx) => { el.style.order = String((idx + sh) % n); });
+      }
+    }
     const bar = document.getElementById('tbar'), num = document.getElementById('tnum'), wrap = document.getElementById('timer');
-    if (bar && clockDur) { const fr = ms / clockDur; bar.style.width = (fr * 100) + '%'; bar.dataset.lv = fr > 0.5 ? 'g' : fr > 0.2 ? 'a' : 'r'; }
+    if (bar && durShow) { const fr = msShow / durShow; bar.style.width = (fr * 100) + '%'; bar.dataset.lv = fr > 0.5 ? 'g' : fr > 0.2 ? 'a' : 'r'; }
     const ring = document.getElementById('tring'), arc = document.getElementById('tarc');
-    if (num) num.textContent = (wrap || ring) && clockDur ? Math.ceil(ms / 1000) : '';
-    if (wrap) wrap.classList.toggle('urgent', ms <= +(wrap.dataset.u || 3000));
-    if (arc && clockDur) arc.style.strokeDashoffset = (263.9 * (1 - ms / clockDur)).toFixed(1);
-    if (ring) ring.classList.toggle('urgent', ms <= 3000);
+    if (num) num.textContent = (wrap || ring) && durShow ? Math.ceil(msShow / 1000) : '';
+    if (wrap) wrap.classList.toggle('urgent', msShow <= +(wrap.dataset.u || 3000));
+    if (arc && durShow) arc.style.strokeDashoffset = (263.9 * (1 - msShow / durShow)).toFixed(1);
+    if (ring) ring.classList.toggle('urgent', msShow <= 3000);
     const tvShown = mode === 'host' || (mode === 'demo' && demoView === 'tv');
     const ph = tvShown ? (game && game.view().ph) : (S && S.ph);
     const me = !tvShown && S ? meOf(S) : null;

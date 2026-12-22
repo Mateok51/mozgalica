@@ -2164,7 +2164,7 @@ function createGame(o) {
   }
   function privBase(pid) {
     const p = R.get(pid), ko = p && !p.bot ? oklPriv(p) : {};
-    return ko.okl || ko.okr ? Object.assign({ note: p.note }, ko) : null;
+    return ko.okl || ko.okr || ko.sap || ko.duel || ko.dr || ko.zam || ko.zr ? Object.assign({ note: p.note }, ko) : null;
   }
   function mgOn(k) { return !(G.opt && G.opt.offMg && G.opt.offMg.indexOf(k) >= 0); }
   function enabledCats() { const all = Object.keys(D.cats), off = G.opt && G.opt.off ? G.opt.off : []; const on = all.filter((c) => off.indexOf(c) < 0); return on.length >= 4 ? on : all; }
