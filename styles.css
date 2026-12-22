@@ -4316,6 +4316,7 @@ html .cbadge, html .cbadge.b-dupli, html .cbadge.b-pola, html .cbadge.b-copy { b
 #app.tv .ul-row.ul-row.imp { filter: drop-shadow(0 0 3px #ff9a80) drop-shadow(0 0 10px rgba(220, 80, 50, .85)); }
 #app.tv .mj-bar { border: 0 solid transparent; border-width: 14px 12px 11px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/set-panel.webp") 48 fill / 14px 12px 11px / 0 stretch; }
 #app.tv .fs-row.fs-row { border: 0 solid transparent; border-width: 0 14px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 14px / 0 stretch; padding-top: 5px; padding-bottom: 13px; color: #fbecc8; text-shadow: 0 1px 0 #2a1606; }
+#app.tv .finale-q:has(.pyramid.expanded) .fs-row.fs-row { padding-top: 1px; padding-bottom: 5px; }
 #app.tv .fs-row.me, #app.tv .mj-bar.win { box-shadow: none; filter: drop-shadow(0 0 4px rgba(255, 200, 80, .85)); }
 #app.tv .mg-list .mg-btn, #app.tv .chip, #app.tv .ht-chip { border: 0 solid transparent; border-width: 0 14px; border-radius: 0; background: none; box-shadow: none;
   border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 14px / 0 stretch; color: #f3dfb6; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
@@ -4531,7 +4532,7 @@ html[data-season] { --mz-y: 200; }
 html[data-season] #app.tv > .tv-top::before { background-size: 100% 96px, 100% auto; }
 #app.tv > .tv-top .rl { flex: 0 0 220px; align-self: flex-start; margin-top: 30px; font-family: var(--font-body); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1.55rem; line-height: 1.2; color: #fff0cc;
   text-shadow: 0 2px 0 #3a1f0a, 1px 0 0 #3a1f0a, -1px 0 0 #3a1f0a, 0 -1px 0 #3a1f0a, 0 3px 5px rgba(0, 0, 0, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#app.tv > .tv-top .tv-sub { margin-top: 24px; font-size: 1.3rem; }
+#app.tv > .tv-top .tv-sub { margin-top: 14px; font-size: 1.3rem; }
 #app.tv > .tv-top .tv-sub .pill { font-size: 1.15rem; }
 /* vrijeme: broj u krugu na drvenom medaljonu, visi s desnog kraja daske */
 #app.tv > .tv-top .ring { flex: 0 0 220px; width: auto; aspect-ratio: auto; height: 96px; margin: 14px 0 -36px; display: block; }
