@@ -241,7 +241,7 @@
     const sec = gh.ms != null && gh.ms < 600000 ? ' · ' + Math.max(1, Math.round(gh.ms / 1000)) + ' s' : '';
     return '<div class="dl-gh-line" data-bk="dlgh">' + ghImg(gh.ch, ghPose(gh.g)) + '<div><b>' + esc(gh.name) + '</b> ' + what + sec + '<small>' + ghSay(gh, g, i) + '</small></div></div>';
   }
-  function whoHtml(t, cl, upto, hold) { return '<div class="whoq all"><div class="whoq-k">Tko sam ja? · ' + esc(t.c) + '</div><ol>' + cl.map((c, i) => '<li data-bk="dlcl' + i + '"' + (upto != null && i >= upto ? ' class="more"' : '') + '><i>' + (i + 1) + '.</i>' + esc(c) + '</li>').join('') +
+  function whoHtml(t, cl, upto, hold) { return '<div class="whoq all"><div class="whoq-k">' + esc(t.c) + '</div><ol>' + cl.map((c, i) => '<li data-bk="dlcl' + i + '"' + (upto != null && i >= upto ? ' class="more"' : '') + '><i>' + (i + 1) + '.</i>' + esc(c) + '</li>').join('') +
     // na zadatku sva četiri traga imaju mjesto od početka: novi trag ne mijenja veličinu ni položaj ostatka ekrana
     (hold ? [0, 1, 2, 3].slice(cl.length).map((i) => '<li class="hold" aria-hidden="true"><i>' + (i + 1) + '.</i>&nbsp;</li>').join('') : '') + '</ol></div>'; }
   function taskV() {
@@ -250,14 +250,14 @@
     if (t.k === 'who') {
       return top + whoHtml(t, t.cl, null, true) + optsHtml(t.o) +
         '<div class="mg-row"><button class="btn ghost" data-dl="clue"' + (t.cl.length >= 4 || busy ? ' disabled' : '') + '>Još jedan trag (' + t.cl.length + '/4)</button></div>' +
-        '<div class="waiting q-hint">Pogodak iz 1. ili 2. traga je 🟩, iz 3. ili 4. je 🟨.</div>' + msgV();
+        '<div class="dl-who-hint">Pogodak iz 1. ili 2. traga je 🟩, iz 3. ili 4. je 🟨.</div>' + msgV();
     }
     if (t.k === 'emoji') return top + '<div class="emo" aria-label="Emoji zagonetka">' + esc(t.e) + '</div><div class="p-sub">' + esc(t.c) + '</div>' + optsHtml(t.o) + msgV();
-    if (t.k === 'q') return top + '<div class="p-q">' + esc(t.t) + '</div>' + optsHtml(t.o) + '<div class="waiting q-hint">Jedan pokušaj, bez žurbe do isteka vremena.</div>' + msgV();
-    if (t.k === 'ulj') return top + '<div class="mg"><div class="mg-t">Uljez</div><div class="mg-s">Četiri pojma imaju nešto zajedničko. Koji je uljez?</div></div>' + optsHtml(t.o) + msgV();
+    if (t.k === 'q') return top + '<div class="p-q">' + esc(t.t) + '</div>' + optsHtml(t.o) + msgV();
+    if (t.k === 'ulj') return top + '<div class="mg"><div class="mg-s">Četiri pojma imaju nešto zajedničko. Koji je uljez?</div></div>' + optsHtml(t.o) + msgV();
     if (t.k === 'link') {
       const left = s.m.filter((x) => x < 0).length;
-      return top + '<div class="lnk"><div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + esc(t.t) + '</div><div class="p-sub">Dodirni pojam lijevo, pa njegov par desno.</div></div>' +
+      return top + '<div class="lnk"><div class="srt-head"><div class="p-sub">' + esc(t.t) + '</div><div class="p-sub">Dodirni pojam lijevo, pa njegov par desno.</div></div>' +
         MZ_UI.lnk(t.L, t.R, s.m, null, s.sel >= 0 ? s.sel : null) +
         '<button class="btn ghost" data-dl="check"' + (left || busy ? ' disabled' : '') + '>Provjeri</button></div>' + msgV();
     }
@@ -265,7 +265,7 @@
       const r = t.fb || [], lastF = r[r.length - 1], g = t.nk === 'god';
       const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', g ? '' : '000', '0', 'b'];
       const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-dl="nk" data-k="b" aria-label="Obriši"' + dis + '><span>⌫</span></button>' : !k ? '<span class="nm-k nm-gap" aria-hidden="true"></span>' : '<button class="nm-k" data-dl="nk" data-k="' + k + '"' + dis + '>' + k + '</button>';
-      return top + '<div class="mg mg-num dl-num"><div class="nm-qbox"><span class="nm-tab">' + (g ? 'Koje godine?' : 'Procjena') + ' · pokušaj ' + Math.min(NUM_TRIES, r.length + 1) + '/' + NUM_TRIES + '</span><div class="mg-q">' + esc(t.t) + '</div>' +
+      return top + '<div class="mg mg-num dl-num"><div class="nm-qbox"><span class="nm-tab">' + (g ? 'Koje godine? · p' : 'P') + 'okušaj ' + Math.min(NUM_TRIES, r.length + 1) + '/' + NUM_TRIES + '</span><div class="mg-q">' + esc(t.t) + '</div>' +
         '<div class="nm-disp" aria-live="polite">' + numDisp(s.buf, t) + '</div></div>' +
         '<div class="nm-tries" aria-live="polite">' + numChips(r, t.nk) + '<div class="nm-cap">' + (lastF ? numDir(t.nk, lastF[1]) + ' · ' + HEAT[lastF[2]].join(' ') : NUM_TRIES + ' pokušaja · nakon svakog ⬆️⬇️ i 🔥 🌡️ 🧊') + '</div></div>' +
         '<div class="nm-pad">' + keys.map(key).join('') + '</div>' +
@@ -304,18 +304,18 @@
       const r = last.fb || t.fb || [], h = r.findIndex((x) => x[2] === 3);
       const nt = timeUp && !r.length ? '⏱ Vrijeme je isteklo' : h >= 0 ? '🎯 Pogodak iz ' + (h + 1) + '. pokušaja!' : g === 1 ? '🔥 Blizu, ali bez pogotka' : (timeUp ? '⏱ ' : '') + 'Promašaj';
       body = '<div class="mg mg-num dl-num"><div class="mg-q">' + esc(t.t) + '</div><div class="nm-disp nm-ans" data-bk="dlna"><i>Točno:</i><b>' + numFmt(rv.a, t.nk) + '</b>' + (t.nk !== 'god' && t.u ? '<small>' + esc(t.u) + '</small>' : '') + '</div>' +
-        (r.length ? '<div class="nm-tries">' + numChips(r, t.nk) + '<div class="nm-cap">' + numTrail(r) + '</div></div>' : '') + '</div>' + note(nt) + pts;
+        (r.length ? '<div class="nm-tries">' + numChips(r, t.nk) + '</div>' : '') + '</div>' + note(nt) + pts;
     }
     else if (t.k === 'sv') {
       const fb = last.fb || t.fb || [], ok = fb.filter((x) => x[1]).length;
       const nt = timeUp && !fb.length ? '⏱ Vrijeme je isteklo' : ok === 3 ? '📜 Svitak je otvoren: sva tri pečata!' : (timeUp ? '⏱ ' : '') + 'Točno ' + ok + ' od 3 pečata';
       body = '<div class="mg mg-sv dl-sv">' + svDots(fb, 3) + '<div class="mg-q sv-scroll"><div class="sv-txt">' + svHtml(rv.t || t.t) + '</div></div><div class="mg-list">' + (rv.w || []).map((w, j) => '<div class="mg-btn set dl-pair' + (fb[j] && fb[j][1] ? ' ok' : ' no') + '"><span class="n">' + (j + 1) + '</span>' + esc(w) + '</div>').join('') + '</div></div>' + note(nt) + pts;
     }
-    else if (t.k === 'ulj') body = '<div class="mg"><div class="mg-t">Uljez</div><div class="mg-s">Ostali: ' + esc(rv.t) + '</div></div>' + revHtml(t.o, rv.a, s.pick, last.gh) + note(title) + pts;
+    else if (t.k === 'ulj') body = '<div class="mg"><div class="mg-s">Ostali: ' + esc(rv.t) + '</div></div>' + revHtml(t.o, rv.a, s.pick, last.gh) + note(title) + pts;
     else {
       const ok = t.k === 'link' ? s.m.filter((j, l) => j === rv.R[l]).length : s.seq.filter((j, k) => j === rv.seq[k]).length;
-      const result = '<div class="result ' + (g ? 'ok' : 'none') + '"><div class="p-title">' + (timeUp ? '⏱ Vrijeme je isteklo' : 'Točno ' + ok + ' od 4') + '</div><div class="pts" data-bk="dlrv">+' + g + '</div><div class="score-detail">' + bodova(g) + ' · ' + SQ[g] + '</div></div>';
-      if (t.k === 'link') body = '<div class="lnk sent"><div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + esc(t.t) + '</div></div>' + MZ_UI.lnk(t.L, t.R, s.m, rv.R, null) + '</div>' + result;
+      const result = '<div class="result ' + (g ? 'ok' : 'none') + '"><div class="p-title">' + (timeUp ? '⏱ Vrijeme je isteklo' : 'Točno ' + ok + ' od 4') + '</div><div class="pts" data-bk="dlrv">+' + g + '</div><div class="score-detail">' + bodova(g) + '</div></div>';
+      if (t.k === 'link') body = '<div class="lnk sent"><div class="srt-head"><div class="p-sub">' + esc(t.t) + '</div></div>' + MZ_UI.lnk(t.L, t.R, s.m, rv.R, null) + '</div>' + result;
       else body = '<div class="mg"><div class="mg-t">' + esc(t.t) + '</div><div class="mg-list">' + rv.seq.map((j, k) => '<div class="mg-btn set dl-pair' + (s.seq[k] === j ? ' ok' : ' no') + '"><span class="n">' + (k + 1) + '</span>' + esc(t.it[j]) + (rv.v ? '<span class="val">' + esc(rv.v[k]) + '</span>' : '') + '</div>').join('') + '</div></div>' + result;
     }
     if (last.gh) body += ghLine(t, last.gh, g, t.i);
@@ -365,7 +365,7 @@
       const rm = !r.me && unf === r.id ? '<button class="betb neg dl-rm" data-dl="unf2" data-id="' + esc(r.id) + '">Ukloni iz krčme</button>' : '';
       return '<div class="rank-row dl-lb' + (r.me ? ' me' : ' fr') + '"' + (r.me ? '' : ' data-dl="unf" data-id="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc(r.name) + ': dodirni za uklanjanje"') + '>' +
         '<span class="pos">' + rank + '</span><span class="mini dl-em" title="' + esc(TITLES[r.title] ? TITLES[r.title][1] : '') + '">' + (TEM[r.title] || '🍺') + '</span>' +
-        '<span class="nm">' + esc(r.name) + (r.me ? '<span class="you">Ti</span>' : '') + '<small>' + esc(TITLES[r.title] ? TITLES[r.title][1] : '') + (r.streak ? ' · 🔥' + r.streak : '') + '</small>' + rm + '</span>' +
+        '<span class="nm">' + esc(r.name) + (r.me ? '<span class="you">Ti</span>' : '<small>' + esc(TITLES[r.title] ? TITLES[r.title][1] : '') + (r.streak ? ' · 🔥' + r.streak : '') + '</small>') + rm + '</span>' +
         '<span class="sc">' + (v == null ? '—' : v) + '</span></div>';
     }).join('') + '</div>';
     if (all.length < 2) h += '<div class="dl-empty">Uspoređuj se s prijateljima. Nadimke vidite samo vi.</div>';

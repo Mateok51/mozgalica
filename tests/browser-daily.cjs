@@ -130,7 +130,7 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
         // Tko sam ja? iz 4. traga je djelomično (🟨), sve ostalo točno
         assert.equal(sq, (first.k === 'who' ? '🟨' : '🟩') + '🟩🟩🟩🟩', 'rezultat ' + sq);
         // Moja krčma: samo ja (bez prijatelja), titula i napredak
-        assert.ok((await p.textContent('.dl-lb.me')).includes('Tester ' + vp.width) && (await p.textContent('.dl-lb.me')).includes('Šegrt'));
+        assert.ok((await p.textContent('.dl-lb.me')).includes('Tester ' + vp.width));
         { const tl = await p.textContent('.dl-title'); assert.ok(tl.includes('Šegrt') && !/Još \d+/.test(tl), tl); }
         // titula: objašnjenje tek na dodir (oblačić), bez teksta ispod trake
         await p.click('.dl-title'); { const tp = await p.textContent('#dlTip'); assert.ok(/još \d+ do Perača vrčeva/.test(tp), tp); }
@@ -174,7 +174,7 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
     await step('istek vremena i nastavak', async () => {
       const t = await open('2026-12-07', { width: 390, height: 664 }), p = t.page;
       await p.click('#daily'); await nameIn(p, 'Spori'); await p.waitForSelector('#app[data-v="intro"]'); await p.click(G + '[data-dl="go"]'); await p.waitForSelector('#app[data-v="task"]');
-      const T0 = await p.evaluate(() => Date.now()); await p.clock.runFor(10000);
+      const T0 = await p.evaluate(() => Date.now()); await p.clock.runFor(5000);
       await p.reload(); await p.waitForSelector('#daily'); assert.ok((await p.textContent('#daily')).includes('Nastavi'), 'započeta tura');
       await p.click('#daily'); await p.waitForSelector('#app[data-v="task"]');
       // vrijeme teče i dok se stranica učitava (WebKit osvježava sporije), pa se uspoređuje sa stvarno proteklim
