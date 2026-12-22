@@ -95,9 +95,10 @@ test('each multiplayer power offer provides both attack and personal choice', ()
           const offers = Array.from(g._p(id).offers);
           assert.equal(offers.length, 3);
           assert.equal(new Set(offers).size, 3);
-          assert.ok(offers.some(k => ['led', 'sluz', 'grick', 'bomba'].includes(k)));
+          const atks = ['led', 'sluz', 'grick', 'bomba', 'zrcalo', 'fitilj', 'ples'];
+          assert.ok(offers.some(k => atks.includes(k)));
           // u piramidi vodeći (ovdje oba igrača, jer su izjednačeni) ne dobiva osobnu moć u svakoj ponudi; vidi testove štita niže
-          if (!(finale && !throne)) assert.ok(offers.some(k => !['led', 'sluz', 'grick', 'bomba'].includes(k)));
+          if (!(finale && !throne)) assert.ok(offers.some(k => !atks.includes(k)));
           if (finale) assert.ok(!offers.includes('utjeha'));
         }
       } finally { g.stop(); }
@@ -178,7 +179,7 @@ test('a pyramid leader without a personal power still gets three different attac
     const offers = deal({ finale: true, lastPw: 'stit' }).lead;
     assert.equal(offers.length, 3);
     assert.equal(new Set(offers).size, 3);
-    assert.ok(offers.every((k) => ['led', 'sluz', 'bomba'].includes(k)), offers.join(','));
+    assert.ok(offers.every((k) => ['led', 'sluz', 'bomba', 'zrcalo', 'fitilj'].includes(k)), offers.join(','));
   } finally { Math.random = realRandom; }
 });
 
