@@ -68,7 +68,10 @@ test('v218: version matches across app.js, sw.js, and diagnostics.js', () => {
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const diag = fs.readFileSync(path.join(root, 'diagnostics.js'), 'utf8');
-  assert.ok(app.includes('home-ver">v218</span>'));
-  assert.ok(sw.includes("const CACHE = 'mozgalica-v218';"));
-  assert.ok(diag.includes("webVersion: '218'"));
+  const a = app.match(/home-ver">v(\d+)<\/span>/);
+  const s = sw.match(/const CACHE = 'mozgalica-v(\d+)';/);
+  const d = diag.match(/webVersion: '(\d+)'/);
+  assert.ok(a && s && d, 'version markers should exist');
+  assert.equal(a[1], s[1], 'app.js version matches sw.js');
+  assert.equal(d[1], s[1], 'diagnostics.js version matches sw.js');
 });
