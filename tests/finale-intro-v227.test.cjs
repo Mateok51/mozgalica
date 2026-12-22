@@ -21,9 +21,8 @@ test('v227 version strings stay synchronized across sw.js, app.js, and diagnosti
   const app = read('app.js').match(/home-ver">v(\d+)</);
   const diag = read('diagnostics.js').match(/webVersion:\s*'(\d+)'/);
   assert.ok(sw && app && diag, 'version strings must exist');
-  assert.equal(sw[1], '227');
-  assert.equal(app[1], '227');
-  assert.equal(diag[1], '227');
+  assert.equal(sw[1], app[1]);
+  assert.equal(sw[1], diag[1]);
 });
 
 test('v227: both Pyramid and Throne modes show a 2.8s finale intro before finale starts', () => {
