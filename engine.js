@@ -17,7 +17,6 @@ const POWERS = {
   zrcalo: { n: 'Zrcalo',        atk: true,  d: 'Okrene protivniku odgovore naopako.' },
   fitilj: { n: 'Kratki fitilj', atk: true,  d: 'Protivnik ima 5 sekundi manje za odgovor.' },
   ples:   { n: 'Plesač',        atk: true,  d: 'Protivnikovi odgovori svako malo mijenjaju mjesta.' },
-  duel:   { n: 'Dvoboj',        atk: false, tg: true, d: 'Izazovi igrača: tko je točan i brži uzima 300 bodova.' },
   zamjena:{ n: 'Zamjena',       atk: false, tg: true, d: 'Ako pogodiš, a meta pogriješi, kradeš mu 250 bodova.' },
   sapat:  { n: 'Tihi šapat',    atk: false, tg: true, d: 'Tajno vidiš što je odabrana meta zaključala.' },
 };
@@ -807,7 +806,7 @@ function createGame(o) {
   function offersFor(p, t, multi) {
     // u finalu (točno/netočno) pola-pola i grickalice nemaju smisla
     const round1Basic = !fixedPlan && !G.inFinale && (G.rnd || 1) === 1;
-    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => (!round1Basic || ROUND_BASIC_POWERS.has(k)) && !(G.inFinale && (k === 'utjeha' || k === 'ples' || k === 'duel' || k === 'zamjena' || k === 'sapat' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada' || k === 'stit'))) && !((k === 'oklada' || k === 'duel' || k === 'zamjena' || k === 'sapat') && !multi) && !(k === 'copy' && !copyEligible(p)));
+    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => (!round1Basic || ROUND_BASIC_POWERS.has(k)) && !(G.inFinale && (k === 'utjeha' || k === 'ples' || k === 'zamjena' || k === 'sapat' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada' || k === 'stit'))) && !((k === 'oklada' || k === 'zamjena' || k === 'sapat') && !multi) && !(k === 'copy' && !copyEligible(p)));
     // Posljednja korištena moć rjeđe se ponavlja; dupli i štit se nikad ne nude dva puta zaredom.
     const wf = (k) => powerWeight(k, t, p) * (k === p.lastPw ? (k === 'dupli' || k === 'stit' ? 0 : 0.2) : 1) * (k === 'oklada' && (p.lastOf || []).includes('oklada') ? 0 : 1);
     // Piramida nema štita (odbijanac bi kažnjavao one koji jure vrh); vodeći i tko je pri vrhu tamo nemaju osobnu moć.
@@ -833,10 +832,10 @@ function createGame(o) {
     return m;
   }
   function startPower() {
-    if (!G.inFinale && G.tw === 'cisto') { for (const p of list()) { p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; p.duel = null; p.zam = null; p.sap = null; p.dr = null; p.zr = null; } G.ev = []; return afterPower(); }
+    if (!G.inFinale && G.tw === 'cisto') { for (const p of list()) { p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; p.zam = null; p.sap = null; p.zr = null; } G.ev = []; return afterPower(); }
     const multi = active().length > 1, st = standing(), firstQ = !G.inFinale && !(G.bdone > 0);
     for (const p of list()) {
-      p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; p.duel = null; p.zam = null; p.sap = null; p.dr = null; p.zr = null;
+      p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; p.zam = null; p.sap = null; p.zr = null;
       p.lastOf = p.offers || [];
       p.offers = firstQ ? [] : offersFor(p, st.has(p.pid) ? st.get(p.pid) : 0.5, multi);
       if (p.offers.includes('copy')) { p.cpOffers = (p.cpOffers || 0) + 1; p.cpLastOff = G.bdone || 0; }
@@ -870,7 +869,6 @@ function createGame(o) {
         if (k === 'pola') p.pola = true;
         if (k === 'utjeha') p.uc = true;
         if (k === 'oklada') p.okl = p.pw.t;
-        if (k === 'duel') p.duel = p.pw.t;
         if (k === 'zamjena') p.zam = p.pw.t;
         if (k === 'sapat') p.sap = p.pw.t;
         if (k === 'copy') {
@@ -971,24 +969,7 @@ function createGame(o) {
       p.okr = { t: p.okl, w: p.ob, why: p.oq > 0 ? '' : (!mine ? 'me' : 'x') };
     }
     for (const p of list()) {
-      p.dr = null; p.zr = null;
-      if (p.duel) {
-        const X = R.get(p.duel);
-        if (X && X.pid !== p.pid) {
-          const pm = p.ans === G.q.a, xm = X.ans === G.q.a;
-          let win = 0;
-          if (pm && !xm) win = 1;
-          else if (!pm && xm) win = -1;
-          else if (pm && xm) win = p.ansMs < X.ansMs ? 1 : p.ansMs > X.ansMs ? -1 : 0;
-          if (win === 1) {
-            const amt = Math.min(300, Math.max(0, X.score));
-            X.score -= amt; p.score += amt; p.dr = { t: X.pid, w: 1, a: amt };
-          } else if (win === -1) {
-            const amt = Math.min(300, Math.max(0, p.score));
-            p.score -= amt; X.score += amt; p.dr = { t: X.pid, w: -1, a: amt };
-          } else p.dr = { t: X.pid, w: 0, a: 0 };
-        }
-      }
+      p.zr = null;
       if (p.zam) {
         const X = R.get(p.zam);
         if (X && X.pid !== p.pid && p.ans === G.q.a && X.ans !== G.q.a && X.score > 0) {
@@ -1519,7 +1500,7 @@ function createGame(o) {
   function throneStart() {
     G.throne = true; G.tq = 0; G.tieP = null; G.tieWin = null; G.tieN = 0; G.tChg = null;
     const ps = list().slice().sort((a, b) => b.score - a.score);
-    ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.trk = 0; p.tst = 0; p.tok = 0; p.mv = 0; p.lastPw = ''; p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; p.duel = null; p.zam = null; p.sap = null; p.dr = null; p.zr = null; });
+    ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.trk = 0; p.tst = 0; p.tok = 0; p.mv = 0; p.lastPw = ''; p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; p.zam = null; p.sap = null; p.zr = null; });
     G.ev = [];
     G.tq0 = Object.fromEntries(list().map((p) => [p.pid, p.score]));
     G.tLead = thLeader();
@@ -1644,7 +1625,7 @@ function createGame(o) {
   // ===================== TAVERN DIRECTOR =====================
   // Prati što se događa u partiji i povremeno pretvara zanimljive trenutke u kratki "show" (bez promjene pravila igre).
   // Sve je lokalno i determinističko iz stanja igre; pamti se samo unutar trenutne partije.
-  const PW_ACC = { oklada: 'Okladu', led: 'Led', sluz: 'Sluz', grick: 'Grickalice', bomba: 'Bombu', dupli: 'Duple bodove', pola: 'Pola-pola', stit: 'Štit', utjeha: 'Novčić utjehe', copy: 'Copy', zrcalo: 'Zrcalo', fitilj: 'Kratki fitilj', ples: 'Plesača', duel: 'Dvoboj', zamjena: 'Zamjenu', sapat: 'Tihi šapat' };
+  const PW_ACC = { oklada: 'Okladu', led: 'Led', sluz: 'Sluz', grick: 'Grickalice', bomba: 'Bombu', dupli: 'Duple bodove', pola: 'Pola-pola', stit: 'Štit', utjeha: 'Novčić utjehe', copy: 'Copy', zrcalo: 'Zrcalo', fitilj: 'Kratki fitilj', ples: 'Plesača', zamjena: 'Zamjenu', sapat: 'Tihi šapat' };
   const TD = (() => {
     let T = null;
     const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
@@ -2061,8 +2042,6 @@ function createGame(o) {
     if (p.okl && !G.inFinale && (G.ph === 'cast' || G.ph === 'question')) r.okl = p.okl;
     if (p.okr && G.ph === 'reveal') r.okr = p.okr;
     if (p.sap && !G.inFinale && G.ph === 'question') { const X = R.get(p.sap); r.sap = { t: p.sap, ch: X && X.ans >= 0 ? X.ans : -1 }; }
-    if (p.duel && !G.inFinale && (G.ph === 'cast' || G.ph === 'question')) r.duel = p.duel;
-    if (p.dr && G.ph === 'reveal') r.dr = p.dr;
     if (p.zam && !G.inFinale && (G.ph === 'cast' || G.ph === 'question')) r.zam = p.zam;
     if (p.zr && G.ph === 'reveal') r.zr = p.zr;
     return r;
@@ -2164,7 +2143,7 @@ function createGame(o) {
   }
   function privBase(pid) {
     const p = R.get(pid), ko = p && !p.bot ? oklPriv(p) : {};
-    return ko.okl || ko.okr ? Object.assign({ note: p.note }, ko) : null;
+    return ko.okl || ko.okr || ko.sap || ko.zam || ko.zr ? Object.assign({ note: p.note }, ko) : null;
   }
   function mgOn(k) { return !(G.opt && G.opt.offMg && G.opt.offMg.indexOf(k) >= 0); }
   function enabledCats() { const all = Object.keys(D.cats), off = G.opt && G.opt.off ? G.opt.off : []; const on = all.filter((c) => off.indexOf(c) < 0); return on.length >= 4 ? on : all; }

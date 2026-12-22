@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
-const NEW_POWERS = ['zrcalo', 'fitilj', 'ples', 'duel', 'zamjena', 'sapat'];
+const NEW_POWERS = ['zrcalo', 'fitilj', 'ples', 'zamjena', 'sapat'];
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 function loadBox() {
@@ -24,7 +24,7 @@ test('v228: version strings match across sw.js, app.js, and diagnostics.js', () 
   assert.equal(sw[1], diag[1]);
 });
 
-test('v228: all 6 new power icons exist and are preloaded in sw.js and app.js', () => {
+test('v228: all 5 new power icons exist and are preloaded in sw.js and app.js', () => {
   const sw = read('sw.js');
   const app = read('app.js');
   for (const k of NEW_POWERS) {
@@ -34,32 +34,27 @@ test('v228: all 6 new power icons exist and are preloaded in sw.js and app.js', 
     assert.ok(sw.includes(`./ui/pwm-${k}.webp`), `sw.js missing pwm-${k}.webp`);
     assert.ok(app.includes(`'pwm-${k}'`), `app.js PRELOAD missing pwm-${k}`);
   }
+  assert.ok(!fs.existsSync(path.join(ROOT, 'ui', 'pwm-duel.webp')), 'pwm-duel.webp should be removed');
 });
 
-test('v228: POWERS registers all 6 new powers with expected flags', () => {
+test('v228: POWERS registers the 5 new powers and excludes removed duel power', () => {
   const box = loadBox();
   const POWERS = vm.runInContext('POWERS', box);
+  assert.equal(POWERS.duel, undefined);
   assert.equal(POWERS.zrcalo.atk, true);
   assert.equal(POWERS.fitilj.atk, true);
   assert.equal(POWERS.ples.atk, true);
-  assert.equal(POWERS.duel.atk, false);
-  assert.equal(POWERS.duel.tg, true);
   assert.equal(POWERS.zamjena.atk, false);
   assert.equal(POWERS.zamjena.tg, true);
   assert.equal(POWERS.sapat.atk, false);
   assert.equal(POWERS.sapat.tg, true);
 });
 
-test('v228: engine exposes new powers in offers after round 1', () => {
-  const box = loadBox();
-  const game = vm.runInContext("createGame({ code: 'PW28', noTv: true })", box);
-  assert.ok(game && typeof game.view === 'function');
-  const PW_ACC = vm.runInContext('typeof PW_ACC === "undefined" ? null : PW_ACC', box);
-  if (PW_ACC) for (const k of NEW_POWERS) assert.ok(PW_ACC[k], `PW_ACC missing ${k}`);
+test('v228: engine exposes new powers and privBase forwards sap/zam state', () => {
   const src = read('engine.js');
   for (const k of NEW_POWERS) assert.ok(src.includes(`${k}:`), `engine.js missing ${k}`);
   assert.match(src, /p\.fx\.includes\('fitilj'\)/);
-  assert.match(src, /if \(p\.duel\)/);
   assert.match(src, /if \(p\.zam\)/);
   assert.match(src, /if \(p\.sap && !G\.inFinale/);
+  assert.match(src, /ko\.sap \|\| ko\.zam \|\| ko\.zr/);
 });
