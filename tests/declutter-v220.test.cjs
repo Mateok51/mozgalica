@@ -7,10 +7,10 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
-test('v220: PLAN i makePlan idu izravno na finale bez zasebnog Veliko finale introa', () => {
+test('v220/v227: kratki prijelazni bumper (2.8s) najavljuje finale, a duelIntro ostaje 1.2s', () => {
   const eng = read('engine.js');
-  assert.ok(!eng.includes("title: 'Veliko finale'"), 'standalone Veliko finale intro should be removed');
-  assert.match(eng, /duelIntro:\s*1\.2,/, '2-player duelIntro should be shortened to 1.2s bumper');
+  assert.match(eng, /introFinale:\s*2\.8,/, 'finale transition bumper should be 2.8s');
+  assert.match(eng, /duelIntro:\s*1\.2,/, '2-player duelIntro should stay shortened to 1.2s bumper');
 });
 
 test('v220: prazan cast i howto potvrda su zadržani prema zahtjevu korisnika', () => {

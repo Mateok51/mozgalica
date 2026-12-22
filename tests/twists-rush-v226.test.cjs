@@ -21,9 +21,8 @@ test('v226 version strings stay synchronized across sw.js, app.js, and diagnosti
   const app = read('app.js').match(/home-ver">v(\d+)</);
   const diag = read('diagnostics.js').match(/webVersion:\s*'(\d+)'/);
   assert.ok(sw && app && diag, 'version strings must exist');
-  assert.equal(sw[1], '226');
-  assert.equal(app[1], '226');
-  assert.equal(diag[1], '226');
+  assert.equal(sw[1], app[1]);
+  assert.equal(sw[1], diag[1]);
 });
 
 test('v226: twists and rush default ON, toggle cleanly in lobby, and expose UI controls', () => {
