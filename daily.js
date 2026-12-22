@@ -429,7 +429,7 @@
     const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
     const x = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2));
     const below = r.bottom + 10 + h < innerHeight;
-    t.style.left = x + 'px'; t.style.top = (below ? r.bottom + 8 : r.top - h - 8) + 'px';
+    t.style.left = x + 'px'; t.style.top = Math.max(10, Math.min(innerHeight - h - 10, below ? r.bottom + 8 : r.top - h - 8)) + 'px';
     t.style.setProperty('--ax', (r.left + r.width / 2 - x) + 'px'); t.classList.add(below ? 'dn' : 'up');
     tipT = setTimeout(hideTip, Math.min(9000, 3000 + text.length * 45));
   }
