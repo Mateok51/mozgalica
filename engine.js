@@ -36,7 +36,7 @@ const CFG = {
   chal: null, varMax: 2,
   // Smart Game Director (raspored, nikad ishod): udio mini-igara u regularnom dijelu, početak bez posebnih bitaka (udio),
   // najviše posebnih u zadnjih fcLast, broj posebnih bitaka, pomak izazova unutar runde, slabije ponavljanje iste skupine/vrste, težine vrsta
-  sgd: { on: true, share: 0.3, open: 0.2, finalMax: 1, varMin: 1, varMax: 2, moveChal: 0.5, sameCat: 0.35, sameType: 0.1,
+  sgd: { on: true, share: 0.3, open: 0.2, finalMax: 1, varMin: 1, varMax: 2, moveChal: 0, sameCat: 0.35, sameType: 0.1,
     w: { who: 1, emoji: 1, order: 1, hilo: 1, sort: 1, link: 1, blitz: 1, maj: 1, uljez: 1, est: 1, god: 1, svitak: 1 },
     // manje društvo (manje od crowdMin živih igrača): češće igre koje rade i u dvoje
     small: { who: 2, est: 2, god: 2, hilo: 2, svitak: 2 } },
@@ -47,7 +47,7 @@ const CFG = {
   // posljednji poziv: koliko zadnjih običnih pitanja prije piramide krčma prati utrku prema piramidi
   fcLast: 3,
   // Krčmarovo prijestolje: broj pitanja, najveći bodovi po pitanju (zadnje), ulozi, trajanje uvoda / odluke, najviše pitanja za izjednačenje
-  thN: 5, thMax: 1500, thStake: [0, 0.1, 0.25, 0.5], thCap: [0.25, 0.25, 0.5, 0.5, 0.5], tstart: 8, tbet: 15, thTieMax: 3,
+  thN: 5, thMax: 1500, thMaxByQ: [1000, 1250, 1500, 1500, 2000], thStake: [0, 0.1, 0.25, 0.5, 0.75], thCap: [0.25, 0.25, 0.5, 0.5, 0.75], tstart: 8, tbet: 15, thTieMax: 3,
   // Krčmar 2.0: sigurnosna granica čekanja na ploči bodova (s)
   kr: { wait: 45,
     // izazov vođi: od kojeg odigranog pitanja, najmanji zaostatak, vrijeme za odluku (s), ulozi, obrana krune, trajanje konopa (s), prednost za pobjedu prije kraja
@@ -67,29 +67,33 @@ const FLAGS = {
 };
 
 const PLAN = [
-  { t: 'intro', title: 'Runda 1', sub: 'Glasajte za kategoriju i bacajte moći!' },
+  { t: 'intro', title: 'Runda 1 · Zagrijavanje', sub: 'Osnovne moći · Bodovi ×1', r: 1, mult: 1 },
   { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
   { t: 'challenge' },
-  { t: 'intro', title: 'Runda 2', sub: 'Tri nova pitanja' }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
+  { t: 'intro', title: 'Runda 2 · Zaplet', sub: 'Sve taktičke moći · Bodovi ×1,25', r: 2, mult: 1.25 }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
   { t: 'challenge' },
-  { t: 'intro', title: 'Runda 3', sub: 'Zadnja prilika za bodove prije finala' }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
+  { t: 'intro', title: 'Runda 3 · Završni zalet', sub: 'Zadnja prilika pred finale · Bodovi ×1,5', r: 3, mult: 1.5 }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
   { t: 'finale' },
 ];
-// Trajanje partije: runde (r), obična pitanja po rundi (q), posebni izazovi (c, nakon prvih c rundi) i prilagodbe mehanika.
-// Standardna nema prilagodbi: raspored i pravila su točno dosadašnji. Pojedinačni timeri, bodovanje, moći i mini-igre se ne mijenjaju.
+// Trajanje partije: runde (r), obična pitanja po rundi (q), posebni izazovi (c, nakon prvih c rundi), množitelji bodova po rundi i prilagodbe mehanika.
 const LENS = {
-  brza: { r: 2, q: 2, c: 1, fcLast: 2, sgd: { varMin: 0, varMax: 1 },
-    kr: { chFrom: 2 } },
-  std: { r: 3, q: 3, c: 2 },
-  duga: { r: 4, q: 4, c: 3, sgd: { varMin: 2, varMax: 3 },
-    kr: { chFrom: 7 } },
+  brza: { r: 2, q: 2, c: 1, mults: [1, 1.5], fcLast: 2, sgd: { varMin: 0, varMax: 1 },
+    kr: { chFrom: 2, chGap: 700 } },
+  std: { r: 3, q: 3, c: 2, mults: [1, 1.25, 1.5] },
+  duga: { r: 4, q: 4, c: 3, mults: [1, 1.25, 1.5, 1.75], sgd: { varMin: 2, varMax: 3 },
+    kr: { chFrom: 7, chGap: 1000 } },
 };
+const ROUND_BASIC_POWERS = new Set(['led', 'sluz', 'pola', 'stit', 'utjeha']);
+const CHAL_TIER = { sort: 1, link: 1, order: 1, hilo: 2, maj: 2, blitz: 3 };
 const NUM_W = ['', 'Jedno', 'Dva', 'Tri', 'Četiri', 'Pet'];
+const fmtMult = (m) => '×' + String(m).replace('.', ',');
 function makePlan(k) {
-  const L = LENS[k] || LENS.std, out = [];
+  const L = LENS[k] || LENS.std, mults = L.mults || [1, 1.25, 1.5], out = [];
   for (let r = 1; r <= L.r; r++) {
-    const sub = r === 1 ? 'Glasajte za kategoriju i bacajte moći!' : r === L.r ? 'Zadnja prilika za bodove prije finala' : (NUM_W[L.q] || L.q) + ' nova pitanja';
-    out.push({ t: 'intro', title: 'Runda ' + r, sub });
+    const mult = mults[r - 1] != null ? mults[r - 1] : mults[mults.length - 1];
+    const tag = r === 1 ? 'Zagrijavanje' : r === L.r ? 'Završni zalet' : r === 2 ? 'Zaplet' : 'Ubrzanje';
+    const sub = r === 1 ? 'Osnovne moći · Bodovi ' + fmtMult(mult) : r === L.r ? 'Zadnja prilika pred finale · Bodovi ' + fmtMult(mult) : r === 2 ? 'Sve taktičke moći · Bodovi ' + fmtMult(mult) : 'Visoki ulozi · Bodovi ' + fmtMult(mult);
+    out.push({ t: 'intro', title: 'Runda ' + r + ' · ' + tag, sub, r, mult });
     for (let i = 0; i < L.q; i++) out.push({ t: 'battle' });
     if (r <= L.c && r < L.r) out.push({ t: 'challenge' });
   }
@@ -188,7 +192,7 @@ function createGame(o) {
     // načinske vrijednosti preko zadanih, a ono što test/poziv izričito zada (o.cfg) ima prednost po ključu
     cfg.sgd = L.sgd ? Object.assign({}, CFG.sgd, L.sgd, oc.sgd || {}) : CB.sgd;
     cfg.kr = L.kr ? Object.assign({}, CFG.kr, L.kr, oc.kr || {}) : CB.kr;
-    G.nr = planBase.filter((it) => it.t === 'intro' && /^Runda \d+$/.test(it.title)).length || 1;
+    G.nr = planBase.filter((it) => it.t === 'intro' && /^Runda \d+/.test(it.title)).length || 1;
   }
   const D = o.data || DATA;
   const now = o.now || (() => Date.now());
@@ -603,11 +607,11 @@ function createGame(o) {
 
   function start() {
     if (G.ph !== 'lobby' || active().length < 1) return;
-    for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.uc = false; p.ub = 0; }
+    for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.uc = false; p.ub = 0; p.streak = 0; p.stBonus = 0; }
     for (const k in G.used) G.used[k].clear();
     seedHistory();
     G.catRec = [];
-    G.pi = -1; G.qn = 0; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
+    G.pi = -1; G.qn = 0; G.rnd = 1; G.rmult = 1; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
     G.bn = -1;
     applyLen(G.opt.len);
     const nb = plan.filter((it) => it.t === 'battle').length;
@@ -682,18 +686,21 @@ function createGame(o) {
     G.chal = [];
     for (const sl of slots) {
       if (sl.k === 'C') {
-        const c = pool.filter((k) => !G.chal.includes(k)); const k = pick(c.length ? c : pool.length ? pool : ['sort']);
+        const c = pool.filter((k) => !G.chal.includes(k));
+        const k = pick(c.length ? c : pool.length ? pool : ['sort']);
         G.chal.push(k); used[k] = (used[k] || 0) + 1; last = k;
       } else if (chosen.includes(sl.bn) && vars.length) {
         const k = pick(vars); G.qvAt.set(sl.bn, k); used[k] = (used[k] || 0) + 1; last = k;
       }
     }
+    // Uvijek poredaj odabrane izazove od mirnijeg prema adrenalinskom (npr. sort/link -> hilo/maj -> blitz)
+    if (G.chal.length > 1) G.chal.sort((a, b) => (CHAL_TIER[a] || 2) - (CHAL_TIER[b] || 2));
   }
   function next() {
     G.pi += 1;
     const it = plan[G.pi];
     if (!it) return finish();
-    if (it.t === 'intro') { G.intro = { t: it.title, sub: it.sub }; G.rl = it.title; return setPhase('intro', cfg.intro); }
+    if (it.t === 'intro') { if (it.r) G.rnd = it.r; if (it.mult) G.rmult = it.mult; G.intro = { t: it.title, sub: it.sub }; G.rl = it.title; return setPhase('intro', cfg.intro); }
     if (it.t === 'battle') return startVote();
     if (it.t === 'sort') return startSort();
     if (it.t === 'link') return startLink();
@@ -765,7 +772,8 @@ function createGame(o) {
   }
   function offersFor(p, t, multi) {
     // u finalu (točno/netočno) pola-pola i grickalice nemaju smisla
-    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada' || k === 'stit'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && !copyEligible(p)));
+    const round1Basic = !fixedPlan && !G.inFinale && (G.rnd || 1) === 1;
+    let pool = (multi ? POWER_KEYS : BUFF_KEYS).filter((k) => (!round1Basic || ROUND_BASIC_POWERS.has(k)) && !(G.inFinale && (k === 'utjeha' || (G.throne ? k === 'oklada' : k === 'pola' || k === 'grick' || k === 'oklada' || k === 'stit'))) && !(k === 'oklada' && !multi) && !(k === 'copy' && !copyEligible(p)));
     // Posljednja korištena moć rjeđe se ponavlja; dupli i štit se nikad ne nude dva puta zaredom.
     const wf = (k) => powerWeight(k, t, p) * (k === p.lastPw ? (k === 'dupli' || k === 'stit' ? 0 : 0.2) : 1) * (k === 'oklada' && (p.lastOf || []).includes('oklada') ? 0 : 1);
     // Piramida nema štita (odbijanac bi kažnjavao one koji jure vrh); vodeći i tko je pri vrhu tamo nemaju osobnu moć.
@@ -901,11 +909,14 @@ function createGame(o) {
     for (const p of list()) {
       p.ch = p.ans;
       if (p.ans >= 0) G.q.cnt[p.ans]++;
+      const rmult = !fixedPlan ? (G.rmult || 1) : 1;
       if (p.ans === G.q.a) {
         const ratio = Math.min(1, Math.max(0, 1 - p.ansMs / G.dur));
-        p.gained = Math.round(500 + 500 * ratio) * (p.dbl ? 2 : 1);
+        p.streak = (p.streak || 0) + 1;
+        p.stBonus = !fixedPlan ? (p.streak === 3 ? 150 : p.streak >= 4 ? 250 : 0) : 0;
+        p.gained = Math.round((500 + 500 * ratio) * rmult) * (p.dbl ? 2 : 1) + p.stBonus;
         p.score += p.gained;
-      } else p.gained = 0;
+      } else { p.streak = 0; p.stBonus = 0; p.gained = 0; }
       // Utjeha nije točan odgovor ni osnovna nagrada za pitanje.
       p.ub = p.uc && p.ans >= 0 && p.ans !== G.q.a ? 350 : 0;
       p.score += p.ub;
@@ -1466,7 +1477,7 @@ function createGame(o) {
     if (tie) { for (const p of list()) if (!G.tieP.includes(p.pid)) p.done = true; }
   }
   function scoreThrone() {
-    const max = cfg.thMax, before = paceSnap(), lead0 = G.tLead;
+    const max = (cfg.thMaxByQ && cfg.thMaxByQ[Math.max(0, (G.tq || 1) - 1)]) || cfg.thMax, before = paceSnap(), lead0 = G.tLead;
     G.q.cnt = [0, 0, 0, 0];
     for (const p of list()) {
       p.ch = p.ans; if (p.ans >= 0) G.q.cnt[p.ans]++;
@@ -1523,8 +1534,10 @@ function createGame(o) {
     const allowed = cfg.thStake.map((v, i) => i).filter((i) => cfg.thStake[i] <= cap), top = allowed[allowed.length - 1];
     if (!lead || b.score <= 0 || !top) return 0;
     if (b === lead) { const r = Math.random(); return r < 0.4 ? 0 : r < 0.8 ? Math.min(1, top) : Math.min(2, top); }
-    const left = Math.max(1, cfg.thN - G.tq + 1), need = (lead.score - b.score) / (left * cfg.thMax * 0.9 + b.score * cap * 0.5 + 1);
+    const left = Math.max(1, cfg.thN - G.tq + 1), qmax = (cfg.thMaxByQ && cfg.thMaxByQ[Math.max(0, (G.tq || 1) - 1)]) || cfg.thMax;
+    const need = (lead.score - b.score) / (left * qmax * 0.9 + b.score * cap * 0.5 + 1);
     const r = Math.random();
+    if (left === 1 && lead.score > b.score) return r < 0.78 ? top : Math.max(0, top - 1);
     if (need > 0.7) return r < 0.7 ? top : Math.max(0, top - 1);
     if (need > 0.35) return r < 0.6 ? Math.max(0, top - 1) : Math.min(2, top);
     return r < 0.3 ? 0 : Math.min(1, top);
@@ -1547,7 +1560,7 @@ function createGame(o) {
     clear();
     for (const [id, p] of R) if (!p.on) R.delete(id);
     for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.done = false; p.uc = false; p.ub = 0; }
-    G.ph = 'lobby'; G.s += 1; G.pi = -1; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.rl = ''; G.leg = null; G.crownWin = null; TD.reset(); krReset();
+    G.ph = 'lobby'; G.s += 1; G.pi = -1; G.rnd = 1; G.rmult = 1; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.rl = ''; G.leg = null; G.crownWin = null; TD.reset(); krReset();
     onChange();
   }
   function skip() { if (SKIPPABLE[G.ph]) endPhase(); }
@@ -1981,7 +1994,7 @@ function createGame(o) {
     const ps = active().slice().sort((a, b) => b.score - a.score);
     if (ps.length < 2) return;
     const forced = G.scn && G.scn.k === 'challenge';
-    let B = ps[0], A = ps[ps.length - 1];
+    let B = ps[0], A = ps.slice(1).reverse().find((p) => !p.bot && B.score - p.score >= K.chGap) || null;
     if (forced) { A = R.get(G.scn.pid); B = ps[0] !== A ? ps[0] : ps[1]; }
     if (!A || A.bot || A === B || (!forced && B.score - A.score < K.chGap)) return;
     if (forced) G.scn = null;

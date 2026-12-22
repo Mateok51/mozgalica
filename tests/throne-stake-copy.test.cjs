@@ -18,7 +18,7 @@ test('throne: the theme is shown before the stake and the question stays hidden 
     const v = g.view();
     assert.equal(typeof v.th.cat, 'string');
     assert.equal(v.q, undefined, 'No question text or options during the stake phase');
-    assert.deepEqual(Array.from(v.th.stk), [0, 0.1, 0.25, 0.5]);
+    assert.deepEqual(Array.from(v.th.stk), [0, 0.1, 0.25, 0.5, 0.75]);
     assert.equal(v.th.cap, 0.25, 'First questions allow at most 25 %');
     assert.equal(g.setInput('a', { s: g._G.s, r: 3 }), false, '50 % is not allowed on question 1');
     assert.equal(g.setInput('a', { s: g._G.s, r: 7 }), false);
@@ -32,7 +32,7 @@ test('throne: the theme is shown before the stake and the question stays hidden 
   } finally { g.stop(); }
 });
 
-test('throne: a correct answer wins the stake 1:1, a wrong one loses it, and every question is worth the same', () => {
+test('throne: a correct answer wins the stake 1:1, a wrong one loses it, and question 1 is worth 1000', () => {
   const g = mk(['a', 'b', 'c']);
   try {
     g._p('a').score = 10000; g._p('b').score = 8000; g._p('c').score = 4000;
@@ -43,20 +43,20 @@ test('throne: a correct answer wins the stake 1:1, a wrong one loses it, and eve
     Object.assign(g._p('a'), { ans: right, ansMs: 0 }); Object.assign(g._p('b'), { ans: wrong, ansMs: 0 }); Object.assign(g._p('c'), { ans: right, ansMs: 0 });
     g._endPhase();
     assert.equal(g._G.ph, 'reveal');
-    assert.equal(g._p('a').score, 10000 + 1500 + 2500);
+    assert.equal(g._p('a').score, 10000 + 1000 + 2500);
     assert.equal(g._p('b').score, 8000 - 2000);
-    assert.equal(g._p('c').score, 4000 + 1500);
+    assert.equal(g._p('c').score, 4000 + 1000);
     const v = g.view();
     assert.equal(v.P.find((p) => p.id === 'a').br, 2500);
     assert.equal(v.P.find((p) => p.id === 'b').ts, 2000, 'Stakes are public once the answer is revealed');
   } finally { g.stop(); }
 });
 
-test('throne: later questions allow up to 50 %, the last one is not worth double, and there are no powers', () => {
+test('throne: later questions escalate points and stake caps up to 75 % on question 5', () => {
   const g = mk(['a', 'b', 'c']);
   try {
     g._throneStart(); toPhase(g, 'tbet');
-    const seen = [];
+    const seen = [], expectedMax = [1000, 1250, 1500, 1500, 2000];
     for (let q = 1; q <= 5; q++) {
       if (q > 1) toPhase(g, 'tbet');
       assert.equal(g.view().th.q, q);
@@ -65,10 +65,10 @@ test('throne: later questions allow up to 50 %, the last one is not worth double
       toPhase(g, 'question');
       for (const id of ['a', 'b', 'c']) Object.assign(g._p(id), { ans: g._G.q.a, ansMs: 0 });
       g._endPhase();
-      assert.equal(g._p('a').gained, 1500, 'every throne question is worth at most ' + 1500);
+      assert.equal(g._p('a').gained, expectedMax[q - 1], 'throne q' + q + ' max ' + expectedMax[q - 1]);
       if (q === 5) break;
     }
-    assert.deepEqual(seen, [0.25, 0.25, 0.5, 0.5, 0.5]);
+    assert.deepEqual(seen, [0.25, 0.25, 0.5, 0.5, 0.75]);
     assert.equal(context.CFG.thLast, undefined);
   } finally { g.stop(); }
 });
@@ -150,7 +150,7 @@ test('throne: a player with no points stakes nothing but still earns points for 
     assert.equal(g._p('c').tst, 0);
     for (const id of ['a', 'b', 'c']) Object.assign(g._p(id), { ans: g._G.q.a, ansMs: 0 });
     g._endPhase();
-    assert.equal(g._p('c').score, 1500);
+    assert.equal(g._p('c').score, 1000);
   } finally { g.stop(); }
 });
 
@@ -158,7 +158,7 @@ test('copy: offered to everyone whose category vote lost, but limited per player
   const mkVote = (bdone = 5) => {
     const g = mk(['a', 'b', 'c', 'd']);
     ['a', 'b', 'c', 'd'].forEach((id, k) => { g._p(id).score = [9000, 6000, 4000, 2000][k]; });
-    Object.assign(g._G, { ph: 'vote', s: 10, bdone, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
+    Object.assign(g._G, { ph: 'vote', s: 10, rnd: 2, bdone, cats: Object.keys(context.DATA.cats).slice(0, 4), cw: 0, endsAt: Date.now() + 10000 });
     g._p('a').vote = 1; g._p('b').vote = 1; g._p('c').vote = 0; g._p('d').vote = -1;
     return g;
   };
