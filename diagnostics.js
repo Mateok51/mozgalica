@@ -40,7 +40,7 @@
     try { if (typeof navigator.onLine === 'boolean') online = navigator.onLine; } catch (e) {}
     return {
       format: 1,
-      webVersion: '217',
+      webVersion: '218',
       environment: android ? 'android' : 'web',
       online,
       events: events.map(event => Object.assign({}, event)),
