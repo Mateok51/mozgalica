@@ -20,9 +20,8 @@ test('v228: version strings match across sw.js, app.js, and diagnostics.js', () 
   const app = read('app.js').match(/home-ver">v(\d+)</);
   const diag = read('diagnostics.js').match(/webVersion:\s*'(\d+)'/);
   assert.ok(sw && app && diag, 'version strings missing');
-  assert.equal(sw[1], '228');
-  assert.equal(app[1], '228');
-  assert.equal(diag[1], '228');
+  assert.equal(sw[1], app[1]);
+  assert.equal(sw[1], diag[1]);
 });
 
 test('v228: all 6 new power icons exist and are preloaded in sw.js and app.js', () => {
