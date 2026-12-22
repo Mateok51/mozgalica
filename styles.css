@@ -669,6 +669,7 @@
   .tv .timer { --h: 36px; }
   .timer > div { height: calc(var(--h) * 0.44); margin: calc(var(--h) * 0.28) 0 0 0; border-radius: 99px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 2px rgba(0, 0, 0, 0.35);
     background: #5f7f3a linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.12)); transition: width 0.12s linear, background-color 0.8s ease; animation: none; filter: none; }
+  .daily-screen .timer > div { transition-duration: 0.22s; }
   .timer > div[data-lv="a"] { background-color: #b07a2c; }
   .timer > div[data-lv="r"] { background-color: #8e3426; }
   .timer.urgent > div { animation: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 2px rgba(0, 0, 0, 0.35); background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.12)); }

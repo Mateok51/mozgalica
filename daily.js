@@ -495,7 +495,7 @@
 
 
   // ---------- sat ----------
-  function startClock() { if (!clock) clock = setInterval(tickClock, 100); }
+  function startClock() { if (!clock) clock = setInterval(tickClock, 200); }
   function stopClock() { if (clock) { clearInterval(clock); clock = 0; } }
   function tickClock() {
     if (!active()) return stopClock();
