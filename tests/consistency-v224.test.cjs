@@ -42,4 +42,8 @@ test('v224 unifies legacy UI assets and removes dead files', () => {
     assert.ok(!fs.existsSync(path.join(root, dead)), `${dead} should be deleted`);
     assert.ok(!css.includes(dead), `${dead} should not be referenced in styles.css`);
   }
+  const app = read('app.js');
+  for (const name of ["'panel'", "'rosette1'", "'rosette2'", "'rosette3'", "'ans-blue'", "'ans-green'", "'ans-red'", "'btn3-red'"]) {
+    assert.ok(!app.includes(name), `${name} should not be preloaded in app.js`);
+  }
 });
