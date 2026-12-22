@@ -4101,7 +4101,7 @@ body:has(#app.phone .lg-wrap) #app.phone + .audio-controls { visibility: hidden;
 .lob-set-card .lob-set-t { box-sizing: border-box; align-self: center; min-width: 220px; margin: 0 auto 2px; padding: 13px 10px 11px; border: 0 solid transparent; border-width: 0 30px;
   border-image: url("ui/lob-title.webp") 0 100 0 100 fill / 0 30px / 0 stretch; font: 400 1.25rem/1 var(--font-display); text-transform: uppercase; text-align: center; white-space: nowrap; color: #fbecc8; text-shadow: 0 2px 0 #3a1e08, 0 0 2px #3a1e08; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
 #app.phone .lob.waiting-room .lob-set-card .lob-settings, #app .lob-set-card .lob-settings { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain; border: 0; border-image: none; background: none; filter: none; padding: 0 2px; }
-body:has(#app .lob-set-ov, #app .inv-modal, #app .lg-wrap, .inv-modal) .audio-controls { visibility: hidden; }
+body:has(> .inv-modal, #app .inv-modal, #app .lg-wrap) .audio-controls { visibility: hidden; }
 /* v169: u sobi lik u kružiću odzumiran (glava i ramena umjesto samo lica) */
 span.mini:not(.dl-em) .av { --zo: 1.75; width: calc(100% / (var(--hs, 1) * var(--zo))); left: calc(50% - var(--hx, 0.5) * 100% / (var(--hs, 1) * var(--zo))); top: calc(50% - (var(--hy, 0.5) + 0.13) * 100% / (var(--hs, 1) * var(--zo))); }
 /* v169: na otkrivanju ploča ostaje s kategorijom (bez natpisa „Rezultat”) */
