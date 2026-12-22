@@ -54,7 +54,7 @@ const CFG = {
     chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40,
     // oklada publike: ostali igrači za vrijeme najave biraju pobjednika (besplatno); pogodak donosi crowdBonus
     crowdBonus: 150 },
-  duelIntro: 2.6, duelBet: 5.5, duelRes: 3.5,
+  duelIntro: 1.2, duelBet: 5.5, duelRes: 3.5,
   // Uljez i Što misli većina trebaju barem toliko živih igrača (botovi se ne broje)
   crowdMin: 4,
 };
@@ -73,7 +73,7 @@ const PLAN = [
   { t: 'intro', title: 'Runda 2', sub: 'Tri nova pitanja' }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
   { t: 'challenge' },
   { t: 'intro', title: 'Runda 3', sub: 'Zadnja prilika za bodove prije finala' }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
-  { t: 'intro', title: 'Veliko finale', sub: 'Utrka do vrha piramide' }, { t: 'finale' },
+  { t: 'finale' },
 ];
 // Trajanje partije: runde (r), obična pitanja po rundi (q), posebni izazovi (c, nakon prvih c rundi) i prilagodbe mehanika.
 // Standardna nema prilagodbi: raspored i pravila su točno dosadašnji. Pojedinačni timeri, bodovanje, moći i mini-igre se ne mijenjaju.
@@ -95,7 +95,7 @@ function makePlan(k) {
   }
   // više izazova nego međurundi (ne događa se u zadanim načinima): ostatak prije zadnje runde
   for (let n = out.filter((x) => x.t === 'challenge').length; n < L.c; n++) out.splice(out.map((x) => x.title).lastIndexOf('Runda ' + L.r), 0, { t: 'challenge' });
-  out.push({ t: 'intro', title: 'Veliko finale', sub: 'Utrka do vrha piramide' }, { t: 'finale' });
+  out.push({ t: 'finale' });
   return out;
 }
 
@@ -2193,7 +2193,7 @@ function createGame(o) {
     if (ph === 'intro') v.it = G.intro;
     if (bsOn() && G.ph !== 'lobby') v.bs = 1;
     if (ph === 'vote' || ph === 'voteResult') { v.cats = G.cats; if (G.imgR) v.ir = 1; }
-    if (ph === 'voteResult') { v.cw = G.cw; v.tie = G.tie; if (G.tb) { v.tb = G.tb; v.rd = Math.round(cfg.roul * 1000); } }
+    if (ph === 'voteResult') { v.cw = G.cw; v.tie = G.tie; v.nextPw = G.bdone > 0 ? 1 : 0; if (G.tb) { v.tb = G.tb; v.rd = Math.round(cfg.roul * 1000); } }
     if (ph === 'question' || ph === 'reveal' || ph === 'fq' || ph === 'fr') {
       v.q = { c: G.q.c, t: G.q.t, o: G.q.o, n: G.qn };
       if (G.q.img && (ph === 'question' || ph === 'reveal')) v.q.img = G.q.img;

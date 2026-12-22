@@ -130,7 +130,7 @@ const G = ':not(.scene-ghost-box *):not(#modal-ghost *)';
         // Tko sam ja? iz 4. traga je djelomično (🟨), sve ostalo točno
         assert.equal(sq, (first.k === 'who' ? '🟨' : '🟩') + '🟩🟩🟩🟩', 'rezultat ' + sq);
         // Moja krčma: samo ja (bez prijatelja), titula i napredak
-        assert.ok((await p.textContent('.dl-lb.me')).includes('Tester ' + vp.width) && (await p.textContent('.dl-lb.me')).includes('Šegrt'));
+        assert.ok((await p.textContent('.dl-lb.me')).includes('Tester ' + vp.width));
         { const tl = await p.textContent('.dl-title'); assert.ok(tl.includes('Šegrt') && !/Još \d+/.test(tl), tl); }
         // titula: objašnjenje tek na dodir (oblačić), bez teksta ispod trake
         await p.click('.dl-title'); { const tp = await p.textContent('#dlTip'); assert.ok(/još \d+ do Perača vrčeva/.test(tp), tp); }

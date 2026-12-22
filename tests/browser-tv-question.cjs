@@ -87,7 +87,7 @@ function state(opts, ph, answered = []) {
       assert.ok(text.includes('Odgovorilo 1/6') && text.includes('Prvi: Suigrac'), 'TV names who answered first: ' + text);
       await p.evaluate((d) => testUI(d, true), state({}, 'question', ['two', 'one', 'p3', 'p4'])); await p.waitForTimeout(300);
       text = await p.locator('.tv-wait').innerText();
-      assert.ok(text.includes('Odgovorilo 4/6') && text.includes('Čeka se: DuljeIme1235 i DuljeIme1236'), 'TV names the last two: ' + text);
+      assert.ok(text.includes('Odgovorilo 4/6') && !text.includes('Čeka se:'), 'TV counts answers without duplicating names: ' + text);
       const h1 = await p.locator('.tv-wait').evaluate((e) => e.getBoundingClientRect().height);
       assert.ok(Math.abs(h1 - h0) < 1, 'the waiting strip keeps its height');
       const f = await fits(p); assert.ok(!f.scroll && !f.wide, 'TV page fits');
