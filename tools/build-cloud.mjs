@@ -41,6 +41,7 @@ for (const f of ['styles.css', 'app.js', 'engine.js', 'diagnostics.js', 'season.
   await writeFile(p, code);
 }
 let index = await readFile(path.join(out, 'index.html'), 'utf8');
+if (!/connect-src [^;]+;/.test(index)) throw new Error('CSP connect-src directive missing from HTML');
 index = index.replace(/connect-src [^;]+;/, "connect-src 'self' wss://*.workers.dev;");
 await writeFile(path.join(out, 'index.html'), index);
 if (!index.includes('runtime-config.js') || !index.includes('cloud-transport.js')) throw new Error('Cloud transport missing from HTML');

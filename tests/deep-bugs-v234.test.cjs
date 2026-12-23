@@ -17,13 +17,16 @@ function mkGame(n = 5, opts = {}) {
   return g;
 }
 
-test('v234 version sync across sw.js, app.js, and diagnostics.js', () => {
+test('v234+ version sync across sw.js, app.js, and diagnostics.js', () => {
   const sw = read('sw.js');
   const app = read('app.js');
   const diag = read('diagnostics.js');
-  assert.equal((sw.match(/const CACHE = 'mozgalica-v(\d+)';/) || [])[1], '234');
-  assert.equal((app.match(/class="home-ver">v(\d+)</) || [])[1], '234');
-  assert.equal((diag.match(/webVersion: '(\d+)'/) || [])[1], '234');
+  const swVer = (sw.match(/const CACHE = 'mozgalica-v(\d+)';/) || [])[1];
+  const appVer = (app.match(/class="home-ver">v(\d+)</) || [])[1];
+  const diagVer = (diag.match(/webVersion: '(\d+)'/) || [])[1];
+  assert.ok(Number(swVer) >= 234, `expected >= 234, got ${swVer}`);
+  assert.equal(appVer, swVer);
+  assert.equal(diagVer, swVer);
 });
 
 test('privBase forwards p.note without active okl/okr/sap and view() hides e.of and e.h', () => {

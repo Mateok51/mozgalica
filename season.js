@@ -54,8 +54,9 @@
   }
   function list() { return ORDER.map(function (k) { var s = SEASONS[k]; return { key: k, label: s.label, icon: s.icon, kind: s.kind }; }); }
 
-  var win = null, store = null, explicit = false;
+  var win = null, store = null, memPref = null, explicit = false;
   function getPref() {
+    if (memPref) return memPref;
     var v = ''; try { v = (store && store.getItem('mz_season')) || ''; } catch (e) {}
     return v === 'off' || SEASONS[v] ? v : 'auto';
   }
@@ -102,16 +103,19 @@
     if (doc.body) mount(); else doc.addEventListener('DOMContentLoaded', mount);
     return key;
   }
+  function savePref(v) {
+    memPref = v;
+    try { if (store) { if (v === 'auto') store.removeItem('mz_season'); else store.setItem('mz_season', v); memPref = null; } } catch (e) {}
+  }
   function set(pref) {                       // 'auto' | 'off' | ključ teme; pamti se po uređaju
-    var v = pref === 'off' || SEASONS[pref] ? pref : 'auto';
-    try { if (store) { if (v === 'auto') store.removeItem('mz_season'); else store.setItem('mz_season', v); } } catch (e) {}
+    savePref(pref === 'off' || SEASONS[pref] ? pref : 'auto');
     return apply();
   }
   function start(w) {
-    win = w; store = null;
+    win = w; store = null; memPref = null;
     try { store = w.localStorage; } catch (e) {}
     var q = ''; try { q = new URLSearchParams(w.location.search).get('sezona') || ''; } catch (e) {}
-    try { if (q && store) { if (q === 'auto') store.removeItem('mz_season'); else if (q === 'off' || SEASONS[q]) store.setItem('mz_season', q); } } catch (e) {}
+    if (q === 'auto' || q === 'off' || SEASONS[q]) savePref(q);
     return apply();
   }
   function autoLabel(now) { var k = auto(now || new Date()); return SEASONS[k].label; }

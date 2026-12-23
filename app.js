@@ -269,7 +269,7 @@
     let preloaded = false;
     const bufs = {}, loading = {};
     function load(n) {
-      if (loading[n] || AUDIO_FILES.indexOf(n) < 0) return;
+      if (loading[n] || bufs[n] === null || AUDIO_FILES.indexOf(n) < 0) return;
       const c = ac(); if (!c || !window.fetch || location.protocol === 'file:') return;
       loading[n] = 1;
       fetch('audio/' + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => new Promise((ok, no) => c.decodeAudioData(ab, ok, no)))
@@ -291,7 +291,7 @@
           const now = performance.now(); if (now - (lastAt[n] || -1e9) < 60) return; lastAt[n] = now; serial++;
           const f = fileOf(n);
           if (f && bufs[f] && playBuf(f)) return;
-          if (f) load(f);
+          if (f && bufs[f] !== null) load(f);
           const k = P[n] ? n : ALIAS[n];
           if (k && P[k]) P[k](a);
         } catch (e) {}
@@ -430,14 +430,19 @@
         next += S16; step++;
       }
     }
-    let mbuf = null, mload = false, msrc = null, mgain = null;
+    let mbuf = null, mload = false, mFail = false, msrc = null, mgain = null, mStopTimer = 0, mFading = null;
     function loadMusic(c) {
-      if (mload || !window.fetch || location.protocol === 'file:') return; mload = true;
+      if (mload || mFail || mbuf || !window.fetch || location.protocol === 'file:') return; mload = true;
       fetch('audio/music.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => new Promise((ok, no) => c.decodeAudioData(ab, ok, no)))
-        .then((b) => { mbuf = b; if (playing) { stopSynth(); startBuf(c); } }).catch(() => { mload = false; });
+        .then((b) => { mbuf = b; if (playing) { stopSynth(); startBuf(c); } }).catch(() => { mload = false; mFail = true; });
     }
     function stopSynth() { clearInterval(timer); timer = null; if (gain) { const c = SFX.ctx(); if (c) gain.gain.setTargetAtTime(0, c.currentTime, 0.3); } }
+    function stopFading() {
+      if (mStopTimer) { clearTimeout(mStopTimer); mStopTimer = 0; }
+      if (mFading) { try { mFading.stop(); } catch (e) {} mFading = null; }
+    }
     function startBuf(c) {
+      stopFading();
       if (!mgain) { mgain = c.createGain(); mgain.gain.value = 0; mgain.connect(c.destination); }
       if (msrc) { try { msrc.stop(); } catch (e) {} }
       msrc = c.createBufferSource(); msrc.buffer = mbuf; msrc.loop = true; msrc.connect(mgain); msrc.start();
@@ -449,8 +454,9 @@
       if (play && c && c.state === 'running' && !playing && mbuf) { playing = true; startBuf(c); return; }
       if (!play && playing && msrc) {
         playing = false; const cc = SFX.ctx(); const src = msrc; msrc = null;
-        if (cc && mgain) mgain.gain.setTargetAtTime(0, cc.currentTime, 0.2);
-        setTimeout(() => { try { src.stop(); } catch (e) {} }, 900);
+        stopFading(); mFading = src;
+        if (cc && mgain) { mgain.gain.cancelScheduledValues(cc.currentTime); mgain.gain.setTargetAtTime(0, cc.currentTime, 0.2); }
+        mStopTimer = setTimeout(() => { mStopTimer = 0; if (mFading === src) mFading = null; try { src.stop(); } catch (e) {} }, 900);
         return;
       }
       if (play && c && c.state === 'running' && !playing) {
@@ -489,7 +495,6 @@
   // ---------- konfete ----------
   const reduceMotionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const isReducedMotion = () => !!(reduceMotionMQ && reduceMotionMQ.matches);
-  const reduceMotion = isReducedMotion();
   function confetti(n) {
     if (isReducedMotion()) return;
     const c = document.createElement('canvas');
@@ -952,7 +957,7 @@
           // Another tab deliberately opened this same identity. Stay quiet until
           // the user explicitly takes it back, preserving their shared record.
           closeCloud(); clearInputBindings(); stopFxTimer(); cancelBombs();
-          closeDiagnostics(); closeGameMenu(); closeSeasonSettings(false); closeHapticSettings(false); mgOvClose(); catOvClose();
+          closeDiagnostics(); closeGameMenu(); closeSeasonSettings(false); closeHapticSettings(false); closeIosInstall(false); mgOvClose(); catOvClose();
           game = null; S = null; PV = null; lastSig = ''; L = freshLocal(-1);
           cloudTakeover = { credentials: { ...credentials }, noTv: !!noTv };
           mode = 'superseded'; document.documentElement.dataset.ph = 'superseded';
@@ -973,7 +978,13 @@
         if (typeof clearInputBindings === 'function') clearInputBindings();
         if (typeof stopFxTimer === 'function') stopFxTimer();
         if (typeof cancelBombs === 'function') cancelBombs();
+        if (typeof closeDiagnostics === 'function') closeDiagnostics();
         if (typeof closeGameMenu === 'function') closeGameMenu();
+        if (typeof closeSeasonSettings === 'function') closeSeasonSettings(false);
+        if (typeof closeHapticSettings === 'function') closeHapticSettings(false);
+        if (typeof closeIosInstall === 'function') closeIosInstall(false);
+        if (typeof mgOvClose === 'function') mgOvClose();
+        if (typeof catOvClose === 'function') catOvClose();
         if (owner && confirmed && error.reason === 'unavailable') {
           cloudRetry = { code: credentials.code, secret: credentials.secret, noTv: !!noTv, name: credentials.name, savedAt: Date.now() };
         }
@@ -1196,6 +1207,7 @@
         return true;
       }
       const tap = (sel) => { const el = $app.querySelector(sel); if (el) el.click(); return !!el; };
+      if (document.getElementById('legWrap') && tap('#legClose')) return true;
       if (mode === 'home') { if (homeMenu) { tap('#homeBack'); return true; } exitHint(); return 'hint'; }
       if (mode === 'join' || mode === 'hostform') { tap('#back'); return true; }
       if (mode === 'daily') { tap('[data-dl="back"]') || tap('[data-dl="home"]'); return true; }   // usred zadatka ostaje na zadatku
@@ -1280,16 +1292,22 @@
     const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     return ios && !navigator.standalone;
   }
+  function closeIosInstall(restoreFocus = true) {
+    const modal = document.getElementById('iosInstall');
+    if (!modal) return;
+    const previous = modal.__returnFocus; modal.remove();
+    if (restoreFocus && previous && previous.isConnected) previous.focus();
+  }
   function openIosInstall() {
     if (document.getElementById('iosInstall')) return;
-    const previous = document.activeElement;
     const modal = document.createElement('div'); modal.id = 'iosInstall'; modal.className = 'inv-modal';
+    modal.__returnFocus = document.activeElement;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Instaliraj na iPhone');
     modal.innerHTML = '<div class="inv-card diag-card"><h2>Instaliraj na iPhone</h2>' +
       '<ol class="ios-steps"><li>Otvori igru u <b>Safariju</b>.</li><li>Dodirni <b>Dijeli</b> (kvadrat sa strelicom prema gore). Ako ga ne vidiš, prvo dodirni <b>⋯</b>.</li><li>Odaberi <b>Dodaj na početni zaslon</b>, pa <b>Dodaj</b>.</li></ol>' +
       '<p class="p-sub">Igra se zatim otvara s početnog zaslona preko cijelog ekrana, kao aplikacija.</p><button class="btn ghost" type="button" id="iosInstallClose">Zatvori</button></div>';
     document.body.appendChild(modal);
-    const close = () => { modal.remove(); if (previous && previous.isConnected) previous.focus(); };
+    const close = () => closeIosInstall(true);
     modal.querySelector('#iosInstallClose').onclick = close;
     modal.onclick = e => { if (e.target === modal) close(); };
     modal.onkeydown = e => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); if (e.key === 'Escape') close(); } };
@@ -1405,7 +1423,7 @@
   function reset() {
     clearInputBindings();
     closeDiagnostics(); closeGameMenu(); closeSeasonSettings(false);
-    closeHapticSettings(false); mgOvClose(); catOvClose();
+    closeHapticSettings(false); closeIosInstall(false); mgOvClose(); catOvClose();
     clearCloudRecovery(); closeCloud();
     clearTimeout(characterReactionTimer); characterReactionTimer = null;
     clearNativeRecovery();
@@ -1414,6 +1432,7 @@
     game = null; S = null; PV = null;
     hostErr = ''; perr = ''; netNote = ''; lastSig = ''; pcode = '';
     lastSort = null; lastLink = null; lastOrder = null; roulStep = -1; fsSoundKey = ''; wheelStep = -1;
+    tvFirst = { s: -1, id: null }; lastTickSec = -1; qExtra = undimRv = finExtra = null;
     if (typeof LEGV !== 'undefined') { LEGV.open = -1; LEGV.done = -1; LEGV.png = null; LEGV.pngId = -1; LEGV.busy = false; LEGV.note = ''; }
     if (typeof toastSeen !== 'undefined') { toastSeen.clear(); toastHold = []; }
     L = freshLocal(-1);
@@ -1421,6 +1440,7 @@
     mode = 'home';
     lastLobbyFeedback = null; connectionWasLost = false;
     const notice = document.getElementById('connectionNotice'); if (notice) notice.remove();
+    const moNotice = document.getElementById('moNotice'); if (moNotice) { clearTimeout(moNotice.timer); moNotice.remove(); }
     render();
   }
 
@@ -2280,7 +2300,7 @@
       if (ro) { ro.disconnect(); ro = null; }
       const my = ++run;
       stage = el; cv = el.querySelector('canvas'); ctx = cv.getContext('2d'); fx = [];
-      if (reduceMotion) {
+      if (isReducedMotion()) {
         el.querySelectorAll('.cact').forEach(act => {
           const player = d.P.find(p => p.id === act.dataset.id);
           if (!player) return;
@@ -2303,7 +2323,7 @@
   function flipBoards() {
     document.querySelectorAll('.mboard:not([data-flipped])').forEach((b) => {
       b.dataset.flipped = '1';
-      const rows = [...b.querySelectorAll('.rank-row[data-prev]')]; if (!rows.length || reduceMotion) return;
+      const rows = [...b.querySelectorAll('.rank-row[data-prev]')]; if (!rows.length || isReducedMotion()) return;
       const h = rows[0].getBoundingClientRect().height, dl = b.dataset.delay !== undefined ? +b.dataset.delay : 350;
       if (b.dataset.delay === 'x' || isNaN(dl)) return;
       rows.forEach((r, i) => {
@@ -2421,7 +2441,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v234</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v235</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2479,38 +2499,39 @@
   // Jedan sustav za sve faze: kad se faza promijeni, stari sadržaj se premjesti u sloj koji izblijedi (150 ms),
   // a novi se iscrta odmah (nema praznog ekrana ni čekanja). --pel = ms od početka faze, za jednokratne animacije.
   const MOTION = (() => {
-    let ph0 = '', prev = new Map(), starts = new Map(), live = new Map(), raf = 0;
+    let ph0 = '', prev = new Map(), starts = new Map(), done = new Set(), live = new Map(), raf = 0;
     const ease = (x) => 1 - Math.pow(1 - x, 3);
     function tick() {
       raf = 0; const now = performance.now(); let more = false;
       document.querySelectorAll('#app [data-cu]').forEach((e) => {
-        const st = starts.get(e.dataset.ck); if (st === undefined) return;
+        const key = e.dataset.ck, st = starts.get(key); if (st === undefined) return;
         const to = +e.dataset.to, from = +e.dataset.cu, dur = +(e.dataset.cdur || 800);
         const x = Math.max(0, Math.min(1, (now - st) / dur));
         e.textContent = (e.dataset.pre || '') + Math.round(from + (to - from) * (e.dataset.ce === 'lin' ? x : ease(x))) + (e.dataset.suf || '');
-        if (x < 1) more = true; else if (!e.dataset.cdone) { e.dataset.cdone = '1'; e.classList.add('bump'); }
+        if (x < 1) more = true;
+        else if (!done.has(key)) { done.add(key); e.dataset.cdone = '1'; e.classList.add('bump'); }
+        else e.dataset.cdone = '1';
       });
-      if (more) raf = requestAnimationFrame(tick);
+      if (more && !raf) raf = requestAnimationFrame(tick);
     }
     function after(ph) {
       const now = performance.now(), same = ph === ph0;
-      if (!same) { starts = new Map(); live = new Map(); }
+      if (!same) { starts = new Map(); done = new Set(); live = new Map(); }
       // brojanje: početak se pamti po fazi i ključu, pa novo iscrtavanje nastavlja gdje je stalo
       document.querySelectorAll('#app [data-cu]').forEach((e, k) => {
         const key = e.dataset.ck || (e.dataset.ck = 'c' + k);
         // mjesto za najdulji broj rezervirano je odmah: brojanje ne smije širiti stupac ni gurati susjede
         if (!e.style.minWidth) { const n = Math.max(String(Math.round(+e.dataset.cu)).length, String(Math.round(+e.dataset.to)).length) + (e.dataset.pre || '').length + (e.dataset.suf || '').length; const cm = getComputedStyle(e).minWidth; e.style.minWidth = /^[1-9][\d.]*px$/.test(cm) ? 'max(' + n + 'ch, ' + cm + ')' : n + 'ch'; e.style.fontVariantNumeric = 'tabular-nums'; if (getComputedStyle(e).display === 'inline') e.style.display = 'inline-block'; }
-        if (reduceMotion || +e.dataset.cu === +e.dataset.to) { starts.delete(key); return; }
+        if (isReducedMotion() || +e.dataset.cu === +e.dataset.to) { starts.delete(key); return; }
         if (!starts.has(key)) starts.set(key, now + (+(e.dataset.cud || 0)));
       });
-      if (!raf) raf = requestAnimationFrame(tick);
       if (starts.size) tick();
       // poskok: vrijednost se promijenila (ili se element pojavio) unutar iste faze
       const cur = new Map();
       document.querySelectorAll('#app [data-bk]').forEach((e) => {
         const k = e.dataset.bk, v = e.dataset.bv !== undefined ? e.dataset.bv : e.textContent;
         cur.set(k, v);
-        if (reduceMotion) return;
+        if (isReducedMotion()) return;
         if (same && ph0 && prev.has(k) && prev.get(k) !== v || same && ph0 && !prev.has(k) && !e.dataset.ba) live.set(k, { c: e.dataset.ba || 'bump', t: now, v });
         const a = live.get(k);
         if (a && (a.v !== v || now - a.t > 600)) { live.delete(k); return; }
@@ -2758,20 +2779,21 @@
   function legHtml(d, tv) {
     const L0 = d.lg, w = L0.w && legP(d, L0.w.pid);
     const instant = LEGV.done === L0.id ? ' lg-instant' : '';
-    const crown = w ? '<div class="lg-card lg-crown" style="--i:0"><div class="lg-k"><span class="lg-ic"><img class="ic" src="ui/ic-trophy.webp" alt="" draggable="false"></span>Kruna krčme</div>' +
+    const crown = w ? '<div class="lg-card lg-crown" style="--i:0"><div class="lg-k"><span class="lg-ic"><img class="ic" src="ui/ic-trophy.webp" alt="" draggable="false"></span>' + (d.th ? 'Prijestolje krčme' : 'Kruna krčme') + '</div>' +
       '<div class="lg-who">' + legFig(d, w.id, 'victory') + '<span class="lg-nm">' + esc(w.n) + '</span></div><div class="lg-line">' + esc(L0.w.line) + '</div>' + (L0.w.num ? '<div class="lg-num">' + esc(L0.w.num) + '</div>' : '') + '</div>' : '';
     const cards = L0.aw.map((x, i) => '<div class="lg-card lg-' + esc(x.k) + '" style="--i:' + (i + 1) + '"><div class="lg-k"><span class="lg-ic">' + icx(esc(x.ic), 'trophy') + '</span>' + esc(x.t) + '</div>' +
       '<div class="lg-who">' + x.who.map((id) => legFig(d, id, x.k === 'vic' ? 'sad' : x.k === 'rv' || x.k === 'dbl' ? 'attack' : 'happy')).join('') + '<span class="lg-nm">' + legNames(d, x.who) + '</span></div>' +
       '<div class="lg-line">' + esc(x.line) + '</div>' + (x.num ? '<div class="lg-num">' + esc(x.num) + '</div>' : '') + '</div>').join('');
     const share = '<button class="btn win-cta" id="legSave"' + (LEGV.busy ? ' disabled' : '') + '>Spremi legendu</button>';
-    return '<div class="lg-wrap' + (tv ? ' tv-lg' : '') + instant + '" id="legWrap"><div class="lg-sticky"><button class="btn ghost" id="legClose">Natrag na poredak</button></div><div class="lg-book" id="legBook">' +
+    return '<div class="lg-wrap' + (tv ? ' tv-lg' : '') + instant + '" id="legWrap" role="dialog" aria-modal="true" aria-label="Legende ove krčme"><div class="lg-sticky"><button class="btn ghost" id="legClose">Natrag na poredak</button></div><div class="lg-book" id="legBook">' +
       '<div class="lg-head"><div class="lg-t"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Legende ove krčme</div></div>' +
       '<div class="lg-story">' + esc(L0.story || '') + '</div>' +
       '<div class="lg-list">' + crown + cards + '</div>' +
       '<div class="lg-act">' + share + '<div class="lg-note" role="status">' + esc(LEGV.note) + '</div></div>' +
       '</div></div>';
   }
-  function legRerender() { if (!S) return; if (phoneShown()) phoneRender(false); else tvV(S); }
+  const curView = () => (phoneShown() ? S : (game && game.view ? game.view() : S));
+  function legRerender() { const v = curView(); if (!v) return; if (phoneShown()) phoneRender(false); else tvV(v); }
   function bindLeg(d) {
     if (!d || d.ph !== 'final' || !d.lg) return;
     bind('legOpen', () => { AUDIO.play('whoosh'); LEGV.open = d.lg.id; LEGV.note = ''; legRerender(); legPrep(d); });
@@ -2831,7 +2853,7 @@
     let y = 250;
     legPanel(c, 70, y, W - 140, 430, true);
     if (imgs[1]) { const s = 300; c.drawImage(imgs[1], W / 2 - s / 2, y + 20, s, s); }
-    c.fillStyle = '#ffe2a0'; c.font = '800 64px ' + DISP; c.fillText('👑 ' + (w ? w.n : ''), W / 2, y + 372);
+    c.fillStyle = '#ffe2a0'; c.font = '800 64px ' + DISP; c.fillText('👑 ' + (w ? w.n : ''), W / 2, y + 372, W - 200);
     c.fillStyle = '#f6ead0'; c.font = '800 34px ' + BODY; legWrap(c, L0.w ? L0.w.line : '', W / 2, y + 412, W - 220, 40, 1);
     // konačni poredak
     y += 460;
@@ -2867,7 +2889,7 @@
   function legPrep(d) {
     if (LEGV.pngId === d.lg.id && LEGV.png) return Promise.resolve(LEGV.png);
     const id = d.lg.id;
-    return legCard(d).then((b) => { if (b && id === (S && S.lg && S.lg.id)) { LEGV.png = b; LEGV.pngId = id; } return b; }).catch(() => null);
+    return legCard(d).then((b) => { const v = curView(); if (b && id === (v && v.lg && v.lg.id)) { LEGV.png = b; LEGV.pngId = id; } return b; }).catch(() => null);
   }
   async function legSave(d) {
     if (LEGV.busy) return;
@@ -2925,7 +2947,7 @@
     }
     function grab(fresh) {
       saved = null;
-      if (fresh || reduceMotion || !$app.firstElementChild) return;
+      if (fresh || isReducedMotion() || !$app.firstElementChild) return;
       saved = new Map();
       t0 = performance.now();
       for (const [k, a] of list()) {
@@ -3111,7 +3133,7 @@
           const ppT = ppBy && ppBy.vt === i ? '<span class="pp-tag' + (ppOld ? ' pp-old' : '') + '"><span class="pp-av">' + avSvg(ppBy.a, 'happy') + '</span><span class="pp-tx">' + esc(ppBy.n) + '</span><span class="pp-lb"> Power pick</span></span>' : '';
           return '<div class="door o' + i + cls + (ppT ? ' pp-on' : '') + '"' + (rl ? ' style="--rd:' + rl.R + 'ms"' : '') + '>' + (rl ? rl.spot(i) : '') + ppT + '<span class="vcount' + (counts[i] ? '' : ' zero') + '" data-bk="vc' + i + '">' + counts[i] + '</span>' + catIll(c) + '<div class="dn"><span>' + esc(c) + '</span></div><div class="voters">' + voters + '</div><span class="knob"></span></div>';
         }).join('');
-        const voted = d.P.filter((p) => p.vt !== undefined).length;
+        const voted = d.P.filter((p) => p.c && p.vt !== undefined).length;
         const label = d.ph === 'vote' ? (d.ir ? 'Pitanje sa slikom! ' : '') + 'Glasajte za kategoriju! Glasalo ' + voted + ' od ' + d.P.filter((p) => p.c).length
           : rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">Neriješeno! Ždrijeb bira kategoriju…</span><span class="rl-post" style="--rd:' + rl.R + 'ms">Kategorija: ' + esc(d.cats[d.cw]) + '</span>' : 'Kategorija: ' + esc(d.cats[d.cw]);
         h = (rl ? '<style>' + rl.css + '</style>' : '') + tvTop(d, label) + (d.ph === 'vote' ? timerHtml() : '<div class="timer spent" aria-hidden="true"><div></div></div>') +
@@ -3530,7 +3552,7 @@
     // a ne naglo (WAAPI je iznad CSS animacija otkrivanja, kraj prelazi u njihovu vrijednost)
     // imena na postoljima pobjednika: dulje ime se smanji da stane (prije „MAR…” već za pet slova na bočnom postolju)
     $app.querySelectorAll('.wp-n span').forEach(shrinkFit);
-    if (contP && d.ph === 'reveal' && me && me.ch >= 0 && !reduceMotion) undimRv = { s: d.s, ch: me.ch, t0: performance.now() };
+    if (contP && d.ph === 'reveal' && me && me.ch >= 0 && !isReducedMotion()) undimRv = { s: d.s, ch: me.ch, t0: performance.now() };
     // ponovni crtež tijekom otkrivanja stvara nove elemente: animacija se nastavlja gdje je stala
     if (undimRv && undimRv.s === d.s && d.ph === 'reveal') {
       const dt = performance.now() - undimRv.t0;
@@ -3606,6 +3628,11 @@
     const legBtn = d.lg ? '<button class="btn lg-open" id="legOpen"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Legende ove krčme</button>' : '';
     const ranked = legRank(d);
     const w = d.P.find((p) => p.id === d.win) || ranked[0];
+    const act = tv ? '<div class="win-act">' + legBtn + '<button class="btn win-cta" id="again">Igraj ponovno</button><button class="btn ghost" id="quit">Početni ekran</button></div>'
+      // mobitel: sve tipke u jednom redu (glavna šira), da likovi i cijeli poredak stanu
+      : '<div class="win-act win-row">' +
+        (d.lg ? '<button class="btn ghost lg-open" id="legOpen"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Legende</button>' : '') + '<button class="btn win-cta" id="leave">Početna</button></div>';
+    if (!w) return '<div class="winscr"><div class="win-t">Kraj igre</div>' + act + '</div>';
     const others = ranked.filter((p) => p !== w);
     const fig = (p, cls, pose, lab) => p ? '<div class="win-fig ' + cls + '" data-pose="' + pose + '"><span class="pic">' + avSvg(p.a, pose) + '</span>' + (lab ? '<span class="pl">' + lab + '</span>' : '') + '</div>' : '<div class="win-fig ' + cls + '"></div>';
     const hero = '<div class="win-hero">' + fig(others[0], 'side', 'idle', others[0] ? '2. ' + esc(others[0].n) : '') + fig(w, 'main', 'victory', '') + fig(others[1], 'side', 'idle', others[1] ? '3. ' + esc(others[1].n) : '') + '</div>';
@@ -3614,10 +3641,6 @@
     // pobjednik je uvijek prvi (i kad je ždrijeb ili prijestolje odlučio); ostali s istim rezultatom dijele mjesto
     const rk = []; ranked.forEach((p, i) => { rk.push(i > 1 && finalPosition(d, p) === finalPosition(d, ranked[i - 1]) ? rk[i - 1] : i + 1); });
     const board = '<div class="mboard wide">' + ranked.map((p, i) => '<div class="rank-row' + rkCls(rk[i]) + (p.id === PID ? ' me' : '') + '"><span class="pos">' + rk[i] + '.</span><span class="mini">' + avSvg(p.a) + '</span><span class="nm">' + esc(p.n) + (!tv && p.id === PID ? '<span class="you">Ti</span>' : '') + '</span><span class="sc">' + esc(finalPosition(d, p)) + '</span></div>').join('') + '</div>';
-    const act = tv ? '<div class="win-act">' + legBtn + '<button class="btn win-cta" id="again">Igraj ponovno</button><button class="btn ghost" id="quit">Početni ekran</button></div>'
-      // mobitel: sve tipke u jednom redu (glavna šira), da likovi i cijeli poredak stanu
-      : '<div class="win-act win-row">' +
-        (d.lg ? '<button class="btn ghost lg-open" id="legOpen"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Legende</button>' : '') + '<button class="btn win-cta" id="leave">Početna</button></div>';
     const name = '<div class="win-name">' + esc(w.n) + '</div><div class="win-sub">' + sub + '</div>';
     const lgo = d.lg && LEGV.open === d.lg.id ? legHtml(d, tv) : '';
     const klh = tv && d.lg && d.lg.kl ? '<div class="win-kl"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> ' + esc(d.lg.kl) + '</div>' : '';
@@ -4088,7 +4111,7 @@
     const t = e.target && e.target.closest ? e.target : null; if (!t || !game) return;
     if (t.closest('#mgOpen')) { AUDIO.play('tap'); return mgOvOpen(); }
     if (t.closest('#mgDone')) { AUDIO.play('tap'); return mgOvClose(); }
-    if (t.closest('[data-mgall]')) { AUDIO.play('tap'); game.setOpt('mg', []); mgSave([]); return mgOvSync(); }
+    if (t.closest('[data-mgall]')) { AUDIO.play('tap'); game.setOpt('mg', []); mgSave([]); const h = document.querySelector('#mgOv .cat-hint'); if (h) h.textContent = ''; return mgOvSync(); }
     const b = t.closest('#mgOv [data-mg]');
     if (b) {
       AUDIO.play('tap'); const o = game.view().opt, off = (o.mgOff || []).slice(), i = off.indexOf(b.dataset.mg);
@@ -4102,7 +4125,10 @@
       game.setOpt('mg', off); mgSave(off); const h = document.querySelector('#mgOv .cat-hint'); if (h) h.textContent = ''; mgOvSync();
     }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('mgOv')) mgOvClose(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('mgOv')) mgOvClose();
+    else if (e.key === 'Escape' && document.getElementById('legWrap')) { const cl = document.getElementById('legClose'); if (cl) cl.click(); }
+  });
   // Procjena / Koje godine? na računalu: znamenke, Backspace i Enter s tipkovnice pritišću iste tipke kao dodir
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -4250,10 +4276,11 @@
   let roulStep = -1;
   function rouletteSound(d) {
     const r = roulette(d); if (!r || roulStep === d.s) return; roulStep = d.s;
-    const s0 = d.s, live = () => { const v = S || (game && game.view()); return v && v.s === s0 && v.ph === 'voteResult'; };
+    const s0 = d.s, el = Math.max(0, d.dur - d.ms), live = () => { const v = S || (game && game.view()); return v && v.s === s0 && v.ph === 'voteResult'; };
     if (isReducedMotion()) { if (live()) AUDIO.play('step'); return; }
-    r.steps.forEach((t, k) => setTimeout(() => { if (live()) AUDIO.play('tap'); }, t + (k ? 0 : 10)));
-    setTimeout(() => { if (live()) AUDIO.play('step'); }, r.R + 40);
+    r.steps.forEach((t, k) => { const dt = t + (k ? 0 : 10) - el; if (dt >= 0) setTimeout(() => { if (live()) AUDIO.play('tap'); }, dt); });
+    const endDt = r.R + 40 - el;
+    if (endDt >= 0) setTimeout(() => { if (live()) AUDIO.play('step'); }, endDt);
   }
   let questionFit = null, phaseFit = null, contZoom = null;
   // hodači u otkrivanju: početak = položaj istog lika u (nevidljivom) redu likova
@@ -4876,8 +4903,8 @@
     let h = '';
     for (let k = 0; k < rows; k++) {
       if (k < n) {
-        const j = pairs[k], fb = key && j >= 0 ? (j === key[k] ? ' ok' : ' bad') : '';
-        h += '<div class="lnk-card lnk-l' + (j >= 0 ? ' paired pc' + (k % LNK_COL.length) : '') + (sel === k ? ' sel' : '') + fb + '" data-ll="' + k + '" style="grid-row:' + (k + 1) + (j >= 0 ? ';--pc:' + LNK_COL[k % LNK_COL.length] : '') + '"' + (key ? '' : ' role="button" tabindex="0"') + '>' + (key && j >= 0 ? (fb === ' ok' ? '✓ ' : '✕ ') : '') + esc(d.li.L[k]) + (fb === ' bad' ? '<small> → ' + esc(d.li.R[key[k]]) + '</small>' : '') + '</div>';
+        const j = pairs[k], fb = key ? (j === key[k] ? ' ok' : ' bad') : '';
+        h += '<div class="lnk-card lnk-l' + (j >= 0 ? ' paired pc' + (k % LNK_COL.length) : '') + (sel === k ? ' sel' : '') + fb + '" data-ll="' + k + '" style="grid-row:' + (k + 1) + (j >= 0 ? ';--pc:' + LNK_COL[k % LNK_COL.length] : '') + '"' + (key ? '' : ' role="button" tabindex="0"') + '>' + (key ? (fb === ' ok' ? '✓ ' : '✕ ') : '') + esc(d.li.L[k]) + (fb === ' bad' ? '<small> → ' + esc(d.li.R[key[k]]) + '</small>' : '') + '</div>';
       }
       if (k < d.li.R.length) {
         const i = ofR[k], fb = key && i !== undefined ? (k === key[i] ? ' ok' : ' bad') : '';
@@ -5095,7 +5122,7 @@
         return;
       }
       if (k === 'b') st.buf = st.buf.slice(0, -1);
-      else if (st.buf !== '' || (k !== '0' && k !== '000')) { const nb = (st.buf + k).slice(0, max); if (nb === st.buf) return; st.buf = nb; }
+      else if (st.buf !== '' || (k !== '0' && k !== '000')) { if (st.buf.length + k.length > max) return; st.buf += k; }
       else return;
       AUDIO.play('tick');
       const disp = $app.querySelector('.nm-disp'), ok = $app.querySelector('.nm-ok');
