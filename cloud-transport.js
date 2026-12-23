@@ -75,7 +75,7 @@
         received = Date.now();
         clearTimeout(probe); probe = null;
         if (value.t === 'error') {
-          if (['auth', 'full', 'started', 'not_found', 'expired', 'identity', 'invalid'].includes(value.reason)) {
+          if (['auth', 'full', 'capacity', 'started', 'not_found', 'expired', 'identity', 'invalid'].includes(value.reason)) {
             close(); if (options.onError) options.onError(value); return;
           }
           if (options.onError) options.onError(value);

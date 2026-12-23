@@ -112,6 +112,8 @@ const isIdx = (x, len) => Number.isInteger(x) && x >= 0 && x < len;
 // Duh prijatelja: koliko je od 4 para ili mjesta točno (za prikaz prijateljeva odgovora)
 export function okCount(t, n, i, ans) {
   if (!Array.isArray(ans)) return 0;
+  const used = ans.filter((x) => x >= 0);
+  if (new Set(used).size !== used.length) return 0;
   if (t.k === 'link') { const rp = lperm(n, i); return ans.filter((x, l) => isIdx(x, 4) && rp[x] === l).length; }
   if (t.k === 'order') { const op = operm(n, i); return ans.filter((x, k) => isIdx(x, 4) && op[x] === k).length; }
   return 0;
@@ -215,7 +217,7 @@ export class DailyCore {
     if (!body || typeof body !== 'object' || !validSec(body.sec)) return { status: 400, value: { t: 'error', reason: 'invalid', message: 'Neispravan zahtjev.' } };
     const pid = await sha256('daily:' + body.sec), now = this.now(), n = dayNo(now), S = this.store;
     let p = S.player(pid);
-    const err = (reason, message, status = 400) => ({ status, value: { t: 'error', reason, message, ...(p ? { view: this.view(p, this.settle(S.run(n, pid), n, now), n, now) } : {}) } });
+    const err = (reason, message, status = 400) => { const run = p ? this.settle(S.run(n, pid), n, now) : null; return { status, value: { t: 'error', reason, message, ...(p ? { view: this.view(S.player(pid), run, n, now) } : {}) } }; };
     if (action === 'forget') { if (p) { S.deletePlayer(pid); } return { status: 200, value: { ok: true } }; }
     if (action === 'name') {
       const name = cleanName(body.name);
@@ -226,7 +228,8 @@ export class DailyCore {
         p = { id: pid, name, key: pid, created: now, pts: 0, played: 0, cur: 0, max: 0, last: 0, frz: 0 };
       } else { p.name = name; p.key = pid; }
       S.savePlayer(p);
-      return { status: 200, value: this.view(p, this.settle(S.run(n, pid), n, now), n, now) };
+      const run = this.settle(S.run(n, pid), n, now);
+      return { status: 200, value: this.view(S.player(pid), run, n, now) };
     }
     if (action === 'board') return { status: 200, value: this.board(p, n) };
     if (action === 'state') { const run = this.settle(S.run(n, pid), n, now); return { status: 200, value: this.view(S.player(pid), run, n, now) }; }

@@ -111,28 +111,50 @@
     else if (r && r.i > 0) view = view === 'fb' && last ? 'fb' : 'ready';
     else view = 'intro';
   }
+  let sessionGen = 0, holdTimer = null, timeoutTried = -1, rolloverRetryAt = 0;
   async function act(action, body, after) {
-    if (busy) return; busy = true; const v0 = view;
+    if (busy) return; busy = true; const v0 = view, gen = sessionGen;
     // zadatak i povratna informacija: dok se čeka server, tipke se onemoguće na mjestu (bez ponovnog crtanja i mjerenja
     // cijelog ekrana: na sporijem Androidu to je bilo i do pola sekune zastoja po dodiru, npr. za svaki trag)
     if ((view === 'task' || view === 'fb') && !msg && root) { root.classList.add('dl-busy'); root.querySelectorAll('button[data-dl]').forEach((b) => { b.disabled = true; }); }
     else { msg = ''; redraw(v0); }
     msg = '';
-    try { const v = await call(action, body); if (after) after(v); else apply(v); }
+    try { const v = await call(action, body); if (gen !== sessionGen) return; if (after) after(v); else apply(v); }
     catch (e) {
+      if (gen !== sessionGen) return;
       if (e.view && (view === 'name' || action === 'peek' || action === 'join')) V = e.view; else if (e.view) { last = null; apply(e.view); }
       msg = e.net ? 'Nema veze sa serverom. Provjeri internet i pokušaj ponovno.' : e.message;
       if (!V) view = 'err';
-    } finally { busy = false; redraw(v0); }
+    } finally { if (gen === sessionGen) { busy = false; redraw(v0); } }
   }
   // isti ekran s pločom krčme: osvježi samo ploču (vrh se ne animira ponovno)
   function redraw(v0) { if (view === v0 && (view === 'res' || view === 'krcma')) refreshBoard(); else draw(); }
   let boardBusy = false, peekTimer = null;
   // pri ulasku ekran s pločom čeka i ploču (hold), da se ne pokaže prazan pa popuni
   let hold = null;
-  function release() { if (view === 'load' && hold) { view = hold; hold = null; draw(); return true; } hold = null; return false; }
-  async function loadBoard() { if (boardBusy) return; boardBusy = true; try { B = await call('board'); } catch (e) { B = { err: 1 }; } boardBusy = false; if (release()) return; if (view === 'res' || view === 'krcma') refreshBoard(); else if (view === 'set') draw(); }
-  function open() { hold = null; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; confirmForget = false; unf = ''; draw(); act('state', {}, (v) => { apply(v); if ((view === 'res' || view === 'krcma') && !B && boardBusy) { hold = view; view = 'load'; setTimeout(release, 3000); } if (pend && v.me) { clearTimeout(peekTimer); peekTimer = setTimeout(peek, 0); } }); }
+  function release() { holdTimer = null; if (view === 'load' && hold) { view = hold; hold = null; draw(); return true; } hold = null; return false; }
+  async function loadBoard() {
+    if (boardBusy) return; boardBusy = true; const gen = sessionGen;
+    let res;
+    try { res = await call('board'); } catch (e) { res = { err: 1 }; }
+    if (gen !== sessionGen) return;
+    B = res; boardBusy = false;
+    if (release()) return;
+    if (view === 'res' || view === 'krcma') refreshBoard(); else if (view === 'set') draw();
+  }
+  function open(fromRollover) {
+    const prevN = fromRollover && V ? V.n : -1;
+    clearTimeout(holdTimer); holdTimer = null;
+    hold = null; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; confirmForget = false; unf = ''; timeoutTried = -1;
+    draw();
+    act('state', {}, (v) => {
+      if (prevN >= 0 && v && v.n === prevN) rolloverRetryAt = Date.now() + 30000;
+      else if (fromRollover) rolloverRetryAt = 0;
+      apply(v);
+      if ((view === 'res' || view === 'krcma') && !B && boardBusy) { hold = view; view = 'load'; clearTimeout(holdTimer); holdTimer = setTimeout(release, 3000); }
+      if (pend && v.me) { clearTimeout(peekTimer); peekTimer = setTimeout(peek, 0); }
+    });
+  }
   // Pozivnica u krčmu: prvo pokaži čija je, prihvaća se tek na potvrdu
   function peek(code) {
     code = typeof code === 'string' ? code : pend; pend = null;
@@ -499,7 +521,7 @@
   function stopClock() { if (clock) { clearInterval(clock); clock = 0; } }
   function tickClock() {
     if (!active()) return stopClock();
-    if (view === 'res') { const el = document.getElementById('dlnext'); if (el) el.textContent = untilText(msToNext()); if (V && !busy && dayNo() !== V.n) open(); return; }
+    if (view === 'res') { const el = document.getElementById('dlnext'); if (el) el.textContent = untilText(msToNext()); if (V && !busy && dayNo() !== V.n && Date.now() >= rolloverRetryAt) open(true); return; }
     if (view !== 'task' || !T) return;
     const left = Math.max(0, deadline - Date.now()), total = V.plan[T.i].s * 1000;
     const bar = document.getElementById('dlbar'), numEl = document.getElementById('dlnum'), tm = document.getElementById('dltimer');
@@ -508,7 +530,7 @@
     if (tm) tm.classList.toggle('urgent', left <= 5000);
     const sec = Math.ceil(left / 1000);
     if (left > 0 && sec <= 3 && sec !== lastSec) { lastSec = sec; sfx('beep'); }
-    if (left <= 0 && !busy) { lastSec = -1; submit(true); }
+    if (left <= 0 && !busy && !msg && timeoutTried !== T.i) { lastSec = -1; timeoutTried = T.i; submit(true); }
   }
 
   // ---------- radnje ----------
@@ -556,14 +578,15 @@
   function numShare() { const st = load(); return V.plan.some((t) => t.k === 'num') && st.nt && st.nt.n === V.n && st.nt.t ? '🎯 Procjena: ' + st.nt.t + '\n' : V.plan.some((t) => t.k === 'sv') && st.svt && st.svt.n === V.n && st.svt.t ? '📜 Svitak: ' + st.svt.t + '\n' : ''; }
   async function invite(fresh, onlyCode) {
     if (busy) return;
+    const gen = sessionGen;
     if (fresh || !B || !B.code) {
       busy = true; redraw(view);
-      try { const v = await call('invite', fresh ? { fresh: true } : {}); if (B && !B.err) B.code = v.code; else { B = null; await loadBoard(); } }
-      catch (e) { msg = e.net ? 'Nema veze sa serverom.' : e.message; }
-      finally { busy = false; redraw(view); }
-      if (fresh || onlyCode || !B || !B.code) return;
+      try { const v = await call('invite', fresh ? { fresh: true } : {}); if (gen !== sessionGen) return; if (B && !B.err) B.code = v.code; else { B = null; await loadBoard(); } }
+      catch (e) { if (gen !== sessionGen) return; msg = e.net ? 'Nema veze sa serverom.' : e.message; }
+      finally { if (gen === sessionGen) { busy = false; redraw(view); } }
+      if (gen !== sessionGen || fresh || onlyCode || !B || !B.code) return;
     }
-    if (onlyCode) return;
+    if (onlyCode || !V) return;
     const link = (API.url ? API.url() : location.origin + location.pathname) + '#krcma-' + B.code;
     // nakon ture pozivnica nosi i današnji rezultat (bez odgovora), da prijatelj ima s čime se usporediti
     const r = V.run, done = r && r.done;
@@ -625,9 +648,9 @@
     if (a === 'fresh') return invite(true);
     if (a === 'unf') { unf = unf === b.dataset.id ? '' : b.dataset.id; return refreshBoard(); }
     if (a === 'unf2') return act('unfriend', { id: b.dataset.id }, (v) => { B = v; unf = ''; });
-    if (a === 'invok') return act('join', { code: inv.code }, (v) => { const nm = inv.name; B = v; tab = 'krcma'; afterInvite(); flash(nm + ' je sada u tvojoj krčmi.');
+    if (a === 'invok') { const gen = sessionGen; return act('join', { code: inv.code }, (v) => { const nm = inv.name; B = v; tab = 'krcma'; afterInvite(); flash(nm + ' je sada u tvojoj krčmi.');
       // novi prijatelj je možda već odigrao: uvod dobije osvježen popis društva za šankom
-      if (!(V.run && (V.run.i > 0 || V.run.task || V.run.done))) call('state').then((x) => { if (x && x.n === V.n) { V.ghosts = x.ghosts; if (view === 'intro') draw(); } }).catch(() => {}); });
+      if (!(V.run && (V.run.i > 0 || V.run.task || V.run.done))) call('state').then((x) => { if (gen !== sessionGen || !V) return; if (x && x.n === V.n) { V.ghosts = x.ghosts; if (view === 'intro') draw(); } }).catch(() => {}); }); }
     if (a === 'invno') { afterInvite(); if (view === 'krcma' && !(V.run && V.run.done)) apply(V); return draw(); }
     if (a === 'board') { B = null; draw(); return loadBoard(); }
     if (a === 'rename') { view = 'name'; msg = ''; confirmForget = false; return draw(); }
@@ -669,7 +692,7 @@
     },
     // Poveznica #krcma-KOD (app.js): pozivnica čeka dok igrač nema nadimak, zatim se pokaže na potvrdu
     invite(code) { code = String(code || '').toUpperCase(); if (INV_RE.test(code)) pend = code; },
-    leave() { clearTimeout(peekTimer); peekTimer = null; hideTip(); invOpen = false; drawInv(); stopClock(); pend = null; inv = null; hold = null; lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
+    leave() { sessionGen++; clearTimeout(peekTimer); peekTimer = null; clearTimeout(holdTimer); holdTimer = null; clearTimeout(noteT); noteT = null; note = ''; busy = false; boardBusy = false; timeoutTried = -1; rolloverRetryAt = 0; hideTip(); invOpen = false; drawInv(); stopClock(); pend = null; inv = null; hold = null; lastKey = ''; if (root) delete root.dataset.v; view = 'load'; V = null; B = null; T = null; last = null; msg = ''; if (root) root.classList.remove('daily-screen'); },
     // Za gumb na početnom ekranu (bez mreže; iz lokalne kopije zadnjeg odgovora servera)
     homeInfo() {
       const s = load(), n = dayNo(), h = s.h[n];

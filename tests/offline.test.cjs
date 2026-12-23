@@ -25,7 +25,7 @@ function runWorker({ cached = [], failing = [] } = {}) {
   const ctx = vm.createContext({
     self: { addEventListener: (n, f) => { handlers[n] = f; }, location: { origin: 'https://example.test' }, skipWaiting() {}, clients: { claim() {} } },
     caches: { open: async () => cache, keys: async () => [], match: async () => undefined, delete: async () => true },
-    fetch: async (u) => { fetched.push(u); if (failing.includes(u)) throw new Error('offline'); return { ok: true }; },
+    fetch: async (u) => { fetched.push(u); if (failing.includes(u)) throw new Error('offline'); return { ok: true, status: 200 }; },
     URL, Promise, console,
   });
   vm.runInContext(sw, ctx);

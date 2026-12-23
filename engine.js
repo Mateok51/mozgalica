@@ -336,7 +336,7 @@ function createGame(o) {
         if (!p.offers.includes(inp.p)) return false;
         if (POWERS[inp.p].atk || POWERS[inp.p].tg) {
           const t = R.get(inp.t);
-          if (!t || t.pid === p.pid) return false;
+          if (!t || !t.on || t.pid === p.pid) return false;
           p.pw = { k: inp.p, t: t.pid };
         } else p.pw = { k: inp.p };
         break;
@@ -405,9 +405,17 @@ function createGame(o) {
         if (!G.du || (p.pid !== G.du.a && p.pid !== G.du.b)) return false;
         const a = inp.r;
         if (!Array.isArray(a) || a.length > G.rp.list.length || !a.every((x) => x === 0 || x === 1)) return false;
-        if (!p.rpA || a.length >= p.rpA.length) p.rpA = a.slice();
+        const prev = p.rpA || [];
+        if (a.length > prev.length && prev.every((x, i) => a[i] === x)) p.rpA = a.slice();
+        else if (a.length < prev.length || !prev.every((x, i) => a[i] === x)) return false;
         ropeTally();
-        if (Math.abs(G.rp.pa - G.rp.pb) >= cfg.kr.ropeWin) { const s0 = G.s; later(() => { if (G.s === s0) endPhase(); }, 0); }
+        if (Math.abs(G.rp.pa - G.rp.pb) >= cfg.kr.ropeWin && !G.rpEnding) {
+          const s0 = G.s; G.rpEnding = s0;
+          later(() => {
+            if (G.rpEnding === s0) G.rpEnding = 0;
+            if (G.s === s0 && G.rp && Math.abs(G.rp.pa - G.rp.pb) >= cfg.kr.ropeWin) endPhase();
+          }, 0);
+        }
         onChange();
         p.lastIn = ''; return 'partial';
       }
@@ -415,7 +423,9 @@ function createGame(o) {
         // munjeviti krug: mobitel šalje odgovore usput; konačno tek kad su svi odgovoreni ili je stiglo f
         const a = inp.r;
         if (!Array.isArray(a) || a.length > G.bz.list.length || !a.every((x) => x === 0 || x === 1)) return false;
-        if (!p.bzA || a.length >= p.bzA.length) p.bzA = a.slice();
+        const prev = p.bzA || [];
+        if (a.length < prev.length || !prev.every((x, i) => a[i] === x)) return false;
+        if (a.length > prev.length) p.bzA = a.slice();
         if (!(inp.f || a.length >= G.bz.list.length)) { p.lastIn = ''; return 'partial'; }
         break;
       }
@@ -546,7 +556,7 @@ function createGame(o) {
 
   // Pamćenje među večerima: ključevi sadržaja (ne indeksi, pa ostaju valjani nakon izmjene popisa pitanja).
   const hsh = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
-  const POOLS = { sort: 'sort', link: 'link', tf: 'tf', order: 'order', hilo: 'hilo', uljez: 'ulj', maj: 'maj', who: 'who', emoji: 'emoji', est: 'est', god: 'god' };
+  const POOLS = { sort: 'sort', link: 'link', tf: 'tf', order: 'order', hilo: 'hilo', uljez: 'ulj', maj: 'maj', who: 'who', emoji: 'emoji', est: 'est', god: 'god', svitak: 'svitak' };
   const itemKey = (k, it) => k + hsh(k === 'tf' ? it[0] : k === 'sort' ? it.a + '|' + it.b : k === 'hilo' ? it.q + '|' + it.a + '|' + it.b : k === 'who' ? it.o[0] : k === 'emoji' ? it.e + it.o[it.a] : it.t || it.q);
   const qKey = (q) => 'q' + hsh(q.q + '|' + q.o[q.a]);
   const history = Array.isArray(o.history) ? o.history.filter((x) => typeof x === 'string').slice(-4000) : [];
@@ -619,11 +629,11 @@ function createGame(o) {
 
   function start() {
     if (G.ph !== 'lobby' || active().length < 1) return;
-    for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.uc = false; p.ub = 0; p.streak = 0; p.stBonus = 0; }
+    for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.fu = 0; p.uc = false; p.ub = 0; p.streak = 0; p.stBonus = 0; p.lastPw = ''; p.offers = []; p.lastOf = []; }
     for (const k in G.used) G.used[k].clear();
     seedHistory();
     G.catRec = [];
-    G.pi = -1; G.qn = 0; G.rnd = 1; G.rmult = 1; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0;
+    G.pi = -1; G.qn = 0; G.rnd = 1; G.rmult = 1; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.leg = null; G.crownWin = null; G.bdone = 0; G.revMin = 0; G.rpEnding = 0;
     G.bn = -1;
     applyLen(G.opt.len);
     const nb = plan.filter((it) => it.t === 'battle').length;
@@ -832,6 +842,7 @@ function createGame(o) {
     const multi = active().length > 1, st = standing(), firstQ = !G.inFinale && !(G.bdone > 0);
     for (const p of list()) {
       p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; p.sap = null;
+      if (!p.on) { p.offers = []; continue; }
       p.lastOf = p.offers || [];
       p.offers = firstQ ? [] : offersFor(p, st.has(p.pid) ? st.get(p.pid) : 0.5, multi);
       if (p.offers.includes('copy')) { p.cpOffers = (p.cpOffers || 0) + 1; p.cpLastOff = G.bdone || 0; }
@@ -841,9 +852,11 @@ function createGame(o) {
   }
   function resolvePower() {
     G.ev = [];
-    for (const p of list()) if (p.pw && p.pw.k === 'stit') p.sh = true;
+    for (const p of list()) if (p.on && p.pw && p.pw.k === 'stit') p.sh = true;
     // Nasumičan redoslijed napada sprječava prednost ranijeg pridruživanja.
-    const ps = list(), attackers = shuffle(ps.filter((p) => p.pw && POWERS[p.pw.k].atk));
+    const ps = active(), attackers = shuffle(ps.filter((p) => p.pw && POWERS[p.pw.k].atk));
+    // Copy: unaprijed zabilježi sve namjere da lanci i ciklusi (A→B→C ili A↔B) nikad ne zaključaju igrača na 0 bodova
+    const copyTargets = new Set(ps.filter((p) => p.pw && p.pw.k === 'copy').map((p) => p.pid));
     // Copy: najviše jedan igrač na dvoje ostalih, da uvijek ima tko odgovara
     let copiers = 0; const maxCopy = Math.max(1, Math.floor((active().length - 1) / 2));
     for (const p of ps.filter((p) => !p.pw || !POWERS[p.pw.k].atk).concat(attackers)) {
@@ -852,7 +865,7 @@ function createGame(o) {
       const k = p.pw.k;
       if (POWERS[k].atk) {
         const t = R.get(p.pw.t);
-        if (!t) continue;
+        if (!t || !t.on) continue;
         // štit kao odbijanac: napad se vraća napadaču; ako i on ima štit ili već ima dosta napada, raspline se
         if (t.sh) {
           if (p.sh || p.fx.length >= cfg.pyrFxCap) G.ev.push({ f: p.pid, p: k, t: t.pid, b: 1, rb: 1, fz: 1 });
@@ -864,12 +877,16 @@ function createGame(o) {
         if (k === 'dupli') p.dbl = true;
         if (k === 'pola') p.pola = true;
         if (k === 'utjeha') p.uc = true;
-        if (k === 'oklada') p.okl = p.pw.t;
-        if (k === 'sapat') p.sap = p.pw.t;
+        if (k === 'oklada' || k === 'sapat') {
+          const tt = R.get(p.pw.t);
+          if (!tt || !tt.on) { p.pw = null; continue; }
+          if (k === 'oklada') p.okl = p.pw.t;
+          else p.sap = p.pw.t;
+        }
         if (k === 'copy') {
           const ct = R.get(p.pw.t);
           if (copiers >= maxCopy) { p.pw = null; note(p, '🕵️ Copy ovaj put nije moguć: netko ga je već uzeo.', 'no'); continue; }
-          if (!ct || !ct.on || ct.cp || ct.pid === p.pid) { p.pw = null; note(p, '🕵️ Copy nije uspio: meta ne odgovara sama.', 'no'); continue; }
+          if (!ct || !ct.on || ct.cp || copyTargets.has(ct.pid) || ct.pid === p.pid) { p.pw = null; note(p, '🕵️ Copy nije uspio: meta ne odgovara sama.', 'no'); continue; }
           copiers++; p.cp = 1; p.cpSel = p.pw.t;
         }
         G.ev.push({ f: p.pid, p: k });
@@ -965,9 +982,11 @@ function createGame(o) {
     }
     G.tws = null;
     if (G.tw === 'pljacka') {
-      const fast = list().filter((p) => p.ans === G.q.a).sort((a, b) => a.ansMs - b.ansMs || (a.cp ? 1 : 0) - (b.cp ? 1 : 0))[0];   // kopija ima isto vrijeme kao izvornik: pljačka onaj tko je sam odgovorio
-      const lead = active().slice().sort((a, b) => b.score - a.score)[0];
-      if (fast && lead && lead.pid !== fast.pid && lead.score > 0) {
+      const act = active();
+      const fast = act.filter((p) => p.ans === G.q.a).sort((a, b) => a.ansMs - b.ansMs || (a.cp ? 1 : 0) - (b.cp ? 1 : 0))[0];   // kopija ima isto vrijeme kao izvornik: pljačka onaj tko je sam odgovorio
+      const topScore = act.length ? Math.max(...act.map((p) => p.score)) : 0;
+      const lead = act.slice().sort((a, b) => b.score - a.score)[0];
+      if (fast && lead && fast.score < topScore && lead.score > 0) {
         const amt = Math.min(250, lead.score);
         lead.score -= amt; fast.score += amt;
         G.tws = { f: lead.pid, t: fast.pid, a: amt };
@@ -1176,13 +1195,13 @@ function createGame(o) {
   }
   function startUljezVote() { setPhase('uljezVote', decisionSecs('uljezVote', cfg.uljVote, 25)); }
   function scoreUljez() {
-    const cnt = {}, imp = G.ul.imp;
-    for (const p of list()) cnt[p.pid] = 0;
-    for (const p of active()) if (p.ulV && cnt[p.ulV] !== undefined) cnt[p.ulV]++;
+    const cnt = {}, imp = G.ul.imp, act = active();
+    for (const p of list()) { cnt[p.pid] = 0; p.gained = 0; }
+    for (const p of act) if (p.ulV && cnt[p.ulV] !== undefined) cnt[p.ulV]++;
     const ic = cnt[imp] || 0;
     const caught = ic > 0 && Object.keys(cnt).every((k) => k === imp || cnt[k] < ic);
     G.ul.cnt = cnt; G.ul.caught = caught;
-    for (const p of list()) {
+    for (const p of act) {
       p.gained = p.pid === imp ? (caught ? 0 : 400) : (p.ulV === imp ? 250 : 0);
       p.score += p.gained;
     }
@@ -1222,11 +1241,12 @@ function createGame(o) {
     setPhase('maj', cfg.maj);
   }
   function scoreMaj() {
-    const cnt = G.mj.q.o.map(() => 0);
-    for (const p of active()) if (p.mjV >= 0) cnt[p.mjV]++;
+    const cnt = G.mj.q.o.map(() => 0), act = active();
+    for (const p of act) if (p.mjV >= 0) cnt[p.mjV]++;
     const max = Math.max(...cnt);
     G.mj.cnt = cnt; G.mj.win = max >= 2 ? cnt.map((c, i) => (c === max ? i : -1)).filter((i) => i >= 0) : [];
-    for (const p of list()) {
+    for (const p of list()) p.gained = 0;
+    for (const p of act) {
       p.gained = G.mj.win.includes(p.mjV) ? 300 : 0;
       p.score += p.gained; p.mjSum += p.gained;
     }
@@ -1318,7 +1338,7 @@ function createGame(o) {
     startPower();
   }
   function beginFinaleQ() {
-    G.crown = list().filter((p) => p.fu >= pyrTop()).map((p) => p.pid);
+    G.crown = active().filter((p) => p.fu >= pyrTop()).map((p) => p.pid);
     if (G.crown.length) {
       const cats = enabledCats().filter((c) => D.cats[c].some((_, i) => plain(c, i)));
       if (cats.length) {
@@ -1335,7 +1355,7 @@ function createGame(o) {
     if (!pool.length) return finish();
     const i = pick(pool);
     G.used.tf.add(i);
-    G.q = { c: 'Točno ili netočno?', t: D.tf[i][0], o: ['Točno', 'Netočno'], a: D.tf[i][1] ? 0 : 1 };
+    G.q = { c: 'Točno ili netočno?', t: D.tf[i][0], o: ['Točno', 'Netočno'], a: D.tf[i][1] ? 0 : 1, crown: G.crown.length ? 1 : undefined };
     G.fqn += 1;
     for (const p of list()) { p.ans = -1; p.ansMs = 0; p.mv = 0; p.ch = -1; p.hide = null; }
     setPhase('fq', readSecs(cfg.fq, G.q.t));
@@ -1601,8 +1621,8 @@ function createGame(o) {
     if (G.ph !== 'final') return;
     clear();
     for (const [id, p] of R) if (!p.on) R.delete(id);
-    for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.done = false; p.uc = false; p.ub = 0; }
-    G.ph = 'lobby'; G.s += 1; G.pi = -1; G.rnd = 1; G.rmult = 1; G.tw = null; G.tws = null; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.rl = ''; G.leg = null; G.crownWin = null; TD.reset(); krReset();
+    for (const p of list()) { p.score = 0; p.gained = 0; p.fstep = 0; p.fu = 0; p.done = false; p.uc = false; p.ub = 0; p.lastPw = ''; p.offers = []; p.lastOf = []; }
+    G.ph = 'lobby'; G.s += 1; G.pi = -1; G.rnd = 1; G.rmult = 1; G.tw = null; G.tws = null; G.inFinale = false; G.throne = false; G.tq = 0; G.tieP = null; G.tieWin = null; G.tLead = null; G.tChg = null; G.win = null; G.finalRank = null; G.rl = ''; G.leg = null; G.crownWin = null; G.revMin = 0; G.rpEnding = 0; TD.reset(); krReset();
     onChange();
   }
   function skip() { if (SKIPPABLE[G.ph]) endPhase(); }
@@ -2088,7 +2108,7 @@ function createGame(o) {
   }
   const krReady = () => G.ph === 'reveal' && G.revMin && now() >= G.revMin && allDone();
   function krReset() {
-    G.lc = null; G.lcDone = false; G.noteSeq = 0;
+    G.lc = null; G.lcDone = false; G.noteSeq = G.noteSeq || 0;
     for (const p of list()) { p.pp = 1; p.ppc = -1; p.note = null; }
     G.ppv = null; G.ppw = null;
   }
@@ -2110,6 +2130,8 @@ function createGame(o) {
   function priv(pid) {
     const pr0 = privBase(pid), p0 = R.get(pid), ul = ulPriv(pid);
     let pr = ul ? Object.assign(pr0 || { note: p0.note }, { ul }) : pr0;
+    if (p0 && !p0.bot && G.ph === 'power' && Array.isArray(p0.offers)) pr = Object.assign(pr || { note: p0.note }, { of: p0.offers });
+    if (p0 && !p0.bot && (G.ph === 'question' || G.ph === 'fq') && p0.hide) pr = Object.assign(pr || { note: p0.note }, { hide: p0.hide });
     // Only the authenticated player's accepted input, never an answer key or
     // another player's choices. A discarded/reloaded tab resumes this step.
     const fields = { sort: 'sortA', link: 'linkA', order: 'ordA', hilo: 'hlA', blitz: 'bzA', rope: 'rpA', num: 'nmA' };
@@ -2126,7 +2148,7 @@ function createGame(o) {
   }
   function privBase(pid) {
     const p = R.get(pid), ko = p && !p.bot ? oklPriv(p) : {};
-    return ko.okl || ko.okr || ko.sap ? Object.assign({ note: p.note }, ko) : null;
+    return ko.okl || ko.okr || ko.sap ? Object.assign({ note: p.note }, ko) : (p && !p.bot && p.note ? { note: p.note } : null);
   }
   function mgOn(k) { return !(G.opt && G.opt.offMg && G.opt.offMg.indexOf(k) >= 0); }
   function enabledCats() { const all = Object.keys(D.cats), off = G.opt && G.opt.off ? G.opt.off : []; const on = all.filter((c) => off.indexOf(c) < 0); return on.length >= 4 ? on : all; }
@@ -2190,7 +2212,7 @@ function createGame(o) {
       case 'uljez': return { s, v: ulBotPick(b) };
       case 'uljezVote': return { s, v: ulBotVote(b) };
       case 'sort': return { s, r: G.so.key.map((k) => (Math.random() < 0.75 ? k : 1 - k)) };
-      case 'link': return { s, r: G.li.key.map((k) => (Math.random() < 0.7 ? k : rnd(4))) };
+      case 'link': { const r = G.li.key.slice(); if (Math.random() >= 0.45 && r.length > 1) { const i = rnd(r.length), j = (i + 1 + rnd(r.length - 1)) % r.length; [r[i], r[j]] = [r[j], r[i]]; } return { s, r }; }
     }
     return null;
   }
@@ -2219,14 +2241,12 @@ function createGame(o) {
       const e = { id: p.pid, n: p.name, a: p.av, sc: p.score, c: p.on ? 1 : 0, ok: p.done ? 1 : 0 };
       if (p.bot) e.b = 1;
       if ((ph === 'vote' && p.done) || (ph === 'voteResult' && p.vote >= 0)) e.vt = p.vote;
-      if (ph === 'power') e.of = p.offers;
       if ((ph === 'question' || ph === 'reveal') && p.cp) e.cp = 1;
       if (ph === 'question' || ph === 'fq') {
         if (p.fx.length) e.fx = p.fx;
         if (p.dbl) e.d = 1;
         if (p.sh) e.sh = 1;
         if (p.uc) e.uc = 1;
-        if (p.hide) e.h = p.hide;
       }
       if (ph === 'reveal') { e.ch = p.ch; e.g = p.gained; if (p.dbl) e.d = 1; if (p.ub) e.ub = p.ub;
         if (!G.inFinale) { if (p.stBonus) { e.sb = p.stBonus; e.sn = p.streak; } if (G.tws) { if (p.pid === G.tws.t) e.tp = G.tws.a; else if (p.pid === G.tws.f) e.tp = -G.tws.a; } } }
@@ -2319,12 +2339,12 @@ function createRecoverableGame(options, saved) {
   const history = saved ? (Array.isArray(saved.history) ? saved.history : []) : (Array.isArray(options.history) ? options.history.slice(-4000) : []);
   const seed = saved ? saved.seed : crypto.getRandomValues(new Uint32Array(1))[0];
   let randomState = seed, replaying = !!saved, logical = saved ? saved.created : Date.now();
-  let offset = Date.now() - logical, seq = 0, engine;
+  let offset = Date.now() - logical, lastTime = logical, seq = 0, engine;
   const pending = new Map(), events = saved ? saved.events.slice() : [];
   const created = logical;
   const random = () => { randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0; return randomState / 4294967296; };
-  const time = () => replaying ? logical : Date.now() - offset;
-  const checkpoint = () => { if (!replaying && options.onCheckpoint) options.onCheckpoint(Object.assign({ version: 1, pyramidRules, cmDefault: cmDefault ? 1 : 0, seed, created, time: time(), events }, history.length ? { history } : {})); };
+  const time = () => replaying ? logical : (lastTime = Math.max(lastTime, Date.now() - offset));
+  const checkpoint = () => { if (!replaying && options.onCheckpoint) options.onCheckpoint(Object.assign({ version: 1, pyramidRules, cmDefault: cmDefault ? 1 : 0, seed, created, time: time(), events: JSON.parse(JSON.stringify(events)) }, history.length ? { history } : {})); };
   const arm = (id, task) => { task.handle = setTimeout(() => {
     if (!pending.has(id)) return;
     pending.delete(id); logical = time(); events.push({ timer: id, at: logical });
@@ -2336,7 +2356,7 @@ function createRecoverableGame(options, saved) {
   const calls = ['refresh', 'addPlayer', 'addBot', 'setBots', 'setAvatar', 'setInput', 'syncPeers', 'start', 'skip', 'restart', 'setOpt', 'pactAction', 'sfScenario'];
   if (saved) {
     for (const event of events) {
-      if (!Number.isFinite(event.at) || event.at < logical || event.at > saved.time) throw new Error('Neispravno vrijeme zapisa');
+      if (!event || typeof event !== 'object' || !Number.isFinite(event.at) || event.at < logical || event.at > saved.time) throw new Error('Neispravno vrijeme zapisa');
       logical = event.at;
       if (event.timer !== undefined) {
         const task = pending.get(event.timer); if (!task) throw new Error('Nepodudaranje vremenskih događaja');
@@ -2346,7 +2366,7 @@ function createRecoverableGame(options, saved) {
         engine[event.method](...event.args);
       }
     }
-    logical = saved.time; offset = Date.now() - logical; replaying = false;
+    logical = saved.time; lastTime = saved.time; offset = Date.now() - logical; replaying = false;
     for (const [id, task] of pending) arm(id, task);
   }
   const api = Object.assign({}, engine);
@@ -2357,7 +2377,7 @@ function createRecoverableGame(options, saved) {
     const copy = JSON.parse(JSON.stringify(args));
     const event = { method, args: copy, at: time() };
     events.push(event);
-    const result = engine[method](...args);
+    const result = engine[method](...JSON.parse(JSON.stringify(copy)));
     if (options.discardRejected && (method === 'setInput' || method === 'pactAction') && result === false) {
       const index = events.indexOf(event); if (index >= 0) events.splice(index, 1);
       return result;
