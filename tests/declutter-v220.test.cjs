@@ -33,7 +33,7 @@ test('v220: voteResult izlaže nextPw tako da mobitel ispravno najavi moći ili 
       g.skip();
     }
     if (g._G.ph === 'voteResult') {
-      assert.equal(g.view().nextPw, g._G.bdone > 0 ? 1 : 0);
+      assert.equal(g.view().nextPw, g._G.bdone > 0 && g._G.tw !== 'cisto' ? 1 : 0);
     }
   } finally {
     g.stop();

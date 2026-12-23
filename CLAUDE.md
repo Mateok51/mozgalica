@@ -209,3 +209,13 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 ## Sitnice v215
 
 - „Odgovor zaprimljen” (i ostale poruke `.waiting[data-bk="qwait"]` ispod odgovora) na visokom pitanju (npr. sa slikom) padao je na glave likova na polici. `qwFit` u `fitScreen` uspoređuje poruku s vrhom likova (`.bar-row .character-frame`): ako se preklapaju, `#app.qw-pill` od poruke radi tamnu pločicu na donjem rubu zadnjeg odgovora (`--qwup` = razmak dna `.q-area` i zadnjeg `.p-opt`). Ako ni pločica ne stane iznad kape najvišeg lika (~17 % visine okvira), potvrda odgovora se skrije (`qw-hide`, samo `#answerReceipt`), jer kvačica ispod mog lika pokazuje isto. Snimka: `tools/wide-shots.cjs` `pitanjeSlikaOdg`, veličina `mobitel-android` (412×893).
+
+## Novo u v216–v231 (drugi alat) i ispravci u v232
+
+- **Runde:** `makePlan` daje naslove „Runda N · Podnaslov” i množitelj bodova (`G.rnd`, `G.rmult`: 1 / 1,25 / 1,5, u dugoj i 1,75). `hudRound` iz naslova uzima samo „Runda N/M”. U prvoj rundi samo `ROUND_BASIC_POWERS`. Niz točnih: +150 za treći, +250 od četvrtog (`p.stBonus`, uračunat u `gained`). Kraći sat: `RUSH_Q` 20/16/13 s. **Zadani plan (`o.plan`) u testovima sve to gasi** (`fixedPlan`), pa takvi testovi ne pokrivaju ova pravila.
+- **Krčmarevi obrati** (`TWISTS`, `G.twAt`, `G.tw`): Munja, Pljačka, Čisto znanje, po jedan u rundi 2 i kasnije; postavke sobe `twists` i `rush`.
+- **Nove moći:** Zrcalo (napad), Plesač (napad, ne u finalu), Tihi šapat (ne u finalu). Zamjena, Kratki fitilj i Dvoboj su uklonjeni.
+- **v232, zbroj na otkrivanju:** prije + `g` + `ub` + `br` + `ob` + `tp` = `sc` za svakog igrača (`tests/bug-audit-v232.test.cjs`). `tp` je Pljačka (±250), `sb`/`sn` bonus i duljina niza (samo objašnjenje, već u `g`). Novi izvor bodova mora ući u taj zbroj, u `miniBoard`, `revBoard` i HUD.
+- v232 ostalo: Zrcalo radi i u piramidi; Čisto znanje ne najavljuje „Slijede moći…”; obrat se najavi pri odabiru kategorije; kod kopije pljačka izvornik; botovi poštuju kraći sat; glazba se traži dok ne krene (prvi poziv prije dodira ne učini ništa); medalje 1–3 vraćene na čitljive (brojevi na 30 px) i tamniji retci ploče; rupa (`, ,`) u `EXTRA` u `sw.js`.
+- **CI:** posao `changes` bira skupove po datotekama. `engine.js`, `sw.js`, `cloud-transport.js` i `data/questions.js` pokreću i browser i webkit; neuspjeh posla `changes` ruši zbirne provjere. Nova datoteka klijenta mora u popis.
+- `diagnostics.js` `webVersion` diže se zajedno s `CACHE` i `home-ver`.
