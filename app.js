@@ -1596,9 +1596,9 @@
     const r = d.P.slice().sort((a, b) => b.sc - a.sc);
     const before = gain ? d.P.slice().sort((a, b) => (b.sc - (b.g || 0) - (b.ub || 0) - (b.br || 0) - (b.rx || 0) - (b.tb || 0) - (b.ob || 0) - (b.tp || 0)) - (a.sc - (a.g || 0) - (a.ub || 0) - (a.br || 0) - (a.rx || 0) - (a.tb || 0) - (a.ob || 0) - (a.tp || 0))).map((p) => p.id) : [];
     const rk = r.map((p) => 1 + r.filter((q) => q.sc > p.sc).length);   // jednaki bodovi dijele mjesto (i medalju)
-    return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => { const bh = (mob && mob.pids.includes(p.id) && !(gain && p.sb && /^STREAK/.test(d.mo.k || '')) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '')
+    return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => { const bh = (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '')
           // značke za bodove koji nisu u dobitku ili trebaju objašnjenje (v210): samo ikona, dodir otvori objašnjenje
-          + (gain && p.sb ? pxBadge('', '<span class="fire" aria-hidden="true">🔥</span>', 'Niz ×' + (p.sn || 3), p.n + ': ' + (p.sn || 3) + (p.sn === 4 ? ' točna' : p.sn > 4 ? ' točnih' : ' točna') + ' zaredom, bonus +' + fmtN(p.sb) + ' ' + bodWord(p.sb) + '.') : '')
+          + (gain && p.sb && !(mob && mob.pids.includes(p.id) && /^STREAK/.test(d.mo.k || '')) ? pxBadge('', '<span class="fire" aria-hidden="true">🔥</span>', 'Niz ×' + (p.sn || 3), p.n + ': ' + (p.sn || 3) + (p.sn === 4 ? ' točna' : p.sn > 4 ? ' točnih' : ' točna') + ' zaredom, bonus +' + fmtN(p.sb) + ' ' + bodWord(p.sb) + '.') : '')
           + (gain && p.tp ? pxBadge(p.tp < 0 ? ' neg' : ' won', icImg('mask'), 'Pljačka', p.tp > 0 ? p.n + ': najbrži točan odgovor, +' + fmtN(p.tp) + ' ' + bodWord(p.tp) + ' od vodećeg.' : p.n + ': vodeći je opljačkan, −' + fmtN(-p.tp) + ' ' + bodWord(p.tp) + '.') : '')
           + (gain && p.ub ? pxBadge('', ICON.utjeha, 'Novčić utjehe', p.n + ': netočan odgovor, a ipak +' + fmtN(p.ub) + ' ' + bodWord(p.ub) + '.') : '')
           + (gain && p.ob ? pxBadge(' krb', ICON.oklada, 'Oklada uspjela', p.n + ': pogođena oklada na točan odgovor: +' + fmtN(p.ob) + ' ' + bodWord(p.ob) + '.') : '')
@@ -3639,7 +3639,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'moNotice'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     const rv = rivalWhy(S);
     const sk = { STREAK3: 3, STREAK5: 5 }[S.mo.k], who = sk && S.P.find((p) => p.id === (S.mo.a || [])[0]);
-    el.innerHTML = rv ? '<b>' + icx('⚔️') + ' ' + esc(rv[0]) + '</b><span>' + esc(rv[1]) + '</span>' : sk ? '<b><span class="fire" aria-hidden="true">🔥</span>×' + sk + '</b><span>' + esc(who ? who.n : 'Igrač') + ': ' + (sk === 5 ? '5 točnih odgovora zaredom' : sk + ' točna odgovora zaredom') + '</span>' : '<b>' + icx(esc(S.mo.t)) + '</b><span>' + esc(S.mo.s || '') + '</span>'; feedbackPulse(el, true);
+    el.innerHTML = rv ? '<b>' + icx('⚔️') + ' ' + esc(rv[0]) + '</b><span>' + esc(rv[1]) + '</span>' : sk ? '<b><span class="fire" aria-hidden="true">🔥</span>×' + sk + '</b><span>' + esc(who ? who.n : 'Igrač') + ': ' + (sk === 5 ? '5 točnih odgovora zaredom' : sk + ' točna odgovora zaredom') + (who && who.sb ? ', bonus +' + fmtN(who.sb) : '') + '</span>' : '<b>' + icx(esc(S.mo.t)) + '</b><span>' + esc(S.mo.s || '') + '</span>'; feedbackPulse(el, true);
     el.onclick = () => el.remove(); clearTimeout(el.timer); el.timer = setTimeout(() => el.remove(), 4500); });
   // trenutak ispod poretka (ne poseban ekran); el = ms od početka faze
   function tdLine(d) {
