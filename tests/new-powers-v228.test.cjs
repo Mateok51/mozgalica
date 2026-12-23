@@ -6,7 +6,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
-const NEW_POWERS = ['zrcalo', 'fitilj', 'ples', 'zamjena', 'sapat'];
+const NEW_POWERS = ['zrcalo', 'ples', 'sapat'];
+const REMOVED = ['duel', 'fitilj', 'zamjena'];
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 function loadBox() {
@@ -24,7 +25,7 @@ test('v228: version strings match across sw.js, app.js, and diagnostics.js', () 
   assert.equal(sw[1], diag[1]);
 });
 
-test('v228: all 5 new power icons exist and are preloaded in sw.js and app.js', () => {
+test('v228/v231: active new power icons exist and are preloaded; removed icons are deleted', () => {
   const sw = read('sw.js');
   const app = read('app.js');
   for (const k of NEW_POWERS) {
@@ -34,27 +35,26 @@ test('v228: all 5 new power icons exist and are preloaded in sw.js and app.js', 
     assert.ok(sw.includes(`./ui/pwm-${k}.webp`), `sw.js missing pwm-${k}.webp`);
     assert.ok(app.includes(`'pwm-${k}'`), `app.js PRELOAD missing pwm-${k}`);
   }
-  assert.ok(!fs.existsSync(path.join(ROOT, 'ui', 'pwm-duel.webp')), 'pwm-duel.webp should be removed');
+  for (const k of REMOVED) {
+    assert.ok(!fs.existsSync(path.join(ROOT, 'ui', `pwm-${k}.webp`)), `pwm-${k}.webp should be removed`);
+    assert.ok(!sw.includes(`pwm-${k}.webp`), `sw.js should not reference pwm-${k}.webp`);
+    assert.ok(!app.includes(`pwm-${k}`), `app.js should not reference pwm-${k}`);
+  }
 });
 
-test('v228: POWERS registers the 5 new powers and excludes removed duel power', () => {
+test('v228/v231: POWERS registers zrcalo, ples, sapat and excludes duel, fitilj, zamjena', () => {
   const box = loadBox();
   const POWERS = vm.runInContext('POWERS', box);
-  assert.equal(POWERS.duel, undefined);
+  for (const k of REMOVED) assert.equal(POWERS[k], undefined, `${k} should be removed`);
   assert.equal(POWERS.zrcalo.atk, true);
-  assert.equal(POWERS.fitilj.atk, true);
   assert.equal(POWERS.ples.atk, true);
-  assert.equal(POWERS.zamjena.atk, false);
-  assert.equal(POWERS.zamjena.tg, true);
   assert.equal(POWERS.sapat.atk, false);
   assert.equal(POWERS.sapat.tg, true);
 });
 
-test('v228: engine exposes new powers and privBase forwards sap/zam state', () => {
+test('v228/v231: engine exposes remaining new powers and privBase forwards sap state', () => {
   const src = read('engine.js');
   for (const k of NEW_POWERS) assert.ok(src.includes(`${k}:`), `engine.js missing ${k}`);
-  assert.match(src, /p\.fx\.includes\('fitilj'\)/);
-  assert.match(src, /if \(p\.zam\)/);
   assert.match(src, /if \(p\.sap && !G\.inFinale/);
-  assert.match(src, /ko\.sap \|\| ko\.zam \|\| ko\.zr/);
+  assert.match(src, /ko\.okl \|\| ko\.okr \|\| ko\.sap/);
 });
