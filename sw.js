@@ -1,6 +1,6 @@
 // Mozgalica: kod igre (HTML, JS, CSS) uvijek ide preko mreže, a bez interneta se poslužuje zadnja spremljena verzija.
 // Slike, zvukovi i fontovi poslužuju se iz predmemorije odmah, a u pozadini se osvježavaju (brže otvaranje na slaboj mreži).
-const CACHE = 'mozgalica-v233';
+const CACHE = 'mozgalica-v234';
 const CORE = ['./', './index.html', './styles.css', './fonts/cinzel-800-latin.woff2', './fonts/cinzel-800-latin-ext.woff2', './fonts/nunito-latin.woff2', './fonts/nunito-latin-ext.woff2', './runtime-config.js', './cloud-transport.js', './diagnostics.js', './season.js', './daily.js', './app.js', './sw-register.js', './engine.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './vendor/qrcode.js', './ui/challenge-medal.webp', './ui/bomb-effect.webp', './ui/bug-effect.webp', './ui/bot-medal.webp', './ui/pwm-utjeha.webp'];
 // Pitanja (800 KB) treba samo uređaj koji vodi igru ili demo, pa se ne preuzimaju pri instalaciji ni u pozadini za goste.
 // Kad domaćin prvi put otvori sobu, spremi ih fetch rukovatelj ispod i dalje rade bez mreže. Popis provjerava tests/offline.test.cjs.
@@ -87,7 +87,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // sve što igra treba je na vlastitom izvoru
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;   // sve što igra treba je na vlastitom izvoru; API odgovori se nikad ne keširaju
   if (MEDIA.test(url.pathname)) {
     if (req.headers && req.headers.has('range')) return;   // djelomični zahtjevi (mp3 premotavanje) idu izravno na mrežu
     e.respondWith(caches.match(req).then((hit) => {
@@ -110,7 +110,7 @@ function precacheExtra() {
   precaching = caches.open(CACHE).then(async (c) => {
     const queue = [];
     for (const u of EXTRA) { if (!(await c.match(u))) queue.push(u); }
-    const worker = async () => { for (let u = queue.shift(); u; u = queue.shift()) { try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch (e) {} } };
+    const worker = async () => { for (let u = queue.shift(); u; u = queue.shift()) { try { const r = await fetch(u); if (r.ok && r.status === 200) await c.put(u, r); } catch (e) {} } };
     await Promise.all([worker(), worker(), worker()]);
   }).catch(() => {}).then(() => { precaching = null; });
   return precaching;

@@ -33,7 +33,7 @@ function state(ph) {
     q: { c: 'Automobili i promet', t: ph === 'fq' ? 'Mjesec nema vlastitu svjetlost, nego odbija Sunčevu.' : Q, o: ph === 'fq' ? ['Točno', 'Netočno'] : ['Karl Benz', 'Henry Ford', 'Gottlieb Daimler', 'Bertha Benz'], a: 3 },
     dur: 20000, startedAt: Date.now(), endsAt: Date.now() + 20000, ev: [] });
   g._p('one').offers = ['bomba', 'pola', 'utjeha'];
-  const view = JSON.parse(JSON.stringify(g.view())); g.stop();
+  const view = JSON.parse(JSON.stringify(Object.assign(g.view(), { pv: g.priv('one') }))); g.stop();
   return view;
 }
 

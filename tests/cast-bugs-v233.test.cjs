@@ -19,13 +19,13 @@ function extractBlock(src, startRe, endStr) {
   return src.slice(start, end);
 }
 
-test('v233 version sync across sw.js, app.js, and diagnostics.js', () => {
+test('v233+ version sync across sw.js, app.js, and diagnostics.js', () => {
   const swVer = (sw.match(/const CACHE = 'mozgalica-v(\d+)';/) || [])[1];
   const appVer = (app.match(/class="home-ver">v(\d+)</) || [])[1];
   const diagVer = (diag.match(/webVersion: '(\d+)'/) || [])[1];
-  assert.equal(swVer, '233');
-  assert.equal(appVer, '233');
-  assert.equal(diagVer, '233');
+  assert.ok(+swVer >= 233, `Expected >= 233, got ${swVer}`);
+  assert.equal(swVer, appVer);
+  assert.equal(swVer, diagVer);
 });
 
 test('CAST defines TRAIL, DRAW, and ARC for every attack power in engine.js', () => {

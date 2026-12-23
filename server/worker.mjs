@@ -211,7 +211,7 @@ export class GameRoom {
     if(this.heartbeat || !this.sockets.size)return;
     this.heartbeat=setInterval(()=>{
       if(!this.sockets.size){clearInterval(this.heartbeat);this.heartbeat=null;return;}
-      if(Date.now()>=this.meta.expires){this.expire();return;}
+      if(Date.now()>=this.meta.expires){this.ctx.waitUntil(this.expire().catch(()=>{}));return;}
       // Never write a journal for a plain heartbeat.
       this.game.refresh();this.broadcast();
     },5000);
@@ -241,7 +241,7 @@ export class GameRoom {
     this.keys.set(message.pid,message.sk);this.meta.idleSince=null;
     if(message.role==='player'&&!player)this.game.addPlayer(message.pid,message.name,message.av,false,false);
     this.sync();await this.commit();this.sendState(ws,info);this.startHeartbeat();
-    await this.ctx.storage.setAlarm(this.meta.expires);
+    if(this.sockets.size>0&&!this.meta.idleSince)await this.ctx.storage.setAlarm(this.meta.expires);
   }
   async webSocketMessage(ws,raw) {
     const info=this.sockets.get(ws);
@@ -258,7 +258,7 @@ export class GameRoom {
     if(m.t==='hello')return this.sendState(ws,info);
     if(m.t==='control') {
       if(info.pid!==this.meta.owner.pid)return this.error(ws,'forbidden','Samo domaćin mijenja postavke.');
-      if(!controlAllowed(m.method,m.args))return this.error(ws,'invalid','Neispravna radnja.');
+      if(!controlAllowed(m.method,m.args))return this.error(ws,'rejected','Neispravna radnja.');
       this.game[m.method](...m.args);
     } else if(m.t==='in'&&info.role==='player') {
       const p=this.game._p(info.pid);
@@ -274,10 +274,16 @@ export class GameRoom {
     } else if(m.t==='pa'&&info.role==='player'&&m.a&&typeof m.a==='object'&&!Array.isArray(m.a)&&bounded(m.a)) {
       const action=gamePayload(m.a,true);if(!action)return;
       if(this.game.pactAction(info.pid,action)===false)return;
-    } else return this.error(ws,'invalid','Nepoznata radnja.');
+    } else return this.error(ws,'rejected','Nepoznata radnja.');
     await this.commit();
   }
-  async webSocketClose(ws) {this.sockets.delete(ws);if(this.expired||!this.meta||!this.game)return;this.sync();await this.commit();if(!this.sockets.size){this.meta.idleSince=Date.now();await this.persist();await this.ctx.storage.setAlarm(Math.min(this.meta.expires,Date.now()+IDLE_TTL));}}
+  async webSocketClose(ws) {
+    const info=this.sockets.get(ws);this.sockets.delete(ws);
+    if(this.expired||!this.meta||!this.game)return;
+    this.sync();await this.commit();
+    const hasAuth=[...this.sockets.values()].some(d=>d.authenticated);
+    if(!hasAuth&&info&&info.authenticated&&!this.meta.idleSince){this.meta.idleSince=Date.now();await this.persist();await this.ctx.storage.setAlarm(Math.min(this.meta.expires,this.meta.idleSince+IDLE_TTL));}
+  }
   async webSocketError(ws) {this.disconnect(ws,1011,'Veza je prekinuta.');await this.webSocketClose(ws);}
   async expire() {
     this.expired=true;if(this.game)this.game.stop();clearInterval(this.heartbeat);this.heartbeat=null;clearTimeout(this.broadcastTimer);this.broadcastTimer=null;
@@ -287,6 +293,6 @@ export class GameRoom {
   async alarm() {
     if(!this.meta)return;
     if(Date.now()>=this.meta.expires || (this.meta.idleSince && Date.now()-this.meta.idleSince>=IDLE_TTL))return this.expire();
-    await this.ctx.storage.setAlarm(this.meta.expires);
+    await this.ctx.storage.setAlarm(this.meta.idleSince?Math.min(this.meta.expires,this.meta.idleSince+IDLE_TTL):this.meta.expires);
   }
 }

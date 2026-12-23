@@ -951,14 +951,16 @@
         if (error.reason === 'identity') {
           // Another tab deliberately opened this same identity. Stay quiet until
           // the user explicitly takes it back, preserving their shared record.
-          closeCloud(); clearInputBindings(); stopFxTimer();
+          closeCloud(); clearInputBindings(); stopFxTimer(); cancelBombs();
+          closeDiagnostics(); closeGameMenu(); closeSeasonSettings(false); closeHapticSettings(false); mgOvClose(); catOvClose();
           game = null; S = null; PV = null; lastSig = ''; L = freshLocal(-1);
           cloudTakeover = { credentials: { ...credentials }, noTv: !!noTv };
           mode = 'superseded'; document.documentElement.dataset.ph = 'superseded';
           render(); return;
         }
-        const terminal = ['auth', 'full', 'started', 'not_found', 'expired', 'invalid', 'unavailable', 'not_member'].includes(error.reason);
+        const terminal = ['auth', 'full', 'capacity', 'started', 'not_found', 'expired', 'invalid', 'unavailable', 'not_member'].includes(error.reason);
         const message = error.reason === 'full' ? 'Soba je puna: najviše 6 igrača, uključujući domaćina ako igra.'
+          : error.reason === 'capacity' ? 'Dosegnut je najveći broj prijava u ovoj sobi.'
           : error.reason === 'auth' ? 'Prijava nije uspjela. Provjeri kod sobe ili pozivnicu domaćina.'
           : error.reason === 'started' ? 'Igra je već počela. Novi igrači mogu ući u sljedeću partiju.'
           : error.reason === 'expired' || error.reason === 'not_found' ? 'Soba je završila ili više nije dostupna.'
@@ -968,12 +970,18 @@
         if (!terminal) { toolNotice(message); return; }
         const owner = credentials.role === 'host';
         closeCloud();
+        if (typeof clearInputBindings === 'function') clearInputBindings();
+        if (typeof stopFxTimer === 'function') stopFxTimer();
+        if (typeof cancelBombs === 'function') cancelBombs();
+        if (typeof closeGameMenu === 'function') closeGameMenu();
         if (owner && confirmed && error.reason === 'unavailable') {
           cloudRetry = { code: credentials.code, secret: credentials.secret, noTv: !!noTv, name: credentials.name, savedAt: Date.now() };
         }
         // A network timeout does not revoke an already confirmed player session.
         if (error.reason !== 'unavailable') clearCloudRecovery(credentials);
-        game = null;
+        game = null; S = null; PV = null; lastSig = '';
+        if (typeof freshLocal === 'function') L = freshLocal(-1);
+        pcode = '';
         if (owner) { hostErr = message; mode = noTv ? 'hostform' : 'host'; render(); }
         else failJoin(message);
       },
@@ -988,7 +996,7 @@
     closeCloud();
     cloudDemoBots = bots;
     const attempt = cloudAttempt;
-    game = null; S = null; PV = null; lastSig = ''; hostErr = ''; L = freshLocal(-1);
+    game = null; S = null; PV = null; lastSig = ''; hostErr = ''; pcode = ''; L = freshLocal(-1);
     mode = noTv ? 'hostp' : 'host'; render(); keepAwake();
     try {
       const client = TAVERN_CLOUD_TRANSPORT.create({ apiOrigin: TAVERN_CLOUD.apiOrigin });
@@ -1348,10 +1356,10 @@
     SK = Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); store.set('mz_sk_v2', SK);
   }
   let myAv = parseInt(store.get('mz_av'), 10);
-  if (!(myAv >= 0 && myAv < 10)) myAv = 8 + Math.floor(Math.random() * 2);
+  if (!(myAv >= 0 && myAv < AV.length)) myAv = Math.floor(Math.random() * AV.length);
 
   function freshLocal(s) {
-    return { s, sent: null, pw: null, fxq: [], fx: null, fxTimer: null, sortI: 0, sortR: [], linkI: 0, linkR: [], ulSel: [] };
+    return { s, sent: null, pw: null, fxq: [], fx: null, fxTimer: null, bombRaf: 0, sortI: 0, sortR: [], linkI: 0, linkR: [], ulSel: [] };
   }
 
   // ---------- QR ----------
@@ -1397,15 +1405,17 @@
   function reset() {
     clearInputBindings();
     closeDiagnostics(); closeGameMenu(); closeSeasonSettings(false);
-    closeHapticSettings(false);
+    closeHapticSettings(false); mgOvClose(); catOvClose();
     clearCloudRecovery(); closeCloud();
     clearTimeout(characterReactionTimer); characterReactionTimer = null;
     clearNativeRecovery();
     if (game) game.stop();
-    stopFxTimer();
+    stopFxTimer(); cancelBombs();
     game = null; S = null; PV = null;
-    hostErr = ''; perr = ''; netNote = ''; lastSig = '';
+    hostErr = ''; perr = ''; netNote = ''; lastSig = ''; pcode = '';
     lastSort = null; lastLink = null; lastOrder = null; roulStep = -1; fsSoundKey = ''; wheelStep = -1;
+    if (typeof LEGV !== 'undefined') { LEGV.open = -1; LEGV.done = -1; LEGV.png = null; LEGV.pngId = -1; LEGV.busy = false; LEGV.note = ''; }
+    if (typeof toastSeen !== 'undefined') { toastSeen.clear(); toastHold = []; }
     L = freshLocal(-1);
     try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     mode = 'home';
@@ -1506,7 +1516,7 @@
     clearCloudRecovery(); closeCloud();
     mode = 'demo'; demoView = 'phone'; S = null; lastSig = ''; L = freshLocal(-1);
     keepAwake();
-    ensureData().then(startDemoNow, () => { mode = 'home'; render(); });
+    ensureData().then(startDemoNow, () => { if (mode === 'demo') { mode = 'home'; render(); } });
   }
   function startDemoNow() {
     if (mode !== 'demo') return;
@@ -1624,7 +1634,7 @@
     }
     if (!S || d.s !== L.s) {
       clearInputBindings();
-      stopFxTimer();
+      stopFxTimer(); cancelBombs();
       L = freshLocal(d.s);
       restorePartialProgress(d);
       clockEnds = t + d.ms; clockDur = d.dur;
@@ -1693,6 +1703,7 @@
     return null;
   }
   function stopFxTimer() { if (L && L.fxTimer) { clearInterval(L.fxTimer); L.fxTimer = null; } }
+  function cancelBombs() { if (L && L.bombRaf) { cancelAnimationFrame(L.bombRaf); L.bombRaf = 0; } }
   let fxCleanup = null;
   let gestureCleanup = null;
   let phoneInputEpoch = 0;
@@ -1746,33 +1757,36 @@
   function bindBombs() {
     const layer = document.getElementById('bombs');
     if (!layer) return;
+    const local = L;
     layer.querySelectorAll('[data-bi]').forEach((b) => {
       b.onpointerdown = (e) => {
         e.preventDefault(); e.stopPropagation();
-        if (questionExpired()) return;
-        const bomb = L.bombs[+b.dataset.bi]; if (!bomb || !bomb.on) return;
-        bomb.on = false; L.boomUntil = Date.now() + 2000;
+        if (L !== local || questionExpired()) return;
+        const bomb = local.bombs && local.bombs[+b.dataset.bi]; if (!bomb || !bomb.on) return;
+        bomb.on = false; local.boomUntil = Date.now() + 2000;
         AUDIO.play('powerBomb'); HAPTIC.bomb();
-        const s0 = L.s; setTimeout(() => { if (L.s === s0) phoneRender(true); }, 2050);
+        const s0 = local.s; setTimeout(() => { if (L === local && local.s === s0) phoneRender(true); }, 2050);
         phoneRender(true);
       };
     });
-    if (L.bombRaf || isReducedMotion()) return;
+    if (local.bombRaf || isReducedMotion()) return;
     let last = performance.now();
     const step = (now) => {
+      if (L !== local) { local.bombRaf = 0; return; }
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const lay = document.getElementById('bombs');
-      if (!lay || !L.bombs) { L.bombRaf = 0; return; }
+      if (!lay || !local.bombs) { local.bombRaf = 0; return; }
       for (const el of lay.querySelectorAll('[data-bi]')) {
-        const b = L.bombs[+el.dataset.bi];
+        const b = local.bombs[+el.dataset.bi];
+        if (!b) continue;
         b.x += b.vx * dt; b.y += b.vy * dt;
         if (b.x < 8 || b.x > 92) { b.vx *= -1; b.x = Math.max(8, Math.min(92, b.x)); }
         if (b.y < 10 || b.y > 90) { b.vy *= -1; b.y = Math.max(10, Math.min(90, b.y)); }
         el.style.transform = 'translate(' + b.x.toFixed(2) + 'cqw,' + b.y.toFixed(2) + 'cqh)';
       }
-      L.bombRaf = requestAnimationFrame(step);
+      local.bombRaf = requestAnimationFrame(step);
     };
-    L.bombRaf = requestAnimationFrame(step);
+    local.bombRaf = requestAnimationFrame(step);
   }
   function fxHtml(fx) {
     if (!fx) return '';
@@ -2407,7 +2421,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v233</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v234</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -3334,7 +3348,7 @@
     const me = meOf(d);
     const demoBar = (mode === 'demo' && /demotv/.test(location.search) ? '<div class="demo-bar"><button class="btn ghost" id="toTv">TV</button></div>' : '') +
       (netNote ? '<div class="err net-reconnecting" role="status" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + esc(netNote) + '<button class="home-link" id="connectionDiagnostics">Pomoć</button><button class="btn ghost" id="leave2">Izađi</button></div>' : '');
-    const head = (me ? '<div class="p-top"><span class="p-me" id="meMenu" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Izbornik igre: izađi iz igre, pomoć s vezom"><span class="mini">' + characterFrame(d, me) + '</span><span>Ti</span><span class="me-dots" aria-hidden="true">⋯</span></span><span>' + esc(d.ph === 'fstart' || d.ph === 'tstart' ? 'Veliko finale' : hudRound(d.rl, d.nr)) + '</span><span data-bk="hud"' + (d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0) + (me.br || 0) + (me.ob || 0) + (me.tp || 0)) !== 0 ? ' data-ck="hud" data-cu="' + (me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.ob || 0) - (me.tp || 0)) + '" data-to="' + me.sc + '" data-suf=" b" data-cud="' + (2150 + whT(d).end) + '" data-cdur="500"' : '') + '>' + (d.ph === 'fstart' || d.ph === 'tstart' ? '' : d.fin ? (me.st >= d.steps ? icImg('crown') + ' Kruna' : me.top ? icImg('crown') + ' Vrh' : 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1)) : me.sc + ' b') + '</span></div>' : '');
+    const head = (me ? '<div class="p-top"><span class="p-me" id="meMenu" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Izbornik igre: izađi iz igre, pomoć s vezom"><span class="mini">' + characterFrame(d, me) + '</span><span>Ti</span><span class="me-dots" aria-hidden="true">⋯</span></span><span>' + esc(d.ph === 'fstart' || d.ph === 'tstart' ? 'Veliko finale' : hudRound(d.rl, d.nr)) + '</span><span data-bk="hud"' + (d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0) + (me.br || 0) + (me.ob || 0) + (me.tp || 0)) !== 0 ? ' data-ck="hud" data-cu="' + (me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.ob || 0) - (me.tp || 0)) + '" data-to="' + me.sc + '" data-suf=" b" data-cud="' + Math.max(0, Math.round(2150 + whT(d).end - Math.max(0, d.dur - d.ms))) + '" data-cdur="500"' : '') + '>' + (d.ph === 'fstart' || d.ph === 'tstart' ? '' : d.fin ? (me.st >= d.steps ? icImg('crown') + ' Kruna' : me.top ? icImg('crown') + ' Vrh' : 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1)) : me.sc + ' b') + '</span></div>' : '');
     const center = (inner) => { $app.className = 'screen phone center' + (freshP ? ' fresh' : ''); return inner; };
     let h = '';
     if (!me) {
@@ -4586,7 +4600,7 @@
   const PLES_MS = 2400;   // Plesač: koliko dugo odgovori stoje prije nego zamijene mjesta (v232, prije 1800)
   const PW_ON = { stit: 'Štit aktivan', dupli: 'Dupli bodovi aktivni', pola: 'Pola-pola aktivan', utjeha: 'Novčić utjehe aktivan' };
   function powerPhone(d, me) {
-    const offers = me.of || [];
+    const offers = (PV && PV.of) || me.of || [];
     const card = (k, cls, tag) => '<' + tag + ' class="pw-card ' + (POWERS[k].atk ? 'atk' : 'buff') + (cls || '') + '" data-bk="pw' + k + '" data-bv="' + (cls || '') + '"' + (/sel/.test(cls || '') ? ' data-ba="pickIn"' : /dim/.test(cls || '') ? ' data-ba="dimIn"' : '') + (tag === 'button' ? ' data-p="' + k + '"' : '') + '><span class="pw-ico">' + ICON[k] + '</span><span><b>' + POWERS[k].n + '</b><span>' + pwDesc(k, d) + '<small class="pw-action"' + (tag === 'button' ? '' : ' aria-hidden="true" style="visibility:hidden"') + '>' + (POWERS[k].atk || POWERS[k].tg ? 'Zatim odaberi igrača' : 'Aktiviraj za sebe') + '</small>' + '</span></span></' + tag + '>';
     // bez izblijeđivanja cijelog ekrana pri promjeni naslova (odabir moći, mete, natrag): to je izgledalo kao osvježavanje stranice
     const headH = (t, sub) => '<div class="pw-head"><div class="p-title">' + t + '</div>' + (sub ? '<div class="p-sub">' + sub + '</div>' : '') + '</div>';
@@ -4629,7 +4643,7 @@
     const expired = d.ms <= 0;
     L.expiredPresentation = expired;
     const mine = L.sent ? L.sent.c : -1;
-    const hide = me.h || [];
+    const hide = (PV && PV.hide) || me.h || [];
     const locked = !answered && !L.fx && Date.now() < (L.lockUntil || 0);
     const sapCh = PV && PV.sap && PV.sap.ch >= 0 ? PV.sap.ch : -1;
     const buffs = (d.th && PV && PV.tst > 0 && !d.th.tie ? '<span class="tag"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Ulog ' + fmtN(PV.tst) + '</span>' : '') + (me.uc ? '<span class="tag">' + ICON.utjeha + ' Novčić utjehe</span>' : '') + (me.d ? '<span class="tag">' + ICON.dupli + ' Dupli bodovi</span>' : '') + (me.sh ? '<span class="tag"><img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> Štit</span>' : '') + (hide.length ? '<span class="tag">' + ICON.pola + ' Pola-pola</span>' : '') + (me.bt ? '<span class="tag betag">Ulog ' + me.bt + '</span>' : '') + (PV && PV.okl ? '<span class="tag">' + ICON.oklada + ' Oklada: ' + esc(nameOf(d, PV.okl)) + '</span>' : '') + (PV && PV.sap ? '<span class="tag">' + ICON.sapat + ' Šapat: ' + esc(nameOf(d, PV.sap.t)) + (sapCh >= 0 ? ' ✓' : '…') + '</span>' : '');
@@ -4664,7 +4678,7 @@
     const r = d.P.slice().sort((a, b) => b.sc - a.sc), before = d.P.slice().sort((a, b) => prevScore(d, b) - prevScore(d, a));
     const newLead = r.length > 1 && before[0] && r[0].id !== before[0].id && (r[0].g || r[0].ub) > 0 ? r[0] : null;
     const off = off0 != null ? off0 : d.ph === 'reveal' ? whT(d).end : 0, done = el > 2550 + off, delay = done ? 'x' : 1950 + off - el;
-    return { html: miniBoard(d, done ? true : 2000 + off).replace('<div class="mboard', '<div data-delay="' + delay + '" class="mboard'), lead: newLead };
+    return { html: miniBoard(d, done ? true : Math.max(0, Math.round(2000 + off - el))).replace('<div class="mboard', '<div data-delay="' + delay + '" class="mboard'), lead: newLead };
   }
   // nakon otkrivanja: "+N" se odvoji od broja bodova i odleti u HUD, HUD se kratko "primi"
   // za automatske testove (ne utječe na igru)
@@ -4838,7 +4852,7 @@
       card.onlostpointercapture = (e) => end(e, true);
       card.onkeydown = (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); commit(0, 0, 0, true); } else if (e.key === 'ArrowRight') { e.preventDefault(); commit(1, 0, 0, true); } };
     }
-    root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => commit(+b.dataset.go, 0, 0, true); });
+    root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => commit(+b.dataset.go, 0, 0, true); b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); commit(+b.dataset.go, 0, 0, true); } }; });
     bind('swpUndo', () => {
       if (!valid() || L.srtLock || !L.srtH.length) return;
       const i = L.srtH.pop(); L.srtBack = L.sortP[i]; L.sortP[i] = -1; L.srtCool = performance.now() + 200; saveSort(d);
