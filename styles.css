@@ -4762,9 +4762,8 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 .tw-badge b { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.03em; color: #ffe29a; }
 .tv .tw-badge { font-size: clamp(0.95rem, 1.3vw, 1.25rem); padding: 6px 18px; }
 
-/* v228: nove moći — Zrcalo, Kratki fitilj, Tihi šapat */
+/* v228: nove moći — Zrcalo, Tihi šapat */
 .p-opts.fx-zrcalo .p-opt .otxt { display: inline-block; transform: rotate(180deg); }
-.tag.fx-fitilj-tag { background: rgba(168, 42, 24, .88); border-color: rgba(255, 196, 118, .55); color: #fff2d8; }
 .p-opt.sap-hit { box-shadow: 0 0 0 2px rgba(245, 205, 110, .85), inset 0 0 14px rgba(245, 205, 110, .28); }
 .sap-peek { margin-left: auto; display: inline-flex; align-items: center; }
 .sap-peek .ic { width: 22px; height: 22px; }
