@@ -1591,10 +1591,11 @@
   // medalja po mjestu, ne po retku: s jednakim bodovima dva igrača imaju isto mjesto
   const rkCls = (n) => n <= 3 ? ' rk-m rk' + n : '';
   const bodWord = (n) => { const k = Math.abs(Math.round(n || 0)) % 100, j = k % 10; return k >= 11 && k <= 14 ? 'bodova' : j === 1 ? 'bod' : j >= 2 && j <= 4 ? 'boda' : 'bodova'; };
+  const prevScore = (d, p) => p.sc - (p.g || 0) - (p.ub || 0) - (p.br || 0) - (p.rx || 0) - (p.tb || 0) - (p.kb || 0) - (p.ob || 0) - (p.tp != null ? p.tp : (d.tws ? (p.id === d.tws.t ? d.tws.a : p.id === d.tws.f ? -d.tws.a : 0) : 0));
   function miniBoard(d, gain) {
     const mob = phoneShown() ? moBadge(d) : null;
     const r = d.P.slice().sort((a, b) => b.sc - a.sc);
-    const before = gain ? d.P.slice().sort((a, b) => (b.sc - (b.g || 0) - (b.ub || 0) - (b.br || 0) - (b.rx || 0) - (b.tb || 0) - (b.ob || 0) - (b.tp || 0)) - (a.sc - (a.g || 0) - (a.ub || 0) - (a.br || 0) - (a.rx || 0) - (a.tb || 0) - (a.ob || 0) - (a.tp || 0))).map((p) => p.id) : [];
+    const before = gain ? d.P.slice().sort((a, b) => prevScore(d, b) - prevScore(d, a)).map((p) => p.id) : [];
     const rk = r.map((p) => 1 + r.filter((q) => q.sc > p.sc).length);   // jednaki bodovi dijele mjesto (i medalju)
     return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => { const bh = (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '')
           // značke za bodove koji nisu u dobitku ili trebaju objašnjenje (v210): samo ikona, dodir otvori objašnjenje
@@ -1604,7 +1605,7 @@
           + (gain && p.ob ? pxBadge(' krb', ICON.oklada, 'Oklada uspjela', p.n + ': pogođena oklada na točan odgovor: +' + fmtN(p.ob) + ' ' + bodWord(p.ob) + '.') : '')
           + (gain && p.oq < 0 ? pxBadge(' krb neg', ICON.oklada, 'Oklada nije uspjela', p.n + ': oklada ovaj put ne donosi bodove.') : '')
           + (gain && p.br ? pxBadge(p.br < 0 ? ' neg' : ' won', icImg('dice'), p.br > 0 ? 'Ulog dobiven' : 'Ulog izgubljen', p.n + ': ulog na ovo pitanje ' + (p.br > 0 ? '+' : '−') + fmtN(Math.abs(p.br)) + ' ' + bodWord(p.br) + '.') : ''); return '<div class="rank-row' + rkCls(rk[i]) + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + rk[i] + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (gain ? '' : nmBadges(bh)) + '</span>' +
-      (gain ? '<span class="gain' + ((p.g || p.ub) ? '' : ' zero') + (bh ? ' has-b' : '') + '">+' + ((p.g || 0) + (p.ub || 0)) + nmBadges(bh) + '</span>' : '') + '<span class="sc"' + (gain ? ' data-ck="mb' + esc(p.id) + '" data-cu="' + (p.sc - (p.g || 0) - (p.ub || 0) - (p.br || 0) - (p.rx || 0) - (p.tb || 0) - (p.kb || 0) - (p.ob || 0) - (p.tp || 0)) + '" data-to="' + p.sc + '" data-cud="' + (gain === true ? 450 : gain) + '" data-cdur="900"' : '') + '>' + p.sc + '</span></div>'; }).join('') + '</div>';
+      (gain ? '<span class="gain' + ((p.g || p.ub) ? '' : ' zero') + (bh ? ' has-b' : '') + '">+' + ((p.g || 0) + (p.ub || 0)) + nmBadges(bh) + '</span>' : '') + '<span class="sc"' + (gain ? ' data-ck="mb' + esc(p.id) + '" data-cu="' + prevScore(d, p) + '" data-to="' + p.sc + '" data-cud="' + (gain === true ? 450 : gain) + '" data-cdur="900"' : '') + '>' + p.sc + '</span></div>'; }).join('') + '</div>';
   }
 
   function applyState(d, resuming = false) {
@@ -1961,7 +1962,7 @@
   }
 
   const CAST = (() => {
-    let run = 0, fx = [], cv = null, ctx = null, stage = null, W = 1, H = 1, last = 0, looping = false;
+    let run = 0, fx = [], cv = null, ctx = null, stage = null, W = 1, H = 1, last = 0, looping = false, ro = null;
     const SND = { utjeha: 'correct', oklada: 'correct', copy: 'pop', led: 'freeze', sluz: 'splat', grick: 'squish', bomba: 'zap', dupli: 'correct', pola: 'pop', stit: 'step', zrcalo: 'pop', ples: 'whoosh', sapat: 'pop' };
     const COL = { utjeha: '#f0c66a', oklada: '#f0c66a', copy: '#c8a8f0', led: '#bcdbe6', sluz: '#a8c46a', grick: '#e0b07a', bomba: '#e8a55a', dupli: '#f0c66a', pola: '#f1dcb0', stit: '#9cc7a4', zrcalo: '#a8d4e8', ples: '#e06c65', sapat: '#b9d0d8' };
     const S = () => W / 960;
@@ -1974,10 +1975,13 @@
       cv.width = W * dp; cv.height = H * dp; ctx.setTransform(dp, 0, 0, dp, 0, 0);
     }
     function loop(now) {
-      if (!stage || !document.body.contains(stage)) { looping = false; fx = []; return; }
+      if (!stage || !document.body.contains(stage)) { if (ro) { ro.disconnect(); ro = null; } looping = false; fx = []; return; }
       const dt = Math.min(50, now - last); last = now;
       ctx.clearRect(0, 0, W, H);
-      fx = fx.filter((e) => { e.step(dt); e.draw(ctx); return !e.dead; });
+      fx = fx.filter((e) => {
+        try { e.step(dt); if (!e.dead) e.draw(ctx); } catch (err) { e.dead = 1; }
+        return !e.dead;
+      });
       requestAnimationFrame(loop);
     }
     function pt(el, fx_, fy) { const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width * fx_, y: r.top - s.top + r.height * fy }; }
@@ -2050,14 +2054,37 @@
       const a = k * 9, fxp = x + Math.cos(a) * s * 1.4 - Math.sin(a) * -s * 1.3, fyp = y + Math.sin(a) * s * 1.4 + Math.cos(a) * -s * 1.3;
       particle({ x: fxp, y: fyp, vx: (Math.random() - 0.5) * 3 * S(), vy: (Math.random() - 0.5) * 3 * S(), life: 300, size: 2.5, color: Math.random() < 0.5 ? '#ffcf4a' : '#ff7a2e' });
     }
+    function drawMirror(c, x, y, ang, k) {
+      const s = 22 * S(); c.save(); c.translate(x, y); c.rotate(ang + k * Math.PI * 2);
+      c.shadowColor = '#a8d4e8'; c.shadowBlur = 20;
+      const g = c.createLinearGradient(-s, -s, s, s); g.addColorStop(0, '#eef9ff'); g.addColorStop(0.45, '#a8d4e8'); g.addColorStop(1, '#4c7e96');
+      c.fillStyle = g; c.strokeStyle = '#ffffff'; c.lineWidth = 2 * S();
+      c.beginPath(); c.moveTo(0, -s * 1.15); c.lineTo(s * 0.8, 0); c.lineTo(0, s * 1.15); c.lineTo(-s * 0.8, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(-s * 0.35, -s * 0.25); c.lineTo(0, -s * 0.85); c.lineTo(s * 0.2, -s * 0.25); c.closePath(); c.fill();
+      c.restore();
+    }
+    function drawPles(c, x, y, ang, k) {
+      const s = 21 * S(); c.save(); c.translate(x, y); c.rotate(k * Math.PI * 5);
+      c.shadowColor = '#e06c65'; c.shadowBlur = 18;
+      c.strokeStyle = '#ffd36a'; c.fillStyle = '#e06c65'; c.lineWidth = 3 * S(); c.lineCap = 'round';
+      for (let i = 0; i < 2; i++) {
+        c.save(); c.rotate(i * Math.PI);
+        c.beginPath(); c.arc(0, 0, s * 0.72, -0.3, Math.PI * 0.82); c.stroke();
+        c.beginPath(); c.moveTo(-s * 0.92, s * 0.38); c.lineTo(-s * 0.42, s * 0.08); c.lineTo(-s * 0.32, s * 0.66); c.closePath(); c.fill();
+        c.restore();
+      }
+      c.restore();
+    }
     const TRAIL = {
       led: (x, y) => particle({ x, y, vx: (Math.random() - 0.5) * S(), vy: (Math.random() - 0.5) * S(), life: 450, size: 2 + Math.random() * 3, color: Math.random() < 0.5 ? '#fff' : '#9fe7ff', shape: Math.random() < 0.3 ? 'flake' : 'dot' }),
       sluz: (x, y) => { if (Math.random() < 0.6) particle({ x, y, vx: (Math.random() - 0.5) * S(), vy: 0, g: 0.35 * S(), life: 500, size: 2 + Math.random() * 3, color: Math.random() < 0.5 ? '#7ed63b' : '#b6f070' }); },
       grick: () => {},
       bomba: () => {},
+      zrcalo: (x, y) => { if (Math.random() < 0.7) particle({ x, y, vx: (Math.random() - 0.5) * S(), vy: (Math.random() - 0.5) * S(), life: 420, size: 2.5 + Math.random() * 2.5, color: Math.random() < 0.5 ? '#eef9ff' : '#a8d4e8', shape: 'shard' }); },
+      ples: (x, y) => { if (Math.random() < 0.75) particle({ x, y, vx: (Math.random() - 0.5) * 1.4 * S(), vy: (Math.random() - 0.5) * 1.4 * S(), life: 420, size: 2.5 + Math.random() * 2.5, color: Math.random() < 0.5 ? '#e06c65' : '#ffd36a', shape: 'star' }); },
     };
-    const DRAW = { led: drawShard, sluz: drawBlob, grick: drawSwarm, bomba: drawBomb };
-    const ARC = { led: 70, sluz: 110, grick: 40, bomba: 190 };
+    const DRAW = { led: drawShard, sluz: drawBlob, grick: drawSwarm, bomba: drawBomb, zrcalo: drawMirror, ples: drawPles };
+    const ARC = { led: 70, sluz: 110, grick: 40, bomba: 190, zrcalo: 85, ples: 120 };
 
     function fly(a, b, ms, k, my) {
       return new Promise((res) => {
@@ -2065,10 +2092,11 @@
         fx.push({
           step(dt) { t += dt / ms; if (t >= 1 || my !== run) { this.dead = 1; res(); } },
           draw(c) {
-            const q = Math.min(1, t), e = q * q * (3 - 2 * q) * 0.35 + q * 0.65, arc = ARC[k] * S();
+            const q = Math.min(1, t), e = q * q * (3 - 2 * q) * 0.35 + q * 0.65, arc = (ARC[k] != null ? ARC[k] : 80) * S();
             const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - arc * 4 * e * (1 - e);
             const ang = Math.atan2((b.y - a.y) - arc * 4 * (1 - 2 * e), b.x - a.x);
-            TRAIL[k](x, y); DRAW[k](c, x, y, ang, q);
+            if (TRAIL[k]) TRAIL[k](x, y);
+            if (DRAW[k]) DRAW[k](c, x, y, ang, q);
           },
         });
       });
@@ -2077,7 +2105,7 @@
       let t = 0; const b = { x: a.x - dir * 260 * S(), y: -40 };
       fx.push({
         step(dt) { t += dt / 600; if (t >= 1) this.dead = 1; },
-        draw(c) { const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - 60 * S() * 4 * t * (1 - t); c.save(); c.globalAlpha = 1 - t; DRAW[k](c, x, y, Math.PI + t * 6, t); c.restore(); },
+        draw(c) { if (!DRAW[k]) return; const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - 60 * S() * 4 * t * (1 - t); c.save(); c.globalAlpha = 1 - t; DRAW[k](c, x, y, Math.PI + t * 6, t); c.restore(); },
       });
     }
     function charge(p, color, ms, my) {
@@ -2146,7 +2174,9 @@
     async function play(d, sound, my) {
       const acts = {}; stage.querySelectorAll('.cact').forEach((el) => { acts[el.dataset.id] = el; });
       const P = {}; d.P.forEach((p) => { P[p.id] = p; });
-      const n = d.ev.length, per = Math.max(650, Math.min(1250, (d.ms - 900) / Math.max(1, n)));
+      const evW = (e) => (e.b && !e.cap && e.rb && !e.fz ? 1.34 : e.t ? 1.0 : 0.9);
+      const totalW = d.ev.reduce((a, e) => a + evW(e), 0);
+      const per = Math.max(520, Math.min(1250, (d.ms - 500) / Math.max(1, totalW)));
       const snd = (k) => { if (sound) SFX.play(k); };
       await sleep(250); if (my !== run) return;
       for (const e of d.ev) {
@@ -2199,6 +2229,11 @@
               await fly(end, back, per * 0.34, e.p, my); if (my !== run) return;
               hitFx(fa, fp, e.p, back, snd);
               banner('<b class="pw-stit">Odbijanac!</b> ' + esc(fp.n) + ' dobiva vlastiti napad');
+            } else if (e.rb && e.fz) {
+              burst(end.x, end.y, 14, { color: '#d8c39a', v: 4, shape: 'spark' });
+              snd('pop');
+              banner('<b class="pw-stit">' + esc(tp.n) + ' odbija</b> · napad se rasplinuo');
+              pose(fa, fp.a, 'idle'); pose(ta, tp.a, 'victory', 'cheer');
             } else {
               flyAway(end, dir, e.p); snd('step');
               banner('<b class="pw-stit">' + esc(tp.n) + ' ima štit!</b>');
@@ -2228,6 +2263,7 @@
     }
     function start(el, d, sound) {
       if (!el || !d.ev) return;
+      if (ro) { ro.disconnect(); ro = null; }
       const my = ++run;
       stage = el; cv = el.querySelector('canvas'); ctx = cv.getContext('2d'); fx = [];
       if (reduceMotion) {
@@ -2242,7 +2278,7 @@
         return;
       }
       fit();
-      if (window.ResizeObserver) new ResizeObserver(fit).observe(el);
+      if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(el); }
       last = performance.now();
       if (!looping) { looping = true; requestAnimationFrame(loop); }
       requestAnimationFrame(() => { fit(); play(d, sound, my); });
@@ -2371,7 +2407,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v232</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v233</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -3093,7 +3129,8 @@
         h = tvTop(d, 'Bacanje moći!') + '<div class="tv-mid cast-mid">' + castHtml(d) + '</div>';
         break;
       case 'power': {
-        const legend = Object.keys(POWERS).filter((k) => (!d.pb || d.pb.includes(k)) && !(d.fin && (k === 'pola' || k === 'grick' || k === 'copy' || k === 'oklada' || k === 'stit' || k === 'ples' || k === 'sapat')) && !((d.fin || d.th) && k === 'utjeha')).map((k) => '<div class="pw-mini ' + (POWERS[k].atk ? 'atk' : 'buff') + '"><span class="pw-ico">' + ICON[k] + '</span><div><b>' + POWERS[k].n + '</b><span>' + pwDesc(k, d) + '</span></div></div>').join('');
+        const py = !!(d.fin && !d.th), fin = !!(d.fin || d.th);
+        const legend = Object.keys(POWERS).filter((k) => (!d.pb || d.pb.includes(k)) && !(fin && (k === 'utjeha' || k === 'copy' || k === 'oklada' || k === 'ples' || k === 'sapat')) && !(py && (k === 'pola' || k === 'grick' || k === 'stit'))).map((k) => '<div class="pw-mini ' + (POWERS[k].atk ? 'atk' : 'buff') + '"><span class="pw-ico">' + ICON[k] + '</span><div><b>' + POWERS[k].n + '</b><span>' + pwDesc(k, d) + '</span></div></div>').join('');
         if (d.fin) {
           h = tvTop(d, 'Odaberite moć na mobitelu') + timerHtml() +
             '<div class="finale-q"><div class="tv-mid" style="justify-content:center"><div class="powers-legend">' + legend + '</div>' + lineup(d, { check: true }) + '</div>' + pyramidHtml(d, false) + '</div>';
@@ -3117,7 +3154,6 @@
         h = tvTop(d, '<span class="pill">' + esc(d.q.c) + '</span>') + timerHtml() +
           '<div class="tv-mid">' + qTextHtml(d, true) + '<div class="opts">' + opts + '</div>' + tvWait(d) + '</div>' +
           lineup(d, { check: true, fx: true });
-        if (rev) h += '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>';
         break;
       }
       case 'sort': case 'sortReveal': {
@@ -3370,7 +3406,7 @@
       }
       case 'cast': {
         if (d.ntv) { h = head + '<div class="p-title">Bacanje moći!</div>' + castHtml(d); break; }
-        const hits = d.ev.filter((e) => e.t === PID || (e.f === PID && (e.rb || e.cap)));
+        const hits = (d.ev || []).filter((e) => e.t === PID || (e.f === PID && (e.rb || e.cap)));
         const hitLine = (e) => e.f === PID
           ? (e.cap ? esc(nameOf(d, e.t)) + ': meta je već na limitu napada.' : e.fz ? esc(nameOf(d, e.t)) + ': napad se rasplinuo na štitu.' : esc(nameOf(d, e.t)) + ' odbija tvoj napad štitom: dobivaš ' + POWERS[e.p].n)
           : esc(nameOf(d, e.f)) + ' ti šalje: ' + POWERS[e.p].n + (e.cap ? ' (dosegnut limit napada)' : e.b ? ' (štit ga odbija)' : '');
@@ -4625,7 +4661,7 @@
     }).join('') + '</div>';
   }
   function revBoard(d, el, off0) {
-    const r = d.P.slice().sort((a, b) => b.sc - a.sc), before = d.P.slice().sort((a, b) => (b.sc - (b.g || 0) - (b.ub || 0) - (b.br || 0) - (b.rx || 0) - (b.tb || 0) - (b.ob || 0) - (b.tp || 0)) - (a.sc - (a.g || 0) - (a.ub || 0) - (a.br || 0) - (a.rx || 0) - (a.tb || 0) - (a.ob || 0) - (a.tp || 0)));
+    const r = d.P.slice().sort((a, b) => b.sc - a.sc), before = d.P.slice().sort((a, b) => prevScore(d, b) - prevScore(d, a));
     const newLead = r.length > 1 && before[0] && r[0].id !== before[0].id && (r[0].g || r[0].ub) > 0 ? r[0] : null;
     const off = off0 != null ? off0 : d.ph === 'reveal' ? whT(d).end : 0, done = el > 2550 + off, delay = done ? 'x' : 1950 + off - el;
     return { html: miniBoard(d, done ? true : 2000 + off).replace('<div class="mboard', '<div data-delay="' + delay + '" class="mboard'), lead: newLead };
@@ -4956,6 +4992,7 @@
     L.expiredPresentation = expired;
     const mine = L.sent ? L.sent.c : -1;
     const locked = !answered && !L.fx && Date.now() < (L.lockUntil || 0);
+    const hasZrcalo = !!(me.fx && me.fx.includes('zrcalo'));
     const cr = !!d.crown;
     const opts = d.q.o.map((o, i) => '<button class="p-opt o' + (cr ? i : i === 0 ? 3 : 0) + (locked ? ' locked' : '') + (answered ? (mine === i ? ' picked' : ' dim') : '') + '" data-c="' + i + '"' + (answered || expired ? ' disabled' : '') + '>' + (cr ? '<span class="shape">' + SHAPES[i] + '</span>' : '') + '<span class="otxt">' + optText(o, i) + '</span></button>').join('');
     const buffs = (me.uc ? '<span class="tag">Novčić utjehe</span>' : '') + (me.d ? '<span class="tag">' + ('Dupli: točan odgovor +2 stepenice') + '</span>' : '') + (me.sh ? '<span class="tag"><img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> Štit</span>' : '');
@@ -4967,7 +5004,7 @@
     // otkrivanje (fr) ponavlja isti vrh (stepenica, pitanje, pojačanja) da ekran ostane na mjestu (v213)
     finExtra = { k: d.q.t, top };
     return timerHtml(3000) + top +
-      '<div class="q-area"><div class="p-opts' + (cr ? '' : ' two fin2') + (!answered && !expired && (me.fx || []).includes('zrcalo') ? ' fx-zrcalo' : '') + '">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + '</div>' + (expired ? '' : boomCover()) +
+      '<div class="q-area"><div class="p-opts' + (cr ? '' : ' two fin2') + (hasZrcalo && !answered && !expired ? ' fx-zrcalo' : '') + '">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + '</div>' + (expired ? '' : boomCover()) +
       (!answered && expired ? '<div class="waiting">' + icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…</div>' : !answered && locked ? '<div class="waiting">Očišćeno! Odgovori se otključavaju…</div>' : !answered && !L.fx && L.bombs && L.bombs.some((b) => b.on) ? '<div class="waiting">' + ICON.bomba + ' Ne diraj bombe — dodirni odgovor.</div>' : '') +
       (answered ? '<div class="waiting" id="answerReceipt" role="status">' + answerReceipt(me) + '</div>' : '');
   }
@@ -5128,7 +5165,7 @@
       const n = S.q.o.length, sh = Math.floor(Date.now() / PLES_MS) % n;
       if (L.plesSh !== sh) {
         L.plesSh = sh;
-        document.querySelectorAll('.p-opts .p-opt').forEach((el, idx) => { el.style.order = String((idx + sh) % n); });
+        document.querySelectorAll('.p-opts .p-opt').forEach((el, idx) => { el.style.order = String(((+(el.dataset.c ?? idx)) + sh) % n); });
       }
     }
     const bar = document.getElementById('tbar'), num = document.getElementById('tnum'), wrap = document.getElementById('timer');
