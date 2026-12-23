@@ -6785,10 +6785,10 @@ const DATA = {
 {"q": "Što ima više: zubi odrasle osobe ili kostiju stopala?", "a": "Zubi", "b": "Kosti stopala", "va": "32", "vb": "26"},
 {"q": "Što ima više: planeta u Sunčevu sustavu ili boja duge?", "a": "Planeta", "b": "Boja duge", "va": "8", "vb": "7"},
 {"q": "Što ima više: država SAD-a ili članica EU-a?", "a": "SAD", "b": "EU", "va": "50", "vb": "27"},
-{"q": "Što se dogodilo ranije?", "a": "Izbor pape Lava XIV.", "b": "Pobjeda Bugarske na Eurosongu", "va": 2025, "vb": 2026},
-{"q": "Što se dogodilo ranije?", "a": "Hrvatska u finalu Svjetskog prvenstva u Rusiji", "b": "Hrvatska u šesnaestini finala Svjetskog prvenstva u SAD-u", "va": 2018, "vb": 2026},
-{"q": "Koji je film ranije izašao?", "a": "Barbie", "b": "Zootropolis 2", "va": 2023, "vb": 2025},
-{"q": "Što se dogodilo ranije?", "a": "Predstavljanje iPhonea 17", "b": "Pobjeda Španjolske na SP-u 2026.", "va": 2025, "vb": 2026}
+{"q": "Što se dogodilo ranije?", "a": "Izbor pape Lava XIV.", "b": "Pobjeda Bugarske na Eurosongu", "va": "2025.", "vb": "2026."},
+{"q": "Što se dogodilo ranije?", "a": "Hrvatska u finalu Svjetskog prvenstva u Rusiji", "b": "Hrvatska u šesnaestini finala Svjetskog prvenstva u SAD-u", "va": "2018.", "vb": "2026."},
+{"q": "Koji je film ranije izašao?", "a": "Barbie", "b": "Zootropolis 2", "va": "2023.", "vb": "2025."},
+{"q": "Što se dogodilo ranije?", "a": "Predstavljanje iPhonea 17", "b": "Pobjeda Španjolske na SP-u 2026.", "va": "2025.", "vb": "2026."}
 ],
 "maj": [
 {"q": "Bolji doručak?", "o": ["Palačinke", "Jaja sa slaninom", "Žitarice s mlijekom", "Burek"]},

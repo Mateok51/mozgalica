@@ -15,7 +15,7 @@ export function sameSecret(a, b) {
 export const validPid = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(value) && !value.startsWith('bot-');
 export const validKey = value => typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
 export const validName = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 12 && !/[\u0000-\u001f\u007f]/.test(value);
-export const validAvatar = value => Number.isInteger(value) && value >= 0 && value < 10;
+export const validAvatar = value => Number.isInteger(value) && value >= 0 && value < 8;
 export function validIdentity(value) {
   return value && validPid(value.pid) && validKey(value.sk) && validName(value.name) && validAvatar(value.av);
 }

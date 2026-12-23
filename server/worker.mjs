@@ -95,7 +95,8 @@ export class RoomDirectory {
     await this.ctx.storage.put('directory',r);
     const room=this.env.ROOMS.get(this.env.ROOMS.idFromName(code));
     let response;
-    try { response=await room.fetch('https://room/init',{method:'POST',body:JSON.stringify({code,secret,owner:value,history:historyList(value.history).join(' '),created:now,expires:now+ROOM_TTL})}); }
+    const { history: _history, ...owner } = value;
+    try { response=await room.fetch('https://room/init',{method:'POST',body:JSON.stringify({code,secret,owner,history:historyList(value.history).join(' '),created:now,expires:now+ROOM_TTL})}); }
     catch { delete r.rooms[code]; await this.ctx.storage.put('directory',r); return internal(); }
     if(!response.ok){ delete r.rooms[code]; await this.ctx.storage.put('directory',r); return internal(); }
     return json({code,secret});

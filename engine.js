@@ -1193,7 +1193,10 @@ function createGame(o) {
     for (const p of list()) { p.gained = 0; p.ulP = null; p.ulV = null; }
     setPhase('uljez', cfg.ulj);
   }
-  function startUljezVote() { setPhase('uljezVote', decisionSecs('uljezVote', cfg.uljVote, 25)); }
+  function startUljezVote() {
+    if (active().length < 2) return scoreUljez();
+    setPhase('uljezVote', decisionSecs('uljezVote', cfg.uljVote, 25));
+  }
   function scoreUljez() {
     const cnt = {}, imp = G.ul.imp, act = active();
     for (const p of list()) { cnt[p.pid] = 0; p.gained = 0; }
@@ -1475,23 +1478,24 @@ function createGame(o) {
       ev.push(one([a + ' riskira i odnosi zlato iz uloga.', a + ' stavlja sve na jednu kartu i ne kaje se.', 'Hrabri ulog se isplatio: ' + a + ' odnosi pun džep zlata.'])); }
     if (q1 && ev.length < 2) { const a = nmL(q1.who[0]);
       ev.push(one([a + ' odgovara kao da zna pitanja unaprijed.', a + ' niže točne odgovore kao od šale.', 'Krčmar sumnja da ' + a + ' već zna sva pitanja.'])); }
-    const crown = (wl.indexOf('napete') >= 0 ? one(['Nakon napete završnice krunu nosi ', 'U napetoj završnici krunu odnosi ']) : one(['Krunu na kraju nosi ', 'Na kraju krunu odnosi ', 'Kad se prašina slegne, krunu nosi '])) + (wp ? wp.name : '') + '.';
+    const prize = G.throne ? 'prijestolje' : 'krunu';
+    const crown = (wl.indexOf('napete') >= 0 ? one(['Nakon napete završnice ' + prize + ' nosi ', 'U napetoj završnici ' + prize + ' odnosi ']) : one([(G.throne ? 'Prijestolje' : 'Krunu') + ' na kraju nosi ', 'Na kraju ' + prize + ' odnosi ', 'Kad se prašina slegne, ' + prize + ' nosi '])) + (wp ? wp.name : '') + '.';
     let story;
     if (!wp) story = one(['Još jedna večer u krčmi je za nama.', 'Svijeće dogorijevaju, a krčma se polako prazni.']);
     else if (ev.length >= 2) story = [one(['Večer je počela mirno, ali nije dugo ostala takva.', 'Od prvog pitanja krčma je brujala.', 'Tek što je krčmar natočio prvu turu, počelo je nadmetanje.', 'Vani pada snijeg, a unutra se vodi pravi rat znanja.', 'Nitko nije očekivao ovakvu večer.', 'Za šankom se okupila družina i odmah je zaiskrilo.'])].concat(ev, [crown,
       one(['Ova krčma dugo će pamtiti večerašnje goste!', 'Jedni su tražili slavu, drugi zlato, a neki su samo pokušavali preživjeti.', 'Krčmar briše šank i već zapisuje ovu večer u svoju knjigu.', 'Pjesme o ovoj večeri pjevat će se još dugo.', 'Do sljedeće večeri, kad se karte opet dijele ispočetka.'])]).join(' ');
     else if (ev.length === 1) story = ev[0] + ' ' + crown + ' ' + one(['Ova krčma dugo će pamtiti ovu večer!', 'Krčmar briše šank i smiješi se.', 'Netko već traži revanš.', 'Šank je ostao pun, a priče tek počinju.']);
-    else story = one(['Još jedna napeta večer u krčmi! Krunu nosi ' + wp.name + ', ali ostali pružaju ozbiljan otpor.', 'Bila je to večer bez predaha. Krunu odnosi ' + wp.name + ', a ostali već traže revanš.', 'Pitanje po pitanje, korak po korak, a krunu na kraju odnosi ' + wp.name + '.']);
+    else story = one(['Još jedna napeta večer u krčmi! ' + (G.throne ? 'Prijestolje' : 'Krunu') + ' nosi ' + wp.name + ', ali ostali pružaju ozbiljan otpor.', 'Bila je to večer bez predaha. ' + (G.throne ? 'Prijestolje' : 'Krunu') + ' odnosi ' + wp.name + ', a ostali već traže revanš.', 'Pitanje po pitanje, korak po korak, a ' + prize + ' na kraju odnosi ' + wp.name + '.']);
     let kl = '';
     if (wp) {
       const sec2 = sorted.find((p) => p.pid !== W), v2 = rnd(2);
       const cb2 = n >= 3 && T.lowRank[W] === n && (T.worst[W] || 0) >= 800;
       const tight2 = G.throne ? !!(sec2 && wp.score - sec2.score <= 1500) || !!G.tieWin : G.crownWin === W || (sec2 && wp.fstep - sec2.fstep <= 1);
       const dom2 = (T.leadTurns[W] || 0) >= Math.max(3, T.turn * 0.7);
-      kl = (cb2 ? ['S dna do krune. Ovo će se prepričavati uz pivo.', 'Krčmar je otpisao ovu pobjedu prije polovice večeri. Ispričava se, ali ne u novcu.']
-        : tight2 ? ['Razlika je bila tanja od pjene na pivu. Krčmar još broji, za svaki slučaj.', 'Kruna je pala za dlaku. Krčma još hvata dah.']
+      kl = (cb2 ? [G.throne ? 'S dna do prijestolja. Ovo će se prepričavati uz pivo.' : 'S dna do krune. Ovo će se prepričavati uz pivo.', 'Krčmar je otpisao ovu pobjedu prije polovice večeri. Ispričava se, ali ne u novcu.']
+        : tight2 ? ['Razlika je bila tanja od pjene na pivu. Krčmar još broji, za svaki slučaj.', (G.throne ? 'Prijestolje je palo' : 'Kruna je pala') + ' za dlaku. Krčma još hvata dah.']
         : dom2 ? ['Vodstvo je cijelu večer ostalo na istom mjestu. Krčmar je prestao pratiti da ne ispadne pristran.', 'Večer je bila monolog, a ostali su bili publika s pivom.']
-        : ['Kruna je pronašla vlasnika. Krčmar je već naručio sljedeću turu.', 'Večer je gotova, kruna ima novog vlasnika, a šank je ostao pun.'])[v2];
+        : [(G.throne ? 'Prijestolje je pronašlo' : 'Kruna je pronašla') + ' vlasnika. Krčmar je već naručio sljedeću turu.', 'Večer je gotova, ' + (G.throne ? 'prijestolje' : 'kruna') + ' ima novog vlasnika, a šank je ostao pun.'])[v2];
     }
     return {
       id: G.s, kl, w: wp ? { pid: W, line: wl, num: bodN(wp.score) } : null,
@@ -1503,7 +1507,7 @@ function createGame(o) {
   // Svi bodovi iz regularne igre ostaju. 5 pitanja (do 1500, zadnje do 3000), prije zadnjeg tajni ulog; pobjeđuje najviše bodova.
   function thLeader() { const ps = list().slice().sort((a, b) => b.score - a.score || (a.tq0r || 0) - (b.tq0r || 0)); return ps.length && ps[0].score > 0 ? ps[0].pid : null; }
   function throneStart() {
-    G.throne = true; G.tq = 0; G.tieP = null; G.tieWin = null; G.tieN = 0; G.tChg = null;
+    G.throne = true; G.tq = 0; G.tieP = null; G.tieWin = null; G.tieN = 0; G.tChg = null; G.lc = null;
     const ps = list().slice().sort((a, b) => b.score - a.score);
     ps.forEach((p, i) => { p.tq0 = p.score; p.tq0r = i + 1; p.trk = 0; p.tst = 0; p.tok = 0; p.mv = 0; p.lastPw = ''; p.pw = null; p.fx = []; p.dbl = false; p.pola = false; p.sh = false; p.uc = false; p.ub = 0; p.hide = null; p.offers = []; p.okl = null; p.ob = 0; p.oq = 0; p.okr = null; p.cp = 0; p.cpT = null; p.cpSel = null; p.sap = null; });
     G.ev = [];
@@ -1535,7 +1539,7 @@ function createGame(o) {
   function throneBegin() {
     const tie = !!(G.q && G.q.tie);
     // zaključavanje uloga: tko nije odabrao = 0; ulog nikad veći od vlastitih bodova
-    for (const p of list()) p.tst = tie ? 0 : Math.min(p.score, Math.round(p.score * (cfg.thStake[p.trk || 0] || 0) / 10) * 10);
+    for (const p of list()) p.tst = tie ? 0 : Math.min(p.score, Math.floor(p.score * (cfg.thStake[p.trk || 0] || 0) / 10) * 10);
     setPhase('question', questionSecs(cfg.q));
     if (tie) { for (const p of list()) if (!G.tieP.includes(p.pid)) p.done = true; }
   }
@@ -1564,7 +1568,8 @@ function createGame(o) {
     } else {
       TD.afterQuestion();
       const lead = thLeader();
-      if (lead && lead !== lead0) {
+      if (!lead) G.tLead = null;
+      else if (lead !== lead0) {
         G.tLead = lead; G.tChg = { to: lead, from: lead0 };
         const N = (R.get(lead) || {}).name, O = lead0 ? (R.get(lead0) || {}).name : '';
         const ln = [['👑 ' + N + ' preuzima prijestolje!', O ? O + ' se vraća među izazivače' : 'Krčmar briše stolicu za novog vladara'],
@@ -1804,7 +1809,10 @@ function createGame(o) {
         if (T.lowRank[k] == null || now > T.lowRank[k]) T.lowRank[k] = now;
         if (T.highRank[k] == null || now < T.highRank[k]) T.highRank[k] = now;
         const low = T.lowRank[k], was = T.prevRank[k], gapNow = ps[0].score - p.score;
-        if (n >= 3 && now === n) T.worst[k] = Math.max(T.worst[k] || 0, gapNow);
+        if (n >= 3 && now === n && gapNow > (T.worst[k] || 0)) {
+          T.worst[k] = gapNow;
+          T.stat.rise[k] = now;
+        }
         if (n >= 3 && T.lowRank[k] === n && (T.stat.rise[k] == null || now < T.stat.rise[k])) T.stat.rise[k] = now;
         const worst = T.worst[k] || 0, big = worst >= Math.max(800, ps[0].score * 0.3);
         if ((T.cbN || 0) >= 3) continue;
@@ -2059,7 +2067,7 @@ function createGame(o) {
     const forced = G.scn && G.scn.k === 'challenge';
     let B = ps[0], A = ps.slice(1).reverse().find((p) => !p.bot && B.score - p.score >= K.chGap) || null;
     if (forced) { A = R.get(G.scn.pid); B = ps[0] !== A ? ps[0] : ps[1]; }
-    if (!A || A.bot || A === B || (!forced && B.score - A.score < K.chGap)) return;
+    if (!A || A.bot || !A.on || A === B || (!forced && B.score - A.score < K.chGap)) return;
     if (forced) G.scn = null;
     G.lcDone = true;
     G.lc = { id: ++G.lcSeq, a: A.pid, b: B.pid, st: 'o', sa: K.chStakeA, sb: K.chStakeB, g: K.chGuard };

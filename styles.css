@@ -1615,6 +1615,7 @@
   .pyramid .climber.ontop > img, .pyramid .climber.ontop > svg { filter: drop-shadow(0 0 4px #ffd36a) drop-shadow(0 0 8px rgba(255, 200, 90, 0.8)); animation: none; }
   .crown-k small { display: block; font-family: var(--font-body); font-weight: 800; font-size: 0.62em; color: #f3e3c4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); margin-top: 2px; }
   .crown-k { text-align: center; font-family: var(--font-display); font-size: clamp(1.1rem, 5vw, 1.5rem); color: #ffe08a; text-shadow: 0 2px 0 #6b4310, 0 0 18px rgba(255, 210, 100, 0.6); animation: btSlam 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  @keyframes btSlam { 0% { opacity: 0; transform: scale(1.22); } 65% { opacity: 1; transform: scale(0.96); } 100% { opacity: 1; transform: none; } }
   .tv .crown-k { font-size: 2rem; }
   .fin-prog { text-align: center; font-family: var(--font-body); font-weight: 800; font-size: 0.9rem; color: #f0c66e; }
   .step-meter i.crown { width: auto !important; height: auto !important; background: none !important; box-shadow: none !important; font-style: normal; font-size: 1.1rem; opacity: 0.45; }
@@ -1639,7 +1640,7 @@
   .du-note { text-align: center; font-family: var(--font-body); font-weight: 900; font-size: 0.95rem; color: var(--amber-hi); margin-top: 4px; }
   .tv .du-note { font-size: 1.4rem; }
   /* ===== Legende ove krčme: osobni pregled preko završnog ekrana, s vlastitim pomicanjem ===== */
-  .lg-wrap { position: fixed; inset: 0; z-index: 70; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  .lg-wrap { position: fixed; inset: 0; z-index: 70; zoom: calc(1 / var(--fitz, 1)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     padding: calc(12px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: rgba(16, 8, 3, 0.9); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   .lg-book { position: relative; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 14px 16px; border-radius: 18px;
     background: radial-gradient(120% 70% at 50% 0%, rgba(120, 76, 28, 0.55), rgba(42, 23, 11, 0.96) 60%), #2a170b;
@@ -2797,7 +2798,7 @@
 }
 @media (max-height: 620px) and (orientation: portrait) { .phone .win-hero { max-width: 160px; } .phone .win-kl { margin: 2px 6px; font-size: 0.8rem; } }
 #moNotice { position: fixed; left: 50%; bottom: max(86px, calc(env(safe-area-inset-bottom, 0px) + 70px)); z-index: 65; transform: translateX(-50%); width: min(92vw, 420px); padding: 8px 10px;
-  border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3e3c4; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); text-align: center; pointer-events: none; }
+  border: 0 solid transparent; border-width: 0 12px; border-radius: 0; background: none; box-shadow: none; border-image: url("ui/chip-off.webp") 0 40 0 40 fill / 0 12px / 0 stretch; color: #f3e3c4; text-shadow: 0 1px 0 #2a1606; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); text-align: center; pointer-events: auto; cursor: pointer; }
 #moNotice b { display: block; font-family: var(--font-display); font-weight: 400; color: #ffe2a0; font-size: 1rem; }
 #moNotice span { font-weight: 800; font-size: 0.88rem; } #moNotice img.ic { width: 1.1em; height: 1.1em; vertical-align: -2px; }
 
@@ -2950,7 +2951,7 @@
 .lob-wait .lob-addbots .tavern-bot { width: 22px; height: 22px; }
 /* izbor izgleda igre: kompaktno, zatvaranje gore (v161) */
 .season-card { padding: 10px 12px 12px; gap: 6px; }
-.season-head { display: flex; align-items: center; justify-content: space-between; width: 100%; position: sticky; top: -10px; z-index: 2; margin: -10px -12px 0; padding: 10px 12px 6px; width: calc(100% + 24px); background: inherit; box-sizing: border-box; }
+.season-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -10px; z-index: 2; margin: -10px -12px 0; padding: 10px 12px 6px; width: calc(100% + 24px); background: inherit; box-sizing: border-box; }
 .season-head h2 { margin: 0; font-size: 1.25rem; }
 .season-x { flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: url(ui/round3.webp) center / contain no-repeat; color: #ffe9c0; font: 900 1.05rem/1 var(--font-body); text-shadow: 0 1px 2px #000; cursor: pointer; }
 .season-x:active { transform: scale(0.92); }
