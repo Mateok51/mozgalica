@@ -1650,7 +1650,10 @@
     S = d; saveGuestRecovery(false); document.documentElement.dataset.ph = d.ph;
     if (phoneShown()) {
       const sig = phoneSig(d);
-      if (sig !== lastSig || resuming) { lastSig = sig; phoneRender(false); } else krLive(d);
+      if (sig !== lastSig || resuming) {
+        if (!resuming && L.fx && L.fx.k === 'sluz' && L.fx.wiping && S && d.s === L.s && d.ph === S.ph) { lastSig = sig; L.fx.pendingRender = true; }
+        else { lastSig = sig; phoneRender(false); }
+      } else krLive(d);
     }
   }
   function restorePartialProgress(d) {
@@ -1689,7 +1692,7 @@
     // na ploči bodova potvrda „spreman” (me.ok) ne crta ekran ponovno: tipka i broj spremnih mijenjaju se na mjestu (krLive)
     const me0 = meOf(d) || null, me = me0 && d.ph === 'reveal' && d.rw ? Object.assign({}, me0, { ok: 0 }) : me0;
     const roster = (d.ph === 'lobby' || d.ph === 'power' || d.ph === 'final') ? d.P.map((p) => [p.id, p.n, p.a, p.c])
-      : (d.ph === 'vote' || d.ph === 'voteResult') ? d.P.map((p) => [p.id, p.a, p.vt]) : ['howto', 'fstart', 'tstart'].includes(d.ph) ? d.P.map((p) => [p.id, p.a, p.ok, p.c]) : null;
+      : (d.ph === 'vote' || d.ph === 'voteResult') ? d.P.map((p) => [p.id, p.a, p.vt]) : ['question', 'fq', 'howto', 'fstart', 'tstart'].includes(d.ph) ? d.P.map((p) => [p.id, p.a, p.ok, p.c]) : null;
     return JSON.stringify([PV ? privateViewSig(PV) : 0, d.bt ? d.bt.id : 0, d.ph, d.s, me, d.cats, d.cw, d.q, d.so, d.li, d.cor, d.win, d.it, d.ev, roster, d.mo, d.du, d.ht, d.or, d.hl ? 1 : 0, d.bz ? 1 : 0, d.mj, d.ul, d.rw || 0, d.lc || 0, d.rp ? [d.rp.pa, d.rp.pb] : 0, d.readyIntro || false, d.opt || 0]);
   }
 
@@ -1827,7 +1830,7 @@
     let disposed = false, pointerId = null;
     const active = () => !disposed && L === local && L.fx === fx && el.isConnected && !questionExpired();
     const release = () => {
-      const id = pointerId; pointerId = null;
+      const id = pointerId; pointerId = null; fx.wiping = false;
       if (id !== null) { try { if (el.hasPointerCapture(id)) el.releasePointerCapture(id); } catch (e) {} }
     };
     fxCleanup = () => {
@@ -1874,14 +1877,15 @@
       el.onpointerdown = (e) => {
         if (!active() || e.button > 0) return;
         release();   // zaglavljen prst (izgubljen pointerup, npr. na iOS-u) ne smije zauvijek blokirati brisanje
-        e.preventDefault(); pointerId = e.pointerId; lx = ly = null;
+        e.preventDefault(); pointerId = e.pointerId; lx = ly = null; fx.wiping = true;
         try { el.setPointerCapture(pointerId); } catch (er) {}
         wipe(e);
       };
       el.onpointermove = (e) => { if (e.pointerId === pointerId) wipe(e); };
-      const end = (e) => { if (e.pointerId === pointerId) { release(); lx = ly = null; } };
+      const flush = () => { fx.wiping = false; if (fx.pendingRender && active()) { fx.pendingRender = false; phoneRender(false); } };
+      const end = (e) => { if (e.pointerId === pointerId) { release(); lx = ly = null; flush(); } };
       el.onpointerup = el.onpointercancel = end;
-      el.onlostpointercapture = (e) => { if (e.pointerId === pointerId) { pointerId = null; lx = ly = null; } };
+      el.onlostpointercapture = (e) => { if (e.pointerId === pointerId) { pointerId = null; lx = ly = null; flush(); } };
     } else if (fx.k === 'grick') {
       el.querySelectorAll('.bug').forEach((b) => {
         b.onpointerdown = (e) => {
