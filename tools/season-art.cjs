@@ -89,13 +89,10 @@ const css = `  /* season-art:start (generirano: node tools/season-art.cjs) */
   @media (prefers-reduced-motion: reduce) { .season-lights::before, .season-lights::after { animation: none; } .season-lights::after { opacity: 0.55; } }
   html[data-season] .h, html[data-season] .p-title, html[data-season] .tv-title { text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9); }
 ${rules.map((r) => '  ' + r).join('\n')}
-  /* slikovne pozadine (portret) po temi; vodoravno (TV/računalo) ostaje boja + SVG ukrasi */
+  /* slikovne pozadine (portret) po temi dolaze iz bg-tavern-*.webp */
   @media (orientation: portrait) {
-${IMGS.map((k) => `    html[data-season="${k}"] body { background: url("ui/season/${k}.webp") center / cover fixed no-repeat #0b0b0b; }\n    html[data-season="${k}"] .season-lights { display: none; }`).join('\n')}
+    html[data-season] .season-lights { display: none; }
   }
-  /* zimska i ljetna slika imaju svijetli zid: zatamnjenje radi čitljivosti bijelog teksta */
-  @media (orientation: portrait) { html[data-season="summer"] body { background: linear-gradient(rgba(20, 8, 2, 0.3), rgba(20, 8, 2, 0.3)) fixed, url("ui/season/summer.webp") center / cover fixed no-repeat #0b0b0b; } }
-  @media (orientation: portrait) { html[data-season="winter"] body { background: linear-gradient(rgba(6, 14, 30, 0.42), rgba(6, 14, 30, 0.42)) fixed, url("ui/season/winter.webp") center / cover fixed no-repeat #0b0b0b; } }
 ${LOGOS.map((k) => `  html[data-season="${k}"] .logo:has(.lt) { background-image: url("ui/logo-${k}.webp"); }\n  html[data-season="${k}"] .home .logo:has(.lt)::after { -webkit-mask-image: url("ui/logo-${k}.webp"); mask-image: url("ui/logo-${k}.webp"); }`).join('\n')}
   /* season-art:end */`;
 const p = path.join(__dirname, '..', 'styles.css');

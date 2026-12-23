@@ -36,10 +36,11 @@
   const PRELOAD = (() => {
     const W = (n) => 'ui/' + n + '.webp';
     const SETS = {
-      start: [innerWidth > innerHeight ? 'bg-tv' : 'bg-tavern', 'logo', 'home-plank', 'home-plank2', 'home-garl', 'menu-round', 'panel'].map(W),
+      start: [innerWidth > innerHeight ? 'bg-tv' : 'bg-tavern', 'logo', 'home-plank', 'home-plank2', 'home-garl', 'menu-round', 'set-panel'].map(W),
       lobby: [].concat(...AV.filter((a) => a.spr).map((a) => SPR_POSES.map((p) => 'chars/' + a.spr + '/' + p + '.webp'))).concat([W('bg-tv')]),
-      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'win-pod', 'win-title', 'btn-green4', 'row-parch', 'row-wood', 'rosette1', 'rosette2', 'rosette3', 'lob-card', 'lob-ring', 'lob-title', 'tag-green', 'tag-yellow', 'code-plaque', 'lob-frame', 'btn-avatar', 'btn-settings', 'btn-invite', 'set-sign', 'set-panel', 'set-minus', 'set-plus', 'set-counter', 'bot-gold', 'bot-iron', 'set-rope', 'rope-plain', 'rope-bow', 'set-ribbon', 'set-orn-l', 'set-orn-r', 'btn-parch', 'btn-red4', 'ic-hourglass', 'ic-dice', 'ic-chain', 'ic-bolt2', 'ic-xswords', 'ic-crown2', 'ic-pyramid', 'chip-off', 'chip-on', 'tgl-off', 'tgl-on', 'hang', 'qframe', 'mark-ok', 'mark-no', 'pw-card', 'btn3-wood', 'btn3-purple',
-        'pwm-led', 'pwm-sluz', 'pwm-grick', 'pwm-bomba', 'pwm-dupli', 'pwm-pola', 'pwm-stit'].map(W),
+      game: ['qpanel3', 'ans3-red', 'ans3-blue', 'ans3-gold', 'ans3-green', 'door7-red', 'door7-blue', 'door7-gold', 'door7-green', 'timer2', 'bar-top', 'bar-track', 'sign3', 'sign-arc', 'pp-card4', 'hdr', 'hdr-plain', 'hdr-top', 'rosette', 'pp-tab', 'coin3', 'pp-badge', 'medal1', 'medal2', 'medal3', 'key4', 'pad4', 'qnum', 'bet-green', 'bet-blue', 'bet-gold', 'bet-red', 'bet-silver', 'bet-bronze', 'win-pod', 'win-title', 'btn-green4', 'row-parch', 'row-wood', 'lob-card', 'lob-ring', 'lob-title', 'tag-green', 'tag-yellow', 'code-plaque', 'lob-frame', 'btn-avatar', 'btn-settings', 'btn-invite', 'set-sign', 'set-panel', 'set-minus', 'set-plus', 'set-counter', 'bot-gold', 'bot-iron', 'set-rope', 'rope-plain', 'rope-bow', 'set-ribbon', 'set-orn-l', 'set-orn-r', 'btn-parch', 'btn-red4', 'ic-hourglass', 'ic-dice', 'ic-chain', 'ic-bolt2', 'ic-xswords', 'ic-crown2', 'ic-pyramid', 'chip-off', 'chip-on', 'tgl-off', 'tgl-on', 'hang', 'qframe', 'mark-ok', 'mark-no', 'pw-card', 'btn3-wood', 'btn3-purple',
+        'pwm-led', 'pwm-sluz', 'pwm-grick', 'pwm-bomba', 'pwm-dupli', 'pwm-pola', 'pwm-stit', 'pwm-copy', 'pwm-oklada', 'pwm-utjeha',
+        'pwm-zrcalo', 'pwm-ples', 'pwm-sapat'].map(W),
       finale: ['step'].map(W),
     };
     const done = {};
@@ -258,24 +259,26 @@
     };
     // Zvučni assetovi: kad postoji datoteka u audio/<ime>.mp3, upiši ime u AUDIO_FILES i igra je koristi umjesto sintetiziranog zvuka.
     // Dok datoteka ne postoji (ili se ne uspije učitati), svira postojeći sintetizirani zvuk.
-    const AUDIO_FILES = ["beep", "boom", "confirm", "correct", "crack", "fanfare", "freeze", "pop", "score", "splat", "squish", "step", "stingDuel", "stingRise", "stingSmall", "stingTension", "stingUp", "tap", "tick", "timeup", "whoosh", "wrong", "zap"];
+    const AUDIO_FILES = ["beep", "boom", "confirm", "correct", "crack", "fanfare", "freeze", "pick", "pop", "score", "splat", "squish", "step", "stingDuel", "stingRise", "stingSmall", "stingTension", "stingUp", "tap", "tick", "timeup", "whoosh", "wrong", "zap"];
     const ALIAS = { powerIce: 'freeze', powerSlime: 'splat', powerBug: 'squish', powerBomb: 'boom', powerZap: 'zap', victory: 'fanfare',
       stingLeader: 'stingUp', stingComeback: 'stingRise', stingRival: 'stingTension', stingStreak: 'stingSmall' };
-    // datoteke su već ujednačene po glasnoći; ovdje samo fino podešavanje
-    const VOL = { tap: 0.7, tick: 0.6, pop: 0.8, whoosh: 0.7 };
+    // datoteke su već ujednačene po glasnoći; ovdje samo fino podešavanje za ugodno slušanje tijekom cijele večeri
+    const VOL = { tap: 0.65, tick: 0.45, beep: 0.55, pop: 0.7, whoosh: 0.6, wrong: 0.7, timeup: 0.75, freeze: 0.7 };
+    const JITTER = { tap: 0.04, pop: 0.04, crack: 0.05, squish: 0.06, step: 0.03 };
     const fileOf = (n) => (AUDIO_FILES.indexOf(n) >= 0 ? n : ALIAS[n] && AUDIO_FILES.indexOf(ALIAS[n]) >= 0 ? ALIAS[n] : null);
     let preloaded = false;
     const bufs = {}, loading = {};
     function load(n) {
       if (loading[n] || AUDIO_FILES.indexOf(n) < 0) return;
-      loading[n] = 1;
       const c = ac(); if (!c || !window.fetch || location.protocol === 'file:') return;
+      loading[n] = 1;
       fetch('audio/' + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => new Promise((ok, no) => c.decodeAudioData(ab, ok, no)))
-        .then((b) => { bufs[n] = b; }).catch(() => { bufs[n] = null; });
+        .then((b) => { bufs[n] = b; }).catch(() => { delete loading[n]; bufs[n] = null; });
     }
     function playBuf(n) {
       const c = ac(), b = bufs[n]; if (!c || !b || muted) return false;
       const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = VOL[n] != null ? VOL[n] : 0.8;
+      if (JITTER[n]) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * JITTER[n];
       src.connect(g); g.connect(c.destination); src.start(); return true;
     }
     let serial = 0; const lastAt = {};
@@ -431,9 +434,9 @@
     function loadMusic(c) {
       if (mload || !window.fetch || location.protocol === 'file:') return; mload = true;
       fetch('audio/music.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => new Promise((ok, no) => c.decodeAudioData(ab, ok, no)))
-        .then((b) => { mbuf = b; if (playing) { stopSynth(); startBuf(c); } }).catch(() => {});
+        .then((b) => { mbuf = b; if (playing) { stopSynth(); startBuf(c); } }).catch(() => { mload = false; });
     }
-    function stopSynth() { clearInterval(timer); timer = null; if (gain) { const c = SFX.ctx(); gain.gain.setTargetAtTime(0, c.currentTime, 0.3); } }
+    function stopSynth() { clearInterval(timer); timer = null; if (gain) { const c = SFX.ctx(); if (c) gain.gain.setTargetAtTime(0, c.currentTime, 0.3); } }
     function startBuf(c) {
       if (!mgain) { mgain = c.createGain(); mgain.gain.value = 0; mgain.connect(c.destination); }
       if (msrc) { try { msrc.stop(); } catch (e) {} }
@@ -484,9 +487,11 @@
   }, true);
 
   // ---------- konfete ----------
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotionMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const isReducedMotion = () => !!(reduceMotionMQ && reduceMotionMQ.matches);
+  const reduceMotion = isReducedMotion();
   function confetti(n) {
-    if (reduceMotion) return;
+    if (isReducedMotion()) return;
     const c = document.createElement('canvas');
     c.id = 'fxlayer';
     document.body.appendChild(c);
@@ -525,7 +530,7 @@
     const g = c.getContext('2d');
     let W = 0, H = 0, dust = [], embers = [], haze = [], last = 0, acc = 0, slow = 0, frames = 0, lvl = weak ? 1 : 2, raf = 0, t0 = 0;
     const rnd = (a, b) => a + Math.random() * (b - a);
-    const land = () => W > H;   // kamin postoji samo na pozadini u landscapeu (TV); u portretu je drvena stijena
+    const land = () => false;   // od v203 pozadina u landscapeu je zid od dasaka (bg-tv.webp), bez kamina
     const hearth = () => ({ x: W * 0.09, y: H * 0.6 });   // otvor kamina na slici pozadine
     function mkDust(init) { return { x: rnd(0, W), y: init ? rnd(0, H) : H + 6, r: rnd(0.9, 2.1), vy: rnd(4, 11), ph: rnd(0, 6.28), sw: rnd(5, 16), a: rnd(0.22, 0.55), tw: rnd(0.4, 1.2) }; }
     function mkEmber() { const h = hearth(); return { x: h.x + rnd(-W * 0.03, W * 0.03), y: h.y + rnd(-H * 0.02, H * 0.04), r: rnd(1.3, 2.6), vy: rnd(16, 34), ph: rnd(0, 6.28), sw: rnd(6, 16), life: 0, max: rnd(3, 5.5) }; }
@@ -742,12 +747,16 @@
       g.restore();
       for (let k = 0; k < L.candles.length; k++) flame(L.candles[k][0], L.candles[k][1] - 10, Math.max(4, Math.min(W, H) * 0.012), t, k * 1.7);
     }
-    let last = 0;
+    let last = 0, rafId = 0;
     function loop(t) {
-      if (document.visibilityState === 'visible' && t - last > 40) { last = t; draw(t); }
-      requestAnimationFrame(loop);
+      rafId = 0;
+      if (document.visibilityState !== 'visible') return;
+      if (t - last > 40) { last = t; draw(t); }
+      rafId = requestAnimationFrame(loop);
     }
-    if (reduceMotion) draw(0); else requestAnimationFrame(loop);
+    const startLoop = () => { if (!rafId && !isReducedMotion() && document.visibilityState === 'visible') rafId = requestAnimationFrame(loop); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') startLoop(); else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } });
+    if (isReducedMotion()) draw(0); else startLoop();
   })();
 
   // ---------- ukrasi bajke: lampice na žici, mjesec, loze u kutovima ----------
@@ -936,7 +945,7 @@
           // Prvo spajanje (još nema stanja igre) nije gubitak veze: bez lažne poruke „Veza obnovljena”.
           if (S || cloudView || status !== 'connecting') connectionWasLost = true;
         }
-        if (S && phoneShown()) phoneRender(true);
+        if (S) { if (phoneShown()) phoneRender(true); else render(); }
       },
       onError(error) {
         if (error.reason === 'identity') {
@@ -1396,6 +1405,7 @@
     stopFxTimer();
     game = null; S = null; PV = null;
     hostErr = ''; perr = ''; netNote = ''; lastSig = '';
+    lastSort = null; lastLink = null; lastOrder = null; roulStep = -1; fsSoundKey = ''; wheelStep = -1;
     L = freshLocal(-1);
     try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     mode = 'home';
@@ -1565,7 +1575,7 @@
   }
 
   const meOf = (d) => d && d.P.find((p) => p.id === PID);
-  const PW_SHORT = { led: 'Zaledi protivniku odgovore.', sluz: 'Zalij protivniku ekran sluzi.', grick: 'Protivniku pojede dio slova.', bomba: 'Dodir bombe zaklanja ekran na 2 s.', dupli: 'Točan odgovor vrijedi duplo.', pola: 'Makni dva netočna odgovora.', stit: 'Napad na tebe u ovom pitanju vraća se napadaču.', utjeha: 'Netočno: +350. Bez odgovora: +0.', oklada: 'Oboje točno: bonus kao taj igrač.' };
+  const PW_SHORT = { led: 'Zaledi protivniku odgovore.', sluz: 'Zalij protivniku ekran sluzi.', grick: 'Protivniku pojede dio slova.', bomba: 'Dodir bombe zaklanja ekran na 2 s.', dupli: 'Točan odgovor vrijedi duplo.', pola: 'Makni dva netočna odgovora.', stit: 'Napad na tebe u ovom pitanju vraća se napadaču.', utjeha: 'Netočno: +350. Bez odgovora: +0.', oklada: 'Oboje točno: bonus kao taj igrač.', zrcalo: 'Okreće odgovore naopako.', ples: 'Odgovori mijenjaju mjesta.', sapat: 'Tajno vidiš odabir mete.' };
   const pwDesc = (k, d) => (d && d.fin && k === 'dupli' ? ('Točan odgovor: +2 stepenice.') : PW_SHORT[k] || POWERS[k].d);
   const isLocalHost = () => mode === 'demo' || (mode === 'hostp' && !cloudSession);
   const phoneShown = () => mode === 'player' || mode === 'hostp' || (mode === 'demo' && demoView === 'phone');
@@ -1580,6 +1590,7 @@
   const nmBadges = (h) => h ? '<span class="nm-bs">' + h + '</span>' : '';
   // medalja po mjestu, ne po retku: s jednakim bodovima dva igrača imaju isto mjesto
   const rkCls = (n) => n <= 3 ? ' rk-m rk' + n : '';
+  const bodWord = (n) => { const k = Math.abs(Math.round(n || 0)) % 100, j = k % 10; return k >= 11 && k <= 14 ? 'bodova' : j === 1 ? 'bod' : j >= 2 && j <= 4 ? 'boda' : 'bodova'; };
   function miniBoard(d, gain) {
     const mob = phoneShown() ? moBadge(d) : null;
     const r = d.P.slice().sort((a, b) => b.sc - a.sc);
@@ -1587,10 +1598,10 @@
     const rk = r.map((p) => 1 + r.filter((q) => q.sc > p.sc).length);   // jednaki bodovi dijele mjesto (i medalju)
     return '<div class="mboard' + (gain ? '' : ' wide') + '">' + r.map((p, i) => { const bh = (mob && mob.pids.includes(p.id) ? '<button class="betb mob" type="button" aria-label="' + esc(rivalWhy(d) ? rivalWhy(d).join(': ') : d.mo.t + ' — ' + (d.mo.s || '')) + '">' + mob.html + '</button>' : '')
           // značke za bodove koji nisu u dobitku ili trebaju objašnjenje (v210): samo ikona, dodir otvori objašnjenje
-          + (gain && p.ub ? pxBadge('', ICON.utjeha, 'Novčić utjehe', p.n + ': netočan odgovor, a ipak +' + fmtN(p.ub) + ' bodova.') : '')
-          + (gain && p.ob ? pxBadge(' krb', ICON.oklada, 'Oklada uspjela', p.n + ' se kladio na igrača koji je također točno odgovorio: +' + fmtN(p.ob) + ' bodova.') : '')
+          + (gain && p.ub ? pxBadge('', ICON.utjeha, 'Novčić utjehe', p.n + ': netočan odgovor, a ipak +' + fmtN(p.ub) + ' ' + bodWord(p.ub) + '.') : '')
+          + (gain && p.ob ? pxBadge(' krb', ICON.oklada, 'Oklada uspjela', p.n + ': pogođena oklada na točan odgovor: +' + fmtN(p.ob) + ' ' + bodWord(p.ob) + '.') : '')
           + (gain && p.oq < 0 ? pxBadge(' krb neg', ICON.oklada, 'Oklada nije uspjela', p.n + ': oklada ovaj put ne donosi bodove.') : '')
-          + (gain && p.br ? pxBadge(p.br < 0 ? ' neg' : ' won', icImg('dice'), p.br > 0 ? 'Ulog dobiven' : 'Ulog izgubljen', p.n + ': ulog na ovo pitanje ' + (p.br > 0 ? '+' : '−') + fmtN(Math.abs(p.br)) + ' bodova.') : ''); return '<div class="rank-row' + rkCls(rk[i]) + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + rk[i] + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (gain ? '' : nmBadges(bh)) + '</span>' +
+          + (gain && p.br ? pxBadge(p.br < 0 ? ' neg' : ' won', icImg('dice'), p.br > 0 ? 'Ulog dobiven' : 'Ulog izgubljen', p.n + ': ulog na ovo pitanje ' + (p.br > 0 ? '+' : '−') + fmtN(Math.abs(p.br)) + ' ' + bodWord(p.br) + '.') : ''); return '<div class="rank-row' + rkCls(rk[i]) + (p.id === PID ? ' me' : '') + '" data-id="' + esc(p.id) + '" data-prev="' + (gain ? before.indexOf(p.id) : i) + '"><span class="pos">' + rk[i] + '.</span><span class="mini">' + (gain ? characterFrame(d, p) : avSvg(p.a, 'idle')) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + (gain ? '' : nmBadges(bh)) + '</span>' +
       (gain ? '<span class="gain' + ((p.g || p.ub) ? '' : ' zero') + (bh ? ' has-b' : '') + '">+' + ((p.g || 0) + (p.ub || 0)) + nmBadges(bh) + '</span>' : '') + '<span class="sc"' + (gain ? ' data-ck="mb' + esc(p.id) + '" data-cu="' + (p.sc - (p.g || 0) - (p.ub || 0) - (p.br || 0) - (p.rx || 0) - (p.tb || 0) - (p.kb || 0) - (p.ob || 0)) + '" data-to="' + p.sc + '" data-cud="' + (gain === true ? 450 : gain) + '" data-cdur="900"' : '') + '>' + p.sc + '</span></div>'; }).join('') + '</div>';
   }
 
@@ -1743,7 +1754,7 @@
         phoneRender(true);
       };
     });
-    if (L.bombRaf) return;
+    if (L.bombRaf || isReducedMotion()) return;
     let last = performance.now();
     const step = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -1865,10 +1876,10 @@
         };
       });
       el.onpointerdown = (e) => e.preventDefault();
-      if (!L.fxTimer) L.fxTimer = setInterval(() => {
+      if (!L.fxTimer && !isReducedMotion()) L.fxTimer = setInterval(() => {
         const f = L.fx; if (!f || f.k !== 'grick') return stopFxTimer();
-        document.querySelectorAll('.bug').forEach((b) => {
-          const bug = f.bugs[+b.dataset.b];
+        $app.querySelectorAll('.bug').forEach((b) => {
+          const bug = f.bugs[+b.dataset.b]; if (!bug) return;
           bug.x = Math.max(8, Math.min(92, bug.x + (Math.random() - 0.5) * 30));
           bug.y = Math.max(10, Math.min(90, bug.y + (Math.random() - 0.5) * 30));
           b.style.left = bug.x + '%'; b.style.top = bug.y + '%';
@@ -1913,9 +1924,8 @@
     if (tvFirst.s !== d.s) tvFirst = { s: d.s, id: null };
     if (!tvFirst.id && done.length === 1) tvFirst.id = done[0].id;
     if (ps.length < 2) return '<div class="tv-wait"></div>';
-    const first = tvFirst.id && done.length < ps.length ? '<span class="tw-first">⚡ Prvi: ' + esc(nameOf(d, tvFirst.id)) + '</span>' : '';
-    const rest = !left.length ? '<span class="tw-all">Svi su odgovorili!</span>'
-      : left.length <= 2 && done.length ? '<span class="tw-left">Čeka se: ' + left.map((p) => esc(p.n)).join(' i ') + '</span>' : '';
+    const first = tvFirst.id && done.length < ps.length ? '<span class="tw-first">' + icImg('bolt') + ' Prvi: ' + esc(nameOf(d, tvFirst.id)) + '</span>' : '';
+    const rest = !left.length ? '<span class="tw-all">Svi su odgovorili!</span>' : '';
     return '<div class="tv-wait" aria-live="polite"><span class="tw-count" data-bk="twc" data-bv="' + done.length + '">Odgovorilo ' + done.length + '/' + ps.length + '</span>' + first + rest + '</div>';
   }
   function lineup(d, opts) {
@@ -1925,7 +1935,7 @@
       if (opts.check && p.ok) badge = '<span class="badge" data-bk="ok' + esc(p.id) + '" data-bv="1">✓</span>';
       if (opts.gain && (p.g || p.ub)) badge = '<span class="badge gain">+' + ((p.g || 0) + (p.ub || 0)) + '</span>';
       const fx = opts.fx && p.fx ? p.fx.map((k) => ICON[k]).join('') : '';
-      const extra = (opts.fx && p.sh ? '<img class="ic" src="ui/ic-shield.webp" alt="" draggable="false">' : '') + (opts.fx && p.d ? '✖️2' : '') + (opts.fx && p.uc ? ICON.utjeha : '');
+      const extra = (opts.fx && p.sh ? '<img class="ic" src="ui/ic-shield.webp" alt="" draggable="false">' : '') + (opts.fx && p.d ? ICON.dupli : '') + (opts.fx && p.uc ? ICON.utjeha : '');
       const mood = opts.mood ? opts.mood(p) : (p.fx && opts.fx ? 'shocked' : '');
       return '<div class="who' + (p.c ? '' : ' off') + '">' + badge +
         '<div class="fxrow">' + fx + extra + '</div><div class="bob" style="width:100%">' + (opts.mood ? avSvg(p.a, mood) : characterFrame(d, p)) + '</div>' +
@@ -1950,8 +1960,8 @@
 
   const CAST = (() => {
     let run = 0, fx = [], cv = null, ctx = null, stage = null, W = 1, H = 1, last = 0, looping = false;
-    const SND = { utjeha: 'correct', oklada: 'correct', copy: 'pop', led: 'freeze', sluz: 'splat', grick: 'squish', bomba: 'zap', dupli: 'correct', pola: 'pop', stit: 'step' };
-    const COL = { utjeha: '#f0c66a', oklada: '#f0c66a', copy: '#c8a8f0', led: '#bcdbe6', sluz: '#a8c46a', grick: '#e0b07a', bomba: '#e8a55a', dupli: '#f0c66a', pola: '#f1dcb0', stit: '#9cc7a4' };
+    const SND = { utjeha: 'correct', oklada: 'correct', copy: 'pop', led: 'freeze', sluz: 'splat', grick: 'squish', bomba: 'zap', dupli: 'correct', pola: 'pop', stit: 'step', zrcalo: 'pop', ples: 'whoosh', sapat: 'pop' };
+    const COL = { utjeha: '#f0c66a', oklada: '#f0c66a', copy: '#c8a8f0', led: '#bcdbe6', sluz: '#a8c46a', grick: '#e0b07a', bomba: '#e8a55a', dupli: '#f0c66a', pola: '#f1dcb0', stit: '#9cc7a4', zrcalo: '#a8d4e8', ples: '#e06c65', sapat: '#b9d0d8' };
     const S = () => W / 960;
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -2150,10 +2160,10 @@
           if (e.p === 'stit') { fa.querySelector('.cshield').classList.add('on'); burst(core.x, core.y, 20, { color: COL.stit, v: 6, shape: 'spark' }); }
           if (e.p === 'dupli') { fa.classList.add('gold'); burst(core.x, core.y - 20 * S(), 26, { color: '#ffd23c', v: 6, up: 3, g: 0.12, shape: 'star' }); badge(fa, '×2', 'b-dupli'); }
           if (e.p === 'utjeha') { burst(core.x, core.y - 20 * S(), 18, { color: '#ffd36a', v: 5, up: 2, g: 0.12, shape: 'star' }); badge(fa, 'UTJEHA', 'b-dupli'); fa.insertAdjacentHTML('beforeend', '<img class="ccoin" src="ui/pwm-utjeha.webp" alt="" aria-hidden="true" draggable="false">'); const cc = fa.querySelector('.ccoin:last-of-type'); cc.addEventListener('animationend', () => cc.remove()); }
-          if (e.p === 'oklada' || e.p === 'copy') {   // pomoći s metom: meta se ne otkriva, ali se vidi da je moć bačena
+          if (e.p === 'oklada' || e.p === 'copy' || e.p === 'sapat') {   // pomoći s metom: meta se ne otkriva, ali se vidi da je moć bačena
             const ok = e.p === 'oklada';
-            burst(core.x, core.y - 20 * S(), ok ? 22 : 16, ok ? { color: '#ffd36a', v: 5, up: 2, g: 0.12, shape: 'star' } : { color: '#c8a8f0', v: 5, up: 1, shape: 'spark' });
-            badge(fa, ok ? 'OKLADA' : 'COPY', ok ? 'b-dupli' : 'b-copy');
+            burst(core.x, core.y - 20 * S(), ok ? 22 : 16, ok ? { color: '#ffd36a', v: 5, up: 2, g: 0.12, shape: 'star' } : { color: e.p === 'sapat' ? '#b9d0d8' : '#c8a8f0', v: 5, up: 1, shape: 'spark' });
+            badge(fa, POWERS[e.p].n.toUpperCase(), ok ? 'b-dupli' : 'b-copy');
             fa.insertAdjacentHTML('beforeend', '<img class="ccoin" src="ui/pwm-' + e.p + '.webp" alt="" aria-hidden="true" draggable="false">'); const cc = fa.querySelector('.ccoin:last-of-type'); cc.addEventListener('animationend', () => cc.remove());
           }
           if (e.p === 'pola') { burst(core.x, core.y - 30 * S(), 18, { color: '#f1dcb0', v: 5, shape: 'spark' }); badge(fa, '50:50', 'b-pola'); fa.insertAdjacentHTML('beforeend', '<span class="csplit"><i></i><i></i></span>'); }
@@ -2171,20 +2181,27 @@
         const end = e.b ? pt(ta, 0.5 - 0.5 * dir, 0.45) : pt(ta, 0.5, e.p === 'bomba' ? 0.88 : 0.5);
         await fly(hand, end, per * 0.38, e.p, my); if (my !== run) return;
         if (e.b) {
-          if (!e.cap) { const sh = ta.querySelector('.cshield'); sh.classList.remove('hit'); void sh.offsetWidth; sh.classList.add('hit'); }
-          burst(end.x, end.y, 20, { color: '#fff', shape: 'spark', v: 8 }); burst(end.x, end.y, 10, { color: COL.stit, v: 5 });
-          // odbijanac: napad se vraća napadaču (ako on ima štit ili već dosta napada, raspline se)
-          if (e.rb && !e.fz) {
-            snd('step'); banner('<b class="pw-stit">Odbijanac!</b> ' + esc(tp.n) + ' vraća napad');
-            pose(ta, tp.a, 'victory', 'cheer');
-            const back = pt(fa, 0.5, e.p === 'bomba' ? 0.88 : 0.5);
-            await fly(end, back, per * 0.34, e.p, my); if (my !== run) return;
-            hitFx(fa, fp, e.p, back, snd);
-            banner('<b class="pw-stit">Odbijanac!</b> ' + esc(fp.n) + ' dobiva vlastiti napad');
+          if (e.cap) {
+            burst(end.x, end.y, 14, { color: '#d8c39a', v: 4, shape: 'spark' });
+            snd('pop');
+            banner('<b>Limit (2)</b> · ' + esc(tp.n) + ' već ima 2 napada');
+            pose(fa, fp.a, 'idle');
           } else {
-            flyAway(end, dir, e.p); snd('step');
-            banner(e.cap ? '<b>Stop!</b> ' + esc(tp.n) + ' ima dosta napada' : '<b class="pw-stit">' + esc(tp.n) + ' ima štit!</b>');
-            pose(fa, fp.a, 'shocked', 'jolt'); pose(ta, tp.a, 'victory', 'cheer');
+            const sh = ta.querySelector('.cshield'); sh.classList.remove('hit'); void sh.offsetWidth; sh.classList.add('hit');
+            burst(end.x, end.y, 20, { color: '#fff', shape: 'spark', v: 8 }); burst(end.x, end.y, 10, { color: COL.stit, v: 5 });
+            // odbijanac: napad se vraća napadaču (ako on ima štit ili već dosta napada, raspline se)
+            if (e.rb && !e.fz) {
+              snd('step'); banner('<b class="pw-stit">Odbijanac!</b> ' + esc(tp.n) + ' vraća napad');
+              pose(ta, tp.a, 'victory', 'cheer');
+              const back = pt(fa, 0.5, e.p === 'bomba' ? 0.88 : 0.5);
+              await fly(end, back, per * 0.34, e.p, my); if (my !== run) return;
+              hitFx(fa, fp, e.p, back, snd);
+              banner('<b class="pw-stit">Odbijanac!</b> ' + esc(fp.n) + ' dobiva vlastiti napad');
+            } else {
+              flyAway(end, dir, e.p); snd('step');
+              banner('<b class="pw-stit">' + esc(tp.n) + ' ima štit!</b>');
+              pose(fa, fp.a, 'shocked', 'jolt'); pose(ta, tp.a, 'victory', 'cheer');
+            }
           }
         } else {
           hitFx(ta, tp, e.p, end, snd);
@@ -2203,6 +2220,8 @@
       if (k === 'sluz') { burst(end.x, end.y, 26, { color: '#7ed63b', v: 7, g: 0.35 }); ta.classList.add('slimed'); persist(ta, 'sluz'); }
       if (k === 'grick') { burst(end.x, end.y, 10, { color: '#e0a86a', v: 4 }); persist(ta, 'grick'); }
       if (k === 'bomba') { burst(end.x, end.y, 16, { color: '#c9b9a0', v: 4, up: 2, g: 0.2 }); ta.insertAdjacentHTML('beforeend', '<span class="cbomb">' + bombSvg + '</span>'); }
+      if (k === 'zrcalo') { burst(end.x, end.y, 18, { color: '#a8d4e8', shape: 'shard', v: 6 }); badge(ta, 'ZRCALO', 'b-pola'); }
+      if (k === 'ples') { burst(end.x, end.y, 18, { color: '#e06c65', shape: 'star', v: 5 }); badge(ta, 'PLESAČ', 'b-copy'); }
       pose(ta, tp.a, 'shocked', 'jolt');
     }
     function start(el, d, sound) {
@@ -2350,7 +2369,7 @@
     SCENE.swap('<div class="home">' +
         '<div class="home-logo"><div class="logo"><span class="lt">Trivia</span><span class="lt">Tavern</span></div></div>' +
         '<div class="home-actions' + (homeMenu ? ' sub' : '') + (animIn && !homeMenu ? ' home-anim' : '') + '">' + menu + '</div>' +
-        '<div class="home-foot"><span class="home-ver">v215</span></div>' +
+        '<div class="home-foot"><span class="home-ver">v231</span></div>' +
       '</div>', true, 'home:' + homeMenu);
     // mjerilo prethodnog ekrana skida se tek nakon zamjene, da duh stare scene zadrži svoj izgled
     $app.style.zoom = ''; $app.style.removeProperty('--fitz'); $app.style.width = ''; $app.style.maxWidth = ''; $app.style.height = ''; $app.style.overflowY = '';
@@ -2474,7 +2493,8 @@
   }
   // samo na TV-u domaćina: u igri bez TV-a opcije nema (d.opt.tvq === -1), a igrači je ne mogu mijenjati
   function tvqToggle(d) {
-    if (!d.opt || d.opt.tvq === undefined || d.opt.tvq < 0 || !game) return '';
+    if (!d.opt || d.opt.tvq === undefined || d.opt.tvq < 0) return '';
+    if (!game) return d.opt.tvq === 1 ? '<div class="lob-info">Pitanje samo na TV-u je uključeno</div>' : '';
     return '<div class="lob-opt"><span class="lob-opt-l">Pitanje samo na TV-u<small>Mobiteli prikazuju samo odgovore</small></span>' + tglBtn(d.opt.tvq, 'tvqopt') + '</div>';
   }
   // jednak prekidač za sve postavke (stanje čitaču zaslona kroz role=switch)
@@ -2648,10 +2668,11 @@
   let fsSoundKey = '';
   function fstartSound(d) {
     if (fsSoundKey === d.s) return; fsSoundKey = d.s;
+    const s0 = d.s, live = () => { const v = S || (game && game.view()); return v && v.s === s0 && v.ph === 'fstart'; };
     const el = Math.max(0, d.dur - d.ms), ends = d.P.map((p) => fsEnd(d, p)), last = Math.max(...ends);
-    for (let t = 200; t < last; t += 170) if (t > el) setTimeout(() => { if (fsSoundKey === d.s) AUDIO.play('tick'); }, t - el);
-    ends.forEach((t) => { if (t > el) setTimeout(() => { if (fsSoundKey === d.s) AUDIO.play('step'); }, t - el); });
-    if (last + 900 > el) setTimeout(() => { if (fsSoundKey === d.s) AUDIO.play('stingUp'); }, last + 900 - el);
+    for (let t = 200; t < last; t += 170) if (t > el) setTimeout(() => { if (live()) AUDIO.play('tick'); }, t - el);
+    ends.forEach((t) => { if (t > el) setTimeout(() => { if (live()) AUDIO.play('step'); }, t - el); });
+    if (last + 900 > el) setTimeout(() => { if (live()) AUDIO.play('stingUp'); }, last + 900 - el);
   }
   // napredak za igrača: jasna jedna rečenica
   function progTxt(d, me) {
@@ -2662,7 +2683,7 @@
   function progMeter(d, me) {
     const steps = d.steps - 1; let bars = '';
     for (let s = 1; s <= steps; s++) bars += '<i class="' + ((me.st || 0) >= s ? 'on' : '') + '" style="width:' + (40 + (steps - s) * 18) + 'px"></i>';
-    return '<div class="step-meter" aria-label="Stepenica ' + (me.st || 0) + ' od ' + steps + '"><i class="crown' + (me.st >= d.steps ? ' on' : '') + '"><img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"></i>' + bars + '</div><div class="p-sub">' + esc(progTxt(d, me)) + '</div>';
+    return '<div class="step-meter" aria-label="Stepenica ' + (me.st || 0) + ' od ' + steps + '"><i class="crown' + (me.st >= d.steps ? ' on' : '') + '"><img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"></i>' + bars + '</div>' + (me.top && me.st < d.steps ? '<div class="p-sub">' + icx(esc(progTxt(d, me))) + '</div>' : '');
   }
   // ===================== LEGENDE OVE KRČME: prikaz =====================
   // Pregled je osobni (svaki uređaj ga sam otvara i zatvara) i ne blokira domaćina; sadržaj dolazi gotov od domaćina (d.lg).
@@ -2692,7 +2713,7 @@
       '<div class="lg-line">' + esc(x.line) + '</div>' + (x.num ? '<div class="lg-num">' + esc(x.num) + '</div>' : '') + '</div>').join('');
     const share = '<button class="btn win-cta" id="legSave"' + (LEGV.busy ? ' disabled' : '') + '>Spremi legendu</button>';
     return '<div class="lg-wrap' + (tv ? ' tv-lg' : '') + instant + '" id="legWrap"><div class="lg-sticky"><button class="btn ghost" id="legClose">Natrag na poredak</button></div><div class="lg-book" id="legBook">' +
-      '<div class="lg-head"><div class="lg-t"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Legende ove krčme</div><div class="lg-sub">Počasna priznanja ne donose dodatne bodove.</div></div>' +
+      '<div class="lg-head"><div class="lg-t"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Legende ove krčme</div></div>' +
       '<div class="lg-story">' + esc(L0.story || '') + '</div>' +
       '<div class="lg-list">' + crown + cards + '</div>' +
       '<div class="lg-act">' + share + '<div class="lg-note" role="status">' + esc(LEGV.note) + '</div></div>' +
@@ -2922,7 +2943,7 @@
     function swap(html, fresh, ph) {
       const now = performance.now();
       const cf = CONT[ph0 + '>' + ph], cont = fresh && ph0 !== null && !!(typeof cf === 'function' ? cf(cls0, html) : cf);
-      const changed = !cont && fresh && ph0 !== null && ph !== ph0 && !!$app.firstElementChild;
+      const changed = !cont && !isReducedMotion() && fresh && ph0 !== null && ph !== ph0 && !!$app.firstElementChild;
       if (fresh) t0 = now;
       if (changed) {
         if (!ghostCss) cloneCss();
@@ -3047,7 +3068,7 @@
           '</div>' + lineup(d, { check: d.ph === 'vote' });
         break;
       }
-      case 'howto': h = tvTop(d, 'Kako se igra') + howtoHtml(d) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
+      case 'howto': h = tvTop(d, 'Kako se igra') + howtoHtml(d, true) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'order': h = tvTop(d, 'Poredajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div><div class="mg-s">od <b>' + esc(d.or.lo) + '</b> do <b>' + esc(d.or.hi) + '</b></div><div class="chips">' + d.or.it.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'orderReveal': h = tvTop(d, 'Točan poredak') + '<div class="tv-mid"><div class="mg"><div class="mg-t">' + esc(d.or.t) + '</div>' + orderSolution(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
       case 'hilo': h = tvTop(d, 'Igrajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Više ili manje</div><div class="mg-s">Svatko ima 3 života. Tko će imati najviše točnih?</div></div></div>' + lineup(d, { check: true }); break;
@@ -3063,21 +3084,21 @@
       case 'uljez': h = tvTop(d, 'Birajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Uljez u krčmi</div><div class="mg-s">Jedna osoba ne zna temu. Svi biraju dva pojma koji najbolje pašu uz temu.</div><div class="ul-grid">' + d.ul.t.map((w) => '<div class="ul-t">' + esc(w) + '</div>').join('') + '</div></div></div>' + lineup(d, { check: true }); break;
       case 'uljezVote': h = tvTop(d, 'Glasajte na mobitelu!') + timerHtml() + '<div class="tv-mid"><div class="mg"><div class="mg-t">Tko je uljez?</div>' + ulRows(d, false) + '</div></div>' + lineup(d, { check: true }); break;
       case 'uljezReveal': h = tvTop(d, 'Uljez u krčmi') + '<div class="tv-mid"><div class="mg">' + ulReveal(d) + tdLine(d) + '</div></div>' + lineup(d, { gain: true }) + '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>'; break;
-      case 'duelIntro': h = tvTop(d, d.du.bet ? 'Navijajte na mobitelu!' : 'Izazov vođi') + '<div class="tv-mid du-tvw"><div class="du-tvp">' + momentHtml(d, duelIntroMo(d)) + crowdLine(d) + '</div></div>'; break;
+      case 'duelIntro': h = tvTop(d, d.du.bet ? 'Navijajte na mobitelu!' : '') + '<div class="tv-mid du-tvw"><div class="du-tvp">' + momentHtml(d, duelIntroMo(d)) + crowdLine(d) + '</div></div>'; break;
       case 'rope': h = tvTop(d, 'Izazov vođi') + timerHtml() + ropeTv(d); break;
       case 'duelResult': h = tvTop(d, 'Izazov vođi') + '<div class="tv-mid du-tvw"><div class="du-tvp">' + ropeResult(d) + crowdRes(d) + '</div></div>'; break;
       case 'cast':
         h = tvTop(d, 'Bacanje moći!') + '<div class="tv-mid cast-mid">' + castHtml(d) + '</div>';
         break;
       case 'power': {
-        const legend = Object.keys(POWERS).filter((k) => !(d.fin && (k === 'pola' || k === 'grick' || k === 'copy')) && !((d.fin || d.th) && k === 'utjeha')).map((k) => '<div class="pw-mini ' + (POWERS[k].atk ? 'atk' : 'buff') + '"><span class="pw-ico">' + ICON[k] + '</span><div><b>' + POWERS[k].n + '</b><span>' + pwDesc(k, d) + '</span></div></div>').join('');
+        const legend = Object.keys(POWERS).filter((k) => !(d.fin && (k === 'pola' || k === 'grick' || k === 'copy' || k === 'oklada' || k === 'stit' || k === 'ples' || k === 'sapat')) && !((d.fin || d.th) && k === 'utjeha')).map((k) => '<div class="pw-mini ' + (POWERS[k].atk ? 'atk' : 'buff') + '"><span class="pw-ico">' + ICON[k] + '</span><div><b>' + POWERS[k].n + '</b><span>' + pwDesc(k, d) + '</span></div></div>').join('');
         if (d.fin) {
-          h = tvTop(d, 'Finale · odaberite moć na mobitelu') + timerHtml() +
-            '<div class="finale-q"><div class="tv-mid" style="justify-content:center"><div class="tv-title">Moći prije pitanja!</div><div class="powers-legend">' + legend + '</div>' + lineup(d, { check: true }) + '</div>' + pyramidHtml(d, false) + '</div>';
+          h = tvTop(d, 'Odaberite moć na mobitelu') + timerHtml() +
+            '<div class="finale-q"><div class="tv-mid" style="justify-content:center"><div class="powers-legend">' + legend + '</div>' + lineup(d, { check: true }) + '</div>' + pyramidHtml(d, false) + '</div>';
           break;
         }
         h = tvTop(d, 'Odaberite moć na mobitelu') + timerHtml() +
-          '<div class="tv-mid"><div class="tv-title">Vrijeme je za moći!</div><div class="powers-legend">' + legend + '</div></div>' + lineup(d, { check: true });
+          '<div class="tv-mid"><div class="powers-legend">' + legend + '</div></div>' + lineup(d, { check: true });
         break;
       }
       case 'question': case 'reveal': {
@@ -3092,7 +3113,7 @@
           break;
         }
         h = tvTop(d, '<span class="pill">' + esc(d.q.c) + '</span>') + timerHtml() +
-          '<div class="tv-mid">' + qTextHtml(d, true) + '<div class="opts">' + opts + '</div>' + evHtml(d) + tvWait(d) + '</div>' +
+          '<div class="tv-mid">' + qTextHtml(d, true) + '<div class="opts">' + opts + '</div>' + tvWait(d) + '</div>' +
           lineup(d, { check: true, fx: true });
         if (rev) h += '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>';
         break;
@@ -3101,7 +3122,7 @@
         const rev = d.ph === 'sortReveal';
         const col = (side) => d.so.it.map((x, i) => (rev ? (d.so.key[i] === side ? '<span class="chip">' + esc(x) + '</span>' : '') : '')).join('');
         h = tvTop(d, rev ? 'Rješenje' : 'Razvrstajte pojmove na mobitelu!') + (rev ? '' : timerHtml()) +
-          '<div class="tv-mid"><div class="tv-title">Izazov: razvrstavanje</div><div class="sort-cols">' +
+          '<div class="tv-mid"><div class="tv-title">Razvrstavanje</div><div class="sort-cols">' +
           '<div class="sort-col a"><h3>' + esc(d.so.a) + '</h3><div class="chips">' + col(0) + '</div></div>' +
           '<div class="sort-col b"><h3>' + esc(d.so.b) + '</h3><div class="chips">' + col(1) + '</div></div></div>' +
           (rev ? '' : '<div class="chips">' + d.so.it.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>') + '</div>' +
@@ -3113,14 +3134,14 @@
         const rev = d.ph === 'linkReveal';
         const pairs = d.li.L.map((l, i) => '<div class="pair"><span>' + esc(l) + '</span><span class="arrow">→</span><span>' + (rev ? esc(d.li.R[d.li.key[i]]) : '?') + '</span></div>').join('');
         h = tvTop(d, rev ? 'Rješenje' : 'Spojite parove na mobitelu!') + (rev ? '' : timerHtml()) +
-          '<div class="tv-mid"><div class="tv-title">Izazov: ' + esc(d.li.t) + '</div><div class="pairs card">' + pairs + '</div>' +
+          '<div class="tv-mid"><div class="tv-title">' + esc(d.li.t) + '</div><div class="pairs card">' + pairs + '</div>' +
           (rev ? '' : '<div class="chips">' + d.li.R.map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>') + '</div>' +
           lineup(d, rev ? { gain: true } : { check: true }) + (rev ? tdLine(d) : '');
         if (rev) h += '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>';
         break;
       }
       case 'tstart': h = tvTop(d, 'Cilj: najviše bodova nakon ' + ((d.th && d.th.n) || 5) + ' pitanja') + '<div class="tv-mid" style="justify-content:center"><div class="tv-title">Krčmarovo prijestolje</div>' + throneHtml(d) + (d.readyIntro ? howtoReady(d) : '<div class="actions"><button class="btn ghost" id="skip">Dalje ▶︎</button></div>') + '</div>'; break;
-      case 'tbet': h = tvTop(d, 'Tema pitanja: ' + esc((d.th && d.th.cat) || '')) + timerHtml() + stakeTv(d); break;
+      case 'tbet': h = tvTop(d, 'Tajni ulog · do ' + Math.round(((d.th && d.th.cap) || 0.5) * 100) + ' % bodova') + timerHtml() + stakeTv(d); break;
       case 'fstart': {
         h = tvTop(d, 'Bodovi iz kviza određuju početak') +
           '<div class="finale-q"><div class="tv-mid" style="justify-content:center"><div class="tv-title">Tko kreće odakle?</div>' + fsRows(d) +
@@ -3135,7 +3156,7 @@
         const tops = d.P.filter((p) => p.top).map((p) => p.n);
         const crownTitle = tops.length > 1 ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Kruna · točan i brži pobjeđuje' : '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Kruna · točan odgovor donosi pobjedu';
         h = tvTop(d, cr ? crownTitle : pyramidRule(d)) + (rev ? '' : timerHtml(3000)) +
-          '<div class="finale-q' + (cr ? ' crownq' : '') + '"><div class="tv-mid" style="justify-content:center">' + (cr ? '<div class="crown-k">' + esc(d.q.c) + '</div>' : '') + '<div class="q-text">' + esc(d.q.t) + '</div><div class="' + (cr ? 'opts' : 'tf-row') + '">' + tf + '</div>' + (rev ? tdLine(d) : evHtml(d)) + '</div>' +
+          '<div class="finale-q' + (cr ? ' crownq' : '') + '"><div class="tv-mid" style="justify-content:center">' + (cr ? '<div class="crown-k">' + esc(d.q.c) + '</div>' : '') + '<div class="q-text">' + esc(d.q.t) + '</div><div class="' + (cr ? 'opts' : 'tf-row') + '">' + tf + '</div>' + (rev ? tdLine(d) : '') + '</div>' +
           pyramidHtml(d, rev, { delay: 1000 }) + '</div>';
         break;
       }
@@ -3245,7 +3266,7 @@
     for (let k = d.P.length; k < d.max; k++) slots += '<div class="tvlob-slot empty"><span class="pick-img"><span class="tvlob-free">Slobodno mjesto</span></span><span class="pick-nm" aria-hidden="true">&nbsp;</span></div>';
     const fsBtn = mode !== 'demo' && document.fullscreenEnabled && !document.fullscreenElement ? '<button class="btn ghost" id="fs">Cijeli zaslon</button>' : '';
     SCENE.swap(demoBar +
-      '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + tvqToggle(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d, 1) : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
+      '<div class="tvlob"><div class="tvlob-side">' + inv + (game ? '<button class="btn ghost" id="tvSettings" aria-expanded="' + !!L.tvSettings + '">Postavke igre</button>' + (L.tvSettings ? lobSec('Partija') + botStepper(d) + lenPick(d) + endPick(d) + tvqToggle(d) + lobSec('Pitanja') + catPick(d) + mgPick(d) + cmToggle(d) + twistsToggle(d) + rushToggle(d) + lobDev(d, 1) : '') : '') + '</div>' + '<div class="tvlob-cast"><h2>Odaberite likove na mobitelima<span>' + d.P.length + '/' + d.max + '</span></h2>' +
       '<div class="tvlob-grid">' + slots + '</div>' +
       '<div class="tvlob-act"><button class="btn lob-cta" id="start"' + (on < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + fsBtn + '<button class="home-link" id="quit">Odustani</button></div></div></div>', fresh, 't:lobby');
     bind('tvSettings', () => lobbyChange('tvSettings', () => { L.tvSettings = !L.tvSettings; render(); }, L.tvSettings ? '.tvlob-act' : '.tvlob-side'));
@@ -3275,7 +3296,7 @@
     const me = meOf(d);
     const demoBar = (mode === 'demo' && /demotv/.test(location.search) ? '<div class="demo-bar"><button class="btn ghost" id="toTv">TV</button></div>' : '') +
       (netNote ? '<div class="err net-reconnecting" role="status" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + esc(netNote) + '<button class="home-link" id="connectionDiagnostics">Pomoć</button><button class="btn ghost" id="leave2">Izađi</button></div>' : '');
-    const head = (me ? '<div class="p-top"><span class="p-me" id="meMenu" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Izbornik igre: izađi iz igre, pomoć s vezom"><span class="mini">' + characterFrame(d, me) + '</span><span>Ti</span><span class="me-dots" aria-hidden="true">⋯</span></span><span>' + esc(hudRound(d.rl, d.nr)) + '</span><span data-bk="hud"' + (d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0)) > 0 ? ' data-ck="hud" data-cu="' + (me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.ob || 0)) + '" data-to="' + me.sc + '" data-suf=" b" data-cud="' + (2150 + whT(d).end) + '" data-cdur="500"' : '') + '>' + (d.fin ? (me.st >= d.steps ? '👑 Kruna' : me.top ? '👑 Vrh' : 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1)) : me.sc + ' b') + '</span></div>' : '');
+    const head = (me ? '<div class="p-top"><span class="p-me" id="meMenu" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Izbornik igre: izađi iz igre, pomoć s vezom"><span class="mini">' + characterFrame(d, me) + '</span><span>Ti</span><span class="me-dots" aria-hidden="true">⋯</span></span><span>' + esc(d.ph === 'fstart' || d.ph === 'tstart' ? 'Veliko finale' : hudRound(d.rl, d.nr)) + '</span><span data-bk="hud"' + (d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0) + (me.br || 0) + (me.ob || 0)) !== 0 ? ' data-ck="hud" data-cu="' + (me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.ob || 0)) + '" data-to="' + me.sc + '" data-suf=" b" data-cud="' + (2150 + whT(d).end) + '" data-cdur="500"' : '') + '>' + (d.ph === 'fstart' || d.ph === 'tstart' ? '' : d.fin ? (me.st >= d.steps ? icImg('crown') + ' Kruna' : me.top ? icImg('crown') + ' Vrh' : 'Stepenica ' + (me.st || 0) + '/' + (d.steps - 1)) : me.sc + ' b') + '</span></div>' : '');
     const center = (inner) => { $app.className = 'screen phone center' + (freshP ? ' fresh' : ''); return inner; };
     let h = '';
     if (!me) {
@@ -3288,7 +3309,7 @@
             '<span class="pick-img">' + avSvg(i, me.a === i ? 'happy' : 'idle') + '</span><span class="pick-nm">' + esc(a.n) + '</span>' + (tk ? '<span class="pick-tk">Zauzeto</span>' : '') + '</button>'; }).join('');
         L.popAv = null;
         const hostId = d.ntv && d.P.length ? d.P[0].id : null;
-        const rows = d.P.map((p) => '<div class="lob-row" data-player-id="' + esc(p.id) + '" data-a="' + p.a + '"' + (p.b ? ' data-bot="1"' : '') + '><span class="mini">' + avSvg(p.a, 'idle') + '</span><span class="nm">' + esc(p.n) + (p.id === hostId ? '<span class="crown" title="Domaćin">♛</span>' : '') + (p.id === PID ? '<span class="you">Ti</span>' : '') + '</span>' +
+        const rows = d.P.map((p) => '<div class="lob-row" data-player-id="' + esc(p.id) + '" data-a="' + p.a + '"' + (p.b ? ' data-bot="1"' : '') + '><span class="mini">' + avSvg(p.a, 'idle') + '</span><span class="nm">' + esc(p.n) + (p.id === hostId ? '<span class="crown" title="Domaćin">' + icImg('crown') + '</span>' : '') + (p.id === PID ? '<span class="you">Ti</span>' : '') + '</span>' +
           (p.b ? '<span class="st bot"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Bot</span></div>' : '<span class="st' + (p.c ? '' : ' off') + '">' + (p.c ? '<i class="ck">✓ </i>U sobi' : 'Nije povezan') + '</span></div>')).join('');
         let invite = '', cta = '';
         if (mode === 'hostp') {
@@ -3296,18 +3317,18 @@
           invite = '<button class="btn ghost lob-toggle" id="lobInv" aria-haspopup="dialog" aria-expanded="' + open + '">Pozovi igrače <span class="lob-chip">Kod <b class="lob-code">' + esc(d.code) + '</b></span></button>' +
             (open ? '<div class="inv-modal" id="invModal" role="dialog" aria-modal="true" aria-label="Pozivnica"><div class="inv-card"><span class="inv-tt">Pozovi igrače</span><span class="lob-code-l">Kod sobe</span><span class="inv-code">' + esc(d.code) + '</span>' + (qr ? '<div class="lob-qr inv-qr">' + qr + '</div>' : '') +
               '<span class="lob-addr">Skeniraj QR ili otvori ' + esc(location.host + location.pathname.replace(/index\.html$/, '')) + ' i upiši kod.</span><button class="btn" id="shareInvite">Podijeli pozivnicu</button><input id="inviteLink" class="invite-link" readonly hidden aria-label="Poveznica za pridruživanje"><span class="p-sub" id="shareNotice" role="status"></span><button class="btn lob-cta" id="invClose">Zatvori</button></div></div>' : '');
-          cta = setTop(d, true) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Nema nikoga? <button class="btn ghost lob-addbots" data-botsset="3"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Igraj s 3 bota</button></div>' : '');
+          cta = setTop(d, true) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + twistsToggle(d) + rushToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (d.P.length < 2 || catFew(d) ? ' disabled' : '') + '>Započni igru</button>' + (catFew(d) ? '<div class="lob-wait">Uključi barem 4 kategorije.</div>' : d.P.length < 2 ? '<div class="lob-wait">Nema nikoga? <button class="btn ghost lob-addbots" data-botsset="3"><img class="tavern-bot" src="ui/bot-medal.webp" alt="" aria-hidden="true"> Igraj s 3 bota</button></div>' : '');
         } else if (mode === 'demo') {
           const nb = d.P.filter((p) => p.b).length;
-          cta = setTop(d, true) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
+          cta = setTop(d, true) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + twistsToggle(d) + rushToggle(d) + lobDev(d) + '<button class="btn lob-cta" id="dstart"' + (nb < 1 || catFew(d) ? ' disabled' : '') + '>Započni igru</button><div class="lob-wait">' + (catFew(d) ? 'Uključi barem 4 kategorije.' : nb < 1 ? 'Dodaj barem jednog bota.' : 'Igraš protiv ' + botWord(nb) + '. Bacat će moći i na tebe!') + '</div>';
         } else {
-          cta = setTop(d, false) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + lobDev(d) + '<div class="lob-wait">Igra počinje kad domaćin pritisne „Započni igru“.</div><div class="lob-codepl">Kod sobe: <b>' + esc(d.code) + '</b></div>';
+          cta = setTop(d, false) + setLen(d) + setEnd(d) + catPick(d) + mgPick(d) + cmToggle(d) + twistsToggle(d) + rushToggle(d) + lobDev(d) + '<div class="lob-wait">Igra počinje kad domaćin pritisne „Započni igru“.</div><div class="lob-codepl">Kod sobe: <b>' + esc(d.code) + '</b></div>';
         }
         const startAt = cta.indexOf('<button class="btn lob-cta"');
         const settingsAt = startAt >= 0 ? startAt : cta.indexOf('<div class="lob-wait"');
         const settings = settingsAt >= 0 ? cta.slice(0, settingsAt) : cta;
         const actions = settingsAt >= 0 ? cta.slice(settingsAt) : '';
-        h = '<div class="lob waiting-room' + (L.lobPanel === 'settings' ? ' set-open' : '') + '"><div class="p-title lob-title"><span class="lob-tt">Igrači u sobi <span class="lob-count">' + d.P.length + '/' + d.max + '</span></span><span class="lob-sub">Čeka se početak igre…</span></div>' +
+        h = '<div class="lob waiting-room' + (L.lobPanel === 'settings' ? ' set-open' : '') + '"><div class="p-title lob-title"><span class="lob-tt">Igrači u sobi <span class="lob-count">' + d.P.length + '/' + d.max + '</span></span></div>' +
           '<div class="lob-players" aria-label="Igrači u sobi">' + rows + '</div>' + invite +
           '<div class="lob-tools"><button class="btn ghost" id="lobAvatar" aria-expanded="' + (L.lobPanel === 'avatar') + '">Promijeni lika</button>' +
           (settings ? '<button class="btn ghost" id="lobSettings" aria-expanded="' + (L.lobPanel === 'settings') + '">Postavke igre</button>' : '') + '</div>' +
@@ -3325,9 +3346,9 @@
         const ppBy = d.P.find((p) => p.pk), ppMe = d.P.find((p) => p.id === PID), ppAvail = !res && !ppBy && mine === -1 && ppMe && ppMe.pa !== 0 && !d.fin, ppShow = !!ppMe && !d.fin;
         const ppOld = ppSeen(d, ppBy);
         // gumb je uvijek na istom mjestu (ekran se ne pomiče); kad se ne može iskoristiti, siv je i kaže zašto
-        const ppWhy = ppAvail ? (L.ppOn ? 'Sad dodirni vrata koja želiš' : 'Ti biraš kategoriju, bez glasanja · jednom po igri') : ppMe && ppMe.pa === 0 ? 'Već iskorišten u ovoj igri' : ppBy ? 'U ovoj rundi: ' + esc(ppBy.n) : res ? 'Ti biraš kategoriju, bez glasanja · jednom po igri' : 'Glas je predan';
+        const ppWhy = ppAvail ? (L.ppOn ? 'Sad dodirni vrata koja želiš' : 'Ti biraš kategoriju, bez glasanja · jednom po igri') : ppMe && ppMe.pa === 0 ? 'Već iskorišten u ovoj igri' : ppBy ? 'U ovoj rundi: ' + esc(ppBy.n) : res ? 'Dostupan u sljedećem glasanju' : 'Glas je predan';
         const ppBar = ppShow ? (ppAvail ? '<button class="pp-bar' + (L.ppOn ? ' on' : '') + '" id="ppBtn" aria-pressed="' + (L.ppOn ? 'true' : 'false') + '">'
-          : '<div class="pp-bar off" aria-disabled="true">') + '<span class="pp-med" aria-hidden="true"></span><span class="pp-txt"><b>POWER PICK</b><small>' + ppWhy + '</small></span>' + (ppAvail ? '</button>' : '</div>') : '';
+          : '<div class="pp-bar off" aria-disabled="true"' + (res && ppBy ? ' style="visibility:hidden"' : '') + '>') + '<span class="pp-med" aria-hidden="true"></span><span class="pp-txt"><b>POWER PICK</b><small>' + ppWhy + '</small></span>' + (ppAvail ? '</button>' : '</div>') : '';
         const doorBtns = d.cats.map((c, i) => {
           const who = d.P.filter((p) => p.vt === i);
           const faces = voterFaces(who, 4);
@@ -3339,7 +3360,7 @@
         }).join('');
         const cwN = d.cats[d.cw] || '', resT = '<span class="vc' + (cwN.length > 18 ? ' long' : '') + '" style="color:var(--gold)">' + arcText(cwN) + '</span>';
         h = (rl ? '<style>' + rl.css + '</style>' : '') + head + (res ? '<div class="timer spent" aria-hidden="true"><div></div></div>' : timerHtml()) + '<div class="vote-head"><div class="p-title">' + (res ? (rl ? '<span class="rl-pre" style="--rd:' + rl.R + 'ms">' + arcText('Ždrijeb bira…') + '</span><span class="rl-post" style="--rd:' + rl.R + 'ms">' + resT + '</span>' : resT) : arcText(d.ir ? 'Pitanje sa slikom' : 'Odaberi kategoriju')) + '</div>' +
-          '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>' + arcText('Neriješeno! Odlučio je ždrijeb.', 0.6) + '</span>' : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) : arcText('Kreće pitanje…', 0.6)) : '<span class="vh-hold" aria-hidden="true">' + arcText('Kreće pitanje…', 0.6) + '</span>') + '</div></div>' +
+          '<div class="p-sub" data-bk="vwait" data-ba="subIn">' + (res ? (d.tie ? '<span' + (rl ? ' class="rl-post" style="--rd:' + rl.R + 'ms"' : '') + '>' + arcText('Neriješeno! Odlučio je ždrijeb.', 0.6) + '</span>' : ppBy ? '<img class="ic" src="ui/pp-medal.webp" alt="" draggable="false"> Power pick: ' + esc(ppBy.n) : arcText(d.nextPw ? 'Slijede moći…' : 'Kreće pitanje…', 0.6)) : '<span class="vh-hold" aria-hidden="true">' + arcText(d.nextPw ? 'Slijede moći…' : 'Kreće pitanje…', 0.6) + '</span>') + '</div></div>' +
           '<div class="door-btns">' + doorBtns + '</div>' + ppBar +
 
           '';
@@ -3347,9 +3368,12 @@
       }
       case 'cast': {
         if (d.ntv) { h = head + '<div class="p-title">Bacanje moći!</div>' + castHtml(d); break; }
-        const hits = d.ev.filter((e) => e.t === PID);
-        h = center(head + '<div class="p-title" style="color:var(--gold)">Gledaj TV!</div><div class="p-cast-me bob">' + avSvg(me.a, hits.some((e) => !e.b) ? 'shocked' : 'idle') + '</div>' +
-          (hits.length ? '<div class="p-sub">' + hits.map((e) => esc(nameOf(d, e.f)) + ' ti šalje: ' + POWERS[e.p].n + (e.cap ? ' (dosegnut limit napada)' : e.b ? ' (štit ga odbija)' : '')).join('<br>') + '</div>' : '<div class="p-sub">' + (d.ev && d.ev.length ? 'Moći lete po pozornici…' : 'Svi su odabrali!') + '</div>'));
+        const hits = d.ev.filter((e) => e.t === PID || (e.f === PID && (e.rb || e.cap)));
+        const hitLine = (e) => e.f === PID
+          ? (e.cap ? esc(nameOf(d, e.t)) + ': meta je već na limitu napada.' : e.fz ? esc(nameOf(d, e.t)) + ': napad se rasplinuo na štitu.' : esc(nameOf(d, e.t)) + ' odbija tvoj napad štitom: dobivaš ' + POWERS[e.p].n)
+          : esc(nameOf(d, e.f)) + ' ti šalje: ' + POWERS[e.p].n + (e.cap ? ' (dosegnut limit napada)' : e.b ? ' (štit ga odbija)' : '');
+        h = center(head + '<div class="p-title" style="color:var(--gold)">Gledaj TV!</div><div class="p-cast-me bob">' + avSvg(me.a, hits.some((e) => (e.t === PID && !e.b) || (e.f === PID && e.rb && !e.fz)) ? 'shocked' : 'idle') + '</div>' +
+          (hits.length ? '<div class="p-sub">' + hits.map(hitLine).join('<br>') + '</div>' : '<div class="p-sub">' + (d.ev && d.ev.length ? 'Moći lete po pozornici…' : 'Svi su odabrali!') + '</div>'));
         break;
       }
       case 'howto': h = center(head + howtoHtml(d)); break;
@@ -3358,10 +3382,10 @@
       case 'num': h = head + timerHtml() + numPhone(d, me); break;
       case 'svitak': h = head + timerHtml() + svPhone(d, me); break;
       case 'svitakReveal': h = head + chalReveal(d, me, esc(d.sv.n), svSolution(d, me), me.g ? 'Osvojeni bodovi' : 'Pečati su ostali zatvoreni', (me.sp && me.sp.length ? me.sp.join(' + ') + (me.k === 3 ? ' + 100' : '') : '0')); break;
-      case 'numReveal': h = head + chalReveal(d, me, esc(d.nm.n), numSolution(d, me), me.g ? ((me.nr || [])[0] === 1 ? 'Najbliži odgovor!' : 'Osvojeni bodovi') : 'Drugi su bili bliže', (me.np && me.np.length ? me.np.join(' + ') : '0')); break;
+      case 'numReveal': h = head + chalReveal(d, me, esc(d.nm.n), numSolution(d, me), me.g ? ((me.nr || [])[0] === 1 ? 'Najbliži odgovor!' : 'Dobar pogodak') : 'Drugi su bili bliže', (me.np && me.np.length ? me.np.join(' + ') : '0'), true); break;
       case 'blitz': h = head + timerHtml() + blitzPhone(d, me); break;
       case 'maj': h = head + timerHtml() + majPhone(d, me); break;
-      case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', '<div class="mg-s">' + esc(d.or.t) + '</div>' + orderSolution(d, L.sent && L.sent.r), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
+      case 'orderReveal': h = head + chalReveal(d, me, 'Točan poredak', '<div class="mg-s">' + esc(d.or.t) + '</div>' + orderSolution(d, lastOrder && lastOrder.k === d.or.it.join('|') ? lastOrder.r : (L.sent && L.sent.r)), 'Točno ' + (me.k || 0) + ' od 4', (me.k || 0) + ' × 150' + (me.k === 4 ? ' + 200 bonus' : '')); break;
       case 'hiloReveal': h = head + chalReveal(d, me, 'Više ili manje', '', 'Točnih: ' + (me.k || 0), (me.k || 0) + ' × 120' + (d.hl && me.k === d.hl.list.length && me.k > 0 ? ' + 200 bonus' : '')); break;
       case 'blitzReveal': h = head + chalReveal(d, me, 'Munjeviti krug', '', mkImg(1) + ' ' + (me.k || 0) + ' · ' + mkImg(0) + ' ' + (me.x || 0), (me.k || 0) + ' × 100 − ' + (me.x || 0) + ' × 50' + ((me.k || 0) * 100 - (me.x || 0) * 50 < 0 ? ' · najmanje 0' : '')); break;
       case 'majReveal': {
@@ -3382,7 +3406,7 @@
       case 'uljezReveal': {
         const u = d.ul, iAm = u.imp === PID, voted = (u.vt || {})[PID];
         const res = iAm ? (u.caught ? 'Ostali su te prozreli' : 'Prošlo je neopaženo!') : voted === u.imp ? 'Pogodak! Uljez je prepoznat' : voted ? 'Ovaj put promašaj' : 'Bez glasa';
-        h = head + chalReveal(d, me, 'Uljez u krčmi', ulReveal(d), res, iAm ? (u.caught ? 'Razotkriven: 0' : 'Neotkriven: 400') : voted === u.imp ? 'Ispravan glas: 250' : '0'); break;
+        h = head + chalReveal(d, me, 'Uljez u krčmi', ulReveal(d), res, iAm ? (u.caught ? '0' : '400') : voted === u.imp ? '250' : '0'); break;
       }
       case 'duelIntro': h = center(head + momentHtml(d, duelIntroMo(d)) + duelBetPhone(d, me)); break;
       case 'rope': h = head + ropePhone(d, me); break;
@@ -3404,7 +3428,7 @@
           const mySort = d.ph === 'sortReveal' && lastSort && lastSort.k === d.so.it.join('|');
           const full = d.ph === 'sortReveal' ? (sol || (mySort ? '<div class="mg-s srt-all">Sve kartice su u pravoj košari!</div>' : sortKeyHtml(d))) : (personal ? '' : '<div class="score-detail">Točno rješenje</div>') + sol;
           h = head + mgSplit(d, '<div class="mg">' + t + full + mgSum(res, me) + '</div>',
-            '<div class="mg">' + t + '<div class="result ' + (me.k ? 'ok' : 'none') + '"><div class="p-title">' + res + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + (me.k || 0) + ' × ' + (d.ph === 'sortReveal' ? 150 : 200) + ' bodova</div></div></div>');
+            '<div class="mg">' + t + '<div class="score-detail">' + (me.k || 0) + ' × ' + (d.ph === 'sortReveal' ? 150 : 200) + ' bodova</div></div>');
           break;
         }
         h = head + '<div class="result ' + (me.k ? 'ok' : 'none') + '"><div class="p-title">Točno ' + (me.k || 0) + ' od ' + tot + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + (me.k || 0) + ' × ' + (d.ph === 'sortReveal' ? 150 : 200) + ' bodova</div></div>' +
@@ -3416,7 +3440,7 @@
       case 'tbet': h = head + stakePhone(d, me); break;
       case 'fstart': {
         const el = Math.max(0, d.dur - d.ms);
-        h = head + '<div class="fs" style="--el:' + el + 'ms;--fe:' + fsEnd(d, me) + 'ms"><div class="p-title">' + ('Početak uspona') + '</div>' +
+        h = head + '<div class="fs" style="--el:' + el + 'ms;--fe:' + fsEnd(d, me) + 'ms"><div class="p-title">Piramida</div>' +
           '<div class="fs-me">Krećeš s: <b>' + esc(fsLabel(me)) + '</b></div><div class="p-sub fs-rule">' + 'Točno +1, dupli +2, netočno 0. Na vrhu: pitanje za krunu.' + '</div><div class="phone-pyr big">' + pyramidHtml(d, false, { you: true }) + '</div>' + (d.readyIntro ? howtoReady(d) : '') + '</div>';
         break;
       }
@@ -3430,10 +3454,10 @@
           : mine >= 0 ? 'Netočno · ostaješ na ' + me.st + '. stepenici' : icImg('hourglass') + ' Vrijeme je isteklo · ostaješ na ' + me.st + '. stepenici';
         // v213: isti raspored kao pitanje (fq): vrh, pitanje i odgovori ostaju na mjestu, mijenjaju se samo oznake i poruka ispod
         const same = finExtra && finExtra.k === d.q.t;
-        const top = same ? finExtra.top.replace('class="crown-k"', 'class="crown-k still"') : (d.crown ? '' : '<div class="fin-prog">' + esc(progTxt(d, me)) + '</div>') + phoneQ(d, '<div class="p-q" style="' + (d.crown ? '' : 'font-size:1.6rem;') + 'text-align:center">' + esc(d.q.t) + '</div>');
+        const top = same ? finExtra.top.replace('class="crown-k"', 'class="crown-k still"') : (d.crown ? '' : '<div class="fin-prog">' + icx(esc(progTxt(d, me))) + '</div>') + phoneQ(d, '<div class="p-q" style="' + (d.crown ? '' : 'font-size:1.6rem;') + 'text-align:center">' + esc(d.q.t) + '</div>');
         const fo = '<div class="q-area"><div class="p-opts rv-opts' + (d.crown ? '' : ' two fin2') + '">' + d.q.o.map((o, i) => '<div class="p-opt o' + (d.crown ? i : i === 0 ? 3 : 0) + (i === d.cor ? ' rv-ok' + (mine === i ? ' mine' : '') : mine === i ? ' rv-bad' : ' rv-dim') + '">' + (d.crown ? '<span class="shape">' + SHAPES[i] + '</span>' : '') + '<span class="otxt">' + optText(o, i) + '</span></div>').join('') + '</div></div>';
         h = head + '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="rv fin-rv" style="--el:' + el + 'ms"><div class="rv-a">' + top + fo + '<div class="fin-note' + (ok ? '' : ' zero') + '">' + note + '</div></div>' +
-          '<div class="rv-b"><div class="fin-note' + (ok ? '' : ' zero') + '">' + note + '</div>' + (d.ntv ? '<div class="phone-pyr big">' + pyramidHtml(d, true, { delay: 2000, you: true }) + '</div>' + '<div class="p-sub">' + esc(progTxt(d, me)) + '</div>' : progMeter(d, me)) + tdLine(d) + '</div></div>';
+          '<div class="rv-b">' + (d.ntv ? '<div class="phone-pyr big">' + pyramidHtml(d, true, { delay: 2000, you: true }) + '</div>' + (me.top && me.st < d.steps ? '<div class="p-sub">' + icx(esc(progTxt(d, me))) + '</div>' : '') : progMeter(d, me)) + tdLine(d) + '</div></div>';
         break;
       }
       case 'final':
@@ -3486,7 +3510,7 @@
     lobbyFeedback(d);
     MOTION.after('p:' + d.ph + ':' + d.s);
     KEEP.put();
-    if (freshP) $app.classList.add('fresh');
+    if (freshP && !contP) $app.classList.add('fresh');
     if (d.ph === 'cast' && d.ntv) CAST.start(document.getElementById('castStage'), d, true);
     bindPhone(d, me);
     if (freshP && me && d.ph === 'reveal' && ((me.g || 0) + (me.ub || 0)) > 0) flyPoints(L.s, (me.g || 0) + (me.ub || 0), d);
@@ -3507,7 +3531,7 @@
   function hudRound(rl, nr) { const m = /^Runda (\d+)$/.exec(rl || ''); return m ? 'Runda ' + m[1] + '/' + (nr || 3) : (rl || ''); }
   const ANN_SUB = { 'Runda 1': 'Brži točan odgovor donosi više bodova.', 'Runda 2': 'Vrijeme je za novu rundu.', 'Runda 3': 'Još samo jedna runda.', 'Veliko finale': 'Sve se odlučuje sada.' };
   function annHtml(d) {
-    const t = d.it.t || '', fin = /finale/i.test(t);
+    const t = d.it.t || '', fin = /finale|prijestolje/i.test(t);
     return '<div class="ann' + (fin ? ' fin' : '') + '" style="--dur:' + Math.max(800, d.dur) + 'ms;--el:' + Math.max(0, d.dur - d.ms) + 'ms"><div class="ann-t" style="--n:' + Math.max(4, t.length) + '">' + esc(t) + '</div><div class="ann-s">' + esc((/^Runda \d+$/.test(t) && t !== 'Runda 1' ? (t === 'Runda ' + (d.nr || 3) ? 'Još samo jedna runda.' : 'Vrijeme je za novu rundu.') : ANN_SUB[t]) || d.it.sub || '') + '</div></div>';
   }
   // ilustracije kategorija na vratima (ui/cat/<naziv>.webp); kategorija bez slike ima prazna vrata
@@ -3548,11 +3572,13 @@
     if (tv) return '<div class="winscr"><div class="win-t">Pobjednik!</div><div class="win-left">' + hero + name + '</div><div class="win-right">' + klh + board + '</div>' + act + '</div>' + lgo;
     // mobitel (mockup Pobjednik!): likovi na postolju s tri stupnja, imena na pločicama, podnaslov na vrpci
     const pf = (p, c, pose) => p ? '<div class="win-fig wp-f ' + c + '" data-pose="' + pose + '"><span class="pic">' + avSvg(p.a, pose) + '</span></div>' : '';
-    const pn = (p, c) => p ? '<div class="wp-n ' + c + '"><span>' + esc(p.n) + '</span></div>' : '';
+    const pn = (p, c) => p ? '<div class="wp-n ' + c + '"><span>' + esc(p.n) + '<small class="wp-sc">' + esc(finalPosition(d, p)) + '</small></span></div>' : '';
     const psub = !tv && me && w.id === PID ? 'Tvoja je kruna!' : 'Vladar Trivia Taverna!';
+    const rest = ranked.slice(3);
+    const phoneBoard = rest.length ? '<div class="mboard wide">' + rest.map((p, j) => { const i = j + 3; return '<div class="rank-row' + rkCls(rk[i]) + (p.id === PID ? ' me' : '') + '"><span class="pos">' + rk[i] + '.</span><span class="mini">' + avSvg(p.a) + '</span><span class="nm">' + esc(p.n) + (p.id === PID ? '<span class="you">Ti</span>' : '') + '</span><span class="sc">' + esc(finalPosition(d, p)) + '</span></div>'; }).join('') + '</div>' : '';
     const pod = '<div class="win-pod"><div class="wp-stage">' + pf(others[0], 'p2', 'idle') + pf(others[1], 'p3', 'idle') + pf(w, 'p1', 'victory') +
       pn(w, 'n1') + pn(others[0], 'n2') + pn(others[1], 'n3') + '<div class="wp-sub"><span>' + psub + '</span></div></div></div>';
-    return '<div class="winscr wsv2"><div class="win-t"><span>Pobjednik!</span></div>' + pod + klh + board + act + '</div>' + lgo;
+    return '<div class="winscr wsv2"><div class="win-t"><span>Pobjednik!</span></div>' + pod + klh + phoneBoard + act + '</div>' + lgo;
   }
   // ---------- Tavern Director ----------
   const pById = (d, id) => d.P.find((p) => p.id === id);
@@ -3611,7 +3637,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'moNotice'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     const rv = rivalWhy(S);
     const sk = { STREAK3: 3, STREAK5: 5 }[S.mo.k], who = sk && S.P.find((p) => p.id === (S.mo.a || [])[0]);
-    el.innerHTML = rv ? '<b>' + icx('⚔️') + ' ' + esc(rv[0]) + '</b><span>' + esc(rv[1]) + '</span>' : sk ? '<b><span class="fire" aria-hidden="true">🔥</span>×' + sk + '</b><span>' + esc(who ? who.n : 'Igrač') + ': ' + sk + ' točna odgovora zaredom</span>' : '<b>' + icx(esc(S.mo.t)) + '</b><span>' + esc(S.mo.s || '') + '</span>'; feedbackPulse(el, true);
+    el.innerHTML = rv ? '<b>' + icx('⚔️') + ' ' + esc(rv[0]) + '</b><span>' + esc(rv[1]) + '</span>' : sk ? '<b><span class="fire" aria-hidden="true">🔥</span>×' + sk + '</b><span>' + esc(who ? who.n : 'Igrač') + ': ' + (sk === 5 ? '5 točnih odgovora zaredom' : sk + ' točna odgovora zaredom') + '</span>' : '<b>' + icx(esc(S.mo.t)) + '</b><span>' + esc(S.mo.s || '') + '</span>'; feedbackPulse(el, true);
     el.onclick = () => el.remove(); clearTimeout(el.timer); el.timer = setTimeout(() => el.remove(), 4500); });
   // trenutak ispod poretka (ne poseban ekran); el = ms od početka faze
   function tdLine(d) {
@@ -3622,8 +3648,8 @@
     const lv = m.lv === 3 ? ' lv3' : m.lv === 2 ? ' lv2' : '';
     return '<div class="tdl' + (m.t === 'Krčma pamti' ? ' mem' : '') + lv + '" data-mo="' + (+m.id || 0) + '" style="--el:' + el + 'ms"><span class="figs">' + figs + '</span><span class="tx"><b>' + icx(esc(m.t)) + '</b><span>' + esc(m.s || '') + '</span></span></div>';
   }
-  function tdSting(d) { if (!d.mo || moHidden(d)) return; const at = 2700 + (d.ph === 'reveal' ? whT(d).end : 0), el0 = Math.max(0, d.dur - d.ms); if (el0 > at + 800) return; const s0 = d.s, wait = Math.max(0, at - el0); setTimeout(() => { if (s0 === d.s) AUDIO.play(d.mo.snd || 'stingSmall'); }, wait); }
-  function duelIntroMo(d) { return { t: '⚔️ Izazov vođi!', s: 'Nadvlačenje konopa: točno vuče, netočno vraća · ulog ' + d.du.sa + ' protiv ' + d.du.sb, a: [d.du.a, d.du.b], pose: ['attack', 'attack'], vs: 1 }; }
+  function tdSting(d) { if (!d.mo || moHidden(d)) return; const split = d.ntv && /^(sort|link|order|num|svitak|uljez)Reveal$/.test(d.ph), at = 2700 + (d.ph === 'reveal' ? whT(d).end : split ? MG_RVO : 0), el0 = Math.max(0, d.dur - d.ms); if (el0 > at + 800) return; const s0 = d.s, wait = Math.max(0, at - el0); setTimeout(() => { const v = S || (game && game.view()); if (v && v.s === s0) AUDIO.play(d.mo.snd || 'stingSmall'); }, wait); }
+  function duelIntroMo(d) { return { t: '⚔️ Izazov vođi!', s: d.du.bet ? 'Nadvlačenje konopa · ulog ' + d.du.sa + ' protiv ' + d.du.sb : '', a: [d.du.a, d.du.b], pose: ['attack', 'attack'], vs: 1 }; }
   function duelVs(d, pose) {
     const du = d.du;
     return '<div class="du-vs">' + tmFig(d, du.a, pose ? pose(du.a) : 'idle', '') + '<span class="tm-vs">VS</span>' + tmFig(d, du.b, pose ? pose(du.b) : 'idle', '') + '</div>';
@@ -3659,13 +3685,14 @@
     if (!tv && d.tvq) return tvqNote();
     if (q.k === 'who') {
       const step = Math.round(d.dur / 5), all = d.ph !== 'question';
-      return '<div class="whoq' + (all ? ' all' : '') + '"><div class="whoq-k">' + (tv ? 'Tko sam ja? · ' : '') + esc(q.t) + '</div><ol>' +
+      return '<div class="whoq' + (all ? ' all' : '') + '"><div class="whoq-k">' + esc(q.t) + '</div><ol>' +
         (q.cl || []).map((t, i) => '<li style="--cd:' + (i * step) + 'ms"><i>' + (i + 1) + '.</i>' + esc(t) + '</li>').join('') + '</ol></div>';
     }
     if (q.k === 'emoji') return '<div class="emo">' + esc(q.t) + '</div>';
-    return qImgHtml(q, tv) + '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
+    const twH = d.tw ? '<div class="tw-badge"><b>' + esc(d.tw.n) + '</b> · ' + esc(d.tw.d) + '</div>' : '';
+    return twH + qImgHtml(q, tv) + '<div class="' + (tv ? 'q-text' : 'p-q') + '">' + esc(q.t) + '</div>';
   }
-  const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?', know: 'Ne mora biti točno, ali mora biti blizu!' };
+  const HT_KICK = { fast: 'Vrijeme je da vidimo tko najbrže razmišlja!', social: 'Koliko se zapravo poznajete?', logic: 'Malo logike — bez žurbe, ali i bez greške!', assoc: 'Tko će prvi prepoznati?', know: 'Ne mora biti točno, ali mora biti blizu!', svitak: 'Otvaraj pečate iznutra prema van!' };
   // Primjer uz upute: konkretan, animiran prikaz zadatka (podaci su iz same igre) da se vidi što se točno radi.
   const HT_DEMO = (() => {
     const chip = (t, extra, k) => '<span class="ht-chip' + (extra ? ' ' + extra : '') + '"' + (k !== undefined ? ' style="--k:' + k + '"' : '') + '>' + esc(t) + '</span>';
@@ -3679,8 +3706,8 @@
       maj: () => ['Bolji doručak?', '<div class="ht-chips">' + chip('Palačinke  ●●●', 'ok tap', 1) + chip('Burek  ●') + chip('Žitarice  ●') + '</div>', 'Većina je izabrala palačinke: bodove dobivaju oni koji su izabrali isto.'],
       who: () => ['Tko sam ja?', step(1, chip('Rođen sam 1856. u Lici.')) + step(2, chip('Razvio sam izmjeničnu struju.')) + step(3, chip('Nikola Tesla', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Tragovi stižu jedan po jedan; što ranije pogodiš, više bodova.'],
       emoji: () => ['Koji je film?', '<div class="ht-big">🦁👑</div><div class="ht-two">' + chip('Kralj lavova', 'ok tap', 1) + chip('Madagaskar', '', 1) + '</div>', 'Emojiji opisuju naslov.'],
-      est: () => ['Koliko je visok Eiffelov toranj?', '<div class="ht-two">' + chip('Tvoj odgovor: 300 m', 'tap', 1) + chip('Točno: 330 m', 'ok', 2) + '</div>', 'Razlika je 9 %, dakle unutar 10 %: +200.'],
-      god: () => ['Pad Berlinskog zida', '<div class="ht-two">' + chip('Tvoj odgovor: 1991.', 'tap', 1) + chip('Točno: 1989.', 'ok', 2) + '</div>', 'Točno +200, do 2 godine +150, do 5 +100, do 10 +50.'],
+      est: () => ['Koliko je visok Eiffelov toranj?', '<div class="ht-two">' + chip('Tvoj odgovor: 300 m', 'tap', 1) + chip('Točno: 330 m', 'ok', 2) + '</div>', 'Najbliži +300, drugi +200, treći +100.'],
+      god: () => ['Pad Berlinskog zida', '<div class="ht-two">' + chip('Tvoj odgovor: 1991.', 'tap', 1) + chip('Točno: 1989.', 'ok', 2) + '</div>', 'Najbliži +300, drugi +200, treći +100.'],
       svitak: () => ['Pečati iznutra prema van', step(1, chip('[glavni grad [države s Eiffelovim tornjem]]') + '<em>➜</em>' + chip('Francuske', 'ok')) + step(2, chip('[glavni grad Francuske]') + '<em>➜</em>' + chip('Pariz', 'ok')) +
         step(3, chip('Koja rijeka teče kroz Pariz?') + '<em>➜</em>' + chip('Seina', 'ok') + '<u><img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></u>'), 'Svaki odgovor otvara dio pitanja; zadnje je cijelo pitanje.'],
       uljez: () => ['Tema: voće', '<div class="ht-two">' + chip('Znaš temu: jabuka', 'ok') + chip('Uljez ne zna temu', '') + '</div>', 'Uljez nagađa i pokušava se uklopiti; ostali ga traže.']
@@ -3698,10 +3725,10 @@
     if (!n) return '<div class="ht-i"><img src="ui/challenge-medal.webp" alt="" aria-hidden="true"></div>';
     return '<div class="ht-i ht-med" aria-hidden="true"><img class="ht-mb" src="ui/mg-medal.webp" alt=""><img class="ht-mi" src="ui/ic-' + n + '.webp" alt=""></div>';
   }
-  function howtoHtml(d) {
+  function howtoHtml(d, tv) {
     const h = d.ht;
-    return '<div class="ht">' + htMedal(h) + '<div class="ht-k">' + (h.chal ? 'Izazov' : 'Posebna bitka') + '</div><div class="ht-t">' + esc(h.n) + '</div>' +
-      (HT_KICK[h.kd] && !(h.first || L.htFull) ? '<div class="ht-kick">' + HT_KICK[h.kd] + '</div>' : '') +
+    return '<div class="ht">' + htMedal(h) + (tv && h.chal ? '' : '<div class="ht-k">' + (h.chal ? 'Izazov' : 'Posebna bitka') + '</div>') + '<div class="ht-t">' + esc(h.n) + '</div>' +
+      ((HT_KICK[h.k] || HT_KICK[h.kd]) && !(h.first || L.htFull) ? '<div class="ht-kick">' + (HT_KICK[h.k] || HT_KICK[h.kd]) + '</div>' : '') +
       (h.first || L.htFull ? '<ol>' + h.r.map((r, i) => '<li style="--cd:' + (h.first ? 350 + i * 500 : 0) + 'ms">' + (h.r.length > 1 ? '<b>' + (i + 1) + '</b>' : '') + esc(r) + '</li>').join('') + '</ol>' + htDemoHtml(h) : '<div class="mg-s">Podsjetnik: ' + esc(h.r[0]) + '</div>' + (phoneShown() ? '<button class="pk-b ht-full" id="htfull"><img class="ic" src="ui/ic-scroll.webp" alt="" draggable="false"> Cijele upute</button>' : '')) +
       howtoReady(d) + '</div>';
   }
@@ -3769,13 +3796,13 @@
     for (let i = 0; i < list.length; i++) if (numRowDone(F[i]) && !st.seen[i]) { st.seen[i] = 1; st.fl = { t: Date.now(), txt: 'Odgovor zapisan ✓' }; }
     if (me.ok || cur < 0) {
       return '<div class="mg mg-num"><div class="mg-t">' + esc(nm.n) + '</div><div class="mg-list">' + list.map((x, i) => '<div class="mg-btn set"><span class="nm-q">' + esc(x.q) + '</span><span class="val">' + (F[i] && F[i].length ? esc(numFmt(F[i][0][0], nm.k)) + '<small class="nm-u">' + numUnit(x, nm.k) + '</small>' : '—') + '</span></div>').join('') + '</div>' +
-        '<div class="waiting">Odgovor zapisan <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> ' + NUM_RANK_TXT + '. Krčmar otkriva na kraju…</div></div>';
+        '<div class="waiting">Odgovor zapisan <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Krčmar otkriva na kraju…</div></div>';
     }
     const x = list[cur], rows = F[cur], keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', nm.k === 'god' ? '' : '000', '0', 'b'];
     const key = (k) => k === 'b' ? '<button class="nm-k nm-del" data-nk="b" aria-label="Obriši"><span>⌫</span></button>' : !k ? '<span class="nm-k nm-gap" aria-hidden="true"></span>' : '<button class="nm-k" data-nk="' + k + '">' + k + '</button>';
     const ago = st.fl ? Date.now() - st.fl.t : 1e9;
-    const tries = '<div class="nm-tries" aria-live="polite"><div class="nm-cap">' + (st.wait ? 'Zapisujem…' : 'Jedan odgovor · ' + NUM_RANK_TXT) + '</div></div>';
-    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span></div>' + (ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status">' + esc(st.fl.txt) + '</div>' : '<div class="nm-qbox">') + '<span class="nm-tab">' + (list.length > 1 ? 'Pitanje ' + (cur + 1) + '/' + list.length : 'Jedan odgovor') + '</span><div class="mg-q">' + esc(x.q) + '</div>' +
+    const tries = '<div class="nm-tries" aria-live="polite"><div class="nm-cap">' + (st.wait ? 'Zapisujem…' : NUM_RANK_TXT) + '</div></div>';
+    return '<div class="mg mg-num"><div class="mg-t"><span class="mg-tt">' + arcText(nm.n, 2.2) + '</span></div>' + (ago < 1800 ? '<div class="nm-qbox nm-next" style="--ago:' + ago + 'ms"><div class="nm-saved" role="status">' + esc(st.fl.txt) + '</div>' : '<div class="nm-qbox">') + (list.length > 1 ? '<span class="nm-tab">Pitanje ' + (cur + 1) + '/' + list.length + '</span>' : '') + '<div class="mg-q">' + esc(x.q) + '</div>' +
       '<div class="nm-disp" aria-live="polite">' + numDisp(st.buf, x, nm.k) + '</div></div>' + tries + '<div class="nm-pad">' + keys.map(key).join('') + '</div>' +
       '<button class="p-opt o3 nm-ok" data-nk="ok"' + (st.buf && !st.wait ? '' : ' disabled') + '><span class="otxt">Zaključaj odgovor</span></button></div>';
   }
@@ -3842,12 +3869,12 @@
     const fb = st.fb ? '<div class="mg-fb ' + (st.last ? 'ok' : 'bad') + ' pop">' + esc(st.fb) + '</div>' : '<div class="mg-fb"></div>';
     const cnt = '<div class="mg-s">' + mkImg(1) + ' <b>' + st.ok + '</b> · ' + mkImg(0) + ' <b>' + st.bad + '</b> · bodovi <b>' + Math.max(0, st.ok * 100 - st.bad * 50) + '</b></div>';
     if (L.sent || me.ok || st.i >= list.length) return '<div class="mg"><div class="mg-t">Munjeviti krug</div>' + cnt + '<div class="waiting">Gotovo! Čekamo kraj kruga…</div></div>';
-    return '<div class="mg"><div class="mg-t">Munjeviti krug</div><div class="mg-s">Što više odgovora u 30 sekundi.</div>' + cnt + '<div class="mg-q">' + esc(list[st.i][0]) + '</div><div class="mg-tf"><button class="p-opt o3" data-bz="1"><span class="otxt">Točno</span></button><button class="p-opt o0" data-bz="0"><span class="otxt">Netočno</span></button></div>' + fb + '</div>';
+    return '<div class="mg"><div class="mg-t">Munjeviti krug</div>' + cnt + '<div class="mg-q">' + esc(list[st.i][0]) + '</div><div class="mg-tf"><button class="p-opt o3" data-bz="1"><span class="otxt">Točno</span></button><button class="p-opt o0" data-bz="0"><span class="otxt">Netočno</span></button></div>' + fb + '</div>';
   }
   function ulRole() {
     const u = PV && PV.ul;
     if (!u) return '';
-    return u.imp ? '<div class="ul-role imp"><img class="ic" src="ui/ic-mask.webp" alt="" draggable="false"> Tvoja uloga: uljez<small>Ne znaš temu. Pokušaj se uklopiti!</small></div>' : '<div class="ul-role"><small>Tema</small><b>' + esc(u.th) + '</b></div>';
+    return u.imp ? '<div class="ul-role imp"><img class="ic" src="ui/ic-mask.webp" alt="" draggable="false"> Tvoja uloga: uljez</div>' : '<div class="ul-role"><small>Tema</small><b>' + esc(u.th) + '</b></div>';
   }
   function ulPick(d, me) {
     const sent = !!(L.sent || me.ok), sel = L.ulSel || [];
@@ -3868,7 +3895,7 @@
   }
   function ulVote(d, me) {
     const sent = !!(L.sent || me.ok), mine = (d.ul.pk || {})[PID];
-    return '<div class="mg"><div class="mg-t">Tko je uljez?</div><div class="mg-s">' + (PV && PV.ul && PV.ul.imp ? 'Skreni sumnju na drugoga. Neotkriven: +400.' : 'Tko nije znao temu? Točan glas: +250.') + '</div>' + ulRole() +
+    return '<div class="mg"><div class="mg-t">Tko je uljez?</div><div class="mg-s">' + (PV && PV.ul && PV.ul.imp ? 'Skreni sumnju na drugoga. Neotkriven: +400.' : 'Tko nije znao temu? Točan glas: +250.') + '</div>' + (PV && PV.ul && PV.ul.imp ? '' : ulRole()) +
       (mine ? '<div class="mg-s">Tvoj izbor: ' + ulChips(d.ul, mine, false) + '</div>' : '') + ulRows(d, true) + (sent ? '<div class="waiting">Glas poslan <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"></div>' : '') + '</div>';
   }
   function ulReveal(d) {
@@ -3896,13 +3923,17 @@
     return '<div class="rv mg-rv" style="--el:' + el + 'ms;--rvo:' + MG_RVO + 'ms"><div class="rv-a">' + a + '</div><div class="rv-b">' + b + revBoard(d, el, MG_RVO).html + tdLine(d) + '</div></div>';
   }
   const mgSum = (res, me) => '<div class="rv-sum mg-sum">' + res + ' · <b>+' + (me.g || 0) + '</b></div>';
-  function chalReveal(d, me, title, sol, res, detail) {
+  function chalReveal(d, me, title, sol, res, detail, omitSum) {
+    const det = detail + (/bonus$/.test(detail) ? '' : ' bodova');
     if (d.ntv && sol) {
       const t = '<div class="mg-t">' + title + '</div>';
-      return mgSplit(d, '<div class="mg">' + t + sol + mgSum(res, me) + '</div>',
-        '<div class="mg">' + t + '<div class="result ' + (me.g ? 'ok' : 'none') + '"><div class="p-title">' + res + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + detail + ' bodova</div></div></div>');
+      return mgSplit(d, '<div class="mg">' + t + sol + (omitSum ? '' : mgSum(res, me)) + '</div>',
+        '<div class="mg">' + t + '<div class="score-detail">' + det + '</div></div>');
     }
-    return '<div class="mg"><div class="mg-t">' + title + '</div>' + (sol || '') + '<div class="result ' + (me.g ? 'ok' : 'none') + '"><div class="p-title">' + res + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + detail + ' bodova</div></div></div>' +
+    if (d.ntv && !sol) {
+      return '<div class="mg"><div class="mg-t">' + title + '</div><div class="rv-sum mg-sum">' + res + ' · <b>+' + (me.g || 0) + '</b></div><div class="score-detail">' + det + '</div></div><div class="rv-b mg-b">' + miniBoard(d, true) + '</div>' + tdLine(d);
+    }
+    return '<div class="mg"><div class="mg-t">' + title + '</div>' + (sol || '') + '<div class="result ' + (me.g ? 'ok' : 'none') + '"><div class="p-title">' + res + '</div><div class="pts">+' + (me.g || 0) + '</div><div class="score-detail">' + det + '</div></div></div>' +
       (d.ntv ? '<div class="rv-b mg-b">' + miniBoard(d, true) + '</div>' : rankStat(d, me)) + tdLine(d);
   }
   function botWord(n) { return n + (n < 5 ? ' bota' : ' botova'); }
@@ -3916,11 +3947,12 @@
     const th = d.th || {}, ps = d.P.slice().sort((a, b) => b.sc - a.sc), leadId = th.lead || (ps[0] && ps[0].sc > 0 ? ps[0].id : null);
     const king = d.P.find((p) => p.id === leadId), court = ps.filter((p) => p !== king);
     const chg = th.ch && th.ch.to === leadId && (d.ph === 'reveal');
-    const kingH = king ? '<div class="th-king' + (chg ? ' th-new' : '') + (king.id === PID ? ' me' : '') + '">' + avSvg(king.a, d.ph === 'final' || chg ? 'victory' : 'happy') + '</div>' : '<div class="th-king th-empty"></div>';
-    const nm = king ? '<div class="th-name"><b>' + esc(king.n) + '</b><span>' + fmtN(king.sc) + '</span></div>' : '<div class="th-name"><b>Prijestolje čeka</b></div>';
-    const courtH = '<div class="th-court">' + court.map((p, i) => '<div class="th-ch' + (p.id === PID ? ' me' : '') + (chg && th.ch.from === p.id ? ' th-old' : '') + '" style="--i:' + i + '"><span class="th-av">' + avSvg(p.a, chg && th.ch.from === p.id ? 'sad' : 'idle') + '</span><b>' + esc(p.n) + '</b><span>' + fmtN(p.sc) + '</span></div>').join('') + '</div>';
+    const chk = (p) => o.check && p && p.ok ? '<span class="badge th-ok" data-bk="ok' + esc(p.id) + '" data-bv="1">✓</span>' : '';
+    const kingH = king ? '<div class="th-king' + (chg ? ' th-new' : '') + (king.id === PID ? ' me' : '') + '">' + chk(king) + avSvg(king.a, d.ph === 'final' || chg ? 'victory' : 'happy') + '</div>' : '<div class="th-king th-empty"></div>';
+    const nm = king ? '<div class="th-name"><b>' + esc(king.n) + '</b>' + (o.mini ? '' : '<span>' + fmtN(king.sc) + '</span>') + '</div>' : '<div class="th-name"><b>Prijestolje čeka</b></div>';
+    const courtH = '<div class="th-court">' + court.map((p, i) => '<div class="th-ch' + (p.id === PID ? ' me' : '') + (chg && th.ch.from === p.id ? ' th-old' : '') + '" style="--i:' + i + '"><span class="th-av">' + chk(p) + avSvg(p.a, chg && th.ch.from === p.id ? 'sad' : 'idle') + '</span><b>' + esc(p.n) + '</b><span>' + fmtN(p.sc) + '</span></div>').join('') + '</div>';
     const left = th.n ? Math.max(0, th.n - (th.q || 0)) : 0;
-    const qH = o.noq ? '' : '<div class="th-q">' + (th.tie ? 'Izjednačenje!' : d.ph === 'final' ? 'Kraj' : (th.q || 0) === 0 ? 'Sad na prijestolju' : 'Pitanje ' + th.q + '/' + th.n + (left ? ' · još ' + left : '')) + '</div>';
+    const qH = o.noq ? '' : '<div class="th-q">' + (th.tie ? 'Izjednačenje!' : d.ph === 'final' ? 'Kraj' : (th.q || 0) === 0 ? 'Sad na prijestolju' : left === 1 ? 'Zadnje pitanje!' : 'Pitanje ' + th.q + '/' + th.n) + '</div>';
     return '<div class="throne-hall' + (o.mini ? ' mini' : '') + '"><div class="th-stage"><div class="th-glow"></div><div class="th-seat"><img class="th-img" src="ui/throne.webp" alt="" draggable="false">' +
       '<div class="th-crown' + (chg ? ' th-drop' : '') + '"><img src="ui/ic-crown.webp" alt="" draggable="false"></div>' + kingH + '</div>' + nm + '</div>' + qH + (o.mini ? '' : courtH) + '</div>';
   }
@@ -3941,12 +3973,12 @@
     const cards = R.map((pct, i) => { const u = STAKE_UI[i] || STAKE_UI[0], amt = stakeAmt(me.sc, pct), broke = i > 0 && amt <= 0, locked = pct > cap || broke;
       return '<button class="risk-c r' + i + (mine === i ? ' on' : '') + (done && mine !== i ? ' dim' : '') + '" data-trk="' + i + '"' + (done || locked ? ' disabled' : '') + '><span class="risk-i" aria-hidden="true">' + u[0] + '</span><span class="risk-t"><b>' + u[1] + '</b><small>' +
         (i === 0 ? 'Bez uloga' : pct > cap ? 'Dostupno u kasnijim pitanjima' : broke ? 'Premalo bodova za ' + Math.round(pct * 100) + ' %' : 'Ulog ' + fmtN(amt) + ' · ' + Math.round(pct * 100) + ' % bodova') + '</small></span></button>'; }).join('');
-    return '<div class="risk"><div class="risk-theme"><small>Tema ' + (th.q || 1) + '. pitanja od ' + (th.n || 5) + '</small><div class="risk-cat"><span>' + esc(th.cat || '') + '</span></div></div><div class="risk-box"><div class="p-sub">' + (R.some((pct, i) => i > 0 && pct <= cap && stakeAmt(me.sc, pct) > 0) ? 'Odaberi tajni ulog: točno ga dobivaš, netočno ga gubiš.' : 'Još nemaš dovoljno bodova, pa ovaj put igraš sigurno. Ulog dolazi s bodovima.') + '</div>' + timerHtml() +
+    return '<div class="risk"><div class="risk-theme"><small>Tema ' + (th.q || 1) + '. pitanja od ' + (th.n || 5) + '</small><div class="risk-cat"><span>' + esc(th.cat || '') + '</span></div></div><div class="risk-box"><div class="p-sub">' + (R.some((pct, i) => i > 0 && pct <= cap && stakeAmt(me.sc, pct) > 0) ? ((th.q || 1) > 1 ? 'Pitanje ' + th.q + '/' + (th.n || 5) + ' · odaberi tajni ulog' : 'Odaberi tajni ulog: točno ga dobivaš, netočno ga gubiš.') : 'Još nemaš dovoljno bodova, pa ovaj put igraš sigurno. Ulog dolazi s bodovima.') + '</div>' + timerHtml() +
       '<div class="risk-list">' + cards + '</div></div>' + (done ? '<div class="waiting">Odluka zaključana <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…</div>' : '') + '</div>';
   }
   function stakeTv(d) {
     const th = d.th || {};
-    return '<div class="tv-mid" style="justify-content:center"><div class="tv-title">' + esc(th.cat || '') + '</div><div class="tv-sub">Pitanje ' + (th.q || 1) + '/' + (th.n || 5) + ' · svatko tajno ulaže do ' + Math.round((th.cap || 0.5) * 100) + ' % svojih bodova</div>' + throneHtml(d, { noq: 1 }) + lineup(d, { check: true }) + '</div>';
+    return '<div class="tv-mid" style="justify-content:center"><div class="tv-title">' + esc(th.cat || '') + '</div>' + throneHtml(d, { noq: 1, check: 1 }) + '</div>';
   }
   function bindStake() { document.querySelectorAll('#app [data-trk]').forEach((b) => { b.onclick = () => { if (L.sent) return; AUDIO.play('tap'); sendInput({ r: +b.dataset.trk }); }; }); }
   // ---------- odabir kategorija ----------
@@ -4076,7 +4108,21 @@
     if (!game) return d.opt.cm ? '<div class="lob-info">Povezane kategorije su uključene</div>' : '';
     return '<div class="lob-opt"><span class="lob-opt-l">Povezane kategorije<small>Srodne teme dolaze češće</small></span>' + tglBtn(d.opt.cm, 'cmopt') + '</div>';
   }
+  function twistsToggle(d) {
+    if (!d.opt) return '';
+    const on = d.opt.twists !== 0;
+    if (!game) return on ? '<div class="lob-info">Krčmarevi obrati su uključeni</div>' : '';
+    return '<div class="lob-opt"><span class="lob-opt-l">Krčmarevi obrati<small>Munja, Pljačka i Čisto znanje</small></span>' + tglBtn(on, 'twistsopt') + '</div>';
+  }
+  function rushToggle(d) {
+    if (!d.opt) return '';
+    const on = d.opt.rush !== 0;
+    if (!game) return on ? '<div class="lob-info">Ubrzanje rundi je uključeno</div>' : '';
+    return '<div class="lob-opt"><span class="lob-opt-l">Ubrzanje rundi<small>Kraći sat u kasnijim rundama (20→16→13 s)</small></span>' + tglBtn(on, 'rushopt') + '</div>';
+  }
   function bindOpt() { document.querySelectorAll('#app [data-clipsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('clips', b.dataset.clipsopt === '1'); } }; }); document.querySelectorAll('#app [data-cmopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('cm', b.dataset.cmopt === '1'); } }; });
+    document.querySelectorAll('#app [data-twistsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('twists', b.dataset.twistsopt === '1'); } }; });
+    document.querySelectorAll('#app [data-rushopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('rush', b.dataset.rushopt === '1'); } }; });
     document.querySelectorAll('#app [data-rcopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('rc', b.dataset.rcopt === '1'); } }; });
     document.querySelectorAll('#app [data-tvqopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('tvq', b.dataset.tvqopt === '1'); } }; });
     document.querySelectorAll('#app [data-bsopt]').forEach((b) => { b.onclick = () => { if (game) { AUDIO.play('tap'); game.setOpt('bs', b.dataset.bsopt === '1'); } }; });
@@ -4097,12 +4143,9 @@
   const SET_LEN = { brza: 'ic-bolt2', std: 'ic-xswords', duga: 'ic-hourglass' }, SET_END = { pyr: 'ic-pyramid', throne: 'ic-crown2' };
   function setBots(d) {
     const nb = d.P.filter((p) => p.b).length, room = d.max - d.P.length, cap = nb + room;
-    let slots = '';
-    for (let i = 0; i < cap; i++) slots += '<button class="bot-slot' + (i < nb ? ' on' : '') + '" data-botsset="' + (i < nb ? i : i + 1) + '" aria-label="' + (i < nb ? 'Bot ' + (i + 1) + ', ukloni botove od ovog' : 'Dodaj bota ' + (i + 1)) + '"><img src="ui/' + (i < nb ? 'bot-gold' : 'bot-iron') + '.webp" alt="" draggable="false"><small>Bot ' + (i + 1) + '</small></button>';
     return '<div class="lob-bots set-bots"><span class="lob-bots-l set-sign"><img class="tavern-bot" src="ui/bot-gold.webp" alt="" aria-hidden="true"> Botovi</span>' +
       '<span class="lob-bots-c"><button class="bstep" data-bots="-1" aria-label="Manje botova"' + (nb < 1 ? ' disabled' : '') + '>−</button>' +
-      '<b class="set-cnt"><img src="ui/bot-gold.webp" alt="" aria-hidden="true">' + nb + '<i>/' + cap + '</i></b><button class="bstep" data-bots="1" aria-label="Više botova"' + (room < 1 ? ' disabled' : '') + '>+</button></span>' +
-      (cap ? '<span class="bot-slots">' + slots + '</span>' : '') + '</div>';
+      '<b class="set-cnt"><img src="ui/bot-gold.webp" alt="" aria-hidden="true">' + nb + '<i>/' + cap + '</i></b><button class="bstep" data-bots="1" aria-label="Više botova"' + (room < 1 ? ' disabled' : '') + '>+</button></span></div>';
   }
   function setTop(d, bots) { return (bots && game ? setBots(d) + '<div class="set-rope" aria-hidden="true"></div>' : '') + '<div class="set-hd"><span>Pravila igre</span></div>'; }
   function setLen(d) {
@@ -4155,22 +4198,29 @@
   let roulStep = -1;
   function rouletteSound(d) {
     const r = roulette(d); if (!r || roulStep === d.s) return; roulStep = d.s;
-    r.steps.forEach((t, k) => setTimeout(() => AUDIO.play('tap'), t + (k ? 0 : 10)));
-    setTimeout(() => AUDIO.play('step'), r.R + 40);
+    const s0 = d.s, live = () => { const v = S || (game && game.view()); return v && v.s === s0 && v.ph === 'voteResult'; };
+    if (isReducedMotion()) { if (live()) AUDIO.play('step'); return; }
+    r.steps.forEach((t, k) => setTimeout(() => { if (live()) AUDIO.play('tap'); }, t + (k ? 0 : 10)));
+    setTimeout(() => { if (live()) AUDIO.play('step'); }, r.R + 40);
   }
   let questionFit = null, phaseFit = null, contZoom = null;
   // hodači u otkrivanju: početak = položaj istog lika u (nevidljivom) redu likova
   function walkFromRow() {
     const ws = $app.querySelectorAll('.walker[data-pid]'); if (!ws.length) return;
     const z = parseFloat($app.style.zoom || '1') || 1;
+    const items = [];
     ws.forEach((w) => {
       const b = $app.querySelector('.bar-row .bw[data-pid="' + (window.CSS && CSS.escape ? CSS.escape(w.dataset.pid) : w.dataset.pid) + '"]'); if (!b) return;
-      const an = w.style.animation; w.style.animation = 'none';
-      const wr = w.getBoundingClientRect(), img = b.querySelector('.av, svg') || b, br = img.getBoundingClientRect();
-      w.style.animation = an;
-      const dx = (br.left + br.width / 2 - (wr.left + wr.width / 2)) / z, dy = (br.bottom - wr.bottom) / z;
-      w.style.setProperty('--wx', Math.round(dx) + 'px'); w.style.setProperty('--wy', Math.round(dy) + 'px'); w.style.setProperty('--wo', '1');
-      const wi = w.querySelector('.av, svg'); if (wi && wi.getBoundingClientRect().height > 0) w.style.setProperty('--ws', (br.height / wi.getBoundingClientRect().height).toFixed(3));
+      items.push({ w, an: w.style.animation, img: b.querySelector('.av, svg') || b, wi: w.querySelector('.av, svg') });
+    });
+    if (!items.length) return;
+    items.forEach((it) => { it.w.style.animation = 'none'; });
+    items.forEach((it) => { it.wr = it.w.getBoundingClientRect(); it.br = it.img.getBoundingClientRect(); it.wir = it.wi ? it.wi.getBoundingClientRect() : null; });
+    items.forEach((it) => {
+      it.w.style.animation = it.an;
+      const dx = (it.br.left + it.br.width / 2 - (it.wr.left + it.wr.width / 2)) / z, dy = (it.br.bottom - it.wr.bottom) / z;
+      it.w.style.setProperty('--wx', Math.round(dx) + 'px'); it.w.style.setProperty('--wy', Math.round(dy) + 'px'); it.w.style.setProperty('--wo', '1');
+      if (it.wir && it.wir.height > 0) it.w.style.setProperty('--ws', (it.br.height / it.wir.height).toFixed(3));
     });
   }
   // Mjeri puni sadržaj prije prilagodbe; kontrole zvuka imaju vlastiti prostor.
@@ -4239,10 +4289,13 @@
     // Položeni tablet i računalo: ekran pitanja u dva stupca (pitanje lijevo, odgovori desno), ako ga je questionPhone tako složio
     const twoCol = phone && wideQ() && !!A.querySelector(':scope > .q-main');
     A.classList.toggle('two-col', twoCol);
+    // Polica podignuta iznad svijeća donjeg ukrasa i u sredini, na svakom mobitelu (v211; prije samo od 720 px). Ne ovisi o sadržaju, pa se postavlja prije mjerenja visine (v219).
+    A.classList.toggle('shelf-up', phone && !wide && !twoCol);
     const colW = phone ? (twoCol ? 1040 : 520) : 1600;
     A.style.width = Math.min(colW, width) + 'px';
     const top = A.getBoundingClientRect().top;
-    const controls = document.querySelector('#mute').getBoundingClientRect();
+    const muteEl = document.querySelector('#mute');
+    const controls = muteEl ? muteEl.getBoundingClientRect() : { top: layoutHeight };
     const visibleBottom = viewport && viewport.height > 0 && !oddH ? viewport.offsetTop + viewport.height : layoutHeight;
     const music = document.querySelector('#music'), mr = music ? music.getBoundingClientRect() : null;
     const ctop = mr && mr.height > 0 ? Math.min(controls.top, mr.top) : controls.top;
@@ -4384,7 +4437,7 @@
       if (up(1) <= available) {
         let lo = 1, hi = 1.45;
         if (up(hi) <= available) lo = hi; else for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (up(mid) <= available) lo = mid; else hi = mid; }
-        up(lo); phaseFit = null; return;
+        up(lo); setSide(lo); SCENE.sync(); phaseFit = null; return;
       }
     } else if (wide) {
       // Tablet i računalo: ekran mobitela poveća se koliko stane po visini i širini (najviše 1,7×, u dva stupca 1,35×). Zaglavlje,
@@ -4398,16 +4451,13 @@
         // polica u sredini kad sa strane ima mjesta za tipke zvuka (na mobitelu je pomaknuta ulijevo zbog njih)
         const r = A.getBoundingClientRect();
         A.classList.toggle('mid-shelf', innerWidth - r.right >= 110);
-        setSide(lo); shelfClear(lo);
+        setSide(lo); shelfClear(lo); qwFit(); SCENE.sync();
         phaseFit = null; return;
       }
     }
     // Isti ekran kao prije (npr. novi trag, onemogućene tipke, svaka promjena tijekom pitanja): ako sadržaj i dalje stane
     // u već odabrano mjerilo, finish ga ionako zadrži (ne raste natrag u istoj fazi), pa nema potrebe za ponovnom potragom
     // od desetak punih mjerenja rasporeda (na sporijem Androidu i do pola sekunde zastoja). Pejzaž (donja granica 0,72) ide punim putem.
-    // Polica podignuta iznad svijeća donjeg ukrasa i u sredini, na svakom mobitelu (v211; prije samo od 720 px). Ne ovisi o sadržaju, pa polica stoji
-    // na istom mjestu na pitanju, dok likovi hodaju i na otkrivanju; na niskom mobitelu ostaje uz dno (v210).
-    A.classList.toggle('shelf-up', phone && !wide && !twoCol);
     if (phaseFit && pk !== null && phaseFit.key === pk && phaseFit.scale < 1 && !(phone && innerWidth > innerHeight) && measure(phaseFit.scale) <= available) { finish(phaseFit.scale); return; }
     if (measure(1) <= available) { finish(1); return; }
     let low = 0.1, high = 1;
@@ -4485,16 +4535,17 @@
     if (wheelStep === d.s) return; wheelStep = d.s;
     const el = Math.max(0, d.dur - d.ms), w = wheel(d), T = whT(d);
     const active = () => { const state = mode === 'host' ? game && game.view() : S; return wheelStep === d.s && state && state.s === d.s && state.ph === 'reveal'; };
+    if (isReducedMotion()) { if (active()) fin(); return; }
     if (el < 300) AUDIO.play('whoosh');
     w.steps.forEach((t) => { const at = T.walk + t - el; if (at > 0) setTimeout(() => { if (active()) AUDIO.play('tap'); }, at); });
     const end = T.end - el; setTimeout(() => { if (active()) fin(); }, Math.max(0, end + 40));
   }
   function rankStat(d, me) {
-    const pos = byScore(d.P).findIndex((p) => p.id === PID) + 1;
-    const from = me.sc - (me.g || 0) - (me.ub || 0) - (me.br || 0) - (me.ob || 0);
-    return '<div class="statline"><div class="stat"><b data-bk="pos" data-bv="' + pos + '">' + pos + '.</b><span>mjesto</span></div><div class="stat"><b data-ck="mysc" data-cu="' + from + '" data-to="' + me.sc + '" data-cud="500" data-cdur="900">' + me.sc + '</b><span>bodova</span></div></div>';
+    const pos = 1 + d.P.filter((p) => p.sc > me.sc).length;
+    return '<div class="statline"><div class="stat"><b data-bk="pos" data-bv="' + pos + '">' + pos + '.</b><span>mjesto</span></div></div>';
   }
 
+  const PW_ON = { stit: 'Štit aktivan', dupli: 'Dupli bodovi aktivni', pola: 'Pola-pola aktivan', utjeha: 'Novčić utjehe aktivan' };
   function powerPhone(d, me) {
     const offers = me.of || [];
     const card = (k, cls, tag) => '<' + tag + ' class="pw-card ' + (POWERS[k].atk ? 'atk' : 'buff') + (cls || '') + '" data-bk="pw' + k + '" data-bv="' + (cls || '') + '"' + (/sel/.test(cls || '') ? ' data-ba="pickIn"' : /dim/.test(cls || '') ? ' data-ba="dimIn"' : '') + (tag === 'button' ? ' data-p="' + k + '"' : '') + '><span class="pw-ico">' + ICON[k] + '</span><span><b>' + POWERS[k].n + '</b><span>' + pwDesc(k, d) + '<small class="pw-action"' + (tag === 'button' ? '' : ' aria-hidden="true" style="visibility:hidden"') + '>' + (POWERS[k].atk || POWERS[k].tg ? 'Zatim odaberi igrača' : 'Aktiviraj za sebe') + '</small>' + '</span></span></' + tag + '>';
@@ -4504,12 +4555,14 @@
       const k = L.sent && L.sent.p;
       const note = !L.sent ? 'Odabir zaprimljen · čekamo ostale…' : !k ? 'Bez moći u ovom pitanju · čekamo ostale…'
         : L.sent.t ? '<b>' + POWERS[k].n + '</b> → ' + esc(nameOf(d, L.sent.t)) + ' · čekamo ostale…'
-        : '<b>' + (k === 'stit' ? 'Štit aktivan' : POWERS[k].n + ' aktivirani') + '</b> · čekamo ostale…';
-      return headH('Odaberi jednu moć', '') + '<div class="pw-cards">' + offers.map((o) => card(o, !L.sent ? '' : o === k ? ' sel' : ' dim', 'div')).join('') + '</div><div class="pw-note">' + note + '</div>';
+        : '<b>' + (PW_ON[k] || (POWERS[k].n + ' aktivan')) + '</b> · čekamo ostale…';
+      return headH('Moć odabrana', '') + '<div class="pw-cards">' + offers.map((o) => card(o, !L.sent ? '' : o === k ? ' sel' : ' dim', 'div')).join('') + '</div><div class="pw-note">' + note + '</div>';
     }
     if (L.pw) {
       const others = d.P.filter((p) => p.id !== PID && p.c);
-      return headH(L.pw === 'oklada' ? 'Na koga se kladiš?' : L.pw === 'copy' ? 'Koga kopiraš?' : 'Odaberi metu', L.pw === 'oklada' ? 'Odaberi igrača za kojeg misliš da će znati. On ništa ne gubi.' : L.pw === 'copy' ? 'Preuzimaš njegov odgovor. Nitko ne zna čiji. Ako ne odgovori, ne dobivaš ništa.' : 'Na koga bacaš ovu moć?') + '<div class="pw-step">' + card(L.pw, ' sel', 'div') + '</div>' +
+      const tTitle = L.pw === 'oklada' ? 'Na koga se kladiš?' : L.pw === 'copy' ? 'Koga kopiraš?' : L.pw === 'sapat' ? 'Koga osluškuješ?' : 'Odaberi metu';
+      const tSub = L.pw === 'oklada' ? 'On ništa ne gubi.' : L.pw === 'copy' ? 'Preuzimaš njegov odgovor. Ako ne odgovori, +0.' : L.pw === 'sapat' ? 'Tajno vidiš njegov zaključani odgovor.' : '';
+      return headH(tTitle, tSub) + '<div class="pw-step pw-picked"><span class="pw-ico">' + ICON[L.pw] + '</span><b>' + POWERS[L.pw].n + '</b></div>' +
         '<div class="targets pw-step" style="--n:' + Math.min(3, others.length) + '">' + others.map((p) => '<button class="target" data-t="' + esc(p.id) + '"><span class="mini">' + avSvg(p.a, 'idle') + '</span><span class="nm">' + esc(p.n) + '</span><span class="sc">' + p.sc + ' b</span></button>').join('') + '</div>' +
         '<button class="home-link" id="pwback">Natrag</button>';
     }
@@ -4519,6 +4572,11 @@
   // Položeni tablet ili računalo dovoljno velik za dva stupca na ekranu pitanja (fitScreen to provjerava i dodaje .two-col)
   function wideQ() { return innerWidth >= 1000 && innerHeight >= 600 && innerWidth > innerHeight * 1.2; }
   function questionPhone(d, me) {
+    if (d.th && d.th.tie && !d.th.tie.includes(me.id)) {
+      const who = d.th.tie.map((id) => nameOf(d, id)).join(' i ');
+      return timerHtml() + '<div class="p-top"><span class="pill">' + esc(d.q.c) + '</span><span id="tnum">' + (clockDur ? Math.ceil(timerNow().ms / 1000) : '') + '</span></div>' + qTextHtml(d, false) +
+        '<div class="copy-box"><b>Izjednačenje za prijestolje</b><span>Za pobjedu se bore: <b>' + esc(who) + '</b></span></div><div class="waiting" data-bk="qwait" data-ba="subIn">Čekamo ishod…</div>';
+    }
     if (me.cp) {
       // Copy: igrač ne odgovara, odgovor se tajno preuzima na kraju pitanja
       L.expiredPresentation = d.ms <= 0;
@@ -4526,27 +4584,33 @@
         '<div class="copy-box"><span class="pw-ico">' + ICON.copy + '</span><b>Copy je aktivan</b><span>Ne odgovaraš sam. Na kraju pitanja preuzimaš odgovor igrača: <b>' + esc(PV && PV.cps ? nameOf(d, PV.cps) : '?') + '</b></span></div><div class="waiting" data-bk="qwait" data-ba="subIn">Čekamo ostale…</div>';
     }
     const answered = L.sent || me.ok;
+    const fxArr = me.fx || [];
+    const hasZrcalo = fxArr.includes('zrcalo');
+    const hasPles = fxArr.includes('ples');
     const expired = d.ms <= 0;
     L.expiredPresentation = expired;
     const mine = L.sent ? L.sent.c : -1;
     const hide = me.h || [];
     const locked = !answered && !L.fx && Date.now() < (L.lockUntil || 0);
-    const buffs = (d.th && PV && PV.tst > 0 && !d.th.tie ? '<span class="tag"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Ulog ' + fmtN(PV.tst) + '</span>' : '') + (me.uc ? '<span class="tag">Novčić utjehe</span>' : '') + (me.d ? '<span class="tag">×2 Dupli bodovi</span>' : '') + (me.sh ? '<span class="tag"><img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> Štit</span>' : '') + (hide.length ? '<span class="tag">✂️ Pola-pola</span>' : '') + (me.bt ? '<span class="tag betag">Ulog ' + me.bt + '</span>' : '') + (PV && PV.okl ? '<span class="tag">🎲 Oklada: ' + esc(nameOf(d, PV.okl)) + '</span>' : '');
+    const sapCh = PV && PV.sap && PV.sap.ch >= 0 ? PV.sap.ch : -1;
+    const buffs = (d.th && PV && PV.tst > 0 && !d.th.tie ? '<span class="tag"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Ulog ' + fmtN(PV.tst) + '</span>' : '') + (me.uc ? '<span class="tag">' + ICON.utjeha + ' Novčić utjehe</span>' : '') + (me.d ? '<span class="tag">' + ICON.dupli + ' Dupli bodovi</span>' : '') + (me.sh ? '<span class="tag"><img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> Štit</span>' : '') + (hide.length ? '<span class="tag">' + ICON.pola + ' Pola-pola</span>' : '') + (me.bt ? '<span class="tag betag">Ulog ' + me.bt + '</span>' : '') + (PV && PV.okl ? '<span class="tag">' + ICON.oklada + ' Oklada: ' + esc(nameOf(d, PV.okl)) + '</span>' : '') + (PV && PV.sap ? '<span class="tag">' + ICON.sapat + ' Šapat: ' + esc(nameOf(d, PV.sap.t)) + (sapCh >= 0 ? ' ✓' : '…') + '</span>' : '');
+    const plesShift = hasPles && !answered && !expired ? Math.floor(Date.now() / 1800) % d.q.o.length : 0;
     const opts = d.q.o.map((o, i) => {
       const gone = hide.includes(i);
-      let cls = 'p-opt o' + i + (gone ? ' gone' : '') + (locked ? ' locked' : '');
+      let cls = 'p-opt o' + i + (gone ? ' gone' : '') + (locked ? ' locked' : '') + (sapCh === i ? ' sap-hit' : '');
       if (answered && !gone) cls += mine === i ? ' picked' : ' dim';
       const st = answered && !gone ? (mine === i ? 'picked' : 'dim') : '';
-      return '<button class="' + cls + '" data-c="' + i + '" data-bk="op' + i + '" data-bv="' + st + '"' + (st ? ' data-ba="' + (st === 'picked' ? 'pickIn' : 'dimIn') + '"' : '') + (answered || expired || gone ? ' disabled' : '') + '><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + optText(o, i) + '</span>' + '</button>';
+      const ordStyle = plesShift ? ' style="order:' + ((i + plesShift) % d.q.o.length) + '"' : '';
+      return '<button class="' + cls + '"' + ordStyle + ' data-c="' + i + '" data-bk="op' + i + '" data-bv="' + st + '"' + (st ? ' data-ba="' + (st === 'picked' ? 'pickIn' : 'dimIn') + '"' : '') + (answered || expired || gone ? ' disabled' : '') + '><span class="shape">' + SHAPES[i] + '</span><span class="otxt">' + optText(o, i) + '</span>' + (sapCh === i ? '<span class="sap-peek">' + ICON.sapat + '</span>' : '') + '</button>';
     }).join('');
-    const attackers = (d.ev || []).filter((e) => e.t === PID);
-    const hit = attackers.length ? '<div class="p-sub">' + attackers.map((e) => esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + (e.cap ? ' (limit napada)' : e.b ? ' (odbijeno štitom)' : '')).join(' · ') + '</div>' : '';
+    const attackers = (d.ev || []).filter((e) => e.t === PID || (e.f === PID && e.rb && !e.fz));
+    const hit = d.ntv && attackers.length ? '<div class="p-sub">' + attackers.map((e) => e.f === PID ? esc(nameOf(d, e.t)) + ' ' + ICON[e.p] + ' (odbijanac štitom!)' : esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + (e.cap ? ' (limit napada)' : e.b ? ' (odbijeno štitom)' : '')).join(' · ') + '</div>' : '';
     // v212: isti redak pojačanja i napada ostaje i na otkrivanju, pa pitanje i odgovori ne skaču
     qExtra = { k: d.q.t, h: (buffs ? '<div class="buffs">' + buffs + '</div>' : '') + hit };
     return timerHtml() + '<div class="p-top"><span class="pill">' + esc(d.q.c) + '</span><span id="tnum">' + (clockDur ? Math.ceil(timerNow().ms / 1000) : '') + '</span></div>' +
       (wideQ() ? '<div class="q-main"><div class="q-l">' : '') + qTextHtml(d, false) + (buffs ? '<div class="buffs">' + buffs + '</div>' : '') + hit + (wideQ() ? '</div><div class="q-r">' : '') +
-      '<div class="q-area"><div class="p-opts">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + (wideQ() ? '</div>' + (expired ? '' : boomCover()) : '') +
-      '<div class="waiting' + (!answered && !expired && !L.fx && !locked && !(L.bombs && L.bombs.some((b) => b.on)) ? ' q-hint' : '') + '"' + (answered ? ' id="answerReceipt" role="status"' : '') + ' data-bk="qwait" data-ba="subIn">' + (answered ? answerReceipt(me) : expired ? icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…' : L.fx ? '' : locked ? 'Očišćeno! Odgovori se otključavaju…' : L.bombs && L.bombs.some((b) => b.on) ? '💣 Ne diraj bombe — dodirni odgovor.' : '') + '</div>' + (wideQ() ? '</div></div>' : '</div>' + (expired ? '' : boomCover()));
+      '<div class="q-area"><div class="p-opts' + (hasZrcalo && !answered && !expired ? ' fx-zrcalo' : '') + '">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + (wideQ() ? '</div>' + (expired ? '' : boomCover()) : '') +
+      '<div class="waiting' + (!answered && !expired && !L.fx && !locked && !(L.bombs && L.bombs.some((b) => b.on)) ? ' q-hint' : '') + '"' + (answered ? ' id="answerReceipt" role="status"' : '') + ' data-bk="qwait" data-ba="subIn">' + (answered ? answerReceipt(me) : expired ? icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…' : L.fx ? '' : locked ? 'Očišćeno! Odgovori se otključavaju…' : L.bombs && L.bombs.some((b) => b.on) ? ICON.bomba + ' Ne diraj bombe — dodirni odgovor.' : '') + '</div>' + (wideQ() ? '</div></div>' : '</div>' + (expired ? '' : boomCover()));
     // v211: na mobitelu je poruka (.waiting) unutar .q-area, izvan toka (styles.css), pa odgovor ne mijenja visinu ni mjerilo
   }
 
@@ -4574,6 +4638,8 @@
     fit() { fitScreen(); },
   };
   function flyPoints(s0, g, d) {
+    const el0 = Math.max(0, d.dur - d.ms), endT = whT(d).end;
+    if (el0 > 1650 + endT) return;
     setTimeout(() => {
       if (L.s !== s0) return;
       const from = document.querySelector('.rv .rv-pts'), to = document.querySelector('.p-top > span:last-child');
@@ -4585,14 +4651,14 @@
       f.style.left = a.left + a.width / 2 + 'px'; f.style.top = a.top + a.height / 2 + 'px'; f.style.fontSize = getComputedStyle(from).fontSize;
       document.body.appendChild(f);
       const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-      const done = () => { f.remove(); if (L.s !== s0) return; const h = document.querySelector('.p-top > span:last-child'); if (h) { h.classList.remove('hud-bump'); void h.offsetWidth; h.classList.add('hud-bump'); } AUDIO.play('score'); };
-      if (!f.animate || reduceMotion) { done(); return; }
+      const done = () => { f.remove(); if (L.s !== s0) return; const h = document.querySelector('.p-top > span:last-child'); if (h && !h.hasAttribute('data-cu')) { h.classList.remove('hud-bump'); void h.offsetWidth; h.classList.add('hud-bump'); } AUDIO.play('score'); };
+      if (!f.animate || isReducedMotion()) { done(); return; }
       f.animate([
         { transform: 'translate(-50%, -50%)', opacity: 0 },
         { transform: 'translate(-50%, calc(-50% - 10px))', opacity: 1, offset: 0.25 },
         { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(0.45)', opacity: 0.2 },
       ], { duration: 700, easing: 'cubic-bezier(0.5, 0, 0.75, 0)' }).onfinish = done;
-    }, 1500 + whT(d).end);
+    }, Math.max(0, 1500 + endT - el0));
   }
   let qExtra = null, undimRv = null, finExtra = null;
   // smanji slova elementa dok tekst ne stane u njegovu širinu (najviše na 55 %), a tek onda ostavi trotočje
@@ -4603,18 +4669,22 @@
   }   // redak pojačanja zadnjeg pitanja (L se briše na svakom koraku partije)
   function revealPhone(d, me) {
     const el = Math.max(0, d.dur - d.ms), ok = me.ch === d.cor, none = me.ch < 0;
-    const pts = '<div class="rv-pts' + ((me.g || me.ub) ? '' : ' zero') + '">+' + ((me.g || 0) + (me.ub || 0)) + ' <small>bodova</small>' + (me.d && me.g ? '<span class="x2">×2</span>' : '') + (me.ub ? '<span class="x2"> Novčić utjehe</span>' : '') + '</div>';
+    const tie = !!(d.th && d.th.tie), tieSpec = tie && !d.th.tie.includes(me.id);
+    const total = (me.g || 0) + (me.ub || 0);
+    const pts = tie ? '' : '<div class="rv-pts' + (total ? '' : ' zero') + '">+' + total + ' <small>' + bodWord(total) + '</small>' + (me.d && me.g ? '<span class="x2">×2</span>' : '') + (me.ub ? '<span class="x2"> Novčić utjehe</span>' : '') + '</div>';
     const b = revBoard(d, el);
-    const sum = (none ? icImg('hourglass') + ' Vrijeme je isteklo · <b>+0</b>' : ok ? 'Točno! <b>+' + me.g + '</b>' + (me.d ? ' (×2)' : '') : me.ub ? 'Netočno · <b>+' + me.ub + '</b> (Novčić utjehe)' : 'Netočno · <b>+0</b>') + (me.br ? ' · ulog <b>' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</b>' : '');
+    const sum = tie
+      ? (tieSpec ? 'Izjednačenje za prijestolje' : none ? icImg('hourglass') + ' Vrijeme je isteklo' : ok ? 'Točno!' : 'Netočno')
+      : (none ? icImg('hourglass') + ' Vrijeme je isteklo · <b>+0</b>' : ok ? 'Točno! <b>+' + me.g + '</b>' + (me.d ? ' (×2)' : '') : me.ub ? 'Netočno · <b>+' + me.ub + '</b> (Novčić utjehe)' : 'Netočno · <b>+0</b>') + (me.br ? ' · ulog <b>' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</b>' : '');
     const wh = wheel(d);
     return '<div class="timer spent" aria-hidden="true"><div style="width:0"></div></div><div class="p-top"><span class="pill pl-sw" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms"><span class="pl-a">' + esc(d.q.c) + '</span></span><span aria-hidden="true"></span></div><style>' + wh.css + '</style><div class="rv wheel" style="--el:' + el + 'ms;--rvo:' + whT(d).end + 'ms;--rvw:' + whT(d).walk + 'ms">' +
-      '<div class="rv-a">' + qTextHtml(d, false) + (!wideQ() && qExtra && qExtra.k === d.q.t ? qExtra.h : '') + revOpts(d, me.ch, false) + pts + (me.br ? '<div class="rv-bet' + (me.br < 0 ? ' neg' : '') + '">Ulog: ' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</div>' : '') + (me.cp ? '<div class="rv-bet">🕵️ Kopirao si odgovor: <b>' + (PV && PV.cpt ? esc(nameOf(d, PV.cpt)) : 'meta nije odgovorila, bez bodova') + '</b></div>' : '') + '</div>' +
+      '<div class="rv-a">' + qTextHtml(d, false) + (!wideQ() && qExtra && qExtra.k === d.q.t ? qExtra.h : '') + revOpts(d, me.ch, false) + pts + (me.br ? '<div class="rv-bet' + (me.br < 0 ? ' neg' : '') + '">Ulog: ' + (me.br > 0 ? '+' : '−') + Math.abs(me.br) + '</div>' : '') + (me.cp ? '<div class="rv-bet">' + ICON.copy + ' Kopirao si odgovor: <b>' + (PV && PV.cpt ? esc(nameOf(d, PV.cpt)) : 'meta nije odgovorila, bez bodova') + '</b></div>' : '') + '</div>' +
       '<div class="rv-b">' + (d.th ? throneHtml(d, { mini: 1 }) : '') + '<div class="rv-sum">' + sum + '</div>' + b.html + (d.mo ? tdLine(d) : '') + krBox(d, me) + '</div></div>';
   }
 
   function progress(n, done) { let s = ''; for (let i = 0; i < n; i++) s += '<i class="' + (i < done ? 'done' : '') + '"></i>'; return '<div class="progress">' + s + '</div>'; }
 
-  let lastSort = null;
+  let lastSort = null, lastOrder = null;
   function saveSort(d) {
     lastSort = { k: d.so.it.join('|'), p: L.sortP.slice() };
     sendPartial({ r: L.sortP.slice(), p: 1 });
@@ -4643,7 +4713,7 @@
     const n = d.so.it.length;
     if (!L.sortP || L.sortP.length !== n) { L.sortP = new Array(n).fill(-1); L.srtH = []; L.srtLock = false; L.srtCool = 0; }
     const sent = !!(L.sent || me.ok), cur = srtCur(), got = n - L.sortP.filter((x) => x < 0).length;
-    const head = '<div class="srt-head"><div class="p-title">Razvrstaj pojmove</div><div class="p-sub">' + (sent ? 'Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : 'Povuci karticu ili dodirni košaru. Riješeno se sprema.') + '</div></div>';
+    const head = '<div class="srt-head"><div class="p-title">Razvrstaj pojmove</div><div class="p-sub">' + (sent ? 'Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : '') + '</div></div>';
     if (sent) return '<div class="srt sent">' + head + sortZonesHtml(d, L.sortP) + '</div>';
     const cnt = (k) => L.sortP.filter((x) => x === k).length;
     const anim = L.srtBack != null ? ' back-' + (L.srtBack ? 'b' : 'a') : (L.srtIn ? ' enter' : '');
@@ -4770,7 +4840,7 @@
     const n = d.li.L.length;
     if (!L.linkP || L.linkP.length !== n) L.linkP = new Array(n).fill(-1);
     const sent = !!(L.sent || me.ok), left = L.linkP.filter((x) => x < 0).length;
-    const head = '<div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + (sent ? 'Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : 'Povuci konop ili dodirni oba pojma. Parovi se spremaju.') + '</div>' + (d.li.t ? '<div class="p-sub">' + esc(d.li.t) + '</div>' : '') + '</div>';
+    const head = '<div class="srt-head"><div class="p-title">Spoji parove</div><div class="p-sub">' + (sent ? 'Poslano <img class="ic" src="ui/ic-check.webp" alt="" draggable="false"> Čekamo ostale…' : '') + '</div>' + (d.li.t ? '<div class="p-sub">' + esc(d.li.t) + '</div>' : '') + '</div>';
     const done = sent ? '' : '<button class="btn ghost" id="lnkDone"' + (left === n ? ' disabled' : '') + '>Pošalji rješenje' + '</button>';
     return '<div class="lnk' + (sent ? ' sent' : '') + '">' + head + lnkHtml(d, L.linkP, null, sent) + done + '</div>';
   }
@@ -4886,15 +4956,16 @@
     const cr = !!d.crown;
     const opts = d.q.o.map((o, i) => '<button class="p-opt o' + (cr ? i : i === 0 ? 3 : 0) + (locked ? ' locked' : '') + (answered ? (mine === i ? ' picked' : ' dim') : '') + '" data-c="' + i + '"' + (answered || expired ? ' disabled' : '') + '>' + (cr ? '<span class="shape">' + SHAPES[i] + '</span>' : '') + '<span class="otxt">' + optText(o, i) + '</span></button>').join('');
     const buffs = (me.uc ? '<span class="tag">Novčić utjehe</span>' : '') + (me.d ? '<span class="tag">' + ('Dupli: točan odgovor +2 stepenice') + '</span>' : '') + (me.sh ? '<span class="tag"><img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> Štit</span>' : '');
-    const attackers = (d.ev || []).filter((e) => e.t === PID);
-    const hit = attackers.length ? '<div class="p-sub">' + attackers.map((e) => esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + (e.cap ? ' (limit napada)' : e.b ? ' (odbijeno štitom)' : '')).join(' · ') + '</div>' : '';
-    const top = (cr ? '<div class="crown-k">' + (me.top ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Tvoje pitanje za krunu!<small>Točan odgovor osvaja krunu</small>' : '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Pitanje za krunu: ' + esc(d.P.filter((p) => p.top).map((p) => p.n).join(' i ')) + '<small>Ako pogriješi, utrka se nastavlja</small>') + '</div>' : '<div class="fin-prog">' + esc(progTxt(d, me)) + '</div>') +
+    const attackers = (d.ev || []).filter((e) => e.t === PID || (e.f === PID && e.rb && !e.fz));
+    const hit = d.ntv && attackers.length ? '<div class="p-sub">' + attackers.map((e) => e.f === PID ? esc(nameOf(d, e.t)) + ' ' + ICON[e.p] + ' (odbijanac štitom!)' : esc(nameOf(d, e.f)) + ' ' + ICON[e.p] + (e.cap ? ' (limit napada)' : e.b ? ' (odbijeno štitom)' : '')).join(' · ') + '</div>' : '';
+    const tops = d.P.filter((p) => p.top);
+    const top = (cr ? '<div class="crown-k">' + (me.top ? '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Tvoje pitanje za krunu!<small>' + (tops.length > 1 ? 'Točan i najbrži odgovor osvaja krunu' : 'Točan odgovor osvaja krunu') + '</small>' : '<img class="ic" src="ui/ic-crown.webp" alt="" draggable="false"> Pitanje za krunu: ' + esc(tops.map((p) => p.n).join(' i ')) + '<small>' + (tops.length > 1 ? 'Ako pogriješe, utrka se nastavlja' : 'Ako pogriješi, utrka se nastavlja') + ' · ' + icx(esc(progTxt(d, me))) + '</small>') + '</div>' : (me.d ? '<div class="fin-prog">Dupli bodovi · točno +2</div>' : '')) +
       phoneQ(d, '<div class="p-q" style="' + (cr ? '' : 'font-size:1.6rem;') + 'text-align:center">' + esc(d.q.t) + '</div>') + (buffs ? '<div class="buffs">' + buffs + '</div>' : '') + hit;
     // otkrivanje (fr) ponavlja isti vrh (stepenica, pitanje, pojačanja) da ekran ostane na mjestu (v213)
     finExtra = { k: d.q.t, top };
     return timerHtml(3000) + top +
       '<div class="q-area"><div class="p-opts' + (cr ? '' : ' two fin2') + '">' + opts + '</div>' + (answered || expired ? '' : fxHtml(L.fx) + bombLayer()) + '</div>' + (expired ? '' : boomCover()) +
-      (!answered && expired ? '<div class="waiting">' + icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…</div>' : !answered && locked ? '<div class="waiting">Očišćeno! Odgovori se otključavaju…</div>' : !answered && !L.fx && L.bombs && L.bombs.some((b) => b.on) ? '<div class="waiting">💣 Ne diraj bombe — dodirni odgovor.</div>' : '') +
+      (!answered && expired ? '<div class="waiting">' + icImg('hourglass') + ' Vrijeme je isteklo. Čekamo rezultat…</div>' : !answered && locked ? '<div class="waiting">Očišćeno! Odgovori se otključavaju…</div>' : !answered && !L.fx && L.bombs && L.bombs.some((b) => b.on) ? '<div class="waiting">' + ICON.bomba + ' Ne diraj bombe — dodirni odgovor.</div>' : '') +
       (answered ? '<div class="waiting" id="answerReceipt" role="status">' + answerReceipt(me) + '</div>' : '');
   }
 
@@ -4941,9 +5012,10 @@
     $app.querySelectorAll('[data-or]').forEach((b) => { b.onclick = () => {
       if (L.sent) return; const i = +b.dataset.or; L.ord = (L.ord || []).filter((x) => x !== i).concat(i);
       const r = [0, 1, 2, 3].map((k) => L.ord.indexOf(k));
+      lastOrder = { k: d.or.it.join('|'), r: r.slice() };
       if (L.ord.length === 4) sendInput({ r }); else { sendPartial({ r, p: 1 }); phoneRender(true); }
     }; });
-    bind('ordUndo', () => { if (L.ord && L.ord.length) { L.ord.pop(); sendPartial({ r: [0, 1, 2, 3].map((k) => L.ord.indexOf(k)), p: 1 }); phoneRender(true); } });
+    bind('ordUndo', () => { if (L.ord && L.ord.length) { L.ord.pop(); const r = [0, 1, 2, 3].map((k) => L.ord.indexOf(k)); lastOrder = { k: d.or.it.join('|'), r: r.slice() }; sendPartial({ r, p: 1 }); phoneRender(true); } });
     $app.querySelectorAll('[data-hl]').forEach((b) => { b.onclick = () => {
       const st = L.hl, list = d.hl && d.hl.list; if (!st || !list || L.sent || st.i >= list.length || hiloCount(st.r, list).miss >= HILO_LIVES) return;
       const k = +b.dataset.hl, x = list[st.i], ok = k === x.w;
@@ -4960,10 +5032,11 @@
       if (k === 'ok') {
         if (!st.buf || st.wait) return;
         const g = +st.buf;
-        if (F[cur].some((y) => y[0] === g)) { st.fl = { t: Date.now(), txt: 'Taj broj si već probao' }; st.buf = ''; phoneRender(true); return; }
+        if (nm.k === 'god' && g > 2100) { st.fl = { t: Date.now(), txt: 'Upiši godinu do 2100.' }; st.buf = ''; phoneRender(true); return; }
+        if (F[cur].some((y) => y[0] === g)) { st.fl = { t: Date.now(), txt: 'Taj je broj već isproban.' }; st.buf = ''; phoneRender(true); return; }
         st.wait = { i: cur, n: F[cur].length, t: Date.now() }; st.buf = ''; AUDIO.play('tap');
         sendPartial({ i: cur, g });
-        setTimeout(() => { if (st.wait && Date.now() - st.wait.t >= 4000 && S && S.ph === 'num') phoneRender(true); }, 4100);
+        setTimeout(() => { if (L.nm === st && st.wait && Date.now() - st.wait.t >= 4000 && S && S.ph === 'num') phoneRender(true); }, 4100);
         phoneRender(true);
         return;
       }
@@ -5047,6 +5120,14 @@
       L.bombRaf = 0;
       phoneRender(true);
     }
+    const qMe = phoneShown() && S && (S.ph === 'question' || S.ph === 'fq') ? meOf(S) : null;
+    if (qMe && qMe.fx && qMe.fx.includes('ples') && !L.sent && !qMe.ok && ms > 0 && S.q && S.q.o) {
+      const n = S.q.o.length, sh = Math.floor(Date.now() / 1800) % n;
+      if (L.plesSh !== sh) {
+        L.plesSh = sh;
+        document.querySelectorAll('.p-opts .p-opt').forEach((el, idx) => { el.style.order = String((idx + sh) % n); });
+      }
+    }
     const bar = document.getElementById('tbar'), num = document.getElementById('tnum'), wrap = document.getElementById('timer');
     if (bar && clockDur) { const fr = ms / clockDur; bar.style.width = (fr * 100) + '%'; bar.dataset.lv = fr > 0.5 ? 'g' : fr > 0.2 ? 'a' : 'r'; }
     const ring = document.getElementById('tring'), arc = document.getElementById('tarc');
@@ -5064,8 +5145,10 @@
       if (ms > 0 && sec <= 5 && key + ':' + sec !== lastTickSec) { lastTickSec = key + ':' + sec; SFX.play(sec <= 3 ? 'beep' : 'tick', sec); }
       if (ms <= 0 && lastTickSec !== key + ':end') { lastTickSec = key + ':end'; SFX.play('timeup'); }
     }
-    MUSIC.want(MUSIC.on && !SFX.muted && (mode === 'host' || mode === 'hostp' || mode === 'demo'));
+    const wantMusic = !!(MUSIC.on && !SFX.muted && (mode === 'host' || mode === 'hostp' || mode === 'demo'));
+    if (wantMusic !== lastWantMusic) { lastWantMusic = wantMusic; MUSIC.want(wantMusic); }
   }
+  let lastWantMusic = false;
   setInterval(tick, 100);
 
   // Pozivnica u „Moju krčmu” dnevne ture (#krcma-KOD): otvara dnevnu turu, prihvaća se tek na potvrdu

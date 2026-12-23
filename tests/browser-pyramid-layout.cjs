@@ -62,7 +62,7 @@ const screens=[['narrow',320,553,false],['SE',375,553,false],['iPhone',390,664,f
      if(spriteSize===undefined)spriteSize=m.figures[0].w;
      assert(Math.abs(m.figures[0].w-spriteSize)<1,`${name} ${ph}: character size changed between phases`);
     }
-    if(!tv&&ph==='fq'&&!options.crown)assert.match(m.prog,options.double?/Stepenica 1\/12 · točno \+2/:/Stepenica 1\/12 · točno \+1/);
+    if(!tv&&ph==='fq'&&!options.crown){assert.match(m.text,/Stepenica 1\/12/);if(options.double)assert.match(m.prog,/Dupli.*\+2/);else assert.ok(!m.prog,'fin-prog hidden without double step');}
     if(!tv&&ph==='fr'&&!options.crown){assert.match(m.note,/\+1 stepenica/);assert.match(m.note,/sada 5\. stepenica/);}
     if(options.tvPhone)assert.equal(await page.locator('#app .step-meter i:not(.crown)').count(),12,`${name}: all twelve TV-phone progress marks`);
     assert(!/najbrži \+1|svaki 3\. zaredom|Od 4\. stepenice/.test(m.text),`${name} ${ph}: old movement instructions`);
