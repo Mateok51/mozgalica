@@ -219,3 +219,4 @@ Ne čekaj beskonačno. Prije nego počneš čekati CI:
 - v232 ostalo: Zrcalo radi i u piramidi; Čisto znanje ne najavljuje „Slijede moći…”; obrat se najavi pri odabiru kategorije; kod kopije pljačka izvornik; botovi poštuju kraći sat; glazba se traži dok ne krene (prvi poziv prije dodira ne učini ništa); medalje 1–3 vraćene na čitljive (brojevi na 30 px) i tamniji retci ploče; rupa (`, ,`) u `EXTRA` u `sw.js`.
 - **CI:** posao `changes` bira skupove po datotekama. `engine.js`, `sw.js`, `cloud-transport.js` i `data/questions.js` pokreću i browser i webkit; neuspjeh posla `changes` ruši zbirne provjere. Nova datoteka klijenta mora u popis.
 - `diagnostics.js` `webVersion` diže se zajedno s `CACHE` i `home-ver`.
+- Odluke korisnika (23. 12. 2026.): najava Izazova vođi bez publike traje 2,6 s i uvijek piše pravilo konopa i ulog; u Prijestolju smije pobijediti i igrač koji je izašao ako ima najviše bodova; Plesač miješa odgovore svake 2,4 s (`PLES_MS`).

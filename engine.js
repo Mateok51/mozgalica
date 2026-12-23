@@ -57,7 +57,7 @@ const CFG = {
     chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40,
     // oklada publike: ostali igrači za vrijeme najave biraju pobjednika (besplatno); pogodak donosi crowdBonus
     crowdBonus: 150 },
-  duelIntro: 1.2, duelBet: 5.5, duelRes: 3.5,
+  duelIntro: 2.6, duelBet: 5.5, duelRes: 3.5,
   // Uljez i Što misli većina trebaju barem toliko živih igrača (botovi se ne broje)
   crowdMin: 4,
 };

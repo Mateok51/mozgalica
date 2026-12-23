@@ -3651,7 +3651,7 @@
     return '<div class="tdl' + (m.t === 'Krčma pamti' ? ' mem' : '') + lv + '" data-mo="' + (+m.id || 0) + '" style="--el:' + el + 'ms"><span class="figs">' + figs + '</span><span class="tx"><b>' + icx(esc(m.t)) + '</b><span>' + esc(m.s || '') + '</span></span></div>';
   }
   function tdSting(d) { if (!d.mo || moHidden(d)) return; const split = d.ntv && /^(sort|link|order|num|svitak|uljez)Reveal$/.test(d.ph), at = 2700 + (d.ph === 'reveal' ? whT(d).end : split ? MG_RVO : 0), el0 = Math.max(0, d.dur - d.ms); if (el0 > at + 800) return; const s0 = d.s, wait = Math.max(0, at - el0); setTimeout(() => { const v = S || (game && game.view()); if (v && v.s === s0) AUDIO.play(d.mo.snd || 'stingSmall'); }, wait); }
-  function duelIntroMo(d) { return { t: '⚔️ Izazov vođi!', s: d.du.bet ? 'Nadvlačenje konopa · ulog ' + d.du.sa + ' protiv ' + d.du.sb : '', a: [d.du.a, d.du.b], pose: ['attack', 'attack'], vs: 1 }; }
+  function duelIntroMo(d) { return { t: '⚔️ Izazov vođi!', s: 'Točno vuče konop, netočno ga vraća. Ulog: ' + d.du.sa + ' protiv ' + d.du.sb, a: [d.du.a, d.du.b], pose: ['attack', 'attack'], vs: 1 }; }
   function duelVs(d, pose) {
     const du = d.du;
     return '<div class="du-vs">' + tmFig(d, du.a, pose ? pose(du.a) : 'idle', '') + '<span class="tm-vs">VS</span>' + tmFig(d, du.b, pose ? pose(du.b) : 'idle', '') + '</div>';
@@ -4547,6 +4547,7 @@
     return '<div class="statline"><div class="stat"><b data-bk="pos" data-bv="' + pos + '">' + pos + '.</b><span>mjesto</span></div></div>';
   }
 
+  const PLES_MS = 2400;   // Plesač: koliko dugo odgovori stoje prije nego zamijene mjesta (v232, prije 1800)
   const PW_ON = { stit: 'Štit aktivan', dupli: 'Dupli bodovi aktivni', pola: 'Pola-pola aktivan', utjeha: 'Novčić utjehe aktivan' };
   function powerPhone(d, me) {
     const offers = me.of || [];
@@ -4596,7 +4597,7 @@
     const locked = !answered && !L.fx && Date.now() < (L.lockUntil || 0);
     const sapCh = PV && PV.sap && PV.sap.ch >= 0 ? PV.sap.ch : -1;
     const buffs = (d.th && PV && PV.tst > 0 && !d.th.tie ? '<span class="tag"><img class="ic" src="ui/ic-crowd.webp" alt="" draggable="false"> Ulog ' + fmtN(PV.tst) + '</span>' : '') + (me.uc ? '<span class="tag">' + ICON.utjeha + ' Novčić utjehe</span>' : '') + (me.d ? '<span class="tag">' + ICON.dupli + ' Dupli bodovi</span>' : '') + (me.sh ? '<span class="tag"><img class="ic" src="ui/ic-shield.webp" alt="" draggable="false"> Štit</span>' : '') + (hide.length ? '<span class="tag">' + ICON.pola + ' Pola-pola</span>' : '') + (me.bt ? '<span class="tag betag">Ulog ' + me.bt + '</span>' : '') + (PV && PV.okl ? '<span class="tag">' + ICON.oklada + ' Oklada: ' + esc(nameOf(d, PV.okl)) + '</span>' : '') + (PV && PV.sap ? '<span class="tag">' + ICON.sapat + ' Šapat: ' + esc(nameOf(d, PV.sap.t)) + (sapCh >= 0 ? ' ✓' : '…') + '</span>' : '');
-    const plesShift = hasPles && !answered && !expired ? Math.floor(Date.now() / 1800) % d.q.o.length : 0;
+    const plesShift = hasPles && !answered && !expired ? Math.floor(Date.now() / PLES_MS) % d.q.o.length : 0;
     const opts = d.q.o.map((o, i) => {
       const gone = hide.includes(i);
       let cls = 'p-opt o' + i + (gone ? ' gone' : '') + (locked ? ' locked' : '') + (sapCh === i ? ' sap-hit' : '');
@@ -5124,7 +5125,7 @@
     }
     const qMe = phoneShown() && S && (S.ph === 'question' || S.ph === 'fq') ? meOf(S) : null;
     if (qMe && qMe.fx && qMe.fx.includes('ples') && !L.sent && !qMe.ok && ms > 0 && S.q && S.q.o) {
-      const n = S.q.o.length, sh = Math.floor(Date.now() / 1800) % n;
+      const n = S.q.o.length, sh = Math.floor(Date.now() / PLES_MS) % n;
       if (L.plesSh !== sh) {
         L.plesSh = sh;
         document.querySelectorAll('.p-opts .p-opt').forEach((el, idx) => { el.style.order = String((idx + sh) % n); });
