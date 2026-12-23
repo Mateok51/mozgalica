@@ -30,6 +30,8 @@ const result=await p.evaluate(()=>{const rect=e=>e.getBoundingClientRect();const
 
  }
  if(!tv && ph==='lobby'){if(await p.locator('.lob-players .lob-row').count()!==6)throw Error('Missing lobby players');const outside=await p.locator('.lob-players').evaluate(e=>e.getBoundingClientRect().bottom>innerHeight);if(outside)throw Error('Player list is clipped');}
+ // mjeri tek kad ulazne animacije završe (na sporom stroju fiksno čekanje uhvati početak, 14 px niže)
+ if(!tv && (ph==='question'||ph==='reveal'))await p.waitForFunction(()=>{const o=document.querySelector('#app .p-opt');return o&&document.getAnimations().every(a=>{const t=a.effect&&a.effect.target;return !t||!(t.contains(o)||t===o)||a.playState==='finished'||a.effect.getComputedTiming().iterations===Infinity;});},null,{timeout:8000});
  if(!tv && ph==='question'){questionZoom=await p.locator('#app').evaluate(e=>e.style.zoom);questionRect=await p.locator('.p-opt').first().boundingBox();}
  if(!tv && ph==='reveal') {
   const first=await p.locator('#app').evaluate(e=>e.style.zoom);const revealRect=await p.locator('.p-opt').first().boundingBox();if(Math.abs(questionRect.y-revealRect.y)>8||Math.abs(questionRect.height-revealRect.height)>1)throw Error('Timeout moved or resized answers');

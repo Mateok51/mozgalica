@@ -3395,7 +3395,7 @@ body:has(#app.phone #meMenu) #app.phone + .audio-controls > * { pointer-events: 
 #app.phone .rv-b .mboard .rank-row, #app.phone .rv-b .mboard .rank-row:first-child, #app.phone .rv-b .mboard .rank-row.me {
   position: relative; isolation: isolate; grid-template-columns: 34px 44px minmax(0, 1fr) auto; grid-template-areas: "pos av nm sc" "pos av gain sc"; column-gap: 8px; row-gap: 0;
   min-height: 58px; padding: 3px 14px 9px 8px; border: 0; background: none; border-radius: 0; filter: drop-shadow(0 2px 4px rgba(14, 6, 1, 0.31)); }
-#app.phone .rv-b .mboard .rank-row::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent; border-width: 0 12px 0 15px; border-image: url("ui/row-wood.webp") 0 45 0 58 fill / 0 12px 0 15px / 0 stretch; }
+#app.phone .rv-b .mboard .rank-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("ui/btn3-wood.webp") center / 100% 100% no-repeat; }
 #app.phone .rv-b .mboard .rank-row.me::before { filter: brightness(1.35) saturate(1.15) sepia(.15); }
 #app.phone .rv-b .mboard .rank-row .pos { grid-area: pos; justify-self: center; font: 900 1.05rem/1 var(--font-body); color: #f3e3c4; text-shadow: 0 1.5px 0 #3a1e08; }
 #app.phone .rv-b .mboard .rank-row.rk-m .pos { width: 34px; height: 31px; color: transparent; text-shadow: none; background: url("ui/medal1.webp") center / contain no-repeat; }
@@ -4764,6 +4764,6 @@ html[data-season] #app.phone.up > div.p-top:has(.p-me):first-of-type::after { le
 
 /* v228: nove moći — Zrcalo, Tihi šapat */
 .p-opts.fx-zrcalo .p-opt .otxt { display: inline-block; transform: rotate(180deg); }
-.p-opt.sap-hit { box-shadow: 0 0 0 2px rgba(245, 205, 110, .85), inset 0 0 14px rgba(245, 205, 110, .28); }
+.p-opt.sap-hit { filter: drop-shadow(0 0 1.5px #ffd986) drop-shadow(0 0 5px rgba(240, 190, 90, 0.6)); }
 .sap-peek { margin-left: auto; display: inline-flex; align-items: center; }
 .sap-peek .ic { width: 22px; height: 22px; }

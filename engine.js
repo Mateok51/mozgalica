@@ -57,7 +57,7 @@ const CFG = {
     chFrom: 5, chGap: 800, chWait: 16, chStakeA: 150, chStakeB: 300, chGuard: 150, rope: 20, ropeWin: 7, ropeN: 40,
     // oklada publike: ostali igrači za vrijeme najave biraju pobjednika (besplatno); pogodak donosi crowdBonus
     crowdBonus: 150 },
-  duelIntro: 1.2, duelBet: 5.5, duelRes: 3.5,
+  duelIntro: 2.6, duelBet: 5.5, duelRes: 3.5,
   // Uljez i Što misli većina trebaju barem toliko živih igrača (botovi se ne broje)
   crowdMin: 4,
 };
@@ -70,7 +70,7 @@ const FLAGS = {
 };
 
 const PLAN = [
-  { t: 'intro', title: 'Runda 1 · Zagrijavanje', sub: 'Osnovne moći · Bodovi ×1', r: 1, mult: 1 },
+  { t: 'intro', title: 'Runda 1 · Zagrijavanje', sub: 'Brži točan odgovor donosi više bodova.', r: 1, mult: 1 },
   { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
   { t: 'challenge' },
   { t: 'intro', title: 'Runda 2 · Zaplet', sub: 'Sve taktičke moći · Bodovi ×1,25', r: 2, mult: 1.25 }, { t: 'battle' }, { t: 'battle' }, { t: 'battle' },
@@ -103,13 +103,13 @@ function makePlan(k) {
   for (let r = 1; r <= L.r; r++) {
     const mult = mults[r - 1] != null ? mults[r - 1] : mults[mults.length - 1];
     const tag = r === 1 ? 'Zagrijavanje' : r === L.r ? 'Završni zalet' : r === 2 ? 'Zaplet' : 'Ubrzanje';
-    const sub = r === 1 ? 'Osnovne moći · Bodovi ' + fmtMult(mult) : r === L.r ? 'Zadnja prilika pred finale · Bodovi ' + fmtMult(mult) : r === 2 ? 'Sve taktičke moći · Bodovi ' + fmtMult(mult) : 'Visoki ulozi · Bodovi ' + fmtMult(mult);
+    const sub = r === 1 ? 'Brži točan odgovor donosi više bodova.' : r === L.r ? 'Zadnja prilika pred finale · Bodovi ' + fmtMult(mult) : r === 2 ? 'Sve taktičke moći · Bodovi ' + fmtMult(mult) : 'Visoki ulozi · Bodovi ' + fmtMult(mult);
     out.push({ t: 'intro', title: 'Runda ' + r + ' · ' + tag, sub, r, mult });
     for (let i = 0; i < L.q; i++) out.push({ t: 'battle' });
     if (r <= L.c && r < L.r) out.push({ t: 'challenge' });
   }
   // više izazova nego međurundi (ne događa se u zadanim načinima): ostatak prije zadnje runde
-  for (let n = out.filter((x) => x.t === 'challenge').length; n < L.c; n++) out.splice(out.map((x) => x.title).lastIndexOf('Runda ' + L.r), 0, { t: 'challenge' });
+  for (let n = out.filter((x) => x.t === 'challenge').length; n < L.c; n++) out.splice(out.findIndex((x) => x.r === L.r), 0, { t: 'challenge' });
   out.push({ t: 'intro', fin: 1, title: 'Veliko finale', sub: 'Piramida — utrka do krune!' });
   out.push({ t: 'finale' });
   return out;
@@ -965,7 +965,7 @@ function createGame(o) {
     }
     G.tws = null;
     if (G.tw === 'pljacka') {
-      const fast = list().filter((p) => p.ans === G.q.a).sort((a, b) => a.ansMs - b.ansMs)[0];
+      const fast = list().filter((p) => p.ans === G.q.a).sort((a, b) => a.ansMs - b.ansMs || (a.cp ? 1 : 0) - (b.cp ? 1 : 0))[0];   // kopija ima isto vrijeme kao izvornik: pljačka onaj tko je sam odgovorio
       const lead = active().slice().sort((a, b) => b.score - a.score)[0];
       if (fast && lead && lead.pid !== fast.pid && lead.score > 0) {
         const amt = Math.min(250, lead.score);
@@ -2140,7 +2140,7 @@ function createGame(o) {
       case 'vote': return 1200 + rnd(3500);
       case 'power': return 1500 + rnd(5000);
       case 'tbet': return 1500 + rnd(4000);
-      case 'question': return 2500 + rnd(cfg.q * 550);
+      case 'question': { const q = Math.min(cfg.q, G.dur / 1000 || cfg.q); return Math.min(2500, q * 125) + rnd(q * 550); }   // kraći sat (ubrzanje, Munja): i botovi odgovaraju brže
       case 'sort': case 'link': return 6000 + rnd(cfg.sort * 450);
       case 'order': return 5000 + rnd(cfg.order * 500);
       case 'hilo': return 8000 + rnd(cfg.hilo * 500);
@@ -2228,7 +2228,8 @@ function createGame(o) {
         if (p.uc) e.uc = 1;
         if (p.hide) e.h = p.hide;
       }
-      if (ph === 'reveal') { e.ch = p.ch; e.g = p.gained; if (p.dbl) e.d = 1; if (p.ub) e.ub = p.ub; }
+      if (ph === 'reveal') { e.ch = p.ch; e.g = p.gained; if (p.dbl) e.d = 1; if (p.ub) e.ub = p.ub;
+        if (!G.inFinale) { if (p.stBonus) { e.sb = p.stBonus; e.sn = p.streak; } if (G.tws) { if (p.pid === G.tws.t) e.tp = G.tws.a; else if (p.pid === G.tws.f) e.tp = -G.tws.a; } } }
       if (ph === 'sortReveal' || ph === 'linkReveal' || ph === 'orderReveal' || ph === 'hiloReveal' || ph === 'blitzReveal') { e.g = p.gained; e.k = p.cnt; }
       if (ph === 'blitzReveal') e.x = p.bad;
       if (ph === 'majReveal') { e.mv = p.mjV; e.g = p.gained; }
@@ -2249,7 +2250,8 @@ function createGame(o) {
     if (ph === 'intro') v.it = G.intro;
     if (bsOn() && G.ph !== 'lobby') v.bs = 1;
     if (ph === 'vote' || ph === 'voteResult') { v.cats = G.cats; if (G.imgR) v.ir = 1; }
-    if (ph === 'voteResult') { v.cw = G.cw; v.tie = G.tie; v.nextPw = G.bdone > 0 ? 1 : 0; if (G.tb) { v.tb = G.tb; v.rd = Math.round(cfg.roul * 1000); } }
+    if (ph === 'power' && !fixedPlan && !G.inFinale && (G.rnd || 1) === 1) v.pb = [...ROUND_BASIC_POWERS];   // TV: popis moći koje se u prvoj rundi stvarno nude
+    if (ph === 'voteResult') { v.cw = G.cw; v.tie = G.tie; v.nextPw = G.bdone > 0 && G.tw !== 'cisto' ? 1 : 0; if (G.tb) { v.tb = G.tb; v.rd = Math.round(cfg.roul * 1000); } }
     if (ph === 'question' || ph === 'reveal' || ph === 'fq' || ph === 'fr') {
       v.q = { c: G.q.c, t: G.q.t, o: G.q.o, n: G.qn };
       if (G.q.img && (ph === 'question' || ph === 'reveal')) v.q.img = G.q.img;
@@ -2288,7 +2290,7 @@ function createGame(o) {
     if (ph === 'final') { v.win = G.win; v.rank = G.finalRank; v.fact = G.fact; if (G.leg) v.lg = G.leg; }
     if (!o.noTv && G.opt.tvq) v.tvq = 1;
     if (!G.inFinale && G.tw && (ph === 'voteResult' || ph === 'power' || ph === 'cast' || ph === 'question' || ph === 'reveal')) v.tw = { k: G.tw, n: TWISTS[G.tw].n, d: TWISTS[G.tw].d };
-    if (ph === 'reveal' && G.tws) v.tws = { f: G.tws.f, t: G.tws.t, a: G.tws.a };
+    if (ph === 'reveal' && !G.inFinale && G.tws) v.tws = { f: G.tws.f, t: G.tws.t, a: G.tws.a };
     if (G.ph === 'lobby') v.opt = { cm: G.opt.cm ? 1 : 0, clips: G.opt.clips ? 1 : 0, twists: G.opt.twists ? 1 : 0, rush: G.opt.rush ? 1 : 0, bs: G.opt.bs ? 1 : 0, tvq: !o.noTv ? (G.opt.tvq ? 1 : 0) : -1, len: G.opt.len, end: G.opt.end, off: G.opt.off.slice(), all: Object.keys(D.cats), mgOff: G.opt.offMg.slice(), mg: MG_ALL.filter((k) => (D[DATA_KEY[k]] || []).length).map((k) => [k, HOWTO[k].i, HOWTO[k].n, CHALLENGES.indexOf(k) >= 0 ? 1 : 0]) };
     if (ph === 'reveal' && G.lc) v.lc = { id: G.lc.id, a: G.lc.a, b: G.lc.b, st: G.lc.st, sa: G.lc.sa, sb: G.lc.sb, g: G.lc.g };
     if (ph === 'rope' && G.rp) v.rp = { pa: G.rp.pa, pb: G.rp.pb, m: cfg.kr.ropeWin, list: G.rp.list };

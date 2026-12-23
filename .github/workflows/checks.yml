@@ -77,13 +77,13 @@ jobs:
           for f in files:
               if f == "app.js" and app_js_only_version_bump():
                   continue
-              if f in ("styles.css", "index.html", "app.js", "daily.js", "season.js", "tests/page-source.cjs", "tests/engine-source.cjs") \
+              if f in ("styles.css", "index.html", "app.js", "engine.js", "sw.js", "daily.js", "season.js", "diagnostics.js", "cloud-transport.js", "runtime-config.js", "data/questions.js", "tests/viewport-glitch-lib.cjs", ".github/workflows/checks.yml", "tests/page-source.cjs", "tests/engine-source.cjs") \
                   or f.startswith(("ui/", "chars/", "fonts/")) \
                   or (f.startswith("tests/browser-") and f.endswith(".cjs")):
                   ui = True
-              if f in ("styles.css", "index.html", "app.js", "tests/browser-viewport-glitch.cjs"):
+              if f in ("styles.css", "index.html", "app.js", "engine.js", "tests/viewport-glitch-lib.cjs", "tests/browser-viewport-glitch.cjs"):
                   glitch = True
-              if f in ("engine.js", "questions.js", "cloud-transport.js", "runtime-config.js", "package.json", "package-lock.json") \
+              if f in ("engine.js", "data/questions.js", "sw.js", ".github/workflows/checks.yml", "cloud-transport.js", "runtime-config.js", "package.json", "package-lock.json") \
                   or f.startswith(("server/", "tools/", "wrangler")):
                   cloud = True
 
@@ -126,6 +126,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          # bez uspješnog popisa promjena ne zna se što treba provjeriti: provjera pada, ne preskače se
+          test "${{ needs.changes.result }}" = success
           if [ "${{ needs.changes.outputs.ui }}" != "true" ]; then
             echo "UI unchanged — browser checks skipped."
             exit 0
@@ -172,6 +174,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          # bez uspješnog popisa promjena ne zna se što treba provjeriti: provjera pada, ne preskače se
+          test "${{ needs.changes.result }}" = success
           if [ "${{ needs.changes.outputs.ui }}" != "true" ]; then
             echo "UI unchanged — webkit checks skipped."
             exit 0

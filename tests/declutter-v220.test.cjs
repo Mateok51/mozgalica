@@ -7,10 +7,10 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
-test('v220/v227: kratki prijelazni bumper (2.8s) najavljuje finale, a duelIntro ostaje 1.2s', () => {
+test('v220/v227: kratki prijelazni bumper (2.8s) najavljuje finale, a najava dvoboja traje 2.6s (v232)', () => {
   const eng = read('engine.js');
   assert.match(eng, /introFinale:\s*2\.8,/, 'finale transition bumper should be 2.8s');
-  assert.match(eng, /duelIntro:\s*1\.2,/, '2-player duelIntro should stay shortened to 1.2s bumper');
+  assert.match(eng, /duelIntro:\s*2\.6,/, 'najava s ulogom i pravilom mora se stići pročitati');
 });
 
 test('v220: prazan cast i howto potvrda su zadržani prema zahtjevu korisnika', () => {
@@ -33,7 +33,7 @@ test('v220: voteResult izlaže nextPw tako da mobitel ispravno najavi moći ili 
       g.skip();
     }
     if (g._G.ph === 'voteResult') {
-      assert.equal(g.view().nextPw, g._G.bdone > 0 ? 1 : 0);
+      assert.equal(g.view().nextPw, g._G.bdone > 0 && g._G.tw !== 'cisto' ? 1 : 0);
     }
   } finally {
     g.stop();
